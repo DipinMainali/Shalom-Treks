@@ -1,0 +1,427 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Destination {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameHe        String
+  descriptionEn String
+  descriptionHe String
+  heroImage     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  trips         Trip[]
+}
+
+model TripCategory {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameHe        String
+  descriptionEn String?
+  descriptionHe String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  trips         Trip[]
+}
+
+model Trip {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  titleEn           String
+  titleHe           String
+  summaryEn         String
+  summaryHe         String
+  descriptionEn     String
+  descriptionHe     String
+  featuredImage     String?
+  durationDays      Int
+  difficulty        String // EASY, MODERATE, CHALLENGING, DEMANDING
+  maxAltitudeMeters Int?
+  bestSeasons       String // e.g. "Spring, Autumn"
+  startingPoint     String?
+  endingPoint       String?
+  basePriceCents    Int // Minor units (USD cents, e.g. 115000 = $1,150.00)
+  featured          Boolean        @default(false)
+  bookingMode       String         @default("HYBRID") // HYBRID, INSTANT, ENQUIRY_ONLY
+  depositPercent    Int            @default(20)
+  isPublished       Boolean        @default(true)
+  destinationId     String
+  destination       Destination    @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  categoryId        String
+  category          TripCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  itinerary         ItineraryDay[]
+  addons            TripAddon[]
+  departures        Departure[]
+  pricingRules      PricingRule[]
+  enquiries         Enquiry[]
+  quotes            Quote[]
+  bookings          Booking[]
+  inclusionsEn      String?
+  inclusionsHe      String?
+  exclusionsEn      String?
+  exclusionsHe      String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([isPublished, featured])
+}
+
+model ItineraryDay {
+  id             String   @id @default(cuid())
+  tripId         String
+  trip           Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayNumber      Int
+  titleEn        String
+  titleHe        String
+  descriptionEn  String
+  descriptionHe  String
+  accommodation  String?
+  meals          String?
+  altitudeMeters Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tripId, dayNumber])
+}
+
+model TripAddon {
+  id                   String   @id @default(cuid())
+  tripId               String?
+  trip                 Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  slug                 String   @unique
+  nameEn               String
+  nameHe               String
+  descriptionEn        String?
+  descriptionHe        String?
+  priceCents           Int // Minor units (USD cents)
+  pricingType          String // PER_PERSON, PER_GROUP, PER_DAY
+  category             String // TRANSPORT, GEAR, LODGING, SERVICE
+  isActive             Boolean  @default(true)
+  incompatibleWithSlug String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Departure {
+  id                 String    @id @default(cuid())
+  tripId             String
+  trip               Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  startDate          DateTime
+  endDate            DateTime
+  maxCapacity        Int       @default(12)
+  bookedSeats        Int       @default(0)
+  priceOverrideCents Int?
+  status             String    @default("OPEN") // OPEN, LIMITED, FULL, CANCELLED
+  notes              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  bookings           Booking[]
+
+  @@index([tripId, startDate])
+  @@index([status])
+}
+
+model PricingRule {
+  id           String    @id @default(cuid())
+  name         String
+  description  String?
+  ruleType     String // GROUP_DISCOUNT, SEASONAL_SURCHARGE, LOCAL_DISCOUNT, PROMO_CODE
+  calcMethod   String // PERCENTAGE, FIXED_CENTS, PER_PERSON_CENTS
+  value        Int
+  tripId       String?
+  trip         Trip?     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  code         String?   @unique
+  minTravelers Int?
+  maxTravelers Int?
+  startDate    DateTime?
+  endDate      DateTime?
+  priority     Int       @default(100)
+  stackable    Boolean   @default(false)
+  isActive     Boolean   @default(true)
+  version      Int       @default(1)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([ruleType, isActive])
+  @@index([tripId])
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  country   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  enquiries Enquiry[]
+  quotes    Quote[]
+  bookings  Booking[]
+
+  @@index([email])
+}
+
+model Enquiry {
+  id                 String    @id @default(cuid())
+  reference          String    @unique
+  customerId         String
+  customer           Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tripId             String?
+  trip               Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  tripTitle          String
+  travelersCount     Int
+  preferredStartDate DateTime?
+  flexibleDates      Boolean   @default(true)
+  customDurationDays Int?
+  selectedAddonSlugs String? // JSON array string
+  message            String?
+  status             String    @default("PENDING") // PENDING, REVIEWING, QUOTED, CLOSED
+  source             String    @default("TRIP_BUILDER") // TRIP_BUILDER, CUSTOM_FORM, TRIP_PAGE
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  quotes             Quote[]
+
+  @@index([status])
+}
+
+model Quote {
+  id                    String          @id @default(cuid())
+  reference             String          @unique
+  version               Int             @default(1)
+  parentQuoteId         String?
+  parentQuote           Quote?          @relation("QuoteRevisions", fields: [parentQuoteId], references: [id], onDelete: SetNull)
+  revisions             Quote[]         @relation("QuoteRevisions")
+  customerId            String
+  customer              Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  enquiryId             String?
+  enquiry               Enquiry?        @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  tripId                String?
+  trip                  Trip?           @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  departureId           String?
+  tripTitle             String
+  currency              String          @default("USD")
+  travelersCount        Int
+  durationDays          Int
+  baseSubtotalCents     Int
+  addonsSubtotalCents   Int
+  grossSubtotalCents    Int
+  discountPercent       Int             @default(0)
+  discountAmountCents   Int             @default(0)
+  customAdjustmentCents Int             @default(0) // Staff discount/fee
+  netTotalCents         Int
+  perPersonCents        Int
+  status                String          @default("ISSUED") // ISSUED, ACCEPTED, EXPIRED, REJECTED, CHANGES_REQUESTED, SUPERSEDED
+  terms                 String?
+  notes                 String?
+  pricingSnapshotJson   String?
+  rejectionReason       String?
+  changeRequestNote     String?
+  validUntil            DateTime
+  acceptedAt            DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  lineItems             QuoteLineItem[]
+  booking               Booking?
+
+  @@index([status])
+  @@index([reference])
+  @@index([parentQuoteId])
+}
+
+model QuoteLineItem {
+  id              String   @id @default(cuid())
+  quoteId         String
+  quote           Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  label           String
+  type            String // BASE_TRIP, EXTRA_DAYS, ADDON, MANUAL_ADJUSTMENT
+  quantity        Int
+  unitPriceCents  Int
+  totalPriceCents Int
+  createdAt       DateTime @default(now())
+}
+
+model Booking {
+  id                  String          @id @default(cuid())
+  reference           String          @unique // e.g. BK-2026-XXXX
+  customerId          String
+  customer            Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  quoteId             String?         @unique
+  quote               Quote?          @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  tripId              String?
+  trip                Trip?           @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  departureId         String?
+  departure           Departure?      @relation(fields: [departureId], references: [id], onDelete: SetNull)
+  tripTitle           String
+  currency            String          @default("USD")
+  travelersCount      Int
+  departureDate       DateTime
+  totalAmountCents    Int
+  depositAmountCents  Int // Minimum required deposit to confirm permits (20%)
+  paidAmountCents     Int             @default(0)
+  balanceDueCents     Int // totalAmountCents - paidAmountCents
+  refundedAmountCents Int             @default(0)
+  status              String          @default("PENDING_PAYMENT") // PENDING_PAYMENT, CONFIRMED, COMPLETED, CANCELLED
+  paymentOption       String          @default("DEPOSIT_ONLY") // DEPOSIT_ONLY, FULL_PAYMENT
+  specialRequests     String?
+  cancellationReason  String?
+  emergencyContact    String? // Emergency contact details JSON
+  passportDetails     String? // Passport details JSON
+  confirmedAt         DateTime?
+  cancelledAt         DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  payments            PaymentRecord[]
+  refunds             Refund[]
+
+  @@index([status])
+  @@index([reference])
+  @@index([departureId])
+}
+
+model Refund {
+  id               String   @id @default(cuid())
+  reference        String   @unique
+  bookingId        String
+  booking          Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentRecordId  String?
+  amountCents      Int
+  currency         String   @default("USD")
+  reason           String
+  status           String   @default("RECORDED") // RECORDED, PROCESSED, FAILED
+  processedByEmail String?
+  createdAt        DateTime @default(now())
+
+  @@index([bookingId])
+}
+
+model PaymentRecord {
+  id                    String    @id @default(cuid())
+  reference             String    @unique // e.g. PAY-XXXX
+  bookingId             String
+  booking               Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amountCents           Int
+  currency              String    @default("USD")
+  status                String    @default("PENDING") // PENDING, COMPLETED, FAILED, REFUNDED
+  provider              String    @default("SANDBOX") // SANDBOX, STRIPE, BANK_TRANSFER, CASH_OFFICE
+  providerTransactionId String?
+  idempotencyKey        String?   @unique
+  paymentMethod         String    @default("CREDIT_CARD") // CREDIT_CARD, BANK_WIRE, CASH
+  notes                 String?
+  completedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([bookingId])
+  @@index([status])
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  eventName  String // PAGE_VIEW, TRIP_VIEW, BUILDER_STEP, ENQUIRY_SUBMITTED, QUOTE_REQUESTED, QUOTE_ACCEPTED, BOOKING_CONFIRMED
+  tripSlug   String?
+  locale     String   @default("en")
+  currency   String   @default("USD")
+  valueCents Int? // Minor units if monetary
+  metadata   String? // JSON string
+  sessionId  String
+  createdAt  DateTime @default(now())
+
+  @@index([eventName])
+  @@index([tripSlug])
+  @@index([createdAt])
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  role         String         @default("ADMIN")
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+
+  @@index([isActive])
+}
+
+model AdminSession {
+  id                  String    @id @default(cuid())
+  userId              String
+  user                AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash    String    @unique
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedBySessionId String?
+  createdAt           DateTime  @default(now())
+  lastUsedAt          DateTime?
+
+  @@index([userId, expiresAt])
+  @@index([revokedAt])
+}
+
+model AdminLoginAttempt {
+  id          String   @id @default(cuid())
+  email       String
+  successful  Boolean  @default(false)
+  attemptedAt DateTime @default(now())
+
+  @@index([email, successful, attemptedAt])
+}
+
+model WhatsAppMessageLog {
+  id             String   @id @default(cuid())
+  messageId      String   @unique
+  idempotencyKey String?  @unique
+  to             String
+  recipientName  String
+  trigger        String
+  templateName   String
+  bodyPreview    String
+  provider       String   @default("AUDIT_MODE") // AUDIT_MODE, META_CLOUD
+  status         String   @default("SENT_MOCK") // SENT_MOCK, SENT, DELIVERED, READ, FAILED
+  errorMessage   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([trigger])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AdminAuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String?
+  actorEmail   String
+  actorRole    String
+  action       String
+  entityType   String
+  entityId     String
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model NewsletterSubscription {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String   @default("en")
+  status    String   @default("SUBSCRIBED") // SUBSCRIBED, UNSUBSCRIBED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

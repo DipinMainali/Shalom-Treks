@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
+import { buildWhatsAppUrl } from "@/lib/config/contact";
+import { PageIntro } from "@/components/ui/page-intro";
+import { PortalLookupClient } from "@/features/portal/components/portal-lookup-client";
+import { MessageCircle, Compass, Sliders, ArrowRight } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const isHe = locale === "he";
+  return {
+    title: isHe
+      ? "מעקב הצעת מחיר והזמנה | שלום טרקס"
+      : "Track Quote & Booking | Shalom Treks",
+    description: isHe
+      ? "בדקו סטטוס הצעת מחיר או הזמנה קיימת באמצעות מספר אסמכתא וכתובת אימייל."
+      : "Look up your Shalom Treks quotation or booking status using your reference code and email address.",
+  };
+}
+
+export default async function PortalPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) {
+    notFound();
+  }
+
+  const validLocale = locale as Locale;
+  const messages = getMessages(validLocale);
+  const isHe = validLocale === "he";
+
+  const waUrl = buildWhatsAppUrl(
+    isHe
+      ? "שלום שלום טרקס! אשמח לעזרה באיתור הצעת המחיר או ההזמנה שלי."
+      : "Shalom Treks! I need help locating my quote or booking reference.",
+  );
+
+  return (
+    <main className="transaction-page min-h-screen pb-16">
+      <PageIntro
+        compact
+        alignment="center"
+        eyebrow={messages.portalEyebrow}
+        title={messages.portalTitle}
+        description={messages.portalSubtitle}
+        breadcrumbs={[
+          { label: messages.navHome, href: `/${validLocale}` },
+          { label: messages.navPortal },
+        ]}
+      />
+
+      <div className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <PortalLookupClient
+          locale={validLocale}
+          messages={{
+            portalRefLabel: messages.portalRefLabel,
+            portalRefPlaceholder: messages.portalRefPlaceholder,
+            portalEmailLabel: messages.portalEmailLabel,
+            portalEmailPlaceholder: messages.portalEmailPlaceholder,
+            portalSubmitBtn: messages.portalSubmitBtn,
+            portalSubmitting: messages.portalSubmitting,
+            portalSummaryEyebrow: messages.portalSummaryEyebrow,
+            portalTypeQuote: messages.portalTypeQuote,
+            portalTypeBooking: messages.portalTypeBooking,
+            portalTravelers: messages.portalTravelers,
+            portalDuration: messages.portalDuration,
+            portalTotalLocked: messages.portalTotalLocked,
+            portalDepositRequired: messages.portalDepositRequired,
+            portalPaidAmount: messages.portalPaidAmount,
+            portalBalanceDue: messages.portalBalanceDue,
+            portalValidUntil: messages.portalValidUntil,
+            portalDepartureDate: messages.portalDepartureDate,
+            portalOpenQuoteBtn: messages.portalOpenQuoteBtn,
+            portalOpenBookingBtn: messages.portalOpenBookingBtn,
+            portalPrivacyNote: messages.portalPrivacyNote,
+            portalProposedBadge: messages.portalProposedBadge,
+            days: messages.days,
+          }}
+        />
+
+        {/* Help & Quick Links Strip */}
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="surface-card p-6">
+            <MessageCircle className="size-5 text-[var(--mountain-blue)]" />
+            <h3 className="text-foreground mt-3 text-base font-bold">
+              {messages.portalHelpTitle}
+            </h3>
+            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+              {messages.portalHelpDesc}
+            </p>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
+            >
+              <span>{messages.portalHelpWhatsapp}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </a>
+          </div>
+
+          <div className="surface-card p-6">
+            <Sliders className="size-5 text-[var(--mountain-blue)]" />
+            <h3 className="text-foreground mt-3 text-base font-bold">
+              {isHe ? "צריכים הצעה חדשה?" : "Start a New Estimate"}
+            </h3>
+            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+              {isHe
+                ? "בנו מסלול מותאם אישית וקבלו הצעת מחיר רשמית תוך דקות."
+                : "Configure party size, departure format, and add-ons to request a fresh locked quotation."}
+            </p>
+            <Link
+              href={`/${validLocale}/trip-builder`}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
+            >
+              <span>{messages.navTripBuilder}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
+
+          <div className="surface-card p-6">
+            <Compass className="size-5 text-[var(--mountain-blue)]" />
+            <h3 className="text-foreground mt-3 text-base font-bold">
+              {isHe ? "היערכות ומידע למטיילים" : "Preparation & Guides"}
+            </h3>
+            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+              {isHe
+                ? "קראו על אזורי הטרקים, אישורי TIMS ו-ACAP, בטיחות בגובה וציוד."
+                : "Review regional comparisons, TIMS & national park permits, altitude pacing, and packing tips."}
+            </p>
+            <Link
+              href={`/${validLocale}/guides`}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
+            >
+              <span>{messages.navGuides}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
