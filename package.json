@@ -39,7 +39,6 @@
   "devDependencies": {
     "@tailwindcss/node": "^4.3.5",
     "@tailwindcss/oxide": "^4.3.5",
-    "@tailwindcss/oxide-win32-x64-msvc": "^4.3.5",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^24.19.2",
