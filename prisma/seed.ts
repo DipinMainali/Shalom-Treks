@@ -916,6 +916,167 @@ async function main() {
       create: rule,
     });
   }
+
+  // Seed Default Bilingual SEO Metadata Records
+  const seoSeedRecords = [
+    {
+      routeKey: "home",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "Shalom Treks | Nepal Trekking & Custom Himalayan Journeys",
+      metaTitleHe: "שלום טרקס | טרקים בנפאל ומסעות הימלאיה בהתאמה אישית",
+      metaDescriptionEn:
+        "Plan classic or custom Nepal treks in English and Hebrew with transparent USD pricing, vetted mountain guides, and Kathmandu-based logistics.",
+      metaDescriptionHe:
+        "תכננו טרק קלאסי או מותאם אישית בנפאל בעברית ובאנגלית עם תמחור שקוף בדולר, מדריכי הרים מוסמכים ותמיכה מלאה מקטמנדו.",
+      ogImageUrl: "/himalayan-trekking-panorama.png",
+      keywords: "nepal trekking, himalaya tours, everest base camp, annapurna circuit, shalom treks",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: JSON.stringify(
+        {
+          "@context": "https://schema.org",
+          "@type": "TravelAgency",
+          name: "Shalom Treks",
+          url: "https://shalomtreks.com",
+          areaServed: "Nepal",
+          availableLanguage: ["English", "Hebrew"],
+        },
+        null,
+        2,
+      ),
+    },
+    {
+      routeKey: "trips",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "All Nepal Treks & Himalayan Routes | Shalom Treks",
+      metaTitleHe: "כל הטרקים ומסלולי ההימלאיה בנפאל | שלום טרקס",
+      metaDescriptionEn:
+        "Browse, filter, and compare curated lodge-to-lodge Himalayan treks across Annapurna, Everest Khumbu, and Langtang with clear altitude and duration info.",
+      metaDescriptionHe:
+        "חפשו, סננו והשוו מסלולי טרק מובילים באנאפורנה, אוורסט ולאנגטנג עם פירוט מלא של גובה, משך ודרגת קושי.",
+      ogImageUrl: "/images/3d/himalayan-peak-diorama.png",
+      keywords: "nepal treks list, compare treks, annapurna, everest, langtang",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+    {
+      routeKey: "destinations",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "Himalayan Trekking Regions & Destinations | Shalom Treks",
+      metaTitleHe: "אזורי הטרקים והיעדים בהימלאיה | שלום טרקס",
+      metaDescriptionEn:
+        "Discover Nepal's premier mountain corridors: Annapurna Sanctuary, Everest Khumbu Valley, and Langtang glacial valleys with permit and season guides.",
+      metaDescriptionHe:
+        "הכירו את אזורי הטיול המרכזיים בנפאל: שמורת אנאפורנה, עמק חומבו אוורסט ועמק הקרחונים לאנגטנג כולל עונות ואישורים.",
+      ogImageUrl: "/himalayan-trekking-panorama.png",
+      keywords: "annapurna region, everest khumbu, langtang valley, nepal destinations",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+    {
+      routeKey: "guides",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "Nepal Travel Guides, Permits & Altitude Safety | Shalom Treks",
+      metaTitleHe: "מדריכי נפאל, אישורים ובטיחות בגובה | שלום טרקס",
+      metaDescriptionEn:
+        "Essential Nepal trekking preparation covering TIMS and conservation permits, acclimatization pacing, packing lists, and kosher logistics.",
+      metaDescriptionHe:
+        "כל מה שצריך לדעת לפני טרק בנפאל: אישורי TIMS ושמורות, התאקלמות לגובה, רשימת ציוד וכשרות במסלולים.",
+      ogImageUrl: "/images/3d/trek-pack-gear.png",
+      keywords: "nepal permits, altitude safety, tims card, trekking packing list",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+    {
+      routeKey: "trip-builder",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "Custom Trip Builder & Live Pricing | Shalom Treks",
+      metaTitleHe: "בונה טיול מותאם אישית ותמחור חי | שלום טרקס",
+      metaDescriptionEn:
+        "Build your custom Nepal trekking itinerary, pick departures, select group size and comfort add-ons, and receive authoritative itemized USD pricing.",
+      metaDescriptionHe:
+        "הרכיבו מסלול טרק מותאם אישית בנפאל, בחרו תאריך יציאה, גודל קבוצה ותוספות נוחות וקבלו הצעת מחיר מפורטת ושקופה.",
+      ogImageUrl: "/images/3d/expedition-compass.png",
+      keywords: "custom trek builder, nepal trip planner, trekking quote",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+    {
+      routeKey: "portal",
+      entityType: "STATIC_PAGE",
+      entitySlug: null,
+      metaTitleEn: "Track Your Quote or Booking Status | Shalom Treks Portal",
+      metaTitleHe: "מעקב אחר הצעת מחיר והזמנה | פורטל שלום טרקס",
+      metaDescriptionEn:
+        "Securely look up your Shalom Treks quotation or booking timeline using your reference code and email address from anywhere in the world.",
+      metaDescriptionHe:
+        "בדקו בצורה מאובטחת את סטטוס הצעת המחיר או ההזמנה שלכם באמצעות מספר אסמכתא וכתובת אימייל.",
+      ogImageUrl: "/images/3d/alpine-portal-pass.png",
+      keywords: "booking lookup, quote status, shalom treks portal",
+      robotsIndex: false,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+    {
+      routeKey: "trip:everest-base-camp",
+      entityType: "TRIP",
+      entitySlug: "everest-base-camp",
+      metaTitleEn: "Everest Base Camp & Kala Patthar (12 Days) | Shalom Treks",
+      metaTitleHe: "אוורסט בייס קמפ וקאלה פטאר (12 ימים) | שלום טרקס",
+      metaDescriptionEn:
+        "Trek through Namche Bazaar and Tengboche Monastery to Everest Base Camp (5,364m) and Kala Patthar (5,545m) with licensed Khumbu guides.",
+      metaDescriptionHe:
+        "טרק קלאסי דרך נמצ'ה בזאר ומנזר טנגבוצ'ה למחנה הבסיס של האוורסט (5,364 מ') ותצפית קאלה פטאר (5,545 מ').",
+      ogImageUrl: "/images/3d/himalayan-peak-diorama.png",
+      keywords: "everest base camp trek, kala patthar, khumbu valley trek",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: JSON.stringify(
+        {
+          "@context": "https://schema.org",
+          "@type": "TouristTrip",
+          name: "Everest Base Camp & Kala Patthar",
+          touristType: "Trekking",
+          provider: { "@type": "TravelAgency", name: "Shalom Treks" },
+        },
+        null,
+        2,
+      ),
+    },
+    {
+      routeKey: "trip:annapurna-circuit",
+      entityType: "TRIP",
+      entitySlug: "annapurna-circuit",
+      metaTitleEn: "Annapurna Circuit & Thorong La Pass (14 Days) | Shalom Treks",
+      metaTitleHe: "סובב אנאפורנה ומעבר ת'ורונג לה (14 ימים) | שלום טרקס",
+      metaDescriptionEn:
+        "Experience Nepal's iconic 14-day lodge-to-lodge traverse across Manang and Thorong La Pass (5,416m) down to sacred Muktinath.",
+      metaDescriptionHe:
+        "מסע 14 ימים מרהיב דרך עמק מנאנג וחציית מעבר ת'ורונג לה בגובה 5,416 מטר עד לעיירה הקדושה מוקטינאת'.",
+      ogImageUrl: "/himalayan-trekking-panorama.png",
+      keywords: "annapurna circuit, thorong la pass, nepal 14 day trek",
+      robotsIndex: true,
+      robotsFollow: true,
+      structuredDataJson: null,
+    },
+  ];
+
+  for (const seo of seoSeedRecords) {
+    await prisma.seoMetadata.upsert({
+      where: { routeKey: seo.routeKey },
+      update: {},
+      create: seo,
+    });
+  }
 }
 
 main()

@@ -4,7 +4,12 @@ import { useActionState, useEffect } from "react";
 import { signInAdminAction } from "@/features/admin-auth/actions";
 import type { Locale } from "@/lib/i18n/config";
 import type { AdminSignInState } from "@/features/admin-auth/actions";
-import { ArrowRight, LoaderCircle, LockKeyhole } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  LoaderCircle,
+  LockKeyhole,
+} from "lucide-react";
 
 interface AdminLoginFormProps {
   locale: Locale;
@@ -76,11 +81,13 @@ export function AdminLoginForm({
       <label className="admin-login-form__field">
         <span>{messages.adminEmail}</span>
         <input
+          dir="ltr"
           autoComplete="username"
           autoCapitalize="none"
           inputMode="email"
           name="email"
           type="email"
+          placeholder="ops@shalomtreks.com"
           maxLength={254}
           required
         />
@@ -89,6 +96,7 @@ export function AdminLoginForm({
       <label className="admin-login-form__field">
         <span>{messages.adminPassword}</span>
         <input
+          dir="ltr"
           autoComplete="current-password"
           name="password"
           type="password"
@@ -98,9 +106,13 @@ export function AdminLoginForm({
       </label>
 
       {errorMessage && (
-        <p className="admin-login-form__error" role="alert">
-          {errorMessage}
-        </p>
+        <div
+          className="admin-login-form__error flex items-start gap-2"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
       )}
 
       <button

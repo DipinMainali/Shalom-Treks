@@ -1,52 +1,78 @@
 "use client";
 
-import { Check, Compass, FileCheck2, Lock, Sliders, Users } from "lucide-react";
+import Image from "next/image";
+import { Check, Lock } from "lucide-react";
+import type { Locale } from "@/lib/i18n/config";
+import { createMoney, formatMoney } from "@/lib/money/currency";
 import {
   BUILDER_STEPS,
   BuilderStep,
   TripBuilderCopy,
   canNavigateToStep,
 } from "@/features/trip-builder/trip-builder-copy";
+import { STEP_ISOMETRIC_ART } from "@/features/trip-builder/isometric-art";
 
 interface BuilderStepperProps {
   activeStep: BuilderStep;
   maxVisitedStep: BuilderStep;
   quoteSubmitted: boolean;
+  selectedRouteTitle?: string;
+  travelersCount: number;
+  effectiveDays: number;
+  selectedAddonsCount: number;
+  netTotalCents: number;
+  locale: Locale;
   onSelectStep: (step: BuilderStep) => void;
   copy: TripBuilderCopy;
 }
-
-const STEP_ICONS: Record<BuilderStep, typeof Compass> = {
-  1: Compass,
-  2: Users,
-  3: Sliders,
-  4: FileCheck2,
-};
 
 export function BuilderStepper({
   activeStep,
   maxVisitedStep,
   quoteSubmitted,
+  selectedRouteTitle,
+  travelersCount,
+  effectiveDays,
+  selectedAddonsCount,
+  netTotalCents,
+  locale,
   onSelectStep,
   copy,
 }: BuilderStepperProps) {
   const progressPercent = quoteSubmitted ? 100 : (activeStep / 4) * 100;
 
+  function getStepMicroSummary(stepNum: BuilderStep): string {
+    switch (stepNum) {
+      case 1:
+        return selectedRouteTitle || copy.stepperUnsetRoute;
+      case 2:
+        return `${travelersCount} ${copy.summary.travelersUnit} · ${effectiveDays} ${copy.summary.daysUnit}`;
+      case 3:
+        if (selectedAddonsCount === 1) {
+          return locale === "he" ? "שדרוג 1" : "1 upgrade";
+        }
+        return `${selectedAddonsCount} ${copy.stepperAddonsCountSuffix}`;
+      case 4:
+        return formatMoney(createMoney(netTotalCents, "USD"), locale);
+    }
+  }
+
   return (
     <nav
       aria-label={copy.stepsNavAria}
-      className="surface-card mb-8 p-3 sm:p-4"
+      className="mb-8 rounded-3xl border border-white/85 bg-white/92 p-3.5 shadow-[0_18px_40px_-16px_rgb(11_22_40/14%)] backdrop-blur-xl sm:p-4"
     >
-      {/* Mobile Progress Header + Bar */}
-      <div className="mb-3 space-y-2 sm:hidden">
+      {/* Unified Progress Header + Bar */}
+      <div className="mb-3.5 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-[var(--navy)]">
-            {copy.stepWord} {activeStep} {copy.stepOfTotal}:{" "}
+            {copy.stepperProgressLabel}:{" "}
             <span className="text-[var(--mountain-blue)]">
+              {copy.stepWord} {activeStep} {copy.stepOfTotal} —{" "}
               {copy.steps[activeStep].shortTitle}
             </span>
           </span>
-          <span className="font-mono font-bold text-[var(--secondary-text)]">
+          <span className="font-mono font-bold text-[var(--mountain-blue)] tabular-nums">
             {Math.round(progressPercent)}%
           </span>
         </div>
@@ -58,27 +84,25 @@ export function BuilderStepper({
           className="h-2 w-full overflow-hidden rounded-full bg-[var(--ice-blue)]"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--mountain-blue)] to-[var(--glacier)] transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[var(--mountain-blue)] to-[var(--glacier)] transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
-      {/* 4-Step Interactive Pills */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* 4-Step Interactive Isometric 3D Cards */}
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {BUILDER_STEPS.map((stepNum) => {
-          const Icon = STEP_ICONS[stepNum];
           const isCurrent = activeStep === stepNum;
-          const isCompleted =
-            quoteSubmitted ||
-            stepNum < activeStep ||
-            (stepNum <= maxVisitedStep && stepNum < activeStep);
+          const isCompleted = quoteSubmitted || stepNum < activeStep;
           const isUnlocked = canNavigateToStep(
             stepNum,
             maxVisitedStep,
             quoteSubmitted,
           );
           const stepInfo = copy.steps[stepNum];
+          const artSrc = STEP_ISOMETRIC_ART[stepNum];
+          const microSummary = getStepMicroSummary(stepNum);
 
           return (
             <button
@@ -91,35 +115,46 @@ export function BuilderStepper({
                   onSelectStep(stepNum);
                 }
               }}
-              className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3 text-start transition-all ${
+              className={`group flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-start transition-all ${
                 isCurrent
-                  ? "bg-[var(--navy)] text-white shadow-md"
+                  ? "border-[var(--glacier)]/55 bg-[var(--navy)] text-white shadow-[0_12px_28px_-10px_rgb(11_22_40/45%)]"
                   : isCompleted
-                    ? "bg-[var(--glacier)]/12 text-[var(--navy)] hover:bg-[var(--glacier)]/22"
+                    ? "border-[var(--glacier)]/35 bg-[var(--glacier)]/10 text-[var(--navy)] hover:border-[var(--glacier)]/70 hover:bg-[var(--glacier)]/18"
                     : isUnlocked
-                      ? "bg-[var(--cloud-white)]/60 text-[var(--navy)] hover:bg-[var(--ice-blue)]/60"
-                      : "cursor-not-allowed bg-slate-50 text-slate-400 opacity-70"
+                      ? "border-[var(--border-color)]/80 bg-[var(--cloud-white)]/80 text-[var(--navy)] hover:border-[var(--mountain-blue)]/40 hover:bg-[var(--ice-blue)]/65"
+                      : "cursor-not-allowed border-[var(--border-color)]/45 bg-slate-50/90 text-slate-400 opacity-75"
               }`}
             >
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold transition-colors ${
+              <div
+                className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl p-0.5 transition-all ${
                   isCurrent
-                    ? "bg-[var(--glacier)] text-[var(--navy)]"
+                    ? "bg-white ring-2 ring-[var(--glacier)] shadow-sm"
                     : isCompleted
-                      ? "bg-[var(--mountain-blue)] text-white"
-                      : isUnlocked
-                        ? "bg-white text-[var(--navy)] shadow-xs"
-                        : "bg-slate-200/70 text-slate-400"
+                      ? "bg-white shadow-2xs"
+                      : "bg-white/95"
                 }`}
               >
-                {isCompleted && !isCurrent ? (
-                  <Check className="size-4" />
-                ) : !isUnlocked ? (
-                  <Lock className="size-3.5" />
-                ) : (
-                  stepNum
+                <Image
+                  src={artSrc}
+                  alt=""
+                  width={44}
+                  height={44}
+                  unoptimized
+                  className={`size-11 object-contain transition-transform duration-300 group-hover:scale-105 ${
+                    !isUnlocked ? "grayscale opacity-60" : ""
+                  }`}
+                />
+                {isCompleted && !isCurrent && (
+                  <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-[var(--mountain-blue)] text-white shadow-xs">
+                    <Check className="size-2.5" />
+                  </span>
                 )}
-              </span>
+                {!isUnlocked && (
+                  <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+                    <Lock className="size-2.5" />
+                  </span>
+                )}
+              </div>
 
               <div className="min-w-0 flex-1">
                 <span
@@ -127,26 +162,28 @@ export function BuilderStepper({
                     isCurrent
                       ? "text-[var(--glacier-highlight)]"
                       : isUnlocked
-                        ? "text-[var(--secondary-text)]"
+                        ? "text-[var(--mountain-blue)]"
                         : "text-slate-400"
                   }`}
                 >
                   {copy.stepWord} {stepNum}
                 </span>
-                <span className="block truncate text-xs font-bold sm:text-sm">
+                <span className="block truncate text-xs font-extrabold sm:text-sm">
                   {stepInfo.shortTitle}
                 </span>
+                <span
+                  dir={stepNum === 4 ? "ltr" : undefined}
+                  className={`mt-0.5 block truncate text-[10px] font-medium tabular-nums ${
+                    isCurrent
+                      ? "text-slate-300"
+                      : isUnlocked
+                        ? "text-[var(--secondary-text)]"
+                        : "text-slate-400"
+                  }`}
+                >
+                  {microSummary}
+                </span>
               </div>
-
-              <Icon
-                className={`hidden size-4 shrink-0 md:block ${
-                  isCurrent
-                    ? "text-[var(--glacier)]"
-                    : isUnlocked
-                      ? "text-[var(--mountain-blue)] opacity-65"
-                      : "text-slate-300"
-                }`}
-              />
             </button>
           );
         })}

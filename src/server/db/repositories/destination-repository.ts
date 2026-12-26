@@ -18,6 +18,7 @@ async function fetchAllDestinations() {
           titleHe: true,
           durationDays: true,
           difficulty: true,
+          bestSeasons: true,
           basePriceCents: true,
         },
       },
@@ -30,7 +31,7 @@ async function fetchAllDestinations() {
 
 const getCachedAllDestinations = unstable_cache(
   async () => fetchAllDestinations(),
-  ["catalog:getAllDestinations"],
+  ["catalog:getAllDestinations:v2"],
   { tags: ["catalog"], revalidate: 3600 },
 );
 

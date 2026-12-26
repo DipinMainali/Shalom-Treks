@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState, useTransition } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Locale } from "@/lib/i18n/config";
+import { photoUrl } from "@/features/home/home-images";
 import {
   AUTHORITATIVE_CURRENCY,
   CurrencyCode,
@@ -220,7 +222,16 @@ export function TripBuilderClient({
     });
   }
 
+  const hasSeatConflict = Boolean(
+    travelMode === "FIXED" &&
+      activeDeparture &&
+      travelersCount > activeDeparture.seatsRemaining,
+  );
+
   function goToStep(step: BuilderStep) {
+    if (step > 2 && hasSeatConflict) {
+      return;
+    }
     if (step > activeStep) {
       void trackEventAction({
         eventName: "BUILDER_STEP",
@@ -290,6 +301,34 @@ export function TripBuilderClient({
       }
       return [...prev, slug];
     });
+  }
+
+  function handleRemoveAddon(slug: string) {
+    setSelectedAddonSlugs((prev) => prev.filter((s) => s !== slug));
+  }
+
+  function handleSwapAddon(candidateSlug: string, conflictingSlug: string) {
+    setSelectedAddonSlugs((prev) => {
+      const withoutConflict = prev.filter((s) => s !== conflictingSlug);
+      if (withoutConflict.includes(candidateSlug)) return withoutConflict;
+      return [...withoutConflict, candidateSlug];
+    });
+  }
+
+  function handleClearAddons() {
+    setSelectedAddonSlugs([]);
+  }
+
+  function handleApplyPreset(targetSlugs: string[]) {
+    const next: string[] = [];
+    for (const slug of targetSlugs) {
+      const candidate = addons.find((a) => a.slug === slug);
+      if (!candidate) continue;
+      if (!findAddonConflict(candidate, next, addons)) {
+        next.push(slug);
+      }
+    }
+    setSelectedAddonSlugs(next);
   }
 
   function handleQuoteSubmit(e: React.FormEvent) {
@@ -363,7 +402,19 @@ export function TripBuilderClient({
   return (
     <div className="w-full">
       {/* Full-bleed Himalayan Navy Header */}
-      <header className="page-hero-bleed">
+      <header className="page-hero-bleed page-hero-bleed--compact">
+        <div className="page-hero-bleed__media" aria-hidden="true">
+          <Image
+            src={photoUrl("annapurnaFlags", 1600)}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="page-hero-bleed__img"
+          />
+          <div className="page-hero-bleed__veil" />
+        </div>
+
         <div className="page-hero-bleed__inner">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
@@ -374,8 +425,20 @@ export function TripBuilderClient({
               </p>
             </div>
 
-            {/* Frosted Currency Pill Bar */}
-            <div className="surface-glass-dark flex flex-col items-start gap-2 rounded-2xl p-3 sm:items-end">
+            {/* Floating Isometric SaaS Illustration Card + Currency Pill Bar */}
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
+              <div className="hidden w-40 shrink-0 rounded-3xl border border-[var(--glacier)]/35 bg-white/95 p-2 shadow-[0_22px_45px_-12px_rgb(3_9_20/52%)] backdrop-blur-md lg:block">
+                <Image
+                  src="/images/isometric/step-route-select.png"
+                  alt=""
+                  width={160}
+                  height={160}
+                  unoptimized
+                  className="aspect-square w-full object-contain"
+                />
+              </div>
+
+              <div className="surface-glass-dark flex flex-col items-start gap-2 rounded-2xl p-3 sm:items-end">
               <div className="flex items-center gap-1 rounded-xl bg-white/10 p-1">
                 {(["USD", "ILS", "NPR"] as CurrencyCode[]).map((c) => {
                   const authoritative = isAuthoritativeCurrency(c);
@@ -408,6 +471,7 @@ export function TripBuilderClient({
                 </p>
               )}
             </div>
+            </div>
           </div>
         </div>
       </header>
@@ -415,12 +479,24 @@ export function TripBuilderClient({
       {/* Wizard Container */}
       <div
         ref={workspaceTopRef}
-        className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-6 sm:px-6 lg:px-8"
+        className="relative z-10 mx-auto -mt-8 max-w-7xl scroll-mt-28 px-4 sm:px-6 lg:px-8"
       >
         <BuilderStepper
           activeStep={activeStep}
           maxVisitedStep={maxVisitedStep}
           quoteSubmitted={Boolean(quoteSnapshot)}
+          selectedRouteTitle={
+            currentTrip
+              ? isHe
+                ? currentTrip.titleHe
+                : currentTrip.titleEn
+              : undefined
+          }
+          travelersCount={travelersCount}
+          effectiveDays={calculation.durationDays}
+          selectedAddonsCount={selectedAddonSlugs.length}
+          netTotalCents={calculation.netTotal.amountCents}
+          locale={locale}
           onSelectStep={goToStep}
           copy={copy}
         />
@@ -481,6 +557,11 @@ export function TripBuilderClient({
                 locale={locale}
                 copy={copy}
                 onToggleAddon={handleToggleAddon}
+                onRemoveAddon={handleRemoveAddon}
+                onSwapAddon={handleSwapAddon}
+                onClearAddons={handleClearAddons}
+                onApplyPreset={handleApplyPreset}
+                onContinueToReview={() => goToStep(4)}
               />
             )}
 
@@ -504,6 +585,8 @@ export function TripBuilderClient({
                 locale={locale}
                 copy={copy}
                 onJumpToStep={goToStep}
+                onRemoveAddon={handleRemoveAddon}
+                onClearAddons={handleClearAddons}
                 onChangeName={setCustomerName}
                 onChangeEmail={setCustomerEmail}
                 onChangePhone={setCustomerPhone}
@@ -556,14 +639,18 @@ export function TripBuilderClient({
           <BuilderLiveSummary
             currentTrip={currentTrip}
             travelersCount={travelersCount}
+            selectedCurrency={currency}
             calculation={calculation}
             pricingError={pricingError}
+            disableContinue={seatsBlocked}
             activeStep={activeStep}
             quoteSubmitted={Boolean(quoteSnapshot)}
             locale={locale}
             copy={copy}
             onGoToStep={goToStep}
             onScrollToForm={scrollToWorkspace}
+            onRemoveAddon={handleRemoveAddon}
+            onClearAddons={handleClearAddons}
           />
         </div>
       </div>

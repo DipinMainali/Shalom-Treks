@@ -425,3 +425,29 @@ model NewsletterSubscription {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model SeoMetadata {
+  id                 String   @id @default(cuid())
+  routeKey           String   @unique
+  entityType         String   @default("STATIC_PAGE") // STATIC_PAGE, TRIP, DESTINATION
+  entitySlug         String?
+  metaTitleEn        String
+  metaTitleHe        String
+  metaDescriptionEn  String
+  metaDescriptionHe  String
+  ogTitleEn          String?
+  ogTitleHe          String?
+  ogDescriptionEn    String?
+  ogDescriptionHe    String?
+  ogImageUrl         String?
+  canonicalUrl       String?
+  keywords           String?
+  robotsIndex        Boolean  @default(true)
+  robotsFollow       Boolean  @default(true)
+  structuredDataJson String?
+  updatedById        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([entityType, entitySlug])
+}

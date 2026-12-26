@@ -24,6 +24,11 @@ export function ReportsExportClient({
 }: ReportsExportClientProps) {
   const copy = getAdminCopy(locale);
 
+  const escapeCsvCell = (value: string | number) => {
+    const str = String(value);
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+
   const handleExportCSV = () => {
     const headers = [
       "Route Slug",
@@ -35,9 +40,9 @@ export function ReportsExportClient({
       "Paid Revenue (USD)",
     ];
     const rows = reportData.map((item) => [
-      item.slug,
-      `"${item.titleEn}"`,
-      `"${item.titleHe}"`,
+      escapeCsvCell(item.slug),
+      escapeCsvCell(item.titleEn),
+      escapeCsvCell(item.titleHe),
       item.views,
       item.quotesCount,
       item.bookingsCount,
@@ -47,40 +52,40 @@ export function ReportsExportClient({
     const summaryRow = [
       "TOTALS",
       "All Routes",
-      "כל המסלולים",
+      escapeCsvCell("כל המסלולים"),
       "",
       financialSummary.totalQuotesIssued,
       financialSummary.totalBookingsCount,
       (financialSummary.totalRevenuePaidCents / 100).toFixed(2),
     ];
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [
-        headers.join(","),
-        ...rows.map((e) => e.join(",")),
-        summaryRow.join(","),
-      ].join("\n");
+    const csv = [
+      headers.map(escapeCsvCell).join(","),
+      ...rows.map((e) => e.join(",")),
+      summaryRow.join(","),
+    ].join("\r\n");
 
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute(
-      "download",
-      `shalom_treks_report_${new Date().toISOString().split("T")[0]}.csv`,
-    );
+    link.href = url;
+    link.download = `shalom_treks_report_${new Date().toISOString().split("T")[0]}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
     <Button
+      type="button"
       variant="outline"
       onClick={handleExportCSV}
-      className="border-border h-10 gap-2 rounded-xl text-xs font-semibold text-[var(--navy)] hover:border-[var(--glacier)] hover:bg-[var(--ice-blue)]"
+      className="border-border h-9 gap-2 rounded-full bg-white px-4 text-xs font-bold text-[var(--navy)] shadow-xs hover:border-[var(--glacier)] hover:bg-[var(--ice-blue)]"
     >
-      <Download className="size-4 text-[var(--mountain-blue)]" />
+      <Download className="size-3.5 text-[var(--mountain-blue)]" aria-hidden="true" />
       <span>{copy.reports.exportBtn}</span>
     </Button>
   );

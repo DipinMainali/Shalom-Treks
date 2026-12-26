@@ -5,7 +5,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "ui-card border-border hover:border-primary/30 rounded-3xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg",
+        "ui-card rounded-3xl border border-[var(--navy)]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--glacier)]/50 hover:shadow-lg",
         className,
       )}
       {...props}

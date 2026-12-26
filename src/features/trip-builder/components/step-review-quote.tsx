@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   FileCheck2,
@@ -8,12 +9,14 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money/currency";
 import type { PriceCalculationResult } from "@/features/pricing/pricing-engine";
 import type { QuoteSnapshot } from "@/features/trip-builder/schemas/trip-builder.schema";
 import { Button } from "@/components/ui/button";
+import { ISOMETRIC_ART } from "@/features/trip-builder/isometric-art";
 import {
   BuilderStep,
   BuilderTravelMode,
@@ -40,6 +43,8 @@ interface StepReviewQuoteProps {
   locale: Locale;
   copy: TripBuilderCopy;
   onJumpToStep: (step: BuilderStep) => void;
+  onRemoveAddon?: (slug: string) => void;
+  onClearAddons?: () => void;
   onChangeName: (v: string) => void;
   onChangeEmail: (v: string) => void;
   onChangePhone: (v: string) => void;
@@ -68,6 +73,8 @@ export function StepReviewQuote({
   locale,
   copy,
   onJumpToStep,
+  onRemoveAddon,
+  onClearAddons,
   onChangeName,
   onChangeEmail,
   onChangePhone,
@@ -103,11 +110,14 @@ export function StepReviewQuote({
             {copy.step4.submittedDesc}
           </p>
 
-          <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[var(--border-color)] bg-[var(--cloud-white)] p-5 text-start">
+          <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[var(--glacier)]/35 bg-[var(--cloud-white)] p-5 text-start shadow-xs">
             <span className="block text-xs font-bold tracking-wider uppercase text-[var(--secondary-text)]">
               {copy.step4.quoteReferenceLabel}
             </span>
-            <span className="mt-1 block font-mono text-2xl font-black text-[var(--navy)]">
+            <span
+              dir="ltr"
+              className="mt-1 inline-block font-mono text-2xl font-black text-[var(--navy)]"
+            >
               {quoteSnapshot.quoteReference}
             </span>
 
@@ -116,7 +126,10 @@ export function StepReviewQuote({
                 <span className="text-[var(--secondary-text)]">
                   {copy.step4.lockedTotalConfirmLabel}:
                 </span>
-                <strong className="font-mono text-base font-extrabold text-[var(--mountain-blue)]">
+                <strong
+                  dir="ltr"
+                  className="font-mono text-base font-extrabold text-[var(--mountain-blue)] tabular-nums"
+                >
                   {formatMoney(quoteSnapshot.calculation.netTotal, locale)}
                 </strong>
               </div>
@@ -154,6 +167,14 @@ export function StepReviewQuote({
               </p>
             )}
 
+            <Link
+              href={`/${locale}/portal`}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--cloud-white)] px-5 text-xs font-bold text-[var(--navy)] transition hover:border-[var(--mountain-blue)] hover:bg-[var(--ice-blue)]/60"
+            >
+              <span>{copy.step4.portalLinkBtn}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+
             <Button
               type="button"
               variant="outline"
@@ -169,17 +190,30 @@ export function StepReviewQuote({
   }
 
   return (
-    <section className="surface-card space-y-6 p-6 sm:p-8">
-      <div>
-        <span className="eyebrow">
-          {copy.stepWord} 4 {copy.stepOfTotal}
-        </span>
-        <h2 className="editorial-heading mt-1.5 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
-          {copy.steps[4].title}
-        </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
-          {copy.steps[4].description}
-        </p>
+    <section className="glass-light-card space-y-6 p-6 sm:p-8">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <span className="eyebrow">
+            {copy.stepWord} 4 {copy.stepOfTotal}
+          </span>
+          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+            {copy.steps[4].title}
+          </h2>
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
+            {copy.steps[4].description}
+          </p>
+        </div>
+
+        <div className="hidden w-40 shrink-0 sm:block">
+          <Image
+            src={ISOMETRIC_ART.reviewQuote}
+            alt=""
+            width={168}
+            height={140}
+            unoptimized
+            className="h-auto w-full object-contain"
+          />
+        </div>
       </div>
 
       {/* Editable Summary Tiles */}
@@ -253,11 +287,23 @@ export function StepReviewQuote({
         </div>
       </div>
 
-      {/* Transparent Itemized Pricing Breakdown */}
+      {/* Transparent Itemized Pricing Breakdown with Inline Deselection */}
       <div className="rounded-2xl border border-[var(--border-color)] bg-white p-5">
-        <h3 className="text-sm font-bold text-[var(--navy)]">
-          {copy.step4.breakdownHeading}
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-[var(--navy)]">
+            {copy.step4.breakdownHeading}
+          </h3>
+          {onClearAddons &&
+            calculation.lineItems.some((i) => i.type === "ADDON") && (
+              <button
+                type="button"
+                onClick={onClearAddons}
+                className="text-xs font-bold text-rose-700 underline hover:text-rose-800"
+              >
+                {copy.step4.clearAddonsLink}
+              </button>
+            )}
+        </div>
 
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-start text-xs">
@@ -269,25 +315,59 @@ export function StepReviewQuote({
                 <th className="py-2 ps-3 text-end">
                   {copy.step4.colSubtotal}
                 </th>
+                <th className="w-8 py-2" aria-label={copy.step4.removeItemAria} />
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-color)]/60">
-              {calculation.lineItems.map((item) => (
-                <tr key={item.id}>
-                  <td className="py-2.5 pe-3 font-medium text-[var(--navy)]">
-                    {item.label}
-                  </td>
-                  <td className="px-2 py-2.5 text-center font-mono text-[var(--secondary-text)]">
-                    {item.quantity}
-                  </td>
-                  <td className="px-2 py-2.5 text-end font-mono text-[var(--secondary-text)]">
-                    {formatMoney(item.unitPrice, locale)}
-                  </td>
-                  <td className="py-2.5 ps-3 text-end font-mono font-bold text-[var(--navy)]">
-                    {formatMoney(item.totalPrice, locale)}
-                  </td>
-                </tr>
-              ))}
+              {calculation.lineItems.map((item) => {
+                const isAddon =
+                  item.type === "ADDON" && item.id.startsWith("addon-");
+                const addonSlug = isAddon
+                  ? item.id.replace(/^addon-/, "")
+                  : "";
+                return (
+                  <tr key={item.id}>
+                    <td className="py-2.5 pe-3 font-medium text-[var(--navy)]">
+                      <span className="inline-flex items-center gap-2">
+                        {(item.type === "BASE_TRIP" ||
+                          item.type === "EXTRA_DAYS") && (
+                          <span className="rounded bg-[var(--ice-blue)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--mountain-blue)]">
+                            {copy.step4.coreItemBadge}
+                          </span>
+                        )}
+                        <span>{item.label}</span>
+                      </span>
+                    </td>
+                    <td className="px-2 py-2.5 text-center font-mono text-[var(--secondary-text)]">
+                      {item.quantity}
+                    </td>
+                    <td
+                      dir="ltr"
+                      className="px-2 py-2.5 text-end font-mono text-[var(--secondary-text)]"
+                    >
+                      {formatMoney(item.unitPrice, locale)}
+                    </td>
+                    <td
+                      dir="ltr"
+                      className="py-2.5 ps-3 text-end font-mono font-bold text-[var(--navy)]"
+                    >
+                      {formatMoney(item.totalPrice, locale)}
+                    </td>
+                    <td className="py-2.5 ps-2 text-end">
+                      {isAddon && onRemoveAddon && (
+                        <button
+                          type="button"
+                          aria-label={`${copy.step4.removeItemAria}: ${item.label}`}
+                          onClick={() => onRemoveAddon(addonSlug)}
+                          className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--cloud-white)] text-[var(--navy)] transition hover:bg-rose-100 hover:text-rose-700"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -295,14 +375,14 @@ export function StepReviewQuote({
         <div className="mt-4 space-y-1.5 border-t border-[var(--border-color)] pt-3 text-xs">
           <div className="flex justify-between text-[var(--secondary-text)]">
             <span>{copy.step4.baseSubtotalLabel}</span>
-            <span className="font-mono font-semibold text-[var(--navy)]">
+            <span dir="ltr" className="font-mono font-semibold text-[var(--navy)]">
               {formatMoney(calculation.baseSubtotal, locale)}
             </span>
           </div>
           {calculation.addonsSubtotal.amountCents > 0 && (
             <div className="flex justify-between text-[var(--secondary-text)]">
               <span>{copy.step4.addonsSubtotalLabel}</span>
-              <span className="font-mono font-semibold text-[var(--navy)]">
+              <span dir="ltr" className="font-mono font-semibold text-[var(--navy)]">
                 {formatMoney(calculation.addonsSubtotal, locale)}
               </span>
             </div>
@@ -310,7 +390,7 @@ export function StepReviewQuote({
           {calculation.seasonalSurcharge.amountCents > 0 && (
             <div className="flex justify-between text-[var(--mountain-blue)]">
               <span>{copy.step4.seasonalSurchargeLabel}</span>
-              <span className="font-mono font-semibold">
+              <span dir="ltr" className="font-mono font-semibold">
                 +{formatMoney(calculation.seasonalSurcharge, locale)}
               </span>
             </div>
@@ -323,7 +403,7 @@ export function StepReviewQuote({
                   ? ` (${calculation.appliedRuleSummary})`
                   : ""}
               </span>
-              <span className="font-mono">
+              <span dir="ltr" className="font-mono">
                 -{formatMoney(calculation.totalDiscountAmount, locale)}
               </span>
             </div>
@@ -336,10 +416,12 @@ export function StepReviewQuote({
               </span>
               <span className="block text-[11px] text-[var(--secondary-text)]">
                 {copy.step4.perPersonRateLabel}:{" "}
-                {formatMoney(calculation.perPersonTotal, locale)}
+                <span dir="ltr" className="font-mono tabular-nums">
+                  {formatMoney(calculation.perPersonTotal, locale)}
+                </span>
               </span>
             </div>
-            <span className="font-mono text-xl font-black text-[var(--navy)]">
+            <span dir="ltr" className="font-mono text-xl font-black text-[var(--navy)]">
               {formatMoney(calculation.netTotal, locale)}
             </span>
           </div>
@@ -397,6 +479,7 @@ export function StepReviewQuote({
             <input
               id="quote-customer-email"
               type="email"
+              dir="ltr"
               required
               value={customerEmail}
               onChange={(e) => onChangeEmail(e.target.value)}
@@ -415,6 +498,7 @@ export function StepReviewQuote({
             <input
               id="quote-customer-phone"
               type="tel"
+              dir="ltr"
               required
               value={customerPhone}
               onChange={(e) => onChangePhone(e.target.value)}

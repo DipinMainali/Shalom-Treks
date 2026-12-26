@@ -85,6 +85,7 @@ function extractCandidates(files) {
     "shadow-md",
     "shadow-xl",
     "shadow-2xl",
+    "backdrop-blur-xs",
     "backdrop-blur-md",
     "backdrop-blur-xl",
     "transition-all",
@@ -93,8 +94,14 @@ function extractCandidates(files) {
     "duration-500",
     "hover:scale-[1.02]",
     "hover:shadow-xl",
+    "tabular-nums",
+    "border-dashed",
+    "line-clamp-2",
+    "line-clamp-3",
+    "scroll-mt-28",
     "rtl:space-x-reverse",
     "rtl:rotate-180",
+    "rtl:-scale-x-100",
   ];
   baseClasses.forEach((c) => candidateSet.add(c));
   return Array.from(candidateSet);

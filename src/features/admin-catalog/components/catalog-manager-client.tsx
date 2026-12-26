@@ -21,7 +21,15 @@ import {
 } from "@/features/admin-catalog/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, Plus, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarDays,
+  Mountain,
+  Percent,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 
 interface CatalogManagerProps {
   locale: Locale;
@@ -69,6 +77,10 @@ interface CatalogManagerProps {
     calcMethod: string;
     value: number;
     code: string | null;
+    minTravelers?: number | null;
+    maxTravelers?: number | null;
+    startDate?: string | null;
+    endDate?: string | null;
     stackable: boolean;
     isActive: boolean;
     version: number;
@@ -140,6 +152,11 @@ export function CatalogManagerClient({
   >("PERCENTAGE");
   const [ruleValue, setRuleValue] = useState("10");
   const [ruleCode, setRuleCode] = useState("");
+  const [ruleMinTravelers, setRuleMinTravelers] = useState("");
+  const [ruleMaxTravelers, setRuleMaxTravelers] = useState("");
+  const [ruleStartDate, setRuleStartDate] = useState("");
+  const [ruleEndDate, setRuleEndDate] = useState("");
+  const [ruleStackable, setRuleStackable] = useState(false);
 
   function runAction(fn: () => Promise<{ success: boolean; error?: string }>) {
     setError(null);
@@ -155,15 +172,19 @@ export function CatalogManagerClient({
 
   return (
     <div className="space-y-6">
-      <div className="surface-card inline-flex flex-wrap gap-1.5 p-2">
+      <div className="admin-panel inline-flex flex-wrap gap-1.5 p-2">
         {(
           [
-            ["trips", `${c.tabs.trips} (${trips.length})`],
-            ["departures", `${c.tabs.departures} (${departures.length})`],
-            ["addons", `${c.tabs.addons} (${addons.length})`],
-            ["rules", `${c.tabs.rules} (${pricingRules.length})`],
+            ["trips", `${c.tabs.trips} (${trips.length})`, Mountain],
+            [
+              "departures",
+              `${c.tabs.departures} (${departures.length})`,
+              CalendarDays,
+            ],
+            ["addons", `${c.tabs.addons} (${addons.length})`, Sparkles],
+            ["rules", `${c.tabs.rules} (${pricingRules.length})`, Percent],
           ] as const
-        ).map(([key, label]) => (
+        ).map(([key, label, Icon]) => (
           <button
             key={key}
             type="button"
@@ -171,13 +192,14 @@ export function CatalogManagerClient({
               setError(null);
               setTab(key);
             }}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all ${
               tab === key
-                ? "bg-[var(--navy)] text-white shadow-sm"
+                ? "bg-[var(--navy)] text-[var(--glacier-highlight)] shadow-sm"
                 : "text-[var(--navy)]/75 hover:bg-[var(--ice-blue)]/65 hover:text-[var(--navy)]"
             }`}
           >
-            {label}
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{label}</span>
           </button>
         ))}
       </div>
@@ -227,12 +249,13 @@ export function CatalogManagerClient({
                   return res;
                 });
               }}
-              className="surface-card grid grid-cols-1 gap-3 p-6 sm:grid-cols-3"
+              className="admin-panel grid grid-cols-1 gap-3 sm:grid-cols-3"
             >
-              <h3 className="text-sm font-bold text-[var(--navy)] sm:col-span-3">
+              <h3 className="editorial-heading text-base font-semibold text-[var(--navy)] sm:col-span-3">
                 {c.tripsForm.heading}
               </h3>
               <input
+                dir="ltr"
                 required
                 placeholder={c.tripsForm.slugPlaceholder}
                 value={tripSlug}
@@ -240,6 +263,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               />
               <input
+                dir="ltr"
                 required
                 placeholder={c.tripsForm.titleEnPlaceholder}
                 value={tripTitleEn}
@@ -247,6 +271,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               />
               <input
+                dir="rtl"
                 required
                 placeholder={c.tripsForm.titleHePlaceholder}
                 value={tripTitleHe}
@@ -254,6 +279,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               />
               <input
+                dir="ltr"
                 required
                 placeholder={c.tripsForm.summaryEnPlaceholder}
                 value={tripSummaryEn}
@@ -261,6 +287,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs sm:col-span-2"
               />
               <input
+                dir="rtl"
                 required
                 placeholder={c.tripsForm.summaryHePlaceholder}
                 value={tripSummaryHe}
@@ -332,84 +359,113 @@ export function CatalogManagerClient({
 
           <div className="admin-table overflow-x-auto rounded-3xl border">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/40 border-b uppercase">
+              <thead className="border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th className="px-5 py-3">{c.tripsTable.trip}</th>
-                  <th className="px-4 py-3">{c.tripsTable.region}</th>
-                  <th className="px-4 py-3">{c.tripsTable.duration}</th>
-                  <th className="px-4 py-3">{c.tripsTable.baseUsd}</th>
-                  <th className="px-4 py-3">{c.tripsTable.status}</th>
+                  <th scope="col" className="px-5 py-3.5 text-start">
+                    {c.tripsTable.trip}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.tripsTable.region}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.tripsTable.duration}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.tripsTable.baseUsd}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.tripsTable.status}
+                  </th>
                   {canWriteCatalog && (
-                    <th className="px-5 py-3 text-end">{c.tripsTable.actions}</th>
+                    <th scope="col" className="px-5 py-3.5 text-end">
+                      {c.tripsTable.actions}
+                    </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y">
-                {trips.map((t) => (
-                  <tr key={t.id}>
-                    <td className="px-5 py-3 font-bold text-[var(--navy)]">
-                      {isHe ? t.titleHe : t.titleEn}
-                      <span className="text-foreground/50 block font-mono text-[11px] font-normal">
-                        {t.slug} • {t.bookingMode} ({t.depositPercent}%{" "}
-                        {c.tripsTable.depositSuffix})
-                      </span>
+              <tbody className="divide-border/60 divide-y">
+                {trips.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={canWriteCatalog ? 6 : 5}
+                      className="text-foreground/60 px-6 py-10 text-center"
+                    >
+                      {copy.common.noRecords}
                     </td>
-                    <td className="px-4 py-3">
-                      {isHe && t.destination.nameHe
-                        ? t.destination.nameHe
-                        : t.destination.nameEn}
-                    </td>
-                    <td className="px-4 py-3">
-                      {t.durationDays} {copy.common.days}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[var(--navy)]">
-                      {formatMoney(createMoney(t.basePriceCents, "USD"), locale)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={t.isPublished ? "success" : "secondary"}>
-                        {t.isPublished ? c.statuses.published : c.statuses.draft}
-                      </Badge>
-                    </td>
-                    {canWriteCatalog && (
-                      <td className="px-5 py-3 text-end">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() =>
-                                adminToggleTripPublishAction(
-                                  t.id,
-                                  !t.isPublished,
-                                  locale,
-                                ),
-                              )
-                            }
-                            className="h-7 text-xs"
-                          >
-                            {t.isPublished
-                              ? c.tripsTable.unpublish
-                              : c.tripsTable.publish}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() => adminDeleteTripAction(t.id, locale))
-                            }
-                            className="h-7 text-rose-600"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    )}
                   </tr>
-                ))}
+                ) : (
+                  trips.map((t) => (
+                    <tr key={t.id}>
+                      <td className="px-5 py-3.5 font-bold text-[var(--navy)]">
+                        {isHe ? t.titleHe : t.titleEn}
+                        <span
+                          dir="ltr"
+                          className="text-foreground/55 block font-mono text-[11px] font-normal"
+                        >
+                          {t.slug} • {t.bookingMode} ({t.depositPercent}%{" "}
+                          {c.tripsTable.depositSuffix})
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {isHe && t.destination.nameHe
+                          ? t.destination.nameHe
+                          : t.destination.nameEn}
+                      </td>
+                      <td className="px-4 py-3.5 tabular-nums">
+                        {t.durationDays} {copy.common.days}
+                      </td>
+                      <td
+                        dir="ltr"
+                        className="px-4 py-3.5 font-mono font-bold tabular-nums text-[var(--navy)]"
+                      >
+                        {formatMoney(createMoney(t.basePriceCents, "USD"), locale)}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={t.isPublished ? "success" : "secondary"}>
+                          {t.isPublished ? c.statuses.published : c.statuses.draft}
+                        </Badge>
+                      </td>
+                      {canWriteCatalog && (
+                        <td className="px-5 py-3.5 text-end">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminToggleTripPublishAction(
+                                    t.id,
+                                    !t.isPublished,
+                                    locale,
+                                  ),
+                                )
+                              }
+                              className="h-7 text-xs"
+                            >
+                              {t.isPublished
+                                ? c.tripsTable.unpublish
+                                : c.tripsTable.publish}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() => adminDeleteTripAction(t.id, locale))
+                              }
+                              className="h-7 text-rose-600"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -438,7 +494,7 @@ export function CatalogManagerClient({
                   ),
                 );
               }}
-              className="surface-card grid grid-cols-1 gap-3 p-6 sm:grid-cols-6"
+              className="admin-panel grid grid-cols-1 gap-3 sm:grid-cols-6"
             >
               <select
                 value={depTripId}
@@ -494,98 +550,163 @@ export function CatalogManagerClient({
 
           <div className="admin-table overflow-x-auto rounded-3xl border">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/40 border-b uppercase">
+              <thead className="border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th className="px-5 py-3">{c.departuresTable.trip}</th>
-                  <th className="px-4 py-3">{c.departuresTable.dates}</th>
-                  <th className="px-4 py-3">{c.departuresTable.seats}</th>
-                  <th className="px-4 py-3">{c.departuresTable.price}</th>
-                  <th className="px-4 py-3">{c.departuresTable.status}</th>
+                  <th scope="col" className="px-5 py-3.5 text-start">
+                    {c.departuresTable.trip}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.departuresTable.dates}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.departuresTable.capacity}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.departuresTable.price}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.departuresTable.status}
+                  </th>
                   {canWriteCatalog && (
-                    <th className="px-5 py-3 text-end">
+                    <th scope="col" className="px-5 py-3.5 text-end">
                       {c.departuresTable.actions}
                     </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y">
-                {departures.map((d) => (
-                  <tr key={d.id}>
-                    <td className="px-5 py-3 font-bold text-[var(--navy)]">
-                      {isHe && d.trip.titleHe ? d.trip.titleHe : d.trip.titleEn}
+              <tbody className="divide-border/60 divide-y">
+                {departures.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={canWriteCatalog ? 6 : 5}
+                      className="text-foreground/60 px-6 py-10 text-center"
+                    >
+                      {copy.common.noRecords}
                     </td>
-                    <td className="px-4 py-3 font-mono">
-                      {d.startDate.slice(0, 10)} → {d.endDate.slice(0, 10)}
-                    </td>
-                    <td className="px-4 py-3">
-                      {d.bookedSeats} / {d.maxCapacity}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[var(--navy)]">
-                      {formatMoney(
-                        createMoney(
-                          d.priceOverrideCents ?? d.trip.basePriceCents,
-                          "USD",
-                        ),
-                        locale,
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {canWriteCatalog ? (
-                        <select
-                          value={d.status}
-                          disabled={isPending}
-                          onChange={(e) =>
-                            runAction(() =>
-                              adminUpdateDepartureStatusAction(
-                                d.id,
-                                e.target.value as
-                                  | "OPEN"
-                                  | "LIMITED"
-                                  | "FULL"
-                                  | "CANCELLED",
-                                locale,
-                              ),
-                            )
-                          }
-                          className="border-border rounded-lg border bg-[var(--cloud-white)] px-2 py-1 text-xs font-semibold"
-                        >
-                          <option value="OPEN">{c.departureStatuses.OPEN}</option>
-                          <option value="LIMITED">
-                            {c.departureStatuses.LIMITED}
-                          </option>
-                          <option value="FULL">{c.departureStatuses.FULL}</option>
-                          <option value="CANCELLED">
-                            {c.departureStatuses.CANCELLED}
-                          </option>
-                        </select>
-                      ) : (
-                        <Badge variant="outline">
-                          {c.departureStatuses[
-                            d.status as keyof typeof c.departureStatuses
-                          ] || d.status}
-                        </Badge>
-                      )}
-                    </td>
-                    {canWriteCatalog && (
-                      <td className="px-5 py-3 text-end">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() =>
-                            runAction(() =>
-                              adminDeleteDepartureAction(d.id, locale),
-                            )
-                          }
-                          className="h-7 text-rose-600"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </td>
-                    )}
                   </tr>
-                ))}
+                ) : (
+                  departures.map((d) => {
+                    const remainingSeats = Math.max(
+                      0,
+                      d.maxCapacity - d.bookedSeats,
+                    );
+                    const fillPercent = Math.min(
+                      100,
+                      Math.round(
+                        (d.bookedSeats / Math.max(1, d.maxCapacity)) * 100,
+                      ),
+                    );
+                    const tone =
+                      d.status === "FULL" || fillPercent >= 100
+                        ? "full"
+                        : d.status === "LIMITED" || fillPercent >= 75
+                          ? "limited"
+                          : "open";
+
+                    return (
+                      <tr key={d.id}>
+                        <td className="px-5 py-3.5 font-bold text-[var(--navy)]">
+                          {isHe && d.trip.titleHe
+                            ? d.trip.titleHe
+                            : d.trip.titleEn}
+                        </td>
+                        <td dir="ltr" className="px-4 py-3.5 font-mono tabular-nums">
+                          {d.startDate.slice(0, 10)} → {d.endDate.slice(0, 10)}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="capacity-meter min-w-32">
+                            <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
+                              <span className="font-bold text-[var(--navy)]">
+                                {d.bookedSeats}/{d.maxCapacity}
+                              </span>
+                              <span className="text-foreground/60">
+                                {remainingSeats} {c.departuresTable.seatsLeft}
+                              </span>
+                            </div>
+                            <div className="capacity-meter__track">
+                              <span
+                                className="capacity-meter__fill"
+                                data-tone={tone}
+                                style={{ width: `${fillPercent}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td
+                          dir="ltr"
+                          className="px-4 py-3.5 font-mono font-bold tabular-nums text-[var(--navy)]"
+                        >
+                          {formatMoney(
+                            createMoney(
+                              d.priceOverrideCents ?? d.trip.basePriceCents,
+                              "USD",
+                            ),
+                            locale,
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {canWriteCatalog ? (
+                            <select
+                              value={d.status}
+                              disabled={isPending}
+                              onChange={(e) =>
+                                runAction(() =>
+                                  adminUpdateDepartureStatusAction(
+                                    d.id,
+                                    e.target.value as
+                                      | "OPEN"
+                                      | "LIMITED"
+                                      | "FULL"
+                                      | "CANCELLED",
+                                    locale,
+                                  ),
+                                )
+                              }
+                              className="border-border rounded-lg border bg-[var(--cloud-white)] px-2 py-1 text-xs font-semibold"
+                            >
+                              <option value="OPEN">
+                                {c.departureStatuses.OPEN}
+                              </option>
+                              <option value="LIMITED">
+                                {c.departureStatuses.LIMITED}
+                              </option>
+                              <option value="FULL">
+                                {c.departureStatuses.FULL}
+                              </option>
+                              <option value="CANCELLED">
+                                {c.departureStatuses.CANCELLED}
+                              </option>
+                            </select>
+                          ) : (
+                            <Badge variant="outline">
+                              {c.departureStatuses[
+                                d.status as keyof typeof c.departureStatuses
+                              ] || d.status}
+                            </Badge>
+                          )}
+                        </td>
+                        {canWriteCatalog && (
+                          <td className="px-5 py-3.5 text-end">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminDeleteDepartureAction(d.id, locale),
+                                )
+                              }
+                              className="h-7 text-rose-600"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -618,9 +739,10 @@ export function CatalogManagerClient({
                   return res;
                 });
               }}
-              className="surface-card grid grid-cols-1 gap-3 p-6 sm:grid-cols-6"
+              className="admin-panel grid grid-cols-1 gap-3 sm:grid-cols-6"
             >
               <input
+                dir="ltr"
                 required
                 placeholder={c.addonsForm.slugPlaceholder}
                 value={addonSlug}
@@ -628,6 +750,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               />
               <input
+                dir="ltr"
                 required
                 placeholder={c.addonsForm.nameEnPlaceholder}
                 value={addonNameEn}
@@ -635,6 +758,7 @@ export function CatalogManagerClient({
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               />
               <input
+                dir="rtl"
                 required
                 placeholder={c.addonsForm.nameHePlaceholder}
                 value={addonNameHe}
@@ -686,86 +810,111 @@ export function CatalogManagerClient({
 
           <div className="admin-table overflow-x-auto rounded-3xl border">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/40 border-b uppercase">
+              <thead className="border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th className="px-5 py-3">{c.addonsTable.addon}</th>
-                  <th className="px-4 py-3">{c.addonsTable.type}</th>
-                  <th className="px-4 py-3">{c.addonsTable.price}</th>
-                  <th className="px-4 py-3">{c.addonsTable.status}</th>
+                  <th scope="col" className="px-5 py-3.5 text-start">
+                    {c.addonsTable.addon}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.addonsTable.type}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.addonsTable.price}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.addonsTable.status}
+                  </th>
                   {canWriteCatalog && (
-                    <th className="px-5 py-3 text-end">
+                    <th scope="col" className="px-5 py-3.5 text-end">
                       {c.addonsTable.actions}
                     </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y">
-                {addons.map((a) => (
-                  <tr key={a.id}>
-                    <td className="px-5 py-3 font-bold text-[var(--navy)]">
-                      {isHe && a.nameHe ? a.nameHe : a.nameEn}
-                      <span className="text-foreground/50 block font-mono text-[11px] font-normal">
-                        {a.slug} •{" "}
-                        {c.addonCategories[
-                          a.category as keyof typeof c.addonCategories
-                        ] || a.category}
-                      </span>
+              <tbody className="divide-border/60 divide-y">
+                {addons.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={canWriteCatalog ? 5 : 4}
+                      className="text-foreground/60 px-6 py-10 text-center"
+                    >
+                      {copy.common.noRecords}
                     </td>
-                    <td className="px-4 py-3 font-mono">
-                      {c.addonTypes[
-                        a.pricingType as keyof typeof c.addonTypes
-                      ] || a.pricingType}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[var(--navy)]">
-                      {formatMoney(createMoney(a.priceCents, "USD"), locale)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={a.isActive ? "success" : "secondary"}>
-                        {a.isActive ? c.statuses.active : c.statuses.disabled}
-                      </Badge>
-                    </td>
-                    {canWriteCatalog && (
-                      <td className="px-5 py-3 text-end">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() =>
-                                adminToggleAddonAction(
-                                  a.id,
-                                  !a.isActive,
-                                  locale,
-                                ),
-                              )
-                            }
-                            className="h-7 text-xs"
-                          >
-                            {a.isActive
-                              ? c.addonsTable.disable
-                              : c.addonsTable.enable}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() =>
-                                adminDeleteAddonAction(a.id, locale),
-                              )
-                            }
-                            className="h-7 text-rose-600"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    )}
                   </tr>
-                ))}
+                ) : (
+                  addons.map((a) => (
+                    <tr key={a.id}>
+                      <td className="px-5 py-3.5 font-bold text-[var(--navy)]">
+                        {isHe && a.nameHe ? a.nameHe : a.nameEn}
+                        <span
+                          dir="ltr"
+                          className="text-foreground/55 block font-mono text-[11px] font-normal"
+                        >
+                          {a.slug} •{" "}
+                          {c.addonCategories[
+                            a.category as keyof typeof c.addonCategories
+                          ] || a.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono">
+                        {c.addonTypes[
+                          a.pricingType as keyof typeof c.addonTypes
+                        ] || a.pricingType}
+                      </td>
+                      <td
+                        dir="ltr"
+                        className="px-4 py-3.5 font-mono font-bold tabular-nums text-[var(--navy)]"
+                      >
+                        {formatMoney(createMoney(a.priceCents, "USD"), locale)}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={a.isActive ? "success" : "secondary"}>
+                          {a.isActive ? c.statuses.active : c.statuses.disabled}
+                        </Badge>
+                      </td>
+                      {canWriteCatalog && (
+                        <td className="px-5 py-3.5 text-end">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminToggleAddonAction(
+                                    a.id,
+                                    !a.isActive,
+                                    locale,
+                                  ),
+                                )
+                              }
+                              className="h-7 text-xs"
+                            >
+                              {a.isActive
+                                ? c.addonsTable.disable
+                                : c.addonsTable.enable}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminDeleteAddonAction(a.id, locale),
+                                )
+                              }
+                              className="h-7 text-rose-600"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -785,19 +934,44 @@ export function CatalogManagerClient({
                       ruleType,
                       calcMethod: ruleMethod,
                       value: Number(ruleValue),
-                      code: ruleType === "PROMO_CODE" ? ruleCode : undefined,
-                      stackable: ruleType === "SEASONAL_SURCHARGE",
+                      code:
+                        ruleType === "PROMO_CODE" && ruleCode.trim()
+                          ? ruleCode.trim()
+                          : undefined,
+                      minTravelers:
+                        ruleType === "GROUP_DISCOUNT" && ruleMinTravelers
+                          ? Number(ruleMinTravelers)
+                          : undefined,
+                      maxTravelers:
+                        ruleType === "GROUP_DISCOUNT" && ruleMaxTravelers
+                          ? Number(ruleMaxTravelers)
+                          : undefined,
+                      startDate:
+                        ruleType === "SEASONAL_SURCHARGE" && ruleStartDate
+                          ? ruleStartDate
+                          : undefined,
+                      endDate:
+                        ruleType === "SEASONAL_SURCHARGE" && ruleEndDate
+                          ? ruleEndDate
+                          : undefined,
+                      stackable:
+                        ruleStackable || ruleType === "SEASONAL_SURCHARGE",
                     },
                     locale,
                   );
                   if (res.success) {
                     setRuleName("");
                     setRuleCode("");
+                    setRuleMinTravelers("");
+                    setRuleMaxTravelers("");
+                    setRuleStartDate("");
+                    setRuleEndDate("");
+                    setRuleStackable(false);
                   }
                   return res;
                 });
               }}
-              className="surface-card grid grid-cols-1 gap-3 p-6 sm:grid-cols-6"
+              className="admin-panel grid grid-cols-1 gap-3 sm:grid-cols-6"
             >
               <input
                 required
@@ -808,7 +982,13 @@ export function CatalogManagerClient({
               />
               <select
                 value={ruleType}
-                onChange={(e) => setRuleType(e.target.value as typeof ruleType)}
+                onChange={(e) => {
+                  const nextType = e.target.value as typeof ruleType;
+                  setRuleType(nextType);
+                  if (nextType === "SEASONAL_SURCHARGE") {
+                    setRuleStackable(true);
+                  }
+                }}
                 className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
               >
                 <option value="PROMO_CODE">{c.ruleTypes.PROMO_CODE}</option>
@@ -836,26 +1016,90 @@ export function CatalogManagerClient({
                 </option>
               </select>
               <input
+                dir="ltr"
                 type="number"
                 min="1"
                 required
                 placeholder={c.rulesForm.valuePlaceholder}
                 value={ruleValue}
                 onChange={(e) => setRuleValue(e.target.value)}
-                className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs"
+                className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs tabular-nums"
               />
-              <input
-                placeholder={c.rulesForm.codePlaceholder}
-                value={ruleCode}
-                onChange={(e) => setRuleCode(e.target.value)}
-                className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-xs uppercase"
-              />
+
+              {ruleType === "PROMO_CODE" && (
+                <input
+                  dir="ltr"
+                  placeholder={c.rulesForm.codePlaceholder}
+                  value={ruleCode}
+                  onChange={(e) => setRuleCode(e.target.value)}
+                  className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs uppercase"
+                />
+              )}
+
+              {ruleType === "GROUP_DISCOUNT" && (
+                <>
+                  <input
+                    dir="ltr"
+                    type="number"
+                    min="1"
+                    placeholder={c.rulesForm.minTravelersPlaceholder}
+                    value={ruleMinTravelers}
+                    onChange={(e) => setRuleMinTravelers(e.target.value)}
+                    className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs tabular-nums"
+                  />
+                  <input
+                    dir="ltr"
+                    type="number"
+                    min="1"
+                    placeholder={c.rulesForm.maxTravelersPlaceholder}
+                    value={ruleMaxTravelers}
+                    onChange={(e) => setRuleMaxTravelers(e.target.value)}
+                    className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs tabular-nums"
+                  />
+                </>
+              )}
+
+              {ruleType === "SEASONAL_SURCHARGE" && (
+                <>
+                  <label className="flex flex-col gap-1 text-[11px] font-semibold text-foreground/70">
+                    <span>{c.rulesForm.startDateLabel}</span>
+                    <input
+                      dir="ltr"
+                      type="date"
+                      value={ruleStartDate}
+                      onChange={(e) => setRuleStartDate(e.target.value)}
+                      className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-[11px] font-semibold text-foreground/70">
+                    <span>{c.rulesForm.endDateLabel}</span>
+                    <input
+                      dir="ltr"
+                      type="date"
+                      value={ruleEndDate}
+                      onChange={(e) => setRuleEndDate(e.target.value)}
+                      className="border-border rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-xs"
+                    />
+                  </label>
+                </>
+              )}
+
+              <label className="flex items-center gap-2 rounded-xl border border-border bg-[var(--cloud-white)] px-3 py-2 text-xs font-semibold text-[var(--navy)]">
+                <input
+                  type="checkbox"
+                  checked={ruleStackable}
+                  onChange={(e) => setRuleStackable(e.target.checked)}
+                  className="size-3.5 accent-[var(--navy)]"
+                />
+                <span>{c.rulesForm.stackableLabel}</span>
+              </label>
+
               <Button
                 type="submit"
                 disabled={isPending}
                 className="rounded-xl bg-[var(--navy)] text-xs text-white hover:bg-[var(--deep-ocean)]"
               >
-                <Plus className="size-3.5 ltr:mr-1 rtl:ml-1" />
+                <Plus className="size-3.5 ltr:mr-1 rtl:ml-1" aria-hidden="true" />
                 {c.rulesForm.addBtn}
               </Button>
             </form>
@@ -863,90 +1107,120 @@ export function CatalogManagerClient({
 
           <div className="admin-table overflow-x-auto rounded-3xl border">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/40 border-b uppercase">
+              <thead className="border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th className="px-5 py-3">{c.rulesTable.rule}</th>
-                  <th className="px-4 py-3">{c.rulesTable.type}</th>
-                  <th className="px-4 py-3">{c.rulesTable.value}</th>
-                  <th className="px-4 py-3">{c.rulesTable.status}</th>
+                  <th scope="col" className="px-5 py-3.5 text-start">
+                    {c.rulesTable.rule}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.rulesTable.type}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.rulesTable.value}
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {c.rulesTable.status}
+                  </th>
                   {canWritePricing && (
-                    <th className="px-5 py-3 text-end">
+                    <th scope="col" className="px-5 py-3.5 text-end">
                       {c.rulesTable.actions}
                     </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y">
-                {pricingRules.map((r) => (
-                  <tr key={r.id}>
-                    <td className="px-5 py-3 font-bold text-[var(--navy)]">
-                      {r.name}
-                      <span className="text-foreground/50 block font-mono text-[11px] font-normal">
-                        v{r.version}
-                        {r.code ? ` • ${c.rulesTable.codePrefix} ${r.code}` : ""}
-                        {r.stackable ? ` • ${c.rulesTable.stackable}` : ""}
-                      </span>
+              <tbody className="divide-border/60 divide-y">
+                {pricingRules.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={canWritePricing ? 5 : 4}
+                      className="text-foreground/60 px-6 py-10 text-center"
+                    >
+                      {copy.common.noRecords}
                     </td>
-                    <td className="px-4 py-3 font-mono">
-                      {c.ruleTypes[r.ruleType as keyof typeof c.ruleTypes] ||
-                        r.ruleType}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[var(--navy)]">
-                      {r.calcMethod === "PERCENTAGE"
-                        ? `${r.value}%`
-                        : `${r.value} ${c.rulesTable.centsLabel} (${
-                            c.calcMethods[
-                              r.calcMethod as keyof typeof c.calcMethods
-                            ] || r.calcMethod
-                          })`}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={r.isActive ? "success" : "secondary"}>
-                        {r.isActive ? c.statuses.active : c.statuses.disabled}
-                      </Badge>
-                    </td>
-                    {canWritePricing && (
-                      <td className="px-5 py-3 text-end">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() =>
-                                adminTogglePricingRuleAction(
-                                  r.id,
-                                  !r.isActive,
-                                  locale,
-                                ),
-                              )
-                            }
-                            className="h-7 text-xs"
-                          >
-                            {r.isActive
-                              ? c.addonsTable.disable
-                              : c.addonsTable.enable}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() =>
-                              runAction(() =>
-                                adminDeletePricingRuleAction(r.id, locale),
-                              )
-                            }
-                            className="h-7 text-rose-600"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-                    )}
                   </tr>
-                ))}
+                ) : (
+                  pricingRules.map((r) => (
+                    <tr key={r.id}>
+                      <td className="px-5 py-3.5 font-bold text-[var(--navy)]">
+                        {r.name}
+                        <span
+                          dir="ltr"
+                          className="text-foreground/55 block font-mono text-[11px] font-normal"
+                        >
+                          v{r.version}
+                          {r.code
+                            ? ` • ${c.rulesTable.codePrefix} ${r.code}`
+                            : ""}
+                          {r.minTravelers != null || r.maxTravelers != null
+                            ? ` • ${c.rulesTable.travelersPrefix} ${r.minTravelers ?? 1}-${r.maxTravelers ?? "∞"}`
+                            : ""}
+                          {r.startDate || r.endDate
+                            ? ` • ${c.rulesTable.windowPrefix} ${r.startDate ? r.startDate.slice(0, 10) : "…"}→${r.endDate ? r.endDate.slice(0, 10) : "…"}`
+                            : ""}
+                          {r.stackable ? ` • ${c.rulesTable.stackable}` : ""}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono">
+                        {c.ruleTypes[r.ruleType as keyof typeof c.ruleTypes] ||
+                          r.ruleType}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono font-bold tabular-nums text-[var(--navy)]">
+                        {r.calcMethod === "PERCENTAGE"
+                          ? `${r.value}%`
+                          : `${r.value} ${c.rulesTable.centsLabel} (${
+                              c.calcMethods[
+                                r.calcMethod as keyof typeof c.calcMethods
+                              ] || r.calcMethod
+                            })`}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={r.isActive ? "success" : "secondary"}>
+                          {r.isActive ? c.statuses.active : c.statuses.disabled}
+                        </Badge>
+                      </td>
+                      {canWritePricing && (
+                        <td className="px-5 py-3.5 text-end">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminTogglePricingRuleAction(
+                                    r.id,
+                                    !r.isActive,
+                                    locale,
+                                  ),
+                                )
+                              }
+                              className="h-7 text-xs"
+                            >
+                              {r.isActive
+                                ? c.addonsTable.disable
+                                : c.addonsTable.enable}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() =>
+                                runAction(() =>
+                                  adminDeletePricingRuleAction(r.id, locale),
+                                )
+                              }
+                              className="h-7 text-rose-600"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

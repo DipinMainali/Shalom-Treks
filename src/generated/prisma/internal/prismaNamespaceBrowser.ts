@@ -72,7 +72,8 @@ export const ModelName = {
   AdminLoginAttempt: 'AdminLoginAttempt',
   WhatsAppMessageLog: 'WhatsAppMessageLog',
   AdminAuditLog: 'AdminAuditLog',
-  NewsletterSubscription: 'NewsletterSubscription'
+  NewsletterSubscription: 'NewsletterSubscription',
+  SeoMetadata: 'SeoMetadata'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -486,6 +487,33 @@ export const NewsletterSubscriptionScalarFieldEnum = {
 } as const
 
 export type NewsletterSubscriptionScalarFieldEnum = (typeof NewsletterSubscriptionScalarFieldEnum)[keyof typeof NewsletterSubscriptionScalarFieldEnum]
+
+
+export const SeoMetadataScalarFieldEnum = {
+  id: 'id',
+  routeKey: 'routeKey',
+  entityType: 'entityType',
+  entitySlug: 'entitySlug',
+  metaTitleEn: 'metaTitleEn',
+  metaTitleHe: 'metaTitleHe',
+  metaDescriptionEn: 'metaDescriptionEn',
+  metaDescriptionHe: 'metaDescriptionHe',
+  ogTitleEn: 'ogTitleEn',
+  ogTitleHe: 'ogTitleHe',
+  ogDescriptionEn: 'ogDescriptionEn',
+  ogDescriptionHe: 'ogDescriptionHe',
+  ogImageUrl: 'ogImageUrl',
+  canonicalUrl: 'canonicalUrl',
+  keywords: 'keywords',
+  robotsIndex: 'robotsIndex',
+  robotsFollow: 'robotsFollow',
+  structuredDataJson: 'structuredDataJson',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SeoMetadataScalarFieldEnum = (typeof SeoMetadataScalarFieldEnum)[keyof typeof SeoMetadataScalarFieldEnum]
 
 
 export const SortOrder = {

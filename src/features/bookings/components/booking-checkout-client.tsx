@@ -111,14 +111,47 @@ export function BookingCheckoutClient({
   >("DEPOSIT_ONLY");
   const [emergencyName, setEmergencyName] = useState("");
   const [emergencyPhone, setEmergencyPhone] = useState("");
-  const [emergencyRelationship, setEmergencyRelationship] = useState("Family");
+  const [emergencyRelationship, setEmergencyRelationship] = useState(
+    isHe ? "משפחה" : "Family",
+  );
   const [passportNumber, setPassportNumber] = useState("");
   const [passportExpiry, setPassportExpiry] = useState("");
-  const [passportNationality, setPassportNationality] = useState("Israel");
+  const [passportNationality, setPassportNationality] = useState(
+    isHe ? "ישראל" : "Israel",
+  );
   const [specialRequests, setSpecialRequests] = useState("");
 
   // Payment form states
-  const [simulatedCard, setSimulatedCard] = useState("Visa Test (•••• 4242)");
+  const sandboxMethods = isHe
+    ? [
+        {
+          value: "Visa Test (•••• 4242) - Instant Permit Confirmation",
+          label: "ויזה לבדיקה (4242 ••••) - אישור מיידי של ההיתרים",
+        },
+        {
+          value: "MasterCard Test (•••• 5555) - Multi-Currency Settlement",
+          label: "מאסטרקארד לבדיקה (5555 ••••) - סליקה בינלאומית",
+        },
+        {
+          value: "Direct Bank Transfer / SWIFT Wire Allocation",
+          label: "העברה בנקאית ישירה / SWIFT",
+        },
+      ]
+    : [
+        {
+          value: "Visa Test (•••• 4242) - Instant Permit Confirmation",
+          label: "Visa Test (•••• 4242) - Instant Permit Confirmation",
+        },
+        {
+          value: "MasterCard Test (•••• 5555) - Multi-Currency Settlement",
+          label: "MasterCard Test (•••• 5555) - Multi-Currency Settlement",
+        },
+        {
+          value: "Direct Bank Transfer / SWIFT Wire Allocation",
+          label: "Direct Bank Transfer / SWIFT Wire Allocation",
+        },
+      ];
+  const [simulatedCard, setSimulatedCard] = useState(sandboxMethods[0].value);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [paymentSuccessRef, setPaymentSuccessRef] = useState<string | null>(
@@ -184,7 +217,10 @@ export function BookingCheckoutClient({
           },
         });
       } else {
-        setError(res.error || "Failed to create booking.");
+        setError(
+          res.error ||
+            (isHe ? "יצירת ההזמנה נכשלה." : "Failed to create booking."),
+        );
       }
     });
   };
@@ -221,7 +257,10 @@ export function BookingCheckoutClient({
         );
         setPaymentSuccessRef(data.paymentReference);
       } else {
-        setError(res.error || "Payment simulation failed.");
+        setError(
+          res.error ||
+            (isHe ? "סימולציית התשלום נכשלה." : "Payment simulation failed."),
+        );
       }
     });
   };
@@ -231,8 +270,8 @@ export function BookingCheckoutClient({
   return (
     <div className="space-y-8">
       {error && (
-        <div className="flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600">
-          <AlertCircle className="size-5 shrink-0" />
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-800">
+          <AlertCircle className="size-5 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
@@ -258,7 +297,10 @@ export function BookingCheckoutClient({
                 <span className="text-foreground/60 text-xs font-semibold uppercase">
                   {messages.bookingRefLabel}
                 </span>
-                <span className="font-mono text-lg font-black text-[var(--navy)]">
+                <span
+                  dir="ltr"
+                  className="font-mono text-lg font-black text-[var(--navy)]"
+                >
                   {activeBooking?.reference}
                 </span>
               </div>
@@ -267,21 +309,25 @@ export function BookingCheckoutClient({
                 <span className="text-foreground/70">
                   {messages.bookingPaymentReceipt}:
                 </span>
-                <span className="font-mono font-semibold">
+                <span dir="ltr" className="font-mono font-semibold">
                   {paymentSuccessRef}
                 </span>
               </div>
 
               <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-foreground/70">Trek & Party:</span>
+                <span className="text-foreground/70">
+                  {isHe ? "מסלול וקבוצה:" : "Trek & Party:"}
+                </span>
                 <span className="text-foreground font-semibold">
                   {activeBooking?.tripTitle} ({activeBooking?.travelersCount}{" "}
-                  pax)
+                  {isHe ? "מטיילים" : "pax"})
                 </span>
               </div>
 
               <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-foreground/70">Deposit Paid:</span>
+                <span className="text-foreground/70">
+                  {isHe ? "מקדמה ששולמה:" : "Deposit Paid:"}
+                </span>
                 <span className="font-mono font-bold text-[var(--mountain-blue)]">
                   {formatMoney(
                     createMoney(activeBooking?.paidAmountCents || 0, currency),
@@ -357,8 +403,9 @@ export function BookingCheckoutClient({
                     className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-3 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
                   />
                   <span className="text-foreground/50 mt-1 block text-[11px]">
-                    We recommend booking at least 14 days in advance to secure
-                    TIMS permits.
+                    {isHe
+                      ? "מומלץ להזמין לפחות 14 יום מראש להבטחת הנפקת אישורי ה-TIMS."
+                      : "We recommend booking at least 14 days in advance to secure TIMS permits."}
                   </span>
                 </div>
 
@@ -369,7 +416,11 @@ export function BookingCheckoutClient({
                   <input
                     type="text"
                     required
-                    placeholder="Name: e.g. Yossi Levi"
+                    placeholder={
+                      isHe
+                        ? "שם מלא: לדוגמה יוסי לוי"
+                        : "Name: e.g. Yossi Levi"
+                    }
                     value={emergencyName}
                     onChange={(e) => setEmergencyName(e.target.value)}
                     className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-3 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
@@ -378,14 +429,23 @@ export function BookingCheckoutClient({
                     <input
                       type="tel"
                       required
-                      placeholder="Phone: +972 50 123 4567"
+                      dir="ltr"
+                      placeholder={
+                        isHe
+                          ? "טלפון: +972 50 123 4567"
+                          : "Phone: +972 50 123 4567"
+                      }
                       value={emergencyPhone}
                       onChange={(e) => setEmergencyPhone(e.target.value)}
                       className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
                     />
                     <input
                       type="text"
-                      placeholder="Relation: Spouse, Family"
+                      placeholder={
+                        isHe
+                          ? "קרבה: בן/בת זוג, משפחה"
+                          : "Relation: Spouse, Family"
+                      }
                       value={emergencyRelationship}
                       onChange={(e) => setEmergencyRelationship(e.target.value)}
                       className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
@@ -398,7 +458,9 @@ export function BookingCheckoutClient({
               <div className="border-border/60 mt-6 border-t pt-6">
                 <h3 className="text-foreground flex items-center gap-2 text-sm font-bold tracking-wide uppercase">
                   <ShieldCheck className="size-4 text-[var(--mountain-blue)]" />
-                  Official Nepal Trekker Permits Registration
+                  {isHe
+                    ? "רישום רשמי להיתרי טרקים בנפאל"
+                    : "Official Nepal Trekker Permits Registration"}
                 </h3>
                 <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
@@ -408,7 +470,10 @@ export function BookingCheckoutClient({
                     <input
                       type="text"
                       required
-                      placeholder="e.g. IL 12345678"
+                      dir="ltr"
+                      placeholder={
+                        isHe ? "לדוגמה IL 12345678" : "e.g. IL 12345678"
+                      }
                       value={passportNumber}
                       onChange={(e) => setPassportNumber(e.target.value)}
                       className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
@@ -444,7 +509,7 @@ export function BookingCheckoutClient({
               {/* Payment Option Selector */}
               <div className="border-border/60 mt-6 border-t pt-6">
                 <label className="text-foreground mb-3 block text-sm font-bold">
-                  Choose Payment Option
+                  {isHe ? "בחירת אופן תשלום" : "Choose Payment Option"}
                 </label>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
@@ -493,8 +558,9 @@ export function BookingCheckoutClient({
                       )}
                     </div>
                     <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
-                      Pay 100% upfront for complete peace of mind before
-                      traveling to Nepal.
+                      {isHe
+                        ? "שלמו 100% מראש לשקט נפשי מלא לפני היציאה לנפאל."
+                        : "Pay 100% upfront for complete peace of mind before traveling to Nepal."}
                     </p>
                     <div className="mt-3 font-mono text-base font-extrabold text-[var(--navy)]">
                       {formatMoney(
@@ -509,13 +575,19 @@ export function BookingCheckoutClient({
               {/* Special Requests */}
               <div className="border-border/60 mt-6 border-t pt-6">
                 <label className="text-foreground mb-1 block text-xs font-bold tracking-wider uppercase">
-                  Special Notes / Food Preferences
+                  {isHe
+                    ? "הערות מיוחדות / העדפות תזונה"
+                    : "Special Notes / Food Preferences"}
                 </label>
                 <textarea
                   rows={2}
                   value={specialRequests}
                   onChange={(e) => setSpecialRequests(e.target.value)}
-                  placeholder="e.g. Vegetarian/kosher-style meals, Hebrew arrival briefing, private room in Namche"
+                  placeholder={
+                    isHe
+                      ? "לדוגמה: ארוחות צמחוניות / כשרות, תדריך הגעה בעברית, חדר פרטי בנמצ׳ה"
+                      : "e.g. Vegetarian/kosher-style meals, Hebrew arrival briefing, private room in Namche"
+                  }
                   className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
                 />
               </div>
@@ -526,9 +598,11 @@ export function BookingCheckoutClient({
                   disabled={isPending}
                   className="h-12 w-full rounded-full bg-[var(--navy)] font-bold text-white shadow-md hover:bg-[var(--mountain-blue)] sm:w-auto sm:px-8"
                 >
-                  <Lock className="size-4 ltr:mr-2 rtl:ml-2" />
+                  <Lock className="me-2 size-4" />
                   {isPending
-                    ? "Generating Booking..."
+                    ? isHe
+                      ? "יוצר הזמנה..."
+                      : "Generating Booking..."
                     : messages.bookingSubmitBtn}
                 </Button>
               </div>
@@ -543,16 +617,27 @@ export function BookingCheckoutClient({
                 {quote?.tripTitle}
               </h3>
               <div className="mt-2 text-xs text-slate-300">
-                <span>{quote?.durationDays} days</span> •{" "}
+                <span>
+                  {quote?.durationDays} {isHe ? "ימים" : "days"}
+                </span>{" "}
+                •{" "}
                 <span>
                   {quote?.travelersCount}{" "}
-                  {quote?.travelersCount === 1 ? "Trekker" : "Trekkers"}
+                  {isHe
+                    ? quote?.travelersCount === 1
+                      ? "מטייל"
+                      : "מטיילים"
+                    : quote?.travelersCount === 1
+                      ? "Trekker"
+                      : "Trekkers"}
                 </span>
               </div>
 
               <div className="mt-4 space-y-2.5 border-t border-white/15 pt-4 text-xs">
                 <div className="flex justify-between text-slate-300">
-                  <span>Total Tour Rate:</span>
+                  <span>
+                    {isHe ? "מחיר מסלול כולל:" : "Total Tour Rate:"}
+                  </span>
                   <span className="font-mono font-semibold text-white">
                     {formatMoney(
                       createMoney(totalAmountCents, currency),
@@ -562,7 +647,11 @@ export function BookingCheckoutClient({
                 </div>
 
                 <div className="flex justify-between text-slate-300">
-                  <span>Permit Deposit ({depositPercent}%):</span>
+                  <span>
+                    {isHe
+                      ? `מקדמת אישורים (${depositPercent}%):`
+                      : `Permit Deposit (${depositPercent}%):`}
+                  </span>
                   <span className="font-mono font-semibold text-[var(--glacier-highlight)]">
                     {formatMoney(
                       createMoney(depositAmountCents, currency),
@@ -595,9 +684,14 @@ export function BookingCheckoutClient({
               </div>
 
               <div className="mt-4 rounded-xl border border-white/15 bg-white/10 p-3 text-[11px] leading-relaxed text-slate-200">
-                <ShieldCheck className="inline size-3.5 text-[var(--glacier)] ltr:mr-1 rtl:ml-1" />
-                Guaranteed locked pricing from quote{" "}
-                <strong className="font-mono">{quote?.reference}</strong>.
+                <ShieldCheck className="me-1 inline size-3.5 text-[var(--glacier)]" />
+                {isHe
+                  ? "תמחור נעול ומובטח מתוך הצעת מחיר"
+                  : "Guaranteed locked pricing from quote"}{" "}
+                <strong dir="ltr" className="font-mono">
+                  {quote?.reference}
+                </strong>
+                .
               </div>
             </div>
           </div>
@@ -612,7 +706,10 @@ export function BookingCheckoutClient({
                   <span className="text-foreground/60 block text-xs font-semibold tracking-wider uppercase">
                     {messages.bookingRefLabel}
                   </span>
-                  <h2 className="font-mono text-2xl font-black text-[var(--navy)]">
+                  <h2
+                    dir="ltr"
+                    className="inline-block font-mono text-2xl font-black text-[var(--navy)]"
+                  >
                     {activeBooking.reference}
                   </h2>
                 </div>
@@ -625,14 +722,16 @@ export function BookingCheckoutClient({
               </div>
 
               <p className="text-foreground/70 mt-2 text-xs">
-                Trek: <strong>{activeBooking.tripTitle}</strong> •{" "}
-                {activeBooking.travelersCount} Trekkers
+                {isHe ? "מסלול:" : "Trek:"}{" "}
+                <strong>{activeBooking.tripTitle}</strong> •{" "}
+                {activeBooking.travelersCount}{" "}
+                {isHe ? "מטיילים" : "Trekkers"}
               </p>
             </div>
 
             {/* Sandbox Notice Banner */}
             <div className="my-6 rounded-2xl border border-[var(--mountain-blue)]/25 bg-[var(--ice-blue)]/70 p-4 text-xs text-[var(--navy)]">
-              <Building2 className="inline size-4 shrink-0 text-[var(--mountain-blue)] ltr:mr-1.5 rtl:ml-1.5" />
+              <Building2 className="me-1.5 inline size-4 shrink-0 text-[var(--mountain-blue)]" />
               <span>{messages.bookingSandboxNotice}</span>
             </div>
 
@@ -640,28 +739,26 @@ export function BookingCheckoutClient({
               <div>
                 <label className="text-foreground mb-2 flex items-center gap-2 text-sm font-bold">
                   <CreditCard className="size-4 text-[var(--mountain-blue)]" />
-                  Select Test Sandbox Payment Method
+                  {isHe
+                    ? "בחירת אמצעי תשלום לבדיקת Sandbox"
+                    : "Select Test Sandbox Payment Method"}
                 </label>
                 <div className="space-y-2.5">
-                  {[
-                    "Visa Test (•••• 4242) - Instant Permit Confirmation",
-                    "MasterCard Test (•••• 5555) - Multi-Currency Settlement",
-                    "Direct Bank Transfer / SWIFT Wire Allocation",
-                  ].map((method) => (
+                  {sandboxMethods.map((method) => (
                     <label
-                      key={method}
+                      key={method.value}
                       className={`flex cursor-pointer items-center justify-between rounded-xl border p-3.5 text-xs transition-all ${
-                        simulatedCard === method
+                        simulatedCard === method.value
                           ? "border-[var(--glacier)] bg-[var(--glacier)]/10 font-bold"
                           : "border-border/70 bg-muted/20 hover:bg-muted/40"
                       }`}
                     >
-                      <span className="text-foreground">{method}</span>
+                      <span className="text-foreground">{method.label}</span>
                       <input
                         type="radio"
                         name="simulatedCard"
-                        checked={simulatedCard === method}
-                        onChange={() => setSimulatedCard(method)}
+                        checked={simulatedCard === method.value}
+                        onChange={() => setSimulatedCard(method.value)}
                         className="size-4 accent-[var(--navy)]"
                       />
                     </label>
@@ -671,13 +768,19 @@ export function BookingCheckoutClient({
 
               <div className="border-border/80 bg-[var(--cloud-white)] rounded-2xl border p-4 text-sm">
                 <div className="text-foreground flex justify-between font-bold">
-                  <span>Charge Amount Today:</span>
+                  <span>
+                    {isHe ? "סכום לחיוב היום:" : "Charge Amount Today:"}
+                  </span>
                   <span className="font-mono text-base text-[var(--navy)]">
                     {formatMoney(createMoney(dueTodayCents, currency), locale)}
                   </span>
                 </div>
                 <div className="text-foreground/60 mt-1 flex justify-between text-xs">
-                  <span>Remaining Balance due before trek:</span>
+                  <span>
+                    {isHe
+                      ? "יתרה לתשלום לפני היציאה לטרק:"
+                      : "Remaining Balance due before trek:"}
+                  </span>
                   <span className="font-mono">
                     {formatMoney(
                       createMoney(
@@ -698,10 +801,14 @@ export function BookingCheckoutClient({
                 disabled={isPending}
                 className="h-12 w-full rounded-full bg-[var(--navy)] font-bold text-white shadow-md hover:bg-[var(--mountain-blue)]"
               >
-                <Lock className="size-4 ltr:mr-2 rtl:ml-2" />
+                <Lock className="me-2 size-4" />
                 {isPending
-                  ? "Simulating Sandbox Settlement..."
-                  : `Authorize ${formatMoney(createMoney(dueTodayCents, currency), locale)}`}
+                  ? isHe
+                    ? "מדמה סליקת Sandbox..."
+                    : "Simulating Sandbox Settlement..."
+                  : isHe
+                    ? `אישור תשלום ${formatMoney(createMoney(dueTodayCents, currency), locale)}`
+                    : `Authorize ${formatMoney(createMoney(dueTodayCents, currency), locale)}`}
               </Button>
             </form>
           </div>

@@ -1,19 +1,26 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/messages";
+import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
+import { TravelerTrustSidebarCard } from "@/components/ui/traveler-trust-sidebar-card";
 import {
   ShieldCheck,
   FileText,
   RefreshCw,
   Lock,
   ArrowRight,
+  HeartPulse,
+  Stamp,
+  MessageSquare,
 } from "lucide-react";
 
 export const metadata = {
-  title: "Policies & Terms — Shalom Treks",
+  title: "Policies, Permits & Terms — Shalom Treks",
   description:
-    "Deposit policy, quotation lock terms, cancellation rules, and traveler data privacy for Shalom Treks.",
+    "Clear booking policies covering USD quote locks, permit deposits, date changes, mandatory rescue insurance, permits, and traveler data privacy.",
 };
 
 export default async function PoliciesPage({
@@ -27,98 +34,309 @@ export default async function PoliciesPage({
   }
 
   const validLocale = locale as Locale;
+  const messages = getMessages(validLocale);
   const isHe = validLocale === "he";
 
   const sections = isHe
     ? [
         {
-          icon: ShieldCheck,
-          title: "מדיניות מקדמה ותשלומים",
-          text: "הזמנות מאובטחות באמצעות מקדמה של 20% (או שיעור שנקבע בהצעה) לצורך הנפקת אישורי TIMS ושריון מדריך. יתרת התשלום משולמת 14 יום לפני היציאה או בקטמנדו. כל הצעות המחיר ננעלות בדולר אמריקאי (USD).",
-        },
-        {
+          id: "quote-lock",
           icon: FileText,
-          title: "תוקף הצעות מחיר וגרסאות",
-          text: "כל הצעת מחיר רשמית תקפה ל-14 יום ממועד ההנפקה. שינוי בהצעה על ידי הצוות יוצר גרסה חדשה ושומר היסטוריית גרסאות מלאה.",
+          title: "תוקף הצעות מחיר וגרסאות נעולות",
+          text: "כל הצעת מחיר רשמית מונפקת בדולר אמריקאי (USD) ונשארת תקפה ל-14 יום ממועד ההנפקה. כאשר הצוות מעדכן תוספת, קבוצה או לוח זמנים, נוצרת גרסה חדשה ושקופה בעוד היסטוריית הגרסאות הקודמת נשמרת למעקב.",
+          points: [
+            "מטבע סמכותי אחיד להצעות ותמחור: USD",
+            "היסטוריית גרסאות מלאה לפני אישור סופי",
+          ],
         },
         {
+          id: "deposits",
+          icon: ShieldCheck,
+          title: "מדיניות מקדמה ולוח תשלומים",
+          text: "הזמנות מאובטחות באמצעות מקדמה של 20% (או האחוז המוגדר למסלול הספציפי) לצורך הנפקת אישורי TIMS ושמורות ושריון המדריך. יתרת התשלום מוסדרת 14 יום לפני היציאה או במשרדנו בקטמנדו בהתאם לסיכום.",
+          points: [
+            "כל תשלום מתועד עם אסמכתא וסטטוס מאושר",
+            "אין דימוי של אישור תשלום — אישור ניתן רק לאחר אימות",
+          ],
+        },
+        {
+          id: "changes",
           icon: RefreshCw,
-          title: "ביטולים והחזרים",
-          text: "ניתן להזיז תאריכים בתיאום מראש עד 21 יום לפני היציאה. במקרה של ביטול או שינוי, החזרים מתועדים ונבדקים ישירות מול הצוות לפי מצב הנפקת האישורים וטיסות הפנים.",
+          title: "שינויי תאריכים, ביטולים והחזרים",
+          text: "ניתן לתאם שינוי תאריכים עד 21 יום לפני היציאה בכפוף לזמינות טיסות פנים ואישורים. במקרה של ביטול או עיכוב טיסה, בקשות החזר נבחנות ונרשמות ישירות מול הצוות לפי עלויות שכבר הוצאו מול ספקי השטח.",
+          points: [
+            "מומלץ להשאיר יום גיבוי לפני טיסת החזור מקטמנדו",
+            "עדכוני ביטול או החזר מתועדים בשקיפות מול הלקוח",
+          ],
         },
         {
+          id: "insurance",
+          icon: HeartPulse,
+          title: "ביטוח חילוץ ואחריות רפואית בגובה",
+          text: "לכל מסלול מעל 3,000 מטר נדרש ביטוח נסיעות אישי פעיל הכולל חילוץ והטסה במסוק בגובה המירבי של המסלול וטיפול רפואי. המטיילים מתבקשים לשתף את פרטי הפוליסה ואיש הקשר לשעת חירום לפני תחילת הטרק.",
+          points: [
+            "כיסוי מפורש לגובה המירבי של המסלול המתוכנן",
+            "מומלץ לבדוק חריגי ביטוח עבור טיולים מעל 5,000 מטר",
+          ],
+        },
+        {
+          id: "permits",
+          icon: Stamp,
+          title: "אישורי כניסה ונהלי שמורות טבע",
+          text: "צוות קטמנדו מטפל בתיאום אישורי השמורה הרלוונטיים (כגון Sagarmatha, Annapurna Conservation Area או Langtang) בהתאם לדרישות הרשות המקומית ולנתוני הדרכון שסופקו מראש.",
+          points: [
+            "נדרשים צילום דרכון ותמונת פספורט עדכנית",
+            "עמידה בכללי שמירת טבע ונהלי מדריכים מקומיים",
+          ],
+        },
+        {
+          id: "privacy",
           icon: Lock,
           title: "פרטיות ואבטחת מידע",
-          text: "פרטי הדרכון ואיש הקשר לשעת חירום משמשים אך ורק להנפקת אישורי הטרק ובטיחות בשטח. המערכת אינה שומרת פרטי כרטיס אשראי גולמיים.",
+          text: "פרטי דרכון, העדפות תזונה ואנשי קשר לחירום משמשים אך ורק להנפקת אישורים ובטיחות בשטח. המערכת אינה שומרת מספרי כרטיס אשראי גולמיים.",
+          points: [
+            "גישה מוגבלת למידע אישי רק לצוות המורשה",
+            "אפס שמירה של פרטי כרטיס אשראי רגישים",
+          ],
         },
       ]
     : [
         {
-          icon: ShieldCheck,
-          title: "Deposit & Authoritative Currency Policy",
-          text: "Bookings require a 20% deposit (or the trip's configured deposit rate) to issue official Nepal TIMS/conservation permits and assign your mountain guide. Remaining balances are due 14 days before departure or upon arrival in Kathmandu. All authoritative quotes lock in USD.",
-        },
-        {
+          id: "quote-lock",
           icon: FileText,
           title: "Quotation Snapshots & Validity",
-          text: "Issued quotations remain locked and valid for 14 days. Staff revisions generate a new versioned snapshot while preserving prior versions for audit transparency.",
+          text: "Formal quotations are locked in authoritative USD and remain valid for 14 days from issue. When staff revise group size, dates, or add-ons, a new versioned snapshot is generated while prior versions stay intact for audit clarity.",
+          points: [
+            "Authoritative pricing currency: USD",
+            "Full immutable snapshot history before booking confirmation",
+          ],
         },
         {
+          id: "deposits",
+          icon: ShieldCheck,
+          title: "Deposit & Payment Schedule",
+          text: "Bookings require a 20% deposit (or the trip's configured deposit rate) to arrange Nepal TIMS/conservation permits and assign your lead guide. Remaining balances are due 14 days before departure or in Kathmandu as agreed on your quote.",
+          points: [
+            "Every recorded payment carries explicit verification status",
+            "No simulated payment confirmations on live quotes",
+          ],
+        },
+        {
+          id: "changes",
           icon: RefreshCw,
-          title: "Cancellations & Refunds",
-          text: "Date changes due to flight adjustments are accommodated up to 21 days before departure subject to permit/flight availability. Refunds are recorded and tracked against issued payments.",
+          title: "Date Changes, Cancellations & Refunds",
+          text: "Date adjustments caused by international flight changes are accommodated up to 21 days prior to departure subject to domestic flight and permit availability. Refunds are tracked transparently against committed permit and flight costs.",
+          points: [
+            "Build a buffer day in Kathmandu before flying home",
+            "Refund assessments are itemized and confirmed with staff",
+          ],
         },
         {
+          id: "insurance",
+          icon: HeartPulse,
+          title: "Mandatory Altitude & Rescue Insurance",
+          text: "All treks above 3,000m require active personal travel insurance covering helicopter evacuation up to your route's maximum elevation plus emergency medical care. Please share your insurer, policy number, and emergency contact prior to departure.",
+          points: [
+            "Confirm explicit altitude ceiling matches your itinerary",
+            "Double-check exclusions for high passes over 5,000m",
+          ],
+        },
+        {
+          id: "permits",
+          icon: Stamp,
+          title: "Permits & National Park Regulations",
+          text: "Our Kathmandu desk coordinates official entry permits (Sagarmatha, ACAP, Langtang, or TIMS as applicable) using passport details submitted ahead of arrival and follows Nepal Tourism Board trail regulations.",
+          points: [
+            "Valid passport copy and digital passport photo required",
+            "Leave-no-trace trekking standards on every departure",
+          ],
+        },
+        {
+          id: "privacy",
           icon: Lock,
           title: "Traveler Data & Payment Security",
-          text: "Passport details and emergency contacts are collected strictly for mountain permits and rescue readiness. Raw credit card numbers are never stored in our database.",
+          text: "Passport records, dietary notes, and emergency contacts are collected strictly for mountain permits and field safety coordination. Raw credit card numbers are never stored in our database.",
+          points: [
+            "Role-restricted internal access to traveler records",
+            "Zero storage of raw payment card numbers",
+          ],
         },
       ];
 
   return (
-    <main className="w-full pb-16">
+    <main className="w-full bg-[var(--cloud-white)] pb-16">
       <PageIntro
+        compact
         eyebrow={isHe ? "מדיניות ותנאים" : "Policies & Terms"}
         title={
           isHe
             ? "שקיפות מלאה לפני שיוצאים לדרך"
-            : "Booking, Payment & Privacy Policies"
+            : "Clear Booking, Safety & Privacy Policies"
         }
         description={
           isHe
-            ? "כללי המקדמה, תוקף הצעות המחיר, ביטולים ושמירת פרטיות המטיילים בשלום טרקס."
-            : "Clear terms governing quotations, deposits, departures, refunds, and traveler privacy."
+            ? "הנחיות מסודרות למקדמות, תוקף הצעות מחיר, ביטוחי חילוץ בגובה, אישורי שמורה ופרטיות המטיילים."
+            : "Straightforward rules covering USD quote locks, permit deposits, date changes, rescue insurance, and data privacy."
         }
-        alignment="center"
+        backgroundImage={photoUrl("cairnFlags", 1600)}
+        breadcrumbs={[
+          { label: messages.navHome, href: `/${validLocale}` },
+          { label: isHe ? "מדיניות ותנאים" : "Policies & Terms" },
+        ]}
+        metaChips={[
+          {
+            label: isHe ? "נעילת מחיר ל-14 יום" : "14-Day USD Quote Lock",
+            icon: <FileText className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: isHe ? "מקדמת אישורים 20%" : "20% Permit Deposit",
+            icon: <ShieldCheck className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: isHe ? "אפס שמירת כרטיסים" : "Zero Card Storage",
+            icon: <Lock className="size-3.5" aria-hidden="true" />,
+          },
+        ]}
+        rightSlot={
+          <div className="hidden w-44 shrink-0 lg:block">
+            <Image
+              src="/images/3d/alpine-portal-pass.png"
+              alt=""
+              width={180}
+              height={180}
+              unoptimized
+              className="art-3d-float art-3d-cutout aspect-square w-full"
+            />
+          </div>
+        }
       />
 
-      <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {sections.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="surface-card p-7">
-              <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
-                <Icon className="size-6" />
-              </div>
-              <h2 className="editorial-heading text-xl font-semibold text-[var(--navy)]">
-                {title}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--secondary-text)]">
-                {text}
+      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
+        <div className="discovery-grid">
+          {/* Sticky Quick-Nav + Trust Card */}
+          <aside className="space-y-5 lg:sticky lg:top-24">
+            <nav
+              aria-label={isHe ? "ניווט מהיר בסעיפי המדיניות" : "Policy sections"}
+              className="glass-light-card p-5"
+            >
+              <p className="mb-3 text-[11px] font-bold tracking-wider text-[var(--mountain-blue)] uppercase">
+                {isHe ? "מעבר מהיר לסעיף" : "Jump to Section"}
               </p>
-            </div>
-          ))}
-        </div>
+              <ul className="space-y-1.5 text-xs">
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      className="block rounded-lg px-2.5 py-2 font-medium text-[var(--navy)] transition hover:bg-[var(--ice-blue)]/70 hover:text-[var(--mountain-blue)]"
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-        <div className="mt-10 flex justify-center">
-          <Link
-            href={`/${validLocale}/trip-builder`}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--navy)] px-6 py-3 text-xs font-bold text-white shadow-md transition hover:bg-[var(--mountain-blue)]"
-          >
-            <span>
-              {isHe ? "לתחשיב מסלול בבונה הטיולים" : "Build & Price Your Trek"}
-            </span>
-            <ArrowRight className="size-3.5 rtl:rotate-180" />
-          </Link>
+            <TravelerTrustSidebarCard
+              locale={validLocale}
+              artSrc="/images/3d/alpine-portal-pass.png"
+            />
+          </aside>
+
+          {/* Main Policy Content Column */}
+          <div className="min-w-0 space-y-6">
+            {/* Editorial Trail Strip */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {[
+                {
+                  src: photoUrl("snowRidge", 800),
+                  label: isHe ? "ביטוחי גובה" : "High-Altitude Safety",
+                },
+                {
+                  src: photoUrl("mountainRidgeHike", 800),
+                  label: isHe ? "אישורי כניסה" : "Verified Permits",
+                },
+                {
+                  src: photoUrl("himalayaSnowPeak", 800),
+                  label: isHe ? "תמחור שקוף" : "Locked USD Quotes",
+                },
+              ].map((photo) => (
+                <div
+                  key={photo.label}
+                  className="photo-mosaic__tile min-h-[9.5rem]"
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.label}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 25vw"
+                  />
+                  <span className="photo-mosaic__caption">{photo.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {sections.map(({ id, icon: Icon, title, text, points }) => (
+                <article
+                  key={id}
+                  id={id}
+                  className="glass-light-card scroll-mt-28 p-6 sm:p-7"
+                >
+                  <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
+                    <Icon className="size-6" />
+                  </div>
+                  <h2 className="editorial-heading text-xl font-bold text-[var(--navy)]">
+                    {title}
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--secondary-text)]">
+                    {text}
+                  </p>
+                  <ul className="mt-4 space-y-1.5 border-t border-[var(--border-color)] pt-3.5 text-xs text-[var(--navy)]">
+                    {points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--glacier)]" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+
+            {/* Bottom Action Band */}
+            <div className="builder-summary-dark flex flex-col items-start justify-between gap-5 p-7 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="editorial-heading text-xl font-bold text-white sm:text-2xl">
+                  {isHe
+                    ? "רוצים לבדוק פרטים לפני שמזמינים?"
+                    : "Have a Question Before Booking?"}
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-300">
+                  {isHe
+                    ? "דברו איתנו ישירות או התחילו בהרכבת הצעה ראשונית ללא התחייבות."
+                    : "Talk directly with our Kathmandu desk or configure a transparent estimate in our Trip Builder."}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Link
+                  href={`/${validLocale}/enquiry`}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-white transition hover:bg-white/20"
+                >
+                  <MessageSquare className="size-3.5" />
+                  <span>{messages.navEnquiry}</span>
+                </Link>
+                <Link
+                  href={`/${validLocale}/trip-builder`}
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--glacier)] px-5 py-3 text-xs font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
+                >
+                  <span>
+                    {isHe ? "לבונה הטיולים" : "Build & Price Your Trek"}
+                  </span>
+                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </main>

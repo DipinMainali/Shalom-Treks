@@ -418,7 +418,8 @@ export const ModelName = {
   AdminLoginAttempt: 'AdminLoginAttempt',
   WhatsAppMessageLog: 'WhatsAppMessageLog',
   AdminAuditLog: 'AdminAuditLog',
-  NewsletterSubscription: 'NewsletterSubscription'
+  NewsletterSubscription: 'NewsletterSubscription',
+  SeoMetadata: 'SeoMetadata'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "systemSetting" | "destination" | "tripCategory" | "trip" | "itineraryDay" | "tripAddon" | "departure" | "pricingRule" | "customer" | "enquiry" | "quote" | "quoteLineItem" | "booking" | "refund" | "paymentRecord" | "analyticsEvent" | "adminUser" | "adminSession" | "adminLoginAttempt" | "whatsAppMessageLog" | "adminAuditLog" | "newsletterSubscription"
+    modelProps: "systemSetting" | "destination" | "tripCategory" | "trip" | "itineraryDay" | "tripAddon" | "departure" | "pricingRule" | "customer" | "enquiry" | "quote" | "quoteLineItem" | "booking" | "refund" | "paymentRecord" | "analyticsEvent" | "adminUser" | "adminSession" | "adminLoginAttempt" | "whatsAppMessageLog" | "adminAuditLog" | "newsletterSubscription" | "seoMetadata"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2066,6 +2067,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SeoMetadata: {
+      payload: Prisma.$SeoMetadataPayload<ExtArgs>
+      fields: Prisma.SeoMetadataFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SeoMetadataFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SeoMetadataFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        findFirst: {
+          args: Prisma.SeoMetadataFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SeoMetadataFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        findMany: {
+          args: Prisma.SeoMetadataFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>[]
+        }
+        create: {
+          args: Prisma.SeoMetadataCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        createMany: {
+          args: Prisma.SeoMetadataCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SeoMetadataCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>[]
+        }
+        delete: {
+          args: Prisma.SeoMetadataDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        update: {
+          args: Prisma.SeoMetadataUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        deleteMany: {
+          args: Prisma.SeoMetadataDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SeoMetadataUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SeoMetadataUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>[]
+        }
+        upsert: {
+          args: Prisma.SeoMetadataUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeoMetadataPayload>
+        }
+        aggregate: {
+          args: Prisma.SeoMetadataAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSeoMetadata>
+        }
+        groupBy: {
+          args: Prisma.SeoMetadataGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeoMetadataGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SeoMetadataCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeoMetadataCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2502,6 +2577,33 @@ export const NewsletterSubscriptionScalarFieldEnum = {
 export type NewsletterSubscriptionScalarFieldEnum = (typeof NewsletterSubscriptionScalarFieldEnum)[keyof typeof NewsletterSubscriptionScalarFieldEnum]
 
 
+export const SeoMetadataScalarFieldEnum = {
+  id: 'id',
+  routeKey: 'routeKey',
+  entityType: 'entityType',
+  entitySlug: 'entitySlug',
+  metaTitleEn: 'metaTitleEn',
+  metaTitleHe: 'metaTitleHe',
+  metaDescriptionEn: 'metaDescriptionEn',
+  metaDescriptionHe: 'metaDescriptionHe',
+  ogTitleEn: 'ogTitleEn',
+  ogTitleHe: 'ogTitleHe',
+  ogDescriptionEn: 'ogDescriptionEn',
+  ogDescriptionHe: 'ogDescriptionHe',
+  ogImageUrl: 'ogImageUrl',
+  canonicalUrl: 'canonicalUrl',
+  keywords: 'keywords',
+  robotsIndex: 'robotsIndex',
+  robotsFollow: 'robotsFollow',
+  structuredDataJson: 'structuredDataJson',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SeoMetadataScalarFieldEnum = (typeof SeoMetadataScalarFieldEnum)[keyof typeof SeoMetadataScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2731,6 +2833,7 @@ export type GlobalOmitConfig = {
   whatsAppMessageLog?: Prisma.WhatsAppMessageLogOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit
   newsletterSubscription?: Prisma.NewsletterSubscriptionOmit
+  seoMetadata?: Prisma.SeoMetadataOmit
 }
 
 /* Types for Logging */

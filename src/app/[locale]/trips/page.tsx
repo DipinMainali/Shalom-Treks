@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import {
@@ -7,46 +9,43 @@ import {
   getTripSearchOptions,
 } from "@/server/db/repositories/trip-repository";
 import { getAllDestinations } from "@/server/db/repositories/destination-repository";
-import { TripCard } from "@/features/trips/components/trip-card";
+import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
+import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
-import { z } from "zod";
+import { parseTripDiscoveryParams } from "@/features/trips/trip-discovery";
+import { getTripsCopy } from "@/features/trips/trips-copy";
+import { TripsDiscoveryClient } from "@/features/trips/components/trips-discovery-client";
+import {
+  ArrowRight,
+  Compass,
+  Languages,
+  ShieldCheck,
+  Sliders,
+} from "lucide-react";
 
-const tripSearchSchema = z.object({
-  destination: z.string().max(80).optional(),
-  category: z.string().max(80).optional(),
-  duration: z.coerce.number().int().positive().optional(),
-  difficulty: z.string().max(40).optional(),
-});
-
-export const metadata = {
-  title: "All Treks & Tours — Shalom Treks",
-  description:
-    "Browse all curated lodge-to-lodge alpine journeys and custom treks across Nepal.",
-};
-
-function buildFilterHref(
-  locale: Locale,
-  current: {
-    destination?: string;
-    category?: string;
-    duration?: number;
-    difficulty?: string;
-  },
-  patch: Partial<{
-    destination: string | undefined;
-    category: string | undefined;
-    duration: number | undefined;
-    difficulty: string | undefined;
-  }>,
-) {
-  const merged = { ...current, ...patch };
-  const params = new URLSearchParams();
-  if (merged.destination) params.set("destination", merged.destination);
-  if (merged.category) params.set("category", merged.category);
-  if (merged.duration) params.set("duration", String(merged.duration));
-  if (merged.difficulty) params.set("difficulty", merged.difficulty);
-  const qs = params.toString();
-  return qs ? `/${locale}/trips?${qs}` : `/${locale}/trips`;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const validLocale: Locale = isLocale(locale) ? locale : "en";
+  const isHe = validLocale === "he";
+  const { metadata } = await resolvePageSeoMetadata({
+    routeKey: "trips",
+    locale: validLocale,
+    fallback: {
+      title: isHe
+        ? "כל הטרקים והטיולים — שלום טרקס"
+        : "All Treks & Tours — Shalom Treks",
+      description: isHe
+        ? "חפשו, סננו והשוו מסלולי טרק מובילים בנפאל."
+        : "Browse, filter, and compare curated lodge-to-lodge alpine journeys and custom treks across Nepal.",
+      ogImageUrl: "/images/3d/himalayan-peak-diorama.png",
+    },
+  });
+  return metadata;
 }
 
 export default async function TripsPage({
@@ -62,202 +61,132 @@ export default async function TripsPage({
     notFound();
   }
 
-  const parsedSearch = tripSearchSchema.safeParse(await searchParams);
-  if (!parsedSearch.success) {
-    notFound();
-  }
-
-  const {
-    destination: destinationSlug,
-    category: categorySlug,
-    duration: durationDays,
-    difficulty,
-  } = parsedSearch.data;
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
-  const isHe = validLocale === "he";
+  const copy = getTripsCopy(validLocale);
 
-  const [trips, destinations, searchOptions] = await Promise.all([
-    getAllTrips({
-      destinationSlug: destinationSlug || undefined,
-      categorySlug: categorySlug || undefined,
-      durationDays,
-      difficulty: difficulty || undefined,
-    }),
+  const rawSearch = await searchParams;
+  const initialFilters = parseTripDiscoveryParams(rawSearch);
+
+  const [trips, destinations, searchOptions, tripsSeo] = await Promise.all([
+    getAllTrips(),
     getAllDestinations(),
     getTripSearchOptions(),
+    resolvePageSeoMetadata({
+      routeKey: "trips",
+      locale: validLocale,
+      fallback: {
+        title: "All Treks & Tours — Shalom Treks",
+        description:
+          "Browse, filter, and compare curated lodge-to-lodge alpine journeys and custom treks across Nepal.",
+        ogImageUrl: "/images/3d/himalayan-peak-diorama.png",
+      },
+    }),
   ]);
 
-  const currentFilters = {
-    destination: destinationSlug,
-    category: categorySlug,
-    duration: durationDays,
-    difficulty,
-  };
-  const hasActiveFilter = Boolean(
-    destinationSlug || categorySlug || durationDays || difficulty,
-  );
-
   return (
-    <main className="w-full pb-16">
+    <main className="w-full">
+      <JsonLdScript data={tripsSeo.jsonLd} />
       <PageIntro
+        compact
         eyebrow={messages.navTrips}
         title={messages.tripsHeading}
         description={messages.tripsSubheading}
+        backgroundImage={photoUrl("everestFlags", 1600)}
+        breadcrumbs={[
+          { label: messages.navHome, href: `/${validLocale}` },
+          { label: messages.navTrips },
+        ]}
+        metaChips={[
+          {
+            label: copy.heroChips.curated,
+            icon: <Compass className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: copy.heroChips.usdLocked,
+            icon: <ShieldCheck className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: copy.heroChips.hebrewEnglish,
+            icon: <Languages className="size-3.5" aria-hidden="true" />,
+          },
+        ]}
       />
 
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="surface-card trip-filters mb-10 flex-col items-start gap-4 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-foreground/60 me-1 px-2 text-xs font-semibold">
-              {messages.navDestinations}:
-            </span>
-            <Link
-              href={buildFilterHref(validLocale, currentFilters, {
-                destination: undefined,
-              })}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                !destinationSlug
-                  ? "bg-[var(--navy)] text-white shadow-sm"
-                  : "bg-[var(--ice-blue)]/65 text-[var(--navy)]/80 hover:bg-[var(--ice-blue)] hover:text-[var(--navy)]"
-              }`}
-            >
-              {messages.allTrips}
-            </Link>
-            {destinations.map((dest) => {
-              const isActive = destinationSlug === dest.slug;
-              const label = isHe ? dest.nameHe : dest.nameEn;
-              return (
-                <Link
-                  key={dest.slug}
-                  href={buildFilterHref(validLocale, currentFilters, {
-                    destination: isActive ? undefined : dest.slug,
-                  })}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-[var(--navy)] text-white shadow-sm"
-                      : "bg-[var(--ice-blue)]/65 text-[var(--navy)]/80 hover:bg-[var(--ice-blue)] hover:text-[var(--navy)]"
-                  }`}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
+      <div className="pb-16 pt-2">
+        <TripsDiscoveryClient
+          locale={validLocale}
+          trips={trips}
+          destinations={destinations.map((d) => ({
+            slug: d.slug,
+            nameEn: d.nameEn,
+            nameHe: d.nameHe,
+          }))}
+          categories={searchOptions.categories}
+          difficulties={searchOptions.difficulties}
+          initialFilters={initialFilters}
+          copy={copy}
+          cardMessages={{
+            days: messages.days,
+            fromPrice: messages.fromPrice,
+            perPerson: messages.perPerson,
+            viewDetails: messages.viewDetails,
+            ctaCustomize: messages.ctaCustomize,
+            maxAltitude: messages.maxAltitude,
+          }}
+        />
+      </div>
 
-          <div className="border-border/50 flex w-full flex-wrap items-center gap-2 border-t pt-3">
-            <span className="text-foreground/60 me-1 px-2 text-xs font-semibold">
-              {messages.searchTripType}:
-            </span>
-            {searchOptions.categories.map((cat) => {
-              const isActive = categorySlug === cat.slug;
-              return (
-                <Link
-                  key={cat.slug}
-                  href={buildFilterHref(validLocale, currentFilters, {
-                    category: isActive ? undefined : cat.slug,
-                  })}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-[var(--mountain-blue)] text-white shadow-sm"
-                      : "bg-[var(--ice-blue)]/55 text-[var(--navy)]/75 hover:text-[var(--navy)]"
-                  }`}
-                >
-                  {isHe ? cat.nameHe : cat.nameEn}
-                </Link>
-              );
-            })}
-
-            <span className="text-foreground/60 ms-2 me-1 px-2 text-xs font-semibold">
-              {messages.difficulty}:
-            </span>
-            {searchOptions.difficulties.map((level) => {
-              const isActive = difficulty === level;
-              return (
-                <Link
-                  key={level}
-                  href={buildFilterHref(validLocale, currentFilters, {
-                    difficulty: isActive ? undefined : level,
-                  })}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-[var(--mountain-blue)] text-white shadow-sm"
-                      : "bg-[var(--ice-blue)]/55 text-[var(--navy)]/75 hover:text-[var(--navy)]"
-                  }`}
-                >
-                  {level}
-                </Link>
-              );
-            })}
-
-            <span className="text-foreground/60 ms-2 me-1 px-2 text-xs font-semibold">
-              {messages.searchDuration}:
-            </span>
-            {searchOptions.durations.map((dur) => {
-              const isActive = durationDays === dur;
-              return (
-                <Link
-                  key={dur}
-                  href={buildFilterHref(validLocale, currentFilters, {
-                    duration: isActive ? undefined : dur,
-                  })}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-[var(--mountain-blue)] text-white shadow-sm"
-                      : "bg-[var(--ice-blue)]/55 text-[var(--navy)]/75 hover:text-[var(--navy)]"
-                  }`}
-                >
-                  {dur} {dur === 1 ? messages.day : messages.days}
-                </Link>
-              );
-            })}
-
-            {hasActiveFilter && (
-              <Link
-                href={`/${validLocale}/trips`}
-                className="text-mountain-blue ms-auto px-2 text-xs font-bold underline"
-              >
-                {isHe ? "נקה סינונים" : "Clear all filters"}
-              </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="trip-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {trips.map((trip) => (
-            <TripCard
-              key={trip.id}
-              trip={trip}
-              locale={validLocale}
-              messages={messages}
-            />
-          ))}
-        </div>
-
-        {trips.length === 0 && (
-          <div className="surface-card mx-auto mt-6 max-w-lg p-12 text-center">
-            <p className="text-foreground/70 text-base font-medium">
-              {isHe
-                ? "לא נמצאו מסלולים התואמים לסינון שנבחר."
-                : "No treks found matching the selected filter."}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link
-                href={`/${validLocale}/trips`}
-                className="rounded-full bg-[var(--navy)] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--mountain-blue)]"
-              >
-                {isHe ? "נקה את כל הסינונים" : "Clear all filters"}
-              </Link>
+      {/* Alternating Dark Custom & Readiness Band */}
+      <section className="sec sec--dark">
+        <div className="container-home">
+          <div className="surface-glass-dark flex flex-col items-start justify-between gap-6 p-7 sm:flex-row sm:items-center sm:p-10">
+            <div className="flex items-center gap-5">
+              <div className="hidden size-28 shrink-0 sm:block">
+                <Image
+                  src="/images/3d/expedition-compass.png"
+                  alt=""
+                  width={128}
+                  height={128}
+                  unoptimized
+                  className="art-3d-float art-3d-cutout size-full"
+                />
+              </div>
+              <div className="max-w-2xl">
+                <span className="sec-eyebrow">{copy.readinessBand.eyebrow}</span>
+                <h2 className="sec-title mt-2 text-2xl sm:text-3xl">
+                  {copy.readinessBand.title}
+                </h2>
+                <p className="sec-sub mt-3 text-sm sm:text-base">
+                  {copy.readinessBand.subtitle}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
               <Link
                 href={`/${validLocale}/trip-builder`}
-                className="rounded-full border border-[var(--border-color)] bg-white px-5 py-2.5 text-xs font-bold text-[var(--navy)] transition hover:bg-[var(--ice-blue)]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--glacier)] px-6 text-xs font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
               >
-                {messages.ctaCustomize}
+                <Sliders className="size-4" aria-hidden="true" />
+                <span>{copy.readinessBand.builderCta}</span>
+              </Link>
+              <Link
+                href={`/${validLocale}/guides`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-xs font-bold text-white transition hover:border-[var(--glacier)] hover:bg-white/15"
+              >
+                <span>{copy.readinessBand.guidesCta}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <Link
+                href={`/${validLocale}/enquiry`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+              >
+                <span>{copy.readinessBand.enquiryCta}</span>
               </Link>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

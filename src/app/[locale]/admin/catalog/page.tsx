@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { hasAdminPermission } from "@/server/auth/rbac";
 import {
@@ -13,7 +12,7 @@ import { getAllDestinations } from "@/server/db/repositories/destination-reposit
 import { getAllDeparturesAdmin } from "@/server/db/repositories/departure-repository";
 import { getAllPricingRules } from "@/server/db/repositories/pricing-rule-repository";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { CatalogManagerClient } from "@/features/admin-catalog/components/catalog-manager-client";
 
 export async function generateMetadata({
@@ -45,8 +44,6 @@ export default async function AdminCatalogPage({
     `/${locale}/admin/catalog`,
     "catalog:read",
   );
-  const messages = getMessages(locale);
-
   const canWriteCatalog = hasAdminPermission(admin.role, "catalog:write");
   const canWritePricing = hasAdminPermission(admin.role, "pricing:write");
 
@@ -61,15 +58,13 @@ export default async function AdminCatalogPage({
     ]);
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="catalog"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AdminShell
+      locale={locale}
+      activeTab="catalog"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
         <CatalogManagerClient
           locale={locale}
           canWriteCatalog={canWriteCatalog}
@@ -131,12 +126,16 @@ export default async function AdminCatalogPage({
             calcMethod: r.calcMethod,
             value: r.value,
             code: r.code,
+            minTravelers: r.minTravelers,
+            maxTravelers: r.maxTravelers,
+            startDate: r.startDate ? r.startDate.toISOString() : null,
+            endDate: r.endDate ? r.endDate.toISOString() : null,
             stackable: r.stackable,
             isActive: r.isActive,
             version: r.version,
           }))}
         />
       </div>
-    </div>
+    </AdminShell>
   );
 }

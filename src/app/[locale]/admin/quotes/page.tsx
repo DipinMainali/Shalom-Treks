@@ -2,16 +2,14 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { hasAdminPermission } from "@/server/auth/rbac";
 import { getAllQuotes } from "@/server/db/repositories/quote-repository";
 import { createMoney, formatMoney, CurrencyCode } from "@/lib/money/currency";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { StaffReviseModal } from "@/features/quotes/components/staff-revise-modal";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   FileCheck2,
   CheckCircle2,
@@ -56,7 +54,6 @@ export default async function AdminQuotesPage({
     `/${locale}/admin/quotes`,
     "quotes:read",
   );
-  const messages = getMessages(locale);
   const copy = getAdminCopy(locale);
   const isHe = locale === "he";
 
@@ -81,89 +78,82 @@ export default async function AdminQuotesPage({
   ).length;
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="quotes"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AdminShell
+      locale={locale}
+      activeTab="quotes"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
         {/* Metrics Row */}
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.quotes.totalQuotes}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {totalCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
-                <FileCheck2 className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.quotes.totalQuotes}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {totalCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
+              <FileCheck2 className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.quotes.activeLocked}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--mountain-blue)]">
-                  {activeCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
-                <ShieldCheck className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.quotes.activeLocked}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--mountain-blue)]">
+                {activeCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
+              <ShieldCheck className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.quotes.accepted}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {acceptedCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
-                <CheckCircle2 className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.quotes.accepted}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {acceptedCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.quotes.expired}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-rose-600">
-                  {expiredCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-rose-500/10 p-2.5 text-rose-600">
-                <AlertTriangle className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.quotes.expired}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-rose-600">
+                {expiredCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-rose-500/10 p-2.5 text-rose-600">
+              <AlertTriangle className="size-5" aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
         {/* Quotes Table Card */}
         <div className="admin-table overflow-hidden rounded-3xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
-            <h2 className="text-base font-bold text-[var(--navy)]">
-              {copy.quotes.tableTitle} ({quotes.length})
+            <h2 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
+              {copy.quotes.tableTitle}{" "}
+              <span className="font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                ({quotes.length})
+              </span>
             </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="admin-filter-pills">
               {(
                 [
                   "ALL",
@@ -184,11 +174,8 @@ export default async function AdminQuotesPage({
                         ? `/${locale}/admin/quotes`
                         : `/${locale}/admin/quotes?status=${st}`
                     }
-                    className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                      active
-                        ? "bg-[var(--navy)] text-white"
-                        : "bg-[var(--cloud-white)] text-[var(--deep-ocean)] hover:bg-[var(--ice-blue)]"
-                    }`}
+                    data-active={active ? "true" : "false"}
+                    className="admin-filter-pill"
                   >
                     {copy.quotes.statuses[st]}
                   </Link>
@@ -199,15 +186,15 @@ export default async function AdminQuotesPage({
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="border-border/70 bg-muted/40 text-foreground/75 border-b text-xs font-semibold tracking-wider uppercase">
+              <thead className="border-border/70 border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.quotes.headers.quoteRefVer}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.quotes.headers.customer}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.quotes.headers.trekRoute}
                   </th>
                   <th scope="col" className="px-6 py-3.5 text-end">
@@ -242,7 +229,7 @@ export default async function AdminQuotesPage({
                       <tr key={q.id} className="hover:bg-muted/20">
                         <td className="px-6 py-4 align-top">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-extrabold text-[var(--navy)]">
+                            <span dir="ltr" className="font-mono text-xs font-extrabold text-[var(--navy)]">
                               {q.reference}
                             </span>
                             <Badge
@@ -266,10 +253,10 @@ export default async function AdminQuotesPage({
                           <span className="text-foreground font-semibold">
                             {q.customer.name}
                           </span>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {q.customer.email}
                           </div>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {q.customer.phone}
                           </div>
                         </td>
@@ -291,17 +278,22 @@ export default async function AdminQuotesPage({
                         </td>
 
                         <td className="px-6 py-4 text-end align-top">
-                          <span className="font-mono text-base font-black text-[var(--navy)]">
+                          <span
+                            dir="ltr"
+                            className="inline-block font-mono text-base font-black tabular-nums text-[var(--navy)]"
+                          >
                             {formatMoney(
                               createMoney(q.netTotalCents, currency),
                               locale,
                             )}
                           </span>
-                          <span className="text-foreground/60 block text-[11px]">
-                            {formatMoney(
-                              createMoney(q.perPersonCents, currency),
-                              locale,
-                            )}{" "}
+                          <span className="text-foreground/60 block text-[11px] tabular-nums">
+                            <span dir="ltr" className="inline-block font-mono">
+                              {formatMoney(
+                                createMoney(q.perPersonCents, currency),
+                                locale,
+                              )}
+                            </span>{" "}
                             {copy.quotes.perPaxLabel}
                           </span>
                         </td>
@@ -384,6 +376,6 @@ export default async function AdminQuotesPage({
           </div>
         </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }
