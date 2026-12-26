@@ -212,7 +212,7 @@ export async function resolvePageSeoMetadata({
     : undefined;
 
   let record: SeoMetadataRecord | null = null;
-  if (process.env.DATABASE_URL?.trim()) {
+  if (process.env.DATABASE_URL?.trim().startsWith("file:")) {
     try {
       record = await getSeoByRouteKey(routeKey);
     } catch {

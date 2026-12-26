@@ -331,12 +331,27 @@ export default async function LocaleHome({
             <p className="sec-sub">{messages.destinationsSubheading}</p>
           </Reveal>
           <Reveal>
-            <DestinationCarousel
-              items={carouselItems}
-              tripsLabel={messages.navTrips}
-              previousLabel={copy.carousel.previous}
-              nextLabel={copy.carousel.next}
-            />
+            {carouselItems.length > 0 ? (
+              <DestinationCarousel
+                items={carouselItems}
+                tripsLabel={messages.navTrips}
+                previousLabel={copy.carousel.previous}
+                nextLabel={copy.carousel.next}
+              />
+            ) : (
+              <div className="surface-glass-dark mx-auto max-w-2xl p-8 text-center">
+                <p className="text-sm font-semibold text-white">
+                  {isHe
+                    ? "היעדים והמסלולים החיים נטענים ישירות משרת ה-API המרוחק."
+                    : "Live Himalayan destinations load directly from the Shalom Treks API."}
+                </p>
+                <p className="mt-2 text-xs text-slate-300">
+                  {isHe
+                    ? "הגדירו BACKEND_API_URL בסביבת הפריסה כדי להציג נתונים חיים מ-PostgreSQL."
+                    : "Set BACKEND_API_URL in your deployment environment to display live PostgreSQL catalog records."}
+                </p>
+              </div>
+            )}
           </Reveal>
         </div>
       </section>
@@ -358,18 +373,35 @@ export default async function LocaleHome({
               <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </Reveal>
-          <div className="tc-grid">
-            {featuredTrips.map((trip, index) => (
-              <Reveal key={trip.id} delay={index * 100}>
-                <TripCard
-                  trip={trip}
-                  locale={validLocale}
-                  messages={messages}
-                  compact
-                />
-              </Reveal>
-            ))}
-          </div>
+          {featuredTrips.length > 0 ? (
+            <div className="tc-grid">
+              {featuredTrips.map((trip, index) => (
+                <Reveal key={trip.id} delay={index * 100}>
+                  <TripCard
+                    trip={trip}
+                    locale={validLocale}
+                    messages={messages}
+                    compact
+                  />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="surface-glass-dark mx-auto max-w-2xl p-8 text-center">
+              <p className="text-sm font-semibold text-white">
+                {isHe
+                  ? "רשימת הטרקים הפעילים תופיע כאן מיד עם חיבור שרת ה-Rust API."
+                  : "Published treks will appear here once connected to the Rust backend API."}
+              </p>
+              <Link
+                href={`/${validLocale}/enquiry`}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--glacier)] px-5 py-2.5 text-xs font-extrabold text-[var(--navy)] transition hover:bg-[var(--glacier-highlight)]"
+              >
+                <span>{messages.navEnquiry}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
