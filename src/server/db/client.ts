@@ -1,7 +1,7 @@
 import "server-only";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
-import { env } from "@/lib/env";
+import { getServerEnv } from "@/lib/env";
 
 const PRISMA_SCHEMA_VERSION = 2;
 
@@ -10,8 +10,9 @@ const globalForPrisma = globalThis as typeof globalThis & {
   prismaSchemaVersion?: number;
 };
 
-function createPrismaClient() {
-  const adapter = new PrismaBetterSqlite3({ url: env.DATABASE_URL });
+function createPrismaClient(): PrismaClient {
+  const { DATABASE_URL } = getServerEnv();
+  const adapter = new PrismaBetterSqlite3({ url: DATABASE_URL });
   return new PrismaClient({ adapter });
 }
 
@@ -27,11 +28,26 @@ function hasCurrentSchema(
   );
 }
 
-export const prisma = hasCurrentSchema(globalForPrisma.prisma)
-  ? globalForPrisma.prisma
-  : createPrismaClient();
+export function getPrismaClient(): PrismaClient {
+  const current = hasCurrentSchema(globalForPrisma.prisma)
+    ? globalForPrisma.prisma
+    : createPrismaClient();
 
-if (env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-  globalForPrisma.prismaSchemaVersion = PRISMA_SCHEMA_VERSION;
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prisma = current;
+    globalForPrisma.prismaSchemaVersion = PRISMA_SCHEMA_VERSION;
+  } else if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = current;
+    globalForPrisma.prismaSchemaVersion = PRISMA_SCHEMA_VERSION;
+  }
+
+  return current;
 }
+
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getPrismaClient();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});

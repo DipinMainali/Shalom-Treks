@@ -7,6 +7,8 @@ import { EnquiryFormClient } from "@/features/enquiries/components/enquiry-form-
 import { PageIntro } from "@/components/ui/page-intro";
 import { Shield, HeartHandshake, Compass } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 interface EnquiryPageProps {
   params: Promise<{
     locale: string;

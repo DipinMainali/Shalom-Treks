@@ -8,6 +8,8 @@ import { destinationImage } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
 import { MapPin, ArrowRight } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Destinations & Regions — Shalom Treks",
   description:

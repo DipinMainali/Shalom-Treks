@@ -9,8 +9,10 @@ export const serverEnvSchema = z.object({
     .default("development"),
 });
 
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
 export function parseServerEnv(
   source: Record<string, string | undefined> = process.env,
-) {
+): ServerEnv {
   return serverEnvSchema.parse(source);
 }

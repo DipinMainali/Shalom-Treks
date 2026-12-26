@@ -25,14 +25,23 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-  const trips = await getAllTrips();
-  return locales.flatMap((locale) =>
-    trips.map((t) => ({
-      locale,
-      slug: t.slug,
-    })),
-  );
+  if (!process.env.DATABASE_URL) {
+    return [];
+  }
+  try {
+    const trips = await getAllTrips();
+    return locales.flatMap((locale) =>
+      trips.map((t) => ({
+        locale,
+        slug: t.slug,
+      })),
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({

@@ -10,14 +10,23 @@ import { TripCard } from "@/features/trips/components/trip-card";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Sliders, ArrowRight } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-  const destinations = await getAllDestinations();
-  return locales.flatMap((locale) =>
-    destinations.map((d) => ({
-      locale,
-      slug: d.slug,
-    })),
-  );
+  if (!process.env.DATABASE_URL) {
+    return [];
+  }
+  try {
+    const destinations = await getAllDestinations();
+    return locales.flatMap((locale) =>
+      destinations.map((d) => ({
+        locale,
+        slug: d.slug,
+      })),
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
