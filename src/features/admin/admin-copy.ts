@@ -12,17 +12,31 @@ export interface AdminCopy {
   nav: {
     eyebrow: string;
     portalTitle: string;
+    commandCenterTag: string;
+    viewLiveSite: string;
+    quickJumpPlaceholder: string;
+    collapseSidebar: string;
+    expandSidebar: string;
+    openMenu: string;
+    groups: {
+      operations: string;
+      catalogGrowth: string;
+      crmIntelligence: string;
+    };
     tabs: {
       overview: string;
       enquiries: string;
       quotes: string;
       bookings: string;
       catalog: string;
+      seo: string;
       customers: string;
       messages: string;
       reports: string;
     };
     roleLabels: Record<AdminCopyRole, string>;
+    switchLanguage: string;
+    switchLanguageAria: string;
     signOut: string;
     signOutFailed: string;
   };
@@ -98,6 +112,87 @@ export interface AdminCopy {
       customersCardDesc: string;
       messagesCardTitle: string;
       messagesCardDesc: string;
+      seoTitle: string;
+      seoDesc: string;
+      seoScoreLabel: string;
+      seoIndexedLabel: string;
+      quickActionsTitle: string;
+    };
+  };
+  seo: {
+    metaTitle: string;
+    heading: string;
+    subtitle: string;
+    kpis: {
+      avgScore: string;
+      indexedPages: string;
+      noIndexPages: string;
+      needsAttention: string;
+    };
+    filters: {
+      all: string;
+      STATIC_PAGE: string;
+      TRIP: string;
+      DESTINATION: string;
+      searchPlaceholder: string;
+    };
+    actions: {
+      newOverride: string;
+      saveChanges: string;
+      saving: string;
+      deleteOverride: string;
+      deleting: string;
+      openSitemap: string;
+      openRobots: string;
+      cancel: string;
+      addCustom: string;
+    };
+    form: {
+      routeKey: string;
+      entityType: string;
+      entitySlug: string;
+      metaTitleEn: string;
+      metaTitleHe: string;
+      metaDescEn: string;
+      metaDescHe: string;
+      ogTitleEn: string;
+      ogTitleHe: string;
+      ogDescEn: string;
+      ogDescHe: string;
+      ogImageUrl: string;
+      canonicalUrl: string;
+      keywords: string;
+      robotsIndex: string;
+      robotsFollow: string;
+      structuredData: string;
+      galleryPresets: string;
+      unconfiguredHeading: string;
+      tabEn: string;
+      tabHe: string;
+      tabTechnical: string;
+      charsLabel: string;
+      jsonValid: string;
+      jsonInvalid: string;
+      emptyJson: string;
+    };
+    preview: {
+      serpHeading: string;
+      ogHeading: string;
+      previewEn: string;
+      previewHe: string;
+    };
+    statuses: {
+      OPTIMAL: string;
+      NEEDS_ATTENTION: string;
+      CRITICAL: string;
+    };
+    issues: Record<string, string>;
+    messages: {
+      savedSuccess: string;
+      deletedSuccess: string;
+      selectPrompt: string;
+      noMatches: string;
+      confirmDelete: string;
     };
   };
   enquiries: {
@@ -289,6 +384,8 @@ export interface AdminCopy {
       trip: string;
       dates: string;
       seats: string;
+      capacity: string;
+      seatsLeft: string;
       price: string;
       status: string;
       actions: string;
@@ -313,6 +410,11 @@ export interface AdminCopy {
       namePlaceholder: string;
       valuePlaceholder: string;
       codePlaceholder: string;
+      minTravelersPlaceholder: string;
+      maxTravelersPlaceholder: string;
+      startDateLabel: string;
+      endDateLabel: string;
+      stackableLabel: string;
       addBtn: string;
     };
     rulesTable: {
@@ -322,6 +424,8 @@ export interface AdminCopy {
       status: string;
       actions: string;
       codePrefix: string;
+      travelersPrefix: string;
+      windowPrefix: string;
       stackable: string;
       centsLabel: string;
     };
@@ -429,12 +533,24 @@ const enCopy: AdminCopy = {
   nav: {
     eyebrow: "Kathmandu Operations Desk",
     portalTitle: "Operations & Admin",
+    commandCenterTag: "Operations OS",
+    viewLiveSite: "View Live Site",
+    quickJumpPlaceholder: "Jump to module...",
+    collapseSidebar: "Collapse menu",
+    expandSidebar: "Expand menu",
+    openMenu: "Open menu",
+    groups: {
+      operations: "Operations",
+      catalogGrowth: "Catalog & Growth",
+      crmIntelligence: "CRM & Intelligence",
+    },
     tabs: {
       overview: "Overview",
       enquiries: "Customer Enquiries",
       quotes: "Quotations",
       bookings: "Bookings & Payments",
       catalog: "Catalog & Rules",
+      seo: "SEO & Search",
       customers: "Customers",
       messages: "WhatsApp & AI Log",
       reports: "Reports & Funnel",
@@ -447,6 +563,8 @@ const enCopy: AdminCopy = {
       FINANCE: "Finance & Audit",
       VIEWER: "Read-Only Viewer",
     },
+    switchLanguage: "עברית",
+    switchLanguageAria: "Switch admin interface to Hebrew",
     signOut: "Sign out",
     signOutFailed: "Could not end the session. Please try again.",
   },
@@ -525,6 +643,102 @@ const enCopy: AdminCopy = {
       customersCardDesc: "View traveler profiles, enquiries, quotes, and balances.",
       messagesCardTitle: "WhatsApp & AI Audit Log",
       messagesCardDesc: "Inspect automated message triggers and delivery state.",
+      seoTitle: "SEO & Search Health",
+      seoDesc: "Bilingual metadata coverage, indexing controls, and SERP previews.",
+      seoScoreLabel: "Avg SEO Score",
+      seoIndexedLabel: "Indexed Routes",
+      quickActionsTitle: "Quick Actions",
+    },
+  },
+  seo: {
+    metaTitle: "Operations Admin: SEO & Search Command Center | Shalom Treks",
+    heading: "SEO & Search Command Center",
+    subtitle:
+      "Manage bilingual EN/HE meta tags, OpenGraph cards, robots directives, JSON-LD structured data, and live sitemap output.",
+    kpis: {
+      avgScore: "Average Health Score",
+      indexedPages: "Indexed Pages",
+      noIndexPages: "No-Index Rules",
+      needsAttention: "Needs Attention",
+    },
+    filters: {
+      all: "All",
+      STATIC_PAGE: "Core Pages",
+      TRIP: "Trips",
+      DESTINATION: "Destinations",
+      searchPlaceholder: "Search route key or title...",
+    },
+    actions: {
+      newOverride: "New SEO Override",
+      saveChanges: "Save SEO Settings",
+      saving: "Saving...",
+      deleteOverride: "Delete Override",
+      deleting: "Deleting...",
+      openSitemap: "View sitemap.xml",
+      openRobots: "View robots.txt",
+      cancel: "Cancel",
+      addCustom: "Configure",
+    },
+    form: {
+      routeKey: "Route Key",
+      entityType: "Entity Type",
+      entitySlug: "Entity Slug (optional)",
+      metaTitleEn: "Meta Title (English)",
+      metaTitleHe: "Meta Title (Hebrew)",
+      metaDescEn: "Meta Description (English)",
+      metaDescHe: "Meta Description (Hebrew)",
+      ogTitleEn: "OG Title (English, optional)",
+      ogTitleHe: "OG Title (Hebrew, optional)",
+      ogDescEn: "OG Description (English, optional)",
+      ogDescHe: "OG Description (Hebrew, optional)",
+      ogImageUrl: "OpenGraph Image URL / Path",
+      canonicalUrl: "Canonical URL Override (optional)",
+      keywords: "Keywords (comma-separated)",
+      robotsIndex: "Allow Search Indexing (index)",
+      robotsFollow: "Allow Link Following (follow)",
+      structuredData: "Structured Data (JSON-LD)",
+      galleryPresets: "Brand 3D & Photo Presets",
+      unconfiguredHeading: "Quick-Add Unconfigured Trips & Destinations",
+      tabEn: "English (LTR)",
+      tabHe: "Hebrew (RTL)",
+      tabTechnical: "Robots & Schema",
+      charsLabel: "chars",
+      jsonValid: "Valid JSON-LD",
+      jsonInvalid: "Invalid JSON syntax",
+      emptyJson: "No custom schema set",
+    },
+    preview: {
+      serpHeading: "Live Google SERP Preview",
+      ogHeading: "OpenGraph Social Share Preview",
+      previewEn: "EN",
+      previewHe: "HE",
+    },
+    statuses: {
+      OPTIMAL: "Optimal",
+      NEEDS_ATTENTION: "Needs Attention",
+      CRITICAL: "Critical",
+    },
+    issues: {
+      TITLE_EN_SHORT: "EN title under 30 chars",
+      TITLE_EN_LONG: "EN title over 65 chars",
+      TITLE_HE_SHORT: "HE title under 20 chars",
+      TITLE_HE_LONG: "HE title over 65 chars",
+      DESC_EN_SHORT: "EN description under 80 chars",
+      DESC_EN_LONG: "EN description over 165 chars",
+      DESC_HE_SHORT: "HE description under 60 chars",
+      DESC_HE_LONG: "HE description over 165 chars",
+      OG_IMAGE_MISSING: "Missing OpenGraph image",
+      OG_IMAGE_INVALID: "Invalid OpenGraph image URL",
+      CANONICAL_INVALID: "Invalid canonical URL",
+      JSON_LD_INVALID: "Invalid JSON-LD syntax",
+      NOINDEX_ENABLED: "Excluded from indexing (noindex)",
+    },
+    messages: {
+      savedSuccess: "SEO metadata saved and public routes revalidated.",
+      deletedSuccess: "SEO override removed.",
+      selectPrompt: "Select a route on the left or create a new SEO override.",
+      noMatches: "No SEO entries match the current filter.",
+      confirmDelete: "Delete this SEO override? The page will fall back to static defaults.",
     },
   },
   enquiries: {
@@ -764,6 +978,8 @@ const enCopy: AdminCopy = {
       trip: "Trip",
       dates: "Dates",
       seats: "Seats",
+      capacity: "Capacity",
+      seatsLeft: "left",
       price: "Price",
       status: "Status",
       actions: "Actions",
@@ -788,6 +1004,11 @@ const enCopy: AdminCopy = {
       namePlaceholder: "Rule Name",
       valuePlaceholder: "Value (% or cents)",
       codePlaceholder: "Code (if promo)",
+      minTravelersPlaceholder: "Min Travelers",
+      maxTravelersPlaceholder: "Max Travelers",
+      startDateLabel: "Season Start",
+      endDateLabel: "Season End",
+      stackableLabel: "Stackable",
       addBtn: "Add Rule",
     },
     rulesTable: {
@@ -797,6 +1018,8 @@ const enCopy: AdminCopy = {
       status: "Status",
       actions: "Actions",
       codePrefix: "Code:",
+      travelersPrefix: "Pax:",
+      windowPrefix: "Dates:",
       stackable: "Stackable",
       centsLabel: "cents",
     },
@@ -920,12 +1143,24 @@ const heCopy: AdminCopy = {
   nav: {
     eyebrow: "מרכז תפעול קטמנדו",
     portalTitle: "ניהול ותפעול",
+    commandCenterTag: "מערכת תפעול",
+    viewLiveSite: "לאתר הציבורי",
+    quickJumpPlaceholder: "מעבר מהיר למודול...",
+    collapseSidebar: "כיווץ תפריט",
+    expandSidebar: "הרחבת תפריט",
+    openMenu: "פתיחת תפריט",
+    groups: {
+      operations: "תפעול והזמנות",
+      catalogGrowth: "קטלוג וצמיחה",
+      crmIntelligence: "לקוחות ובקרה",
+    },
     tabs: {
       overview: "סקירה כללית",
       enquiries: "פניות מותאמות",
       quotes: "הצעות מחיר",
       bookings: "הזמנות ותשלומים",
       catalog: "קטלוג ומחירון",
+      seo: "SEO וחיפוש",
       customers: "לקוחות",
       messages: "יומן וואטסאפ ו-AI",
       reports: "דוחות ומשפך",
@@ -938,6 +1173,8 @@ const heCopy: AdminCopy = {
       FINANCE: "כספים וביקורת",
       VIEWER: "צפייה בלבד",
     },
+    switchLanguage: "English",
+    switchLanguageAria: "החלפת שפת ממשק הניהול לאנגלית",
     signOut: "התנתקות",
     signOutFailed: "לא ניתן לסיים את החיבור כעת. נסו שוב.",
   },
@@ -1016,6 +1253,102 @@ const heCopy: AdminCopy = {
       customersCardDesc: "צפייה בפרטי מטיילים, פניות, הצעות ויתרות.",
       messagesCardTitle: "יומן וואטסאפ ו-AI",
       messagesCardDesc: "בדיקת שליחות מתוזמנות וסטטוס תיעוד הודעות.",
+      seoTitle: "בריאות SEO וחיפוש",
+      seoDesc: "כיסוי מטא־תגיות דו־לשוני, הגדרות אינדוקס ותצוגות SERP.",
+      seoScoreLabel: "ציון SEO ממוצע",
+      seoIndexedLabel: "עמודים מאונדקסים",
+      quickActionsTitle: "פעולות מהירות",
+    },
+  },
+  seo: {
+    metaTitle: "ניהול תפעול: מרכז בקרת SEO וחיפוש | שלום טרקס",
+    heading: "מרכז בקרת SEO וחיפוש",
+    subtitle:
+      "ניהול מטא־תגיות דו־לשוניות (אנגלית/עברית), כרטיסי שיתוף OpenGraph, הנחיות robots, סכמות JSON-LD ומפת אתר חיה.",
+    kpis: {
+      avgScore: "ציון בריאות ממוצע",
+      indexedPages: "עמודים מאונדקסים",
+      noIndexPages: "הגדרות No-Index",
+      needsAttention: "דורשים שיפור",
+    },
+    filters: {
+      all: "הכל",
+      STATIC_PAGE: "עמודי ליבה",
+      TRIP: "מסלולים",
+      DESTINATION: "יעדים",
+      searchPlaceholder: "חיפוש מזהה נתיב או כותרת...",
+    },
+    actions: {
+      newOverride: "הגדרת SEO חדשה",
+      saveChanges: "שמירת הגדרות SEO",
+      saving: "שומר...",
+      deleteOverride: "מחיקת הגדרה",
+      deleting: "מוחק...",
+      openSitemap: "פתיחת sitemap.xml",
+      openRobots: "פתיחת robots.txt",
+      cancel: "ביטול",
+      addCustom: "הגדרה",
+    },
+    form: {
+      routeKey: "מזהה נתיב (Route Key)",
+      entityType: "סוג ישות",
+      entitySlug: "סלאג ישות (אופציונלי)",
+      metaTitleEn: "כותרת מטא (אנגלית)",
+      metaTitleHe: "כותרת מטא (עברית)",
+      metaDescEn: "תיאור מטא (אנגלית)",
+      metaDescHe: "תיאור מטא (עברית)",
+      ogTitleEn: "כותרת OG (אנגלית, אופציונלי)",
+      ogTitleHe: "כותרת OG (עברית, אופציונלי)",
+      ogDescEn: "תיאור OG (אנגלית, אופציונלי)",
+      ogDescHe: "תיאור OG (עברית, אופציונלי)",
+      ogImageUrl: "תמונת OpenGraph (קישור או נתיב)",
+      canonicalUrl: "קישור Canonical מותאם (אופציונלי)",
+      keywords: "מילות מפתח (מופרדות בפסיק)",
+      robotsIndex: "אפשר אינדוקס במנועי חיפוש (index)",
+      robotsFollow: "אפשר מעקב קישורים (follow)",
+      structuredData: "נתונים מובנים (JSON-LD)",
+      galleryPresets: "מאגר תמונות ודגמי 3D",
+      unconfiguredHeading: "הוספה מהירה למסלולים ויעדים ללא הגדרה",
+      tabEn: "אנגלית (LTR)",
+      tabHe: "עברית (RTL)",
+      tabTechnical: "רובוטים וסכמה",
+      charsLabel: "תווים",
+      jsonValid: "JSON-LD תקין",
+      jsonInvalid: "תחביר JSON שגוי",
+      emptyJson: "לא הוגדרה סכמה",
+    },
+    preview: {
+      serpHeading: "תצוגה מקדימה של תוצאת Google",
+      ogHeading: "תצוגה מקדימה לשיתוף חברתי (OG)",
+      previewEn: "EN",
+      previewHe: "HE",
+    },
+    statuses: {
+      OPTIMAL: "מצוין",
+      NEEDS_ATTENTION: "דורש שיפור",
+      CRITICAL: "קריטי",
+    },
+    issues: {
+      TITLE_EN_SHORT: "כותרת EN קצרה מ-30 תווים",
+      TITLE_EN_LONG: "כותרת EN ארוכה מ-65 תווים",
+      TITLE_HE_SHORT: "כותרת HE קצרה מ-20 תווים",
+      TITLE_HE_LONG: "כותרת HE ארוכה מ-65 תווים",
+      DESC_EN_SHORT: "תיאור EN קצר מ-80 תווים",
+      DESC_EN_LONG: "תיאור EN ארוך מ-165 תווים",
+      DESC_HE_SHORT: "תיאור HE קצר מ-60 תווים",
+      DESC_HE_LONG: "תיאור HE ארוך מ-165 תווים",
+      OG_IMAGE_MISSING: "חסרה תמונת OpenGraph",
+      OG_IMAGE_INVALID: "קישור תמונת OpenGraph לא תקין",
+      CANONICAL_INVALID: "קישור Canonical לא תקין",
+      JSON_LD_INVALID: "תחביר JSON-LD לא תקין",
+      NOINDEX_ENABLED: "מוחרג מאינדוקס (noindex)",
+    },
+    messages: {
+      savedSuccess: "הגדרות ה-SEO נשמרו והעמודים הציבוריים עודכנו.",
+      deletedSuccess: "הגדרת ה-SEO נמחקה.",
+      selectPrompt: "בחרו נתיב מהרשימה או צרו הגדרת SEO חדשה.",
+      noMatches: "לא נמצאו הגדרות SEO התואמות לסינון.",
+      confirmDelete: "למחוק הגדרה זו? העמוד יחזור לערכי ברירת המחדל.",
     },
   },
   enquiries: {
@@ -1255,6 +1588,8 @@ const heCopy: AdminCopy = {
       trip: "מסלול",
       dates: "תאריכים",
       seats: "מקומות",
+      capacity: "תפוסה",
+      seatsLeft: "פנויים",
       price: "מחיר",
       status: "סטטוס",
       actions: "פעולות",
@@ -1279,6 +1614,11 @@ const heCopy: AdminCopy = {
       namePlaceholder: "שם הכלל",
       valuePlaceholder: "ערך (% או סנטים)",
       codePlaceholder: "קוד (עבור קופון)",
+      minTravelersPlaceholder: "מינימום מטיילים",
+      maxTravelersPlaceholder: "מקסימום מטיילים",
+      startDateLabel: "תחילת עונה",
+      endDateLabel: "סיום עונה",
+      stackableLabel: "ניתן לצבירה",
       addBtn: "הוסף כלל",
     },
     rulesTable: {
@@ -1288,6 +1628,8 @@ const heCopy: AdminCopy = {
       status: "סטטוס",
       actions: "פעולות",
       codePrefix: "קוד:",
+      travelersPrefix: "נוסעים:",
+      windowPrefix: "תאריכים:",
       stackable: "ניתן לצבירה",
       centsLabel: "סנטים",
     },

@@ -23,6 +23,8 @@ export type AdminPermission =
   | "catalog:read"
   | "catalog:write"
   | "pricing:write"
+  | "seo:read"
+  | "seo:write"
   | "customers:read"
   | "messages:read"
   | "reports:read"
@@ -41,6 +43,8 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
     "catalog:read",
     "catalog:write",
     "pricing:write",
+    "seo:read",
+    "seo:write",
     "customers:read",
     "messages:read",
     "reports:read",
@@ -49,12 +53,15 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
   CONTENT_MANAGER: new Set<AdminPermission>([
     "catalog:read",
     "catalog:write",
+    "seo:read",
+    "seo:write",
     "enquiries:read",
     "reports:read",
   ]),
   PRICING_MANAGER: new Set<AdminPermission>([
     "catalog:read",
     "pricing:write",
+    "seo:read",
     "quotes:read",
     "quotes:write",
     "enquiries:read",
@@ -68,6 +75,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
     "bookings:read",
     "bookings:write",
     "catalog:read",
+    "seo:read",
     "customers:read",
     "messages:read",
     "reports:read",
@@ -86,6 +94,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<AdminPermission>> = {
     "quotes:read",
     "bookings:read",
     "catalog:read",
+    "seo:read",
     "customers:read",
     "messages:read",
     "reports:read",

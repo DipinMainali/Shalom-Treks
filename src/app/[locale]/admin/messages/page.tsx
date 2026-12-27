@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import {
   getPersistedWhatsAppLogs,
   whatsappService,
 } from "@/server/integrations/whatsapp/whatsapp-service";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Bot,
   MessageCircle,
@@ -51,7 +49,6 @@ export default async function AdminMessagesPage({
     `/${locale}/admin/messages`,
     "messages:read",
   );
-  const messages = getMessages(locale);
   const copy = getAdminCopy(locale);
   const isHe = locale === "he";
 
@@ -67,69 +64,61 @@ export default async function AdminMessagesPage({
   const templatesCount = new Set(auditLogs.map((log) => log.templateName)).size;
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="messages"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AdminShell
+      locale={locale}
+      activeTab="messages"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
         {/* Metrics Row */}
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.messages.automatedTriggers}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {totalDispatched}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
-                <Bot className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.messages.automatedTriggers}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {totalDispatched}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
+              <Bot className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.messages.activeTemplates}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--mountain-blue)]">
-                  {templatesCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
-                <CheckCircle2 className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.messages.activeTemplates}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--mountain-blue)]">
+                {templatesCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.messages.uniqueTrekkers}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {uniqueRecipients}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
-                <Users className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.messages.uniqueTrekkers}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {uniqueRecipients}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
+              <Users className="size-5" aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
         {/* Honest Provider Mode Banner */}
-        <div className="mb-8 flex items-center gap-2.5 rounded-2xl border border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] p-4 text-xs text-[var(--navy)]">
-          <ShieldAlert className="size-4 shrink-0 text-[var(--mountain-blue)]" />
+        <div className="mb-8 flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] p-4 text-xs text-[var(--navy)]">
+          <ShieldAlert className="size-4 shrink-0 text-[var(--mountain-blue)]" aria-hidden="true" />
           <span className="font-semibold">
             {metaLiveConfigured
               ? copy.messages.metaActiveTitle
@@ -145,25 +134,28 @@ export default async function AdminMessagesPage({
         {/* Audit Log Table */}
         <div className="admin-table overflow-hidden rounded-3xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-b px-6 py-4">
-            <h2 className="text-base font-bold text-[var(--navy)]">
-              {copy.messages.tableTitle} ({auditLogs.length})
+            <h2 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
+              {copy.messages.tableTitle}{" "}
+              <span className="font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                ({auditLogs.length})
+              </span>
             </h2>
-            <div className="text-foreground/60 text-xs">
+            <Badge variant="outline" className="font-mono text-[11px]">
               {copy.messages.storeBadge}
-            </div>
+            </Badge>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="border-border/70 bg-muted/40 text-foreground/75 border-b text-xs font-semibold tracking-wider uppercase">
+              <thead className="border-border/70 border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.messages.headers.recipientPhone}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.messages.headers.triggerEvent}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.messages.headers.templateContent}
                   </th>
                   <th scope="col" className="px-6 py-3.5 text-center">
@@ -203,7 +195,7 @@ export default async function AdminMessagesPage({
                           <span className="font-semibold text-[var(--navy)]">
                             {log.recipientName}
                           </span>
-                          <div className="text-foreground/70 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/70 font-mono text-xs">
                             {log.to}
                           </div>
                           <span className="text-foreground/50 block text-[11px]">
@@ -217,13 +209,13 @@ export default async function AdminMessagesPage({
                         </td>
 
                         <td className="px-6 py-4 align-top">
-                          <Badge variant="outline" className="font-mono text-xs">
+                          <Badge dir="ltr" variant="outline" className="font-mono text-xs">
                             {log.trigger}
                           </Badge>
                         </td>
 
                         <td className="px-6 py-4 align-top">
-                          <span className="text-foreground/60 block font-mono text-[11px] font-bold">
+                          <span dir="ltr" className="text-foreground/60 inline-block font-mono text-[11px] font-bold">
                             {copy.messages.templatePrefix} {log.templateName}
                           </span>
                           <p className="text-foreground/80 mt-1 max-w-md text-xs leading-relaxed">
@@ -284,6 +276,6 @@ export default async function AdminMessagesPage({
           </div>
         </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }

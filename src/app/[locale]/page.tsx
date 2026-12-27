@@ -2,17 +2,21 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getAllTrips, getTripSearchOptions } from "@/server/db/repositories/trip-repository";
 import { getAllDestinations } from "@/server/db/repositories/destination-repository";
 import { getUpcomingDepartures } from "@/server/db/repositories/departure-repository";
+import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { createMoney, formatMoney } from "@/lib/money/currency";
 import { TripCard } from "@/features/trips/components/trip-card";
 import { HeroVideo } from "@/features/home/components/hero-video";
 import { HomeTripSearch } from "@/features/home/components/home-trip-search";
 import "../home.css";
 import { DestinationCarousel } from "@/features/home/components/destination-carousel";
+import { JourneyStory3D } from "@/features/home/components/journey-story-3d";
 import { BuilderMotion } from "@/features/home/components/builder-motion";
 import { NewsletterForm } from "@/features/home/components/newsletter-form";
 import { Reveal } from "@/features/home/components/reveal";
@@ -27,7 +31,6 @@ import {
   CheckCircle2,
   Compass,
   Languages,
-  ListChecks,
   MapPin,
   Plus,
   Quote,
@@ -39,6 +42,26 @@ import {
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const validLocale: Locale = isLocale(locale) ? locale : "en";
+  const messages = getMessages(validLocale);
+  const { metadata } = await resolvePageSeoMetadata({
+    routeKey: "home",
+    locale: validLocale,
+    fallback: {
+      title: `${messages.heroTitle} ${messages.heroTitleAccent} — ${messages.brand}`,
+      description: messages.heroSubtitle,
+      ogImageUrl: "/himalayan-trekking-panorama.png",
+    },
+  });
+  return metadata;
+}
 
 export default async function LocaleHome({
   params,
@@ -56,12 +79,21 @@ export default async function LocaleHome({
   const copy = getHomeCopy(validLocale);
   const isHe = validLocale === "he";
 
-  const [allTrips, destinations, searchOptions, upcomingDepartures] =
+  const [allTrips, destinations, searchOptions, upcomingDepartures, homeSeo] =
     await Promise.all([
       getAllTrips(),
       getAllDestinations(),
       getTripSearchOptions(),
       getUpcomingDepartures(4),
+      resolvePageSeoMetadata({
+        routeKey: "home",
+        locale: validLocale,
+        fallback: {
+          title: `${messages.heroTitle} ${messages.heroTitleAccent} — ${messages.brand}`,
+          description: messages.heroSubtitle,
+          ogImageUrl: "/himalayan-trekking-panorama.png",
+        },
+      }),
     ]);
   const featuredTrips = allTrips.filter((trip) => trip.featured);
   const departureTrips = featuredTrips.slice(0, 4);
@@ -81,7 +113,18 @@ export default async function LocaleHome({
     image: destinationImage(dest.slug, dest.heroImage),
   }));
 
-  const trustIcons = [Languages, Compass, ListChecks, MapPin];
+  const trustAssets = [
+    "/images/3d/expedition-compass.png",
+    "/images/3d/trek-pack-gear.png",
+    "/images/3d/alpine-portal-pass.png",
+    "/images/3d/himalayan-peak-island.png",
+  ];
+  const stepAssets = [
+    "/images/3d/expedition-compass.png",
+    "/images/3d/trek-pack-gear.png",
+    "/images/3d/alpine-portal-pass.png",
+    "/images/3d/himalayan-peak-island.png",
+  ];
 
   const experiences = [
     {
@@ -160,47 +203,12 @@ export default async function LocaleHome({
 
   return (
     <main className="home-page">
-      {/* 1 — Cinematic hero ------------------------------------------------ */}
+      <JsonLdScript data={homeSeo.jsonLd} />
+      {/* 1 — Unshaded Cinematic Video Hero --------------------------------- */}
       <section className="home-hero relative isolate overflow-hidden">
-        <svg
-          className="home-hero__mountains"
-          viewBox="0 0 1600 900"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="hero-sky" x1="0" x2="1" y1="0" y2="1">
-              <stop stopColor="var(--deep-ocean)" />
-              <stop offset=".52" stopColor="var(--mountain-blue)" />
-              <stop offset="1" stopColor="var(--navy)" />
-            </linearGradient>
-            <linearGradient id="hero-snow" x1=".2" x2=".8" y1="0" y2="1">
-              <stop stopColor="var(--cloud-white)" />
-              <stop offset="1" stopColor="var(--snow-shadow)" />
-            </linearGradient>
-          </defs>
-          <path fill="url(#hero-sky)" d="M0 0h1600v900H0z" />
-          <path
-            fill="var(--ridge-blue)"
-            fillOpacity=".58"
-            d="m0 548 167-89 126 78 195-241 147 182 175-275 168 217 142-115 208 193 141-85 131 103v384H0z"
-          />
-          <path
-            fill="url(#hero-snow)"
-            fillOpacity=".82"
-            d="m488 296 76-97 71 88-48-27-23 32-32-37zM787 244l23-46 44 63-31-22-21 25-18-22zM978 334l57-76 62 81-38-34-22 28-25-30z"
-          />
-          <path
-            fill="var(--navy)"
-            fillOpacity=".74"
-            d="m0 713 181-87 157 93 193-114 182 88 207-142 167 119 173-95 175 103 165-72v294H0z"
-          />
-        </svg>
         <HeroVideo />
-        <div className="home-hero__veil" />
-        <div className="home-hero__bottom" />
 
-        <div className="home-hero__content hero-content mx-auto flex min-h-[inherit] max-w-7xl flex-col justify-center px-4 sm:px-6 lg:px-8">
+        <div className="home-hero__content hero-content mx-auto flex min-h-[inherit] w-full max-w-[1480px] flex-col justify-center px-4 sm:px-6 lg:px-10">
           <div className="max-w-3xl">
             <div className="home-hero__eyebrow hero-fade mb-7">
               <Sparkles className="size-4" aria-hidden="true" />
@@ -290,13 +298,18 @@ export default async function LocaleHome({
         <div className="container-home">
           <div className="trust-grid">
             {copy.trust.items.map((item, index) => {
-              const Icon = trustIcons[index] ?? ShieldCheck;
+              const asset = trustAssets[index] ?? trustAssets[0];
               return (
                 <Reveal key={item.title} delay={index * 90}>
-                  <div className="trust-item">
-                    <span className="trust-item__icon">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
+                  <div className="trust-item items-center">
+                    <Image
+                      src={asset}
+                      alt=""
+                      width={64}
+                      height={64}
+                      unoptimized
+                      className="art-3d-float art-3d-cutout--soft size-14 shrink-0"
+                    />
                     <div>
                       <h3>{item.title}</h3>
                       <p>{item.text}</p>
@@ -318,17 +331,81 @@ export default async function LocaleHome({
             <p className="sec-sub">{messages.destinationsSubheading}</p>
           </Reveal>
           <Reveal>
-            <DestinationCarousel
-              items={carouselItems}
-              tripsLabel={messages.navTrips}
-              previousLabel={copy.carousel.previous}
-              nextLabel={copy.carousel.next}
-            />
+            {carouselItems.length > 0 ? (
+              <DestinationCarousel
+                items={carouselItems}
+                tripsLabel={messages.navTrips}
+                previousLabel={copy.carousel.previous}
+                nextLabel={copy.carousel.next}
+              />
+            ) : (
+              <div className="surface-glass-dark mx-auto max-w-2xl p-8 text-center">
+                <p className="text-sm font-semibold text-white">
+                  {isHe
+                    ? "היעדים והמסלולים החיים נטענים ישירות משרת ה-API המרוחק."
+                    : "Live Himalayan destinations load directly from the Shalom Treks API."}
+                </p>
+                <p className="mt-2 text-xs text-slate-300">
+                  {isHe
+                    ? "הגדירו BACKEND_API_URL בסביבת הפריסה כדי להציג נתונים חיים מ-PostgreSQL."
+                    : "Set BACKEND_API_URL in your deployment environment to display live PostgreSQL catalog records."}
+                </p>
+              </div>
+            )}
           </Reveal>
         </div>
       </section>
 
-      {/* 4 — Travel experiences (light) ------------------------------------- */}
+      {/* 4 — Living 3D Journey Story (luminous glacier stage) ------------- */}
+      <JourneyStory3D locale={validLocale} />
+
+      {/* 5 — Featured trips (dark) ------------------------------------------ */}
+      <section className="sec sec--dark ">
+        <div className="container-home">
+          <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="sec__head" style={{ marginBottom: 0 }}>
+              <span className="sec-eyebrow">{messages.featuredTrips}</span>
+              <h2 className="sec-title">{messages.tripsHeading}</h2>
+              <p className="sec-sub">{messages.tripsSubheading}</p>
+            </div>
+            <Link href={`/${validLocale}/trips`} className="sec-link">
+              <span>{messages.allTrips}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
+          </Reveal>
+          {featuredTrips.length > 0 ? (
+            <div className="tc-grid">
+              {featuredTrips.map((trip, index) => (
+                <Reveal key={trip.id} delay={index * 100}>
+                  <TripCard
+                    trip={trip}
+                    locale={validLocale}
+                    messages={messages}
+                    compact
+                  />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="surface-glass-dark mx-auto max-w-2xl p-8 text-center">
+              <p className="text-sm font-semibold text-white">
+                {isHe
+                  ? "רשימת הטרקים הפעילים תופיע כאן מיד עם חיבור שרת ה-Rust API."
+                  : "Published treks will appear here once connected to the Rust backend API."}
+              </p>
+              <Link
+                href={`/${validLocale}/enquiry`}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--glacier)] px-5 py-2.5 text-xs font-extrabold text-[var(--navy)] transition hover:bg-[var(--glacier-highlight)]"
+              >
+                <span>{messages.navEnquiry}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 6 — Travel experiences (light) ------------------------------------- */}
       <section className="sec ">
         <div className="container-home">
           <Reveal className="sec__head">
@@ -388,86 +465,7 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 5 — Featured trips (dark) ------------------------------------------ */}
-      <section className="sec sec--dark ">
-        <div className="container-home">
-          <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="sec__head" style={{ marginBottom: 0 }}>
-              <span className="sec-eyebrow">{messages.featuredTrips}</span>
-              <h2 className="sec-title">{messages.tripsHeading}</h2>
-              <p className="sec-sub">{messages.tripsSubheading}</p>
-            </div>
-            <Link href={`/${validLocale}/trips`} className="sec-link">
-              <span>{messages.allTrips}</span>
-              <ArrowRight className="size-4 rtl:rotate-180" />
-            </Link>
-          </Reveal>
-          <div className="tc-grid">
-            {featuredTrips.map((trip, index) => (
-              <Reveal key={trip.id} delay={index * 100}>
-                <TripCard
-                  trip={trip}
-                  locale={validLocale}
-                  messages={messages}
-                />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6 — Why choose Shalom Treks (light) -------------------------------- */}
-      <section className="sec ">
-        <div className="container-home why">
-          <Reveal>
-            <div className="why__visual">
-              <Image
-                src={photoUrl("khumjungTrail", 1200)}
-                alt=""
-                fill
-                sizes="(max-width: 900px) 100vw, 45vw"
-              />
-              <div className="why__badge">
-                <Languages className="size-6" aria-hidden="true" />
-                <span>{copy.trust.items[0].title}</span>
-              </div>
-            </div>
-          </Reveal>
-          <div>
-            <Reveal>
-              <span className="sec-eyebrow">{copy.why.eyebrow}</span>
-              <h2 className="sec-title">{copy.why.heading}</h2>
-            </Reveal>
-            <div className="mt-6">
-              {whyFeatures.map(({ icon: Icon, title, text }, index) => (
-                <Reveal key={title} delay={index * 90}>
-                  <div className="why-feature">
-                    <span className="why-feature__icon">
-                      <Icon className="size-6" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-            <Reveal>
-              <ul className="why-list">
-                {copy.why.points.map((point) => (
-                  <li key={point}>
-                    <CheckCircle2 className="size-5" aria-hidden="true" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 7 — Custom trip builder promotion (dark, motion graphics) ---------- */}
+      {/* 7 — Custom trip builder promotion (dark, 3D motion stage) ---------- */}
       <section className="sec sec--dark ">
         <div className="container-home builder">
           <Reveal>
@@ -504,24 +502,62 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 8 — How it works (light) ------------------------------------------- */}
-      <section className="sec " id="how-it-works">
-        <div className="container-home">
-          <Reveal className="sec__head sec__head--center">
-            <span className="sec-eyebrow">{copy.how.eyebrow}</span>
-            <h2 className="sec-title">{copy.how.heading}</h2>
-            <p className="sec-sub">{copy.how.subheading}</p>
+      {/* 8 — Why choose Shalom Treks (light) -------------------------------- */}
+      <section className="sec ">
+        <div className="container-home why">
+          <Reveal>
+            <div className="why__visual relative">
+              <Image
+                src={photoUrl("khumjungTrail", 1200)}
+                alt=""
+                fill
+                sizes="(max-width: 900px) 100vw, 45vw"
+              />
+              <div className="absolute end-3 top-3 z-10 w-28 sm:w-36">
+                <Image
+                  src="/images/3d/trek-pack-gear.png"
+                  alt=""
+                  width={180}
+                  height={180}
+                  className="art-3d-float art-3d-cutout aspect-square w-full"
+                />
+              </div>
+              <div className="why__badge">
+                <Languages className="size-6" aria-hidden="true" />
+                <span>{copy.trust.items[0].title}</span>
+              </div>
+            </div>
           </Reveal>
-          <div className="steps">
-            {copy.how.steps.map((step, index) => (
-              <Reveal key={step.title} delay={index * 120}>
-                <div className="step">
-                  <span className="step__num">{index + 1}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </div>
-              </Reveal>
-            ))}
+          <div>
+            <Reveal>
+              <span className="sec-eyebrow">{copy.why.eyebrow}</span>
+              <h2 className="sec-title">{copy.why.heading}</h2>
+            </Reveal>
+            <div className="mt-6">
+              {whyFeatures.map(({ icon: Icon, title, text }, index) => (
+                <Reveal key={title} delay={index * 90}>
+                  <div className="why-feature">
+                    <span className="why-feature__icon">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{text}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <Reveal>
+              <ul className="why-list">
+                {copy.why.points.map((point) => (
+                  <li key={point}>
+                    <CheckCircle2 className="size-5" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -648,28 +684,35 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 10 — Travel stories & photography gallery (light) ------------------ */}
-      <section className="sec" id="gallery">
+      {/* 10 — How it works (light) ------------------------------------------ */}
+      <section className="sec " id="how-it-works">
         <div className="container-home">
           <Reveal className="sec__head sec__head--center">
-            <span className="sec-eyebrow">{copy.gallery.eyebrow}</span>
-            <h2 className="sec-title">{copy.gallery.heading}</h2>
-            <p className="sec-sub">{copy.gallery.subheading}</p>
+            <span className="sec-eyebrow">{copy.how.eyebrow}</span>
+            <h2 className="sec-title">{copy.how.heading}</h2>
+            <p className="sec-sub">{copy.how.subheading}</p>
           </Reveal>
-          <div className="gallery">
-            {galleryPhotos.map((src, index) => (
-              <Reveal key={src} delay={index * 80} className="gallery__item">
-                <Image
-                  src={src}
-                  alt={copy.gallery.captions[index]}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 50vw"
-                />
-                <span className="gallery__cap">{copy.gallery.captions[index]}</span>
+          <div className="steps">
+            {copy.how.steps.map((step, index) => (
+              <Reveal key={step.title} delay={index * 120}>
+                <div className="step">
+                  <div className="relative mx-auto mb-3 flex size-24 items-center justify-center">
+                    <Image
+                      src={stepAssets[index] ?? stepAssets[0]}
+                      alt=""
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="art-3d-float art-3d-cutout--soft size-20 transition-transform duration-300 hover:scale-110"
+                    />
+                  </div>
+                  <span className="step__num">{index + 1}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
               </Reveal>
             ))}
           </div>
-          <p className="gallery__note">{copy.gallery.placeholderNote}</p>
         </div>
       </section>
 
@@ -704,7 +747,66 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 12 — Travel guides & blog highlights (light) ----------------------- */}
+      {/* 12 — Travel stories & photography gallery (light) ------------------ */}
+      <section className="sec" id="gallery">
+        <div className="container-home">
+          <Reveal className="sec__head sec__head--center">
+            <span className="sec-eyebrow">{copy.gallery.eyebrow}</span>
+            <h2 className="sec-title">{copy.gallery.heading}</h2>
+            <p className="sec-sub">{copy.gallery.subheading}</p>
+          </Reveal>
+          <div className="gallery">
+            {galleryPhotos.map((src, index) => (
+              <Reveal key={src} delay={index * 80} className="gallery__item">
+                <Image
+                  src={src}
+                  alt={copy.gallery.captions[index]}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                />
+                <span className="gallery__cap">{copy.gallery.captions[index]}</span>
+              </Reveal>
+            ))}
+          </div>
+          <p className="gallery__note">{copy.gallery.placeholderNote}</p>
+        </div>
+      </section>
+
+      {/* 13 — FAQ (dark) ----------------------------------------------------- */}
+      <section className="sec sec--dark " id="faq">
+        <div className="container-home faq">
+          <Reveal>
+            <span className="sec-eyebrow">{copy.faq.eyebrow}</span>
+            <h2 className="sec-title">{copy.faq.heading}</h2>
+            <p className="sec-sub">
+              <Link
+                href={`/${validLocale}/contact`}
+                className="sec-link"
+              >
+                <span>{messages.navContact}</span>
+                <ArrowRight className="size-4 rtl:rotate-180" />
+              </Link>
+            </p>
+          </Reveal>
+          <div className="faq__list">
+            {copy.faq.items.map((item, index) => (
+              <Reveal key={item.q} delay={index * 60}>
+                <details className="faq__item">
+                  <summary>
+                    <span>{item.q}</span>
+                    <span className="faq__icon">
+                      <Plus className="size-4" aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <p className="faq__answer">{item.a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 14 — Travel guides & blog highlights (light) ----------------------- */}
       <section className="sec ">
         <div className="container-home">
           <Reveal className="sec__head">
@@ -743,41 +845,30 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 13 — FAQ (dark) ----------------------------------------------------- */}
-      <section className="sec sec--dark " id="faq">
-        <div className="container-home faq">
+      {/* 15 — Newsletter subscription (dark) -------------------------------- */}
+      <section className="sec sec--dark " id="newsletter">
+        <div className="container-home">
           <Reveal>
-            <span className="sec-eyebrow">{copy.faq.eyebrow}</span>
-            <h2 className="sec-title">{copy.faq.heading}</h2>
-            <p className="sec-sub">
-              <Link
-                href={`/${validLocale}/contact`}
-                className="sec-link"
-              >
-                <span>{messages.navContact}</span>
-                <ArrowRight className="size-4 rtl:rotate-180" />
-              </Link>
-            </p>
+            <div className="nl">
+              <div>
+                <span className="sec-eyebrow">{copy.newsletter.eyebrow}</span>
+                <h2 className="sec-title">{copy.newsletter.heading}</h2>
+                <p className="sec-sub">{copy.newsletter.text}</p>
+              </div>
+              <NewsletterForm
+                locale={validLocale}
+                label={copy.newsletter.label}
+                placeholder={copy.newsletter.placeholder}
+                button={copy.newsletter.button}
+                subscribed={copy.newsletter.subscribed}
+                invalid={copy.newsletter.invalid}
+              />
+            </div>
           </Reveal>
-          <div className="faq__list">
-            {copy.faq.items.map((item, index) => (
-              <Reveal key={item.q} delay={index * 60}>
-                <details className="faq__item">
-                  <summary>
-                    <span>{item.q}</span>
-                    <span className="faq__icon">
-                      <Plus className="size-4" aria-hidden="true" />
-                    </span>
-                  </summary>
-                  <p className="faq__answer">{item.a}</p>
-                </details>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* 14 — Final adventure CTA (light) ----------------------------------- */}
+      {/* 16 — Final adventure CTA (light) ----------------------------------- */}
       <section className="sec ">
         <div className="container-home">
           <Reveal>
@@ -808,29 +899,6 @@ export default async function LocaleHome({
                   <span>{copy.hero.buildTrip}</span>
                 </Link>
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 15 — Newsletter subscription (dark) -------------------------------- */}
-      <section className="sec sec--dark " id="newsletter">
-        <div className="container-home">
-          <Reveal>
-            <div className="nl">
-              <div>
-                <span className="sec-eyebrow">{copy.newsletter.eyebrow}</span>
-                <h2 className="sec-title">{copy.newsletter.heading}</h2>
-                <p className="sec-sub">{copy.newsletter.text}</p>
-              </div>
-              <NewsletterForm
-                locale={validLocale}
-                label={copy.newsletter.label}
-                placeholder={copy.newsletter.placeholder}
-                button={copy.newsletter.button}
-                subscribed={copy.newsletter.subscribed}
-                invalid={copy.newsletter.invalid}
-              />
             </div>
           </Reveal>
         </div>

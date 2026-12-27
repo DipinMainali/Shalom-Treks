@@ -1,6 +1,12 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
+import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import {
+  fetchAddonsFromRust,
+  fetchTripBySlugFromRust,
+  fetchTripsFromRust,
+} from "@/server/data/rust-catalog-adapter";
 
 export interface GetAllTripsOptions {
   destinationSlug?: string;
@@ -57,6 +63,14 @@ export async function getAllTrips(options?: GetAllTripsOptions) {
     featuredOnly: options?.featuredOnly,
     includeUnpublished: options?.includeUnpublished,
   };
+
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchTripsFromRust(normalized);
+  }
+  if (source === "unconfigured") {
+    return [];
+  }
 
   let trips: Awaited<ReturnType<typeof fetchAllTrips>>;
   try {
@@ -123,6 +137,35 @@ const getCachedTripSearchOptions = unstable_cache(
 );
 
 export async function getTripSearchOptions() {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    const trips = await fetchTripsFromRust();
+    const catMap = new Map<string, { slug: string; nameEn: string; nameHe: string }>();
+    const durationSet = new Set<number>();
+    const difficultySet = new Set<string>();
+    for (const trip of trips) {
+      if (trip.category.slug && !catMap.has(trip.category.slug)) {
+        catMap.set(trip.category.slug, {
+          slug: trip.category.slug,
+          nameEn: trip.category.nameEn,
+          nameHe: trip.category.nameHe,
+        });
+      }
+      durationSet.add(trip.durationDays);
+      difficultySet.add(trip.difficulty);
+    }
+    return {
+      categories: Array.from(catMap.values()).sort((a, b) =>
+        a.nameEn.localeCompare(b.nameEn),
+      ),
+      durations: Array.from(durationSet).sort((a, b) => a - b),
+      difficulties: Array.from(difficultySet).sort(),
+    };
+  }
+  if (source === "unconfigured") {
+    return { categories: [], durations: [], difficulties: [] };
+  }
+
   try {
     return await getCachedTripSearchOptions();
   } catch (error) {
@@ -137,6 +180,14 @@ export async function getTripSearchOptions() {
 }
 
 export async function getTripBySlug(slug: string, includeUnpublished = false) {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchTripBySlugFromRust(slug);
+  }
+  if (source === "unconfigured") {
+    return null;
+  }
+
   // Intentionally uncached so live Departure seat counts (maxCapacity / bookedSeats)
   // are always fresh on trip detail pages and authoritative quote/booking checks.
   return prisma.trip.findFirst({
@@ -176,6 +227,14 @@ const getCachedAllAddons = unstable_cache(
 );
 
 export async function getAllAddons(includeInactive = false) {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchAddonsFromRust();
+  }
+  if (source === "unconfigured") {
+    return [];
+  }
+
   let addons: Awaited<ReturnType<typeof fetchAllAddons>>;
   try {
     addons = await getCachedAllAddons(includeInactive);

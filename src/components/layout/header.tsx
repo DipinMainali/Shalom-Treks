@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { updatePointerGlow } from "@/lib/utils/pointer-glow";
 import { ArrowRight, ChevronDown, Globe2, Menu, X } from "lucide-react";
@@ -135,8 +135,15 @@ function CurrencySelector({ messages }: { messages: HeaderMessages }) {
 
 export function Header({ locale, messages }: HeaderProps) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuState, setMenuState] = useState<{ open: boolean; path: string }>({
+    open: false,
+    path: pathname,
+  });
+  const mobileMenuOpen = menuState.open && menuState.path === pathname;
+  const setMobileMenuOpen = (open: boolean) =>
+    setMenuState({ open, path: pathname });
   const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -147,14 +154,44 @@ export function Header({ locale, messages }: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    const openDetails = headerRef.current?.querySelectorAll("details[open]");
+    openDetails?.forEach((node) => node.removeAttribute("open"));
+  }, [pathname]);
 
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      const openDetails = headerRef.current?.querySelectorAll("details[open]");
+      openDetails?.forEach((node) => {
+        if (target && !node.contains(target)) {
+          node.removeAttribute("open");
+        }
+      });
     };
 
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuState((prev) => ({ ...prev, open: false }));
+        const openDetails = headerRef.current?.querySelectorAll("details[open]");
+        openDetails?.forEach((node) => node.removeAttribute("open"));
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [mobileMenuOpen]);
 
   const isHe = locale === "he";
@@ -204,6 +241,7 @@ export function Header({ locale, messages }: HeaderProps) {
 
   return (
     <header
+      ref={headerRef}
       className={isScrolled ? "site-header is-scrolled" : "site-header"}
       data-home={pathname === `/${locale}`}
     >
@@ -219,12 +257,12 @@ export function Header({ locale, messages }: HeaderProps) {
               aria-label={`${messages.brand} — ${messages.navTagline}`}
             >
               <Image
-                src="/shalom_treks_logo.svg"
+                src="/shalom_treks_logo_light.svg"
                 alt={messages.brand}
-                width={160}
-                height={37}
+                width={172}
+                height={40}
                 loading="eager"
-                style={{ height: "auto" }}
+                unoptimized
                 className="site-header__logo"
               />
               <span className="site-header__tagline">

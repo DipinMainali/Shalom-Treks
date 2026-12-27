@@ -266,14 +266,18 @@ describe("Admin Workspace: Copy, RBAC Overview Gating & Design Tokens", () => {
     const root = process.cwd();
     const adminFiles = [
       "src/components/layout/admin-nav.tsx",
+      "src/components/layout/admin-shell.tsx",
+      "src/components/layout/admin-sidebar-client.tsx",
       "src/app/[locale]/admin/page.tsx",
       "src/app/[locale]/admin/enquiries/page.tsx",
       "src/app/[locale]/admin/quotes/page.tsx",
       "src/app/[locale]/admin/bookings/page.tsx",
       "src/app/[locale]/admin/catalog/page.tsx",
+      "src/app/[locale]/admin/seo/page.tsx",
       "src/app/[locale]/admin/customers/page.tsx",
       "src/app/[locale]/admin/messages/page.tsx",
       "src/app/[locale]/admin/reports/page.tsx",
+      "src/features/admin-seo/components/seo-manager-client.tsx",
       "src/features/enquiries/components/admin-enquiry-actions.tsx",
       "src/features/quotes/components/staff-revise-modal.tsx",
       "src/features/bookings/components/staff-payment-modal.tsx",

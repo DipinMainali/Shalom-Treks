@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
@@ -8,6 +9,11 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
+export interface PageIntroMetaChip {
+  label: string;
+  icon?: ReactNode;
+}
+
 interface PageIntroProps extends Omit<ComponentProps<"header">, "title"> {
   eyebrow: string;
   title: string;
@@ -15,6 +21,9 @@ interface PageIntroProps extends Omit<ComponentProps<"header">, "title"> {
   alignment?: "start" | "center";
   compact?: boolean;
   breadcrumbs?: BreadcrumbItem[];
+  backgroundImage?: string;
+  metaChips?: PageIntroMetaChip[];
+  actions?: ReactNode;
   rightSlot?: ReactNode;
   children?: ReactNode;
 }
@@ -26,6 +35,9 @@ export function PageIntro({
   alignment = "start",
   compact = false,
   breadcrumbs,
+  backgroundImage,
+  metaChips,
+  actions,
   rightSlot,
   children,
   className,
@@ -41,6 +53,20 @@ export function PageIntro({
       )}
       {...props}
     >
+      {backgroundImage && (
+        <div className="page-hero-bleed__media" aria-hidden="true">
+          <Image
+            src={backgroundImage}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="page-hero-bleed__img"
+          />
+          <div className="page-hero-bleed__veil" />
+        </div>
+      )}
+
       <div className="page-hero-bleed__inner">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav
@@ -51,7 +77,10 @@ export function PageIntro({
             )}
           >
             {breadcrumbs.map((crumb, idx) => (
-              <span key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1.5">
+              <span
+                key={`${crumb.label}-${idx}`}
+                className="inline-flex items-center gap-1.5"
+              >
                 {idx > 0 && (
                   <ChevronRight className="size-3.5 text-slate-400 rtl:rotate-180" />
                 )}
@@ -81,6 +110,19 @@ export function PageIntro({
             <h1 className="page-hero-bleed__title">{title}</h1>
             {description && (
               <p className="page-hero-bleed__description">{description}</p>
+            )}
+            {metaChips && metaChips.length > 0 && (
+              <div className="page-hero-bleed__meta">
+                {metaChips.map((chip, idx) => (
+                  <span key={`${chip.label}-${idx}`} className="page-hero-bleed__chip">
+                    {chip.icon}
+                    <span>{chip.label}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            {actions && (
+              <div className="page-hero-bleed__actions">{actions}</div>
             )}
             {children && <div className="mt-6">{children}</div>}
           </div>

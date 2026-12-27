@@ -2,17 +2,15 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { hasAdminPermission } from "@/server/auth/rbac";
 import { getAllBookings } from "@/server/db/repositories/booking-repository";
 import { createMoney, formatMoney, CurrencyCode } from "@/lib/money/currency";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { StaffPaymentModal } from "@/features/bookings/components/staff-payment-modal";
 import { StaffBookingActions } from "@/features/bookings/components/staff-booking-actions";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   CalendarCheck,
   CheckCircle2,
@@ -58,7 +56,6 @@ export default async function AdminBookingsPage({
     `/${locale}/admin/bookings`,
     "bookings:read",
   );
-  const messages = getMessages(locale);
   const copy = getAdminCopy(locale);
   const isHe = locale === "he";
 
@@ -86,89 +83,85 @@ export default async function AdminBookingsPage({
   );
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="bookings"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AdminShell
+      locale={locale}
+      activeTab="bookings"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
         {/* Metrics Row */}
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.bookings.totalBookings}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {totalCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
-                <CalendarCheck className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.bookings.totalBookings}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {totalCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
+              <CalendarCheck className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.bookings.permitsConfirmed}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {confirmedCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
-                <CheckCircle2 className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.bookings.permitsConfirmed}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {confirmedCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.bookings.pendingDeposit}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--mountain-blue)]">
-                  {pendingCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
-                <Clock className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.bookings.pendingDeposit}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--mountain-blue)]">
+                {pendingCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
+              <Clock className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.bookings.paidRevenue}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {formatMoney(createMoney(totalRevenueCents, "USD"), locale)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
-                <DollarSign className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.bookings.paidRevenue}
+              </span>
+              <p
+                dir="ltr"
+                className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]"
+              >
+                {formatMoney(createMoney(totalRevenueCents, "USD"), locale)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
+              <DollarSign className="size-5" aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
         {/* Bookings Table Card */}
         <div className="admin-table overflow-hidden rounded-3xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
-            <h2 className="text-base font-bold text-[var(--navy)]">
-              {copy.bookings.tableTitle} ({bookings.length})
+            <h2 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
+              {copy.bookings.tableTitle}{" "}
+              <span className="font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                ({bookings.length})
+              </span>
             </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="admin-filter-pills">
               {(["ALL", "PENDING_PAYMENT", "CONFIRMED", "CANCELLED"] as const).map(
                 (st) => {
                   const active =
@@ -181,11 +174,8 @@ export default async function AdminBookingsPage({
                           ? `/${locale}/admin/bookings`
                           : `/${locale}/admin/bookings?status=${st}`
                       }
-                      className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                        active
-                          ? "bg-[var(--navy)] text-white"
-                          : "bg-[var(--cloud-white)] text-[var(--deep-ocean)] hover:bg-[var(--ice-blue)]"
-                      }`}
+                      data-active={active ? "true" : "false"}
+                      className="admin-filter-pill"
                     >
                       {copy.bookings.statuses[st]}
                     </Link>
@@ -197,15 +187,15 @@ export default async function AdminBookingsPage({
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="border-border/70 bg-muted/40 text-foreground/75 border-b text-xs font-semibold tracking-wider uppercase">
+              <thead className="border-border/70 border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.bookings.headers.bookingRefDate}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.bookings.headers.leadTraveler}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.bookings.headers.trekRoute}
                   </th>
                   <th scope="col" className="px-6 py-3.5 text-end">
@@ -232,7 +222,9 @@ export default async function AdminBookingsPage({
                 ) : (
                   bookings.map((b) => {
                     const currency = b.currency as CurrencyCode;
-                    const waText = `Shalom ${b.customer.name}, Shalom Treks (${b.reference} · ${b.tripTitle}).`;
+                    const waText = isHe
+                      ? `שלום ${b.customer.name}, שלום טרקס קטמנדו (${b.reference} · ${b.tripTitle}).`
+                      : `Shalom ${b.customer.name}, Shalom Treks (${b.reference} · ${b.tripTitle}).`;
                     const waUrl = `https://wa.me/${b.customer.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(waText)}`;
                     const paymentOptionLabel =
                       copy.bookings.paymentOptions[
@@ -246,7 +238,7 @@ export default async function AdminBookingsPage({
                     return (
                       <tr key={b.id} className="hover:bg-muted/20">
                         <td className="px-6 py-4 align-top">
-                          <span className="font-mono text-xs font-black text-[var(--navy)]">
+                          <span dir="ltr" className="inline-block font-mono text-xs font-black text-[var(--navy)]">
                             {b.reference}
                           </span>
                           <span className="text-foreground/50 block text-[11px]">
@@ -266,10 +258,10 @@ export default async function AdminBookingsPage({
                           <span className="text-foreground font-semibold">
                             {b.customer.name}
                           </span>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {b.customer.email}
                           </div>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {b.customer.phone}
                           </div>
                         </td>
@@ -298,34 +290,42 @@ export default async function AdminBookingsPage({
                         </td>
 
                         <td className="px-6 py-4 text-end align-top">
-                          <div className="font-mono text-xs font-bold text-[var(--navy)]">
+                          <div className="font-mono text-xs font-bold tabular-nums text-[var(--navy)]">
                             {copy.bookings.paidLabel}{" "}
-                            {formatMoney(
-                              createMoney(b.paidAmountCents, currency),
-                              locale,
-                            )}
-                          </div>
-                          <div className="text-foreground/60 font-mono text-[11px]">
-                            {copy.bookings.balanceLabel}{" "}
-                            {formatMoney(
-                              createMoney(b.balanceDueCents, currency),
-                              locale,
-                            )}
-                          </div>
-                          <div className="text-foreground/50 text-[10px]">
-                            {copy.bookings.totalLabel}{" "}
-                            {formatMoney(
-                              createMoney(b.totalAmountCents, currency),
-                              locale,
-                            )}
-                          </div>
-                          {b.refundedAmountCents > 0 && (
-                            <div className="font-mono text-[10px] font-semibold text-rose-600">
-                              {copy.bookings.refundedLabel}{" "}
+                            <span dir="ltr" className="inline-block">
                               {formatMoney(
-                                createMoney(b.refundedAmountCents, currency),
+                                createMoney(b.paidAmountCents, currency),
                                 locale,
                               )}
+                            </span>
+                          </div>
+                          <div className="text-foreground/60 font-mono text-[11px] tabular-nums">
+                            {copy.bookings.balanceLabel}{" "}
+                            <span dir="ltr" className="inline-block">
+                              {formatMoney(
+                                createMoney(b.balanceDueCents, currency),
+                                locale,
+                              )}
+                            </span>
+                          </div>
+                          <div className="text-foreground/50 text-[10px] tabular-nums">
+                            {copy.bookings.totalLabel}{" "}
+                            <span dir="ltr" className="inline-block font-mono">
+                              {formatMoney(
+                                createMoney(b.totalAmountCents, currency),
+                                locale,
+                              )}
+                            </span>
+                          </div>
+                          {b.refundedAmountCents > 0 && (
+                            <div className="font-mono text-[10px] font-semibold tabular-nums text-rose-600">
+                              {copy.bookings.refundedLabel}{" "}
+                              <span dir="ltr" className="inline-block">
+                                {formatMoney(
+                                  createMoney(b.refundedAmountCents, currency),
+                                  locale,
+                                )}
+                              </span>
                             </div>
                           )}
                         </td>
@@ -401,6 +401,6 @@ export default async function AdminBookingsPage({
           </div>
         </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }

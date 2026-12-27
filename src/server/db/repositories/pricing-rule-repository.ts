@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
+import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
 import type { PricingRuleInput } from "@/features/pricing/pricing-engine";
 
 function toNullableDate(value: Date | string | null | undefined): Date | null {
@@ -41,6 +42,12 @@ const getCachedActivePricingRules = unstable_cache(
 );
 
 export async function getActivePricingRules(): Promise<PricingRuleInput[]> {
+  if (getCatalogDataSource() !== "prisma") {
+    // When running against the separate Rust API (or unconfigured cloud preview),
+    // authoritative rule evaluation runs inside `shalom-api` via `/v1/pricing/estimate`.
+    return [];
+  }
+
   let rules: PricingRuleInput[];
   try {
     rules = await getCachedActivePricingRules();

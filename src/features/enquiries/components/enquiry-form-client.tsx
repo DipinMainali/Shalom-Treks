@@ -143,7 +143,10 @@ export function EnquiryFormClient({
             <span className="text-foreground/60 block text-xs font-semibold tracking-wider uppercase">
               {messages.enquirySuccessRef}
             </span>
-            <span className="mt-1 block font-mono text-2xl font-black text-[var(--navy)]">
+            <span
+              dir="ltr"
+              className="mt-1 inline-block font-mono text-2xl font-black text-[var(--navy)]"
+            >
               {submittedResult.reference}
             </span>
             <div className="text-foreground/70 mt-2 text-xs">
@@ -159,7 +162,7 @@ export function EnquiryFormClient({
               rel="noopener noreferrer"
               className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-6 font-bold text-white shadow-md transition-all hover:bg-[var(--mountain-blue)]"
             >
-              <MessageCircle className="size-5 ltr:mr-2 rtl:ml-2" />
+              <MessageCircle className="me-2 size-5" />
               {isHe ? "חיבור מיידי בוואטסאפ" : "Direct WhatsApp Connect"}
             </a>
 
@@ -168,7 +171,7 @@ export function EnquiryFormClient({
               className="border-border/80 text-foreground hover:bg-muted inline-flex h-12 items-center justify-center rounded-full border px-6 text-sm font-semibold transition-all"
             >
               {messages.enquiryBackHome}
-              <ArrowRight className="size-4 ltr:ml-2 rtl:mr-2 rtl:rotate-180" />
+              <ArrowRight className="ms-2 size-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -179,8 +182,8 @@ export function EnquiryFormClient({
   return (
     <div className="surface-card p-6 sm:p-10">
       {formError && (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600">
-          <ShieldAlert className="size-5 shrink-0" />
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-800">
+          <ShieldAlert className="size-5 shrink-0 text-rose-600" />
           <span>{formError}</span>
         </div>
       )}
@@ -209,6 +212,7 @@ export function EnquiryFormClient({
             <input
               type="email"
               required
+              dir="ltr"
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               placeholder="maya@example.com"
@@ -223,6 +227,7 @@ export function EnquiryFormClient({
             <input
               type="tel"
               required
+              dir="ltr"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="+972 50 123 4567"
@@ -371,7 +376,7 @@ export function EnquiryFormClient({
             disabled={isPending}
             className="h-12 w-full rounded-full bg-[var(--navy)] text-sm font-bold text-white shadow-lg transition hover:bg-[var(--mountain-blue)] sm:w-auto sm:px-10"
           >
-            <Send className="size-4 ltr:mr-2 rtl:ml-2" />
+            <Send className="me-2 size-4 rtl:rotate-180" />
             {isPending ? messages.enquirySubmitting : messages.enquirySubmitBtn}
           </Button>
         </div>

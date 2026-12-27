@@ -127,3 +127,8 @@ export type AdminAuditLog = Prisma.AdminAuditLogModel
  * 
  */
 export type NewsletterSubscription = Prisma.NewsletterSubscriptionModel
+/**
+ * Model SeoMetadata
+ * 
+ */
+export type SeoMetadata = Prisma.SeoMetadataModel

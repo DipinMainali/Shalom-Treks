@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/lib/i18n/config";
 import {
@@ -49,6 +49,17 @@ export function AdminEnquiryActions({
   const [error, setError] = useState<string | null>(null);
   const [createdRef, setCreatedRef] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isPending) {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalOpen, isPending]);
 
   const handleStatusChange = (nextStatus: string) => {
     setStatus(nextStatus);
@@ -140,7 +151,12 @@ export function AdminEnquiryActions({
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={modalCopy.modalTitle}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs"
+        >
           <div className="surface-card relative w-full max-w-md p-6 text-start shadow-2xl">
             <button
               type="button"
@@ -148,18 +164,21 @@ export function AdminEnquiryActions({
               aria-label={copy.common.close}
               className="text-foreground/60 hover:bg-muted absolute end-4 top-4 rounded-xl p-1.5"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
 
             {createdRef ? (
               <div className="py-4 text-center">
                 <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[var(--glacier)]/20 text-[var(--navy)]">
-                  <CheckCircle2 className="size-7" />
+                  <CheckCircle2 className="size-7" aria-hidden="true" />
                 </div>
-                <h3 className="mt-3 text-lg font-bold text-[var(--navy)]">
+                <h3 className="editorial-heading mt-3 text-lg font-semibold text-[var(--navy)]">
                   {modalCopy.issuedTitle}
                 </h3>
-                <p className="mt-1 font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                <p
+                  dir="ltr"
+                  className="mt-1 font-mono text-sm font-bold text-[var(--mountain-blue)]"
+                >
                   {createdRef}
                 </p>
                 <Button
@@ -172,13 +191,15 @@ export function AdminEnquiryActions({
               </div>
             ) : (
               <form onSubmit={handleIssueQuote} className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--navy)]">
+                <div className="border-border/60 border-b pb-3 pe-8">
+                  <h3 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
                     {modalCopy.modalTitle}
                   </h3>
-                  <p className="text-foreground/65 text-xs">
-                    {enquiry.reference} • {enquiry.customerName} (
-                    {enquiry.travelersCount}{" "}
+                  <p className="text-foreground/65 mt-0.5 text-xs">
+                    <span dir="ltr" className="font-mono font-semibold text-[var(--navy)]">
+                      {enquiry.reference}
+                    </span>{" "}
+                    • {enquiry.customerName} ({enquiry.travelersCount}{" "}
                     {enquiry.travelersCount === 1
                       ? copy.common.trekker
                       : copy.common.trekkers}
@@ -187,8 +208,11 @@ export function AdminEnquiryActions({
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700">
-                    <AlertCircle className="size-4 shrink-0" />
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700"
+                  >
+                    <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
@@ -199,12 +223,13 @@ export function AdminEnquiryActions({
                       {modalCopy.baseRateLabel}
                     </label>
                     <input
+                      dir="ltr"
                       type="number"
                       min="1"
                       required
                       value={basePriceUsd}
                       onChange={(e) => setBasePriceUsd(e.target.value)}
-                      className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                      className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                     />
                   </div>
                   <div>
@@ -212,13 +237,14 @@ export function AdminEnquiryActions({
                       {modalCopy.durationLabel}
                     </label>
                     <input
+                      dir="ltr"
                       type="number"
                       min="1"
                       max="60"
                       required
                       value={durationDays}
                       onChange={(e) => setDurationDays(e.target.value)}
-                      className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                      className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                     />
                   </div>
                 </div>
@@ -228,10 +254,11 @@ export function AdminEnquiryActions({
                     {modalCopy.adjustmentLabel}
                   </label>
                   <input
+                    dir="ltr"
                     type="number"
                     value={adjustmentUsd}
                     onChange={(e) => setAdjustmentUsd(e.target.value)}
-                    className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                    className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                   />
                 </div>
 

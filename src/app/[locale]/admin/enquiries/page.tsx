@@ -2,15 +2,13 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { hasAdminPermission } from "@/server/auth/rbac";
 import { getAllEnquiries } from "@/server/db/repositories/enquiry-repository";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { AdminEnquiryActions } from "@/features/enquiries/components/admin-enquiry-actions";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   MessageSquareText,
   Clock,
@@ -56,7 +54,6 @@ export default async function AdminEnquiriesPage({
     `/${locale}/admin/enquiries`,
     "enquiries:read",
   );
-  const messages = getMessages(locale);
   const copy = getAdminCopy(locale);
   const isHe = locale === "he";
 
@@ -75,73 +72,68 @@ export default async function AdminEnquiriesPage({
   const quotedCount = allEnquiries.filter((e) => e.status === "QUOTED").length;
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="enquiries"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AdminShell
+      locale={locale}
+      activeTab="enquiries"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
         {/* Metrics Row */}
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.enquiries.totalEnquiries}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {totalCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
-                <MessageSquareText className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.enquiries.totalEnquiries}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {totalCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--ice-blue)] p-2.5 text-[var(--navy)]">
+              <MessageSquareText className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.enquiries.pendingReview}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--mountain-blue)]">
-                  {pendingCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
-                <Clock className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.enquiries.pendingReview}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--mountain-blue)]">
+                {pendingCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--glacier)]/18 p-2.5 text-[var(--mountain-blue)]">
+              <Clock className="size-5" aria-hidden="true" />
+            </div>
+          </div>
 
-          <Card className="surface-card border-0">
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
-                  {copy.enquiries.quoted}
-                </span>
-                <p className="mt-1 font-mono text-2xl font-black text-[var(--navy)]">
-                  {quotedCount}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
-                <CheckCircle2 className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
+          <div className="admin-kpi-card flex items-center justify-between gap-3">
+            <div>
+              <span className="text-foreground/60 text-xs font-semibold tracking-wider uppercase">
+                {copy.enquiries.quoted}
+              </span>
+              <p className="mt-1 font-mono text-2xl font-black tabular-nums text-[var(--navy)]">
+                {quotedCount}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--navy)] p-2.5 text-[var(--glacier-highlight)]">
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
         {/* Enquiries Table Card */}
         <div className="admin-table overflow-hidden rounded-3xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
-            <h2 className="text-base font-bold text-[var(--navy)]">
-              {copy.enquiries.tableTitle} ({enquiries.length})
+            <h2 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
+              {copy.enquiries.tableTitle}{" "}
+              <span className="font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                ({enquiries.length})
+              </span>
             </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="admin-filter-pills">
               {(["ALL", "PENDING", "REVIEWING", "QUOTED", "CLOSED"] as const).map(
                 (st) => {
                   const active =
@@ -154,11 +146,8 @@ export default async function AdminEnquiriesPage({
                           ? `/${locale}/admin/enquiries`
                           : `/${locale}/admin/enquiries?status=${st}`
                       }
-                      className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                        active
-                          ? "bg-[var(--navy)] text-white"
-                          : "bg-[var(--cloud-white)] text-[var(--deep-ocean)] hover:bg-[var(--ice-blue)]"
-                      }`}
+                      data-active={active ? "true" : "false"}
+                      className="admin-filter-pill"
                     >
                       {copy.enquiries.statuses[st]}
                     </Link>
@@ -170,18 +159,18 @@ export default async function AdminEnquiriesPage({
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="border-border/70 bg-muted/40 text-foreground/75 border-b text-xs font-semibold tracking-wider uppercase">
+              <thead className="border-border/70 border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.enquiries.headers.refDate}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.enquiries.headers.leadTraveler}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.enquiries.headers.trekParty}
                   </th>
-                  <th scope="col" className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.enquiries.headers.datesDuration}
                   </th>
                   <th scope="col" className="px-6 py-3.5 text-center">
@@ -215,7 +204,7 @@ export default async function AdminEnquiriesPage({
                     return (
                       <tr key={enq.id} className="hover:bg-muted/20">
                         <td className="px-6 py-4 align-top">
-                          <span className="font-mono text-xs font-bold text-[var(--navy)]">
+                          <span dir="ltr" className="inline-block font-mono text-xs font-bold text-[var(--navy)]">
                             {enq.reference}
                           </span>
                           <span className="text-foreground/50 block text-[11px]">
@@ -226,7 +215,7 @@ export default async function AdminEnquiriesPage({
                               minute: "2-digit",
                             }).format(enq.createdAt)}
                           </span>
-                          <span className="bg-muted text-foreground/60 mt-1 inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px]">
+                          <span dir="ltr" className="bg-muted text-foreground/60 mt-1 inline-block rounded-md px-1.5 py-0.5 font-mono text-[10px]">
                             {enq.source}
                           </span>
                         </td>
@@ -235,10 +224,10 @@ export default async function AdminEnquiriesPage({
                           <span className="text-foreground font-semibold">
                             {enq.customer.name}
                           </span>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {enq.customer.email}
                           </div>
-                          <div className="text-foreground/75 font-mono text-xs">
+                          <div dir="ltr" className="text-foreground/75 font-mono text-xs">
                             {enq.customer.phone}
                           </div>
                         </td>
@@ -354,6 +343,6 @@ export default async function AdminEnquiriesPage({
           </div>
         </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }

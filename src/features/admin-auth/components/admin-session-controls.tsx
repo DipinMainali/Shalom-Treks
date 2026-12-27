@@ -63,9 +63,12 @@ export function AdminSessionControls({
 }) {
   const router = useRouter();
   const [error, setError] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
   async function signOut() {
+    if (isPending) return;
     setError(false);
+    setIsPending(true);
     try {
       const response = await fetch("/api/admin/auth/logout", {
         method: "POST",
@@ -74,12 +77,14 @@ export function AdminSessionControls({
       });
       if (!response.ok) {
         setError(true);
+        setIsPending(false);
         console.error("Admin sign-out was rejected.", response.status);
         return;
       }
       router.replace(`/${locale}/admin/login`);
     } catch (caughtError) {
       setError(true);
+      setIsPending(false);
       console.error("Could not sign out of the admin session.", caughtError);
     }
   }
@@ -91,6 +96,7 @@ export function AdminSessionControls({
         className="admin-session-controls__button"
         type="button"
         onClick={signOut}
+        disabled={isPending}
       >
         <LogOut className="size-4" aria-hidden="true" />
         <span>{signOutLabel}</span>

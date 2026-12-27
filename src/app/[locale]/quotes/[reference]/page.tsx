@@ -4,6 +4,7 @@ import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getQuoteByReference } from "@/server/db/repositories/quote-repository";
 import { createMoney, formatMoney, CurrencyCode } from "@/lib/money/currency";
+import { photoUrl } from "@/features/home/home-images";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuoteActions } from "@/features/quotes/components/quote-actions";
@@ -15,6 +16,7 @@ import {
   AlertTriangle,
   User,
   FileText,
+  Clock,
 } from "lucide-react";
 
 interface QuotePageProps {
@@ -86,6 +88,22 @@ export default async function QuotePage({ params }: QuotePageProps) {
           eyebrow={messages.quoteSubtitle}
           title={`${messages.quoteDetailsTitle} — ${quote.reference}`}
           description={`${quote.tripTitle} • ${quote.travelersCount} ${isHe ? "מטיילים" : "travelers"} • ${quote.durationDays} ${messages.days}`}
+          backgroundImage={photoUrl("everestFlags", 1600)}
+          breadcrumbs={[
+            { label: messages.navHome, href: `/${locale}` },
+            { label: messages.navPortal, href: `/${locale}/portal` },
+            { label: quote.reference },
+          ]}
+          metaChips={[
+            {
+              label: `${messages.quoteVersion} ${quote.version}`,
+              icon: <FileText className="size-3.5" aria-hidden="true" />,
+            },
+            {
+              label: `${messages.quoteValidUntil}: ${validUntilFormatted}`,
+              icon: <Clock className="size-3.5" aria-hidden="true" />,
+            },
+          ]}
         />
       </div>
 
@@ -104,7 +122,9 @@ export default async function QuotePage({ params }: QuotePageProps) {
                     {messages.brand}
                   </h1>
                   <p className="text-foreground/60 text-xs font-medium">
-                    Kathmandu, Nepal • TAAN & NTB Licensed Operator #7842
+                    {isHe
+                      ? "קטמנדו, נפאל • סוכנות מורשית TAAN & NTB #7842"
+                      : "Kathmandu, Nepal • TAAN & NTB Licensed Operator #7842"}
                   </p>
                 </div>
               </div>
@@ -122,7 +142,10 @@ export default async function QuotePage({ params }: QuotePageProps) {
                 <span className="text-foreground/70 font-mono text-sm font-semibold">
                   {messages.quoteReference}:
                 </span>
-                <span className="font-mono text-lg font-black text-[var(--mountain-blue)]">
+                <span
+                  dir="ltr"
+                  className="font-mono text-lg font-black text-[var(--mountain-blue)]"
+                >
                   {quote.reference}
                 </span>
                 <Badge variant="outline" className="text-xs">
@@ -165,12 +188,12 @@ export default async function QuotePage({ params }: QuotePageProps) {
               <div className="text-foreground/60 text-xs">
                 <span>{messages.quoteValidUntil}: </span>
                 <strong
-                  className={isExpired ? "text-red-600" : "text-foreground"}
+                  className={isExpired ? "text-rose-700" : "text-foreground"}
                 >
                   {validUntilFormatted}
                 </strong>
                 <span className="mx-2">•</span>
-                <span>Issued: {createdAtFormatted}</span>
+                <span>{isHe ? "הונפקה:" : "Issued:"} {createdAtFormatted}</span>
               </div>
             </div>
           </div>
@@ -198,7 +221,10 @@ export default async function QuotePage({ params }: QuotePageProps) {
                   <span className="text-foreground/60">
                     {messages.quoteEmail}:
                   </span>
-                  <span className="text-foreground/90 font-mono text-xs">
+                  <span
+                    dir="ltr"
+                    className="text-foreground/90 font-mono text-xs"
+                  >
                     {quote.customer.email}
                   </span>
                 </div>
@@ -206,7 +232,10 @@ export default async function QuotePage({ params }: QuotePageProps) {
                   <span className="text-foreground/60">
                     {messages.quotePhone}:
                   </span>
-                  <span className="text-foreground/90 font-mono text-xs">
+                  <span
+                    dir="ltr"
+                    className="text-foreground/90 font-mono text-xs"
+                  >
                     {quote.customer.phone}
                   </span>
                 </div>
@@ -215,7 +244,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
                     {messages.quoteCountry}:
                   </span>
                   <span className="text-foreground/90">
-                    {quote.customer.country || "Israel"}
+                    {quote.customer.country || (isHe ? "ישראל" : "Israel")}
                   </span>
                 </div>
               </CardContent>
@@ -252,12 +281,20 @@ export default async function QuotePage({ params }: QuotePageProps) {
                   </span>
                   <span className="text-foreground font-semibold">
                     {quote.travelersCount}{" "}
-                    {quote.travelersCount > 1 ? "Trekkers" : "Trekker"}
+                    {isHe
+                      ? quote.travelersCount > 1
+                        ? "מטיילים"
+                        : "מטייל"
+                      : quote.travelersCount > 1
+                        ? "Trekkers"
+                        : "Trekker"}
                   </span>
                 </div>
                 {quote.trip?.destination && (
                   <div className="flex items-center justify-between">
-                    <span className="text-foreground/60">Region:</span>
+                    <span className="text-foreground/60">
+                      {isHe ? "אזור:" : "Region:"}
+                    </span>
                     <span className="text-foreground/90">
                       {isHe
                         ? quote.trip.destination.nameHe
@@ -284,7 +321,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
                       {messages.quoteItemDescription}
                     </th>
                     <th scope="col" className="px-4 py-3.5 text-center">
-                      Type
+                      {isHe ? "סוג" : "Type"}
                     </th>
                     <th scope="col" className="px-4 py-3.5 text-center">
                       {messages.quoteItemQty}
@@ -405,7 +442,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
                       createMoney(quote.perPersonCents, currency),
                       locale,
                     )}{" "}
-                    / pax
+                    {isHe ? "לאדם" : "/ pax"}
                   </span>
                 </div>
               </div>
@@ -419,7 +456,9 @@ export default async function QuotePage({ params }: QuotePageProps) {
             </h4>
             <p className="text-foreground/80 text-xs leading-relaxed">
               {quote.terms ||
-                "Guaranteed locked pricing valid for 14 days. 20% deposit confirms mountain permit issuance and guide allocation."}
+                (isHe
+                  ? "תמחור נעול ומובטח למשך 14 יום. מקדמה של 20% מאשרת הנפקת אישורי הטרק ושריון המדריך."
+                  : "Guaranteed locked pricing valid for 14 days. 20% deposit confirms mountain permit issuance and guide allocation.")}
             </p>
             {quote.notes && (
               <div className="border-border/50 border-t pt-3">

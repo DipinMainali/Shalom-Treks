@@ -1,20 +1,47 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getAllDestinations } from "@/server/db/repositories/destination-repository";
-import { destinationImage } from "@/features/home/home-images";
+import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
+import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
-import { MapPin, ArrowRight } from "lucide-react";
+import { DestinationsExplorerClient } from "@/features/destinations/components/destinations-explorer-client";
+import {
+  ArrowRight,
+  Mountain,
+  Compass,
+  Sliders,
+  FileCheck2,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Destinations & Regions — Shalom Treks",
-  description:
-    "Explore the premiere trekking regions of Nepal: Annapurna, Everest Khumbu, and Langtang.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const validLocale: Locale = isLocale(locale) ? locale : "en";
+  const isHe = validLocale === "he";
+  const { metadata } = await resolvePageSeoMetadata({
+    routeKey: "destinations",
+    locale: validLocale,
+    fallback: {
+      title: isHe
+        ? "יעדים ואזורי טרק — שלום טרקס"
+        : "Destinations & Regions — Shalom Treks",
+      description: isHe
+        ? "גלו את אזורי הטרקים המובילים בנפאל: אנאפורנה, אוורסט חומבו ולאנגטנג."
+        : "Explore the premiere trekking regions of Nepal: Annapurna, Everest Khumbu, and Langtang.",
+      ogImageUrl: "/himalayan-trekking-panorama.png",
+    },
+  });
+  return metadata;
+}
 
 export default async function DestinationsPage({
   params,
@@ -31,95 +58,112 @@ export default async function DestinationsPage({
   const messages = getMessages(validLocale);
   const isHe = validLocale === "he";
 
-  const destinations = await getAllDestinations();
+  const [destinations, destSeo] = await Promise.all([
+    getAllDestinations(),
+    resolvePageSeoMetadata({
+      routeKey: "destinations",
+      locale: validLocale,
+      fallback: {
+        title: "Destinations & Regions — Shalom Treks",
+        description:
+          "Explore the premiere trekking regions of Nepal: Annapurna, Everest Khumbu, and Langtang.",
+      },
+    }),
+  ]);
 
   return (
-    <main className="w-full pb-16">
+    <main className="w-full">
+      <JsonLdScript data={destSeo.jsonLd} />
       <PageIntro
+        compact
         eyebrow={messages.navDestinations}
         title={messages.destinationsHeading}
         description={messages.destinationsSubheading}
+        backgroundImage={photoUrl("annapurnaFlags", 1600)}
+        breadcrumbs={[
+          { label: messages.navHome, href: `/${validLocale}` },
+          { label: messages.navDestinations },
+        ]}
+        metaChips={[
+          {
+            label: isHe ? "3 אזורי הימלאיה מרכזיים" : "3 Signature Corridors",
+            icon: <Mountain className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: isHe ? "אישורי TIMS ושמורות" : "TIMS & Park Permits",
+            icon: <FileCheck2 className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: isHe ? "מסלולים קבוצתיים ופרטיים" : "Group & Private",
+            icon: <Compass className="size-3.5" aria-hidden="true" />,
+          },
+        ]}
       />
 
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {destinations.map((dest) => {
-            const name = isHe ? dest.nameHe : dest.nameEn;
-            const desc = isHe ? dest.descriptionHe : dest.descriptionEn;
-            const heroPhoto = destinationImage(dest.slug, dest.heroImage, 1000);
+      <DestinationsExplorerClient
+        locale={validLocale}
+        destinations={destinations.map((dest) => ({
+          slug: dest.slug,
+          nameEn: dest.nameEn,
+          nameHe: dest.nameHe,
+          descriptionEn: dest.descriptionEn,
+          descriptionHe: dest.descriptionHe,
+          heroImage: dest.heroImage,
+          trips: dest.trips.map((t) => ({
+            id: t.id,
+            slug: t.slug,
+            titleEn: t.titleEn,
+            titleHe: t.titleHe,
+            difficulty: t.difficulty,
+            bestSeasons: t.bestSeasons,
+          })),
+        }))}
+        labels={{
+          availableRoutes: messages.destinationAvailableRoutes,
+          exploreOne: messages.destinationExploreOne,
+          exploreMany: messages.destinationExploreMany,
+        }}
+      />
 
-            return (
-              <article
-                key={dest.slug}
-                className="surface-card group flex flex-col justify-between overflow-hidden"
+      <section className="sec sec--dark">
+        <div className="container-home">
+          <div className="surface-glass-dark flex flex-col items-start justify-between gap-6 p-7 sm:flex-row sm:items-center sm:p-10">
+            <div className="max-w-2xl">
+              <span className="sec-eyebrow">
+                {isHe ? "השוואת אזורים" : "Region Comparison"}
+              </span>
+              <h2 className="sec-title mt-2 text-2xl sm:text-3xl">
+                {isHe
+                  ? "איזה אזור מתאים לקצב ולעונה שלכם?"
+                  : "Not sure which Himalayan corridor fits your season?"}
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`/${validLocale}/trips`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--glacier)] px-6 text-xs font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
               >
-                <div>
-                  <div className="relative h-52 w-full overflow-hidden bg-[var(--navy)]">
-                    <Image
-                      src={heroPhoto}
-                      alt={name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 420px"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--navy)]/85 via-[var(--navy)]/20 to-transparent" />
-                    <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[var(--navy)]/65 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                        <MapPin
-                          className="size-3 text-[var(--glacier)]"
-                          aria-hidden="true"
-                        />
-                        {name}
-                      </span>
-                      <span className="rounded-full bg-[var(--glacier)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--navy)]">
-                        {dest.trips.length} {isHe ? "מסלולים" : "routes"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-6">
-                    <h2 className="editorial-heading text-2xl font-semibold text-[var(--navy)]">
-                      {name}
-                    </h2>
-                    <p className="mt-2.5 text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
-                      {desc}
-                    </p>
-
-                    <div className="mt-5 border-t border-[var(--border-color)] pt-4">
-                      <span className="mb-2 block text-[11px] font-bold tracking-wider uppercase text-[var(--secondary-text)]">
-                        {messages.destinationAvailableRoutes}
-                      </span>
-                      <ul className="space-y-1.5 text-xs text-[var(--navy)]/85">
-                        {dest.trips.map((t) => (
-                          <li key={t.id} className="flex items-center gap-2">
-                            <span className="size-1.5 shrink-0 rounded-full bg-[var(--glacier)]" />
-                            <span>{isHe ? t.titleHe : t.titleEn}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-6 pb-6 pt-1">
-                  <Link
-                    href={`/${validLocale}/destinations/${dest.slug}`}
-                    className="flex items-center justify-between rounded-full bg-[var(--navy)] px-5 py-3 text-xs font-bold text-white transition-all hover:bg-[var(--mountain-blue)]"
-                  >
-                    <span>
-                      {(dest.trips.length === 1
-                        ? messages.destinationExploreOne
-                        : messages.destinationExploreMany
-                      ).replace("{count}", String(dest.trips.length))}
-                    </span>
-                    <ArrowRight className="size-3.5 text-[var(--glacier-highlight)] rtl:rotate-180" />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+                <Compass className="size-4" aria-hidden="true" />
+                <span>{messages.ctaExplore}</span>
+              </Link>
+              <Link
+                href={`/${validLocale}/guides`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-xs font-bold text-white transition hover:border-[var(--glacier)] hover:bg-white/15"
+              >
+                <span>{messages.navGuides}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <Link
+                href={`/${validLocale}/trip-builder`}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+              >
+                <Sliders className="size-3.5" aria-hidden="true" />
+                <span>{messages.ctaCustomize}</span>
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

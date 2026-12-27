@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/lib/i18n/config";
 import {
@@ -51,6 +51,21 @@ export function StaffBookingActions({
   const maxRefundableCents =
     booking.paidAmountCents - booking.refundedAmountCents;
 
+  useEffect(() => {
+    setRefundUsd((Math.max(0, maxRefundableCents) / 100).toFixed(2));
+  }, [maxRefundableCents, mode]);
+
+  useEffect(() => {
+    if (!mode) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isPending) {
+        setMode(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mode, isPending]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -100,6 +115,7 @@ export function StaffBookingActions({
             onClick={() => {
               setError(null);
               setReason("");
+              setRefundUsd((Math.max(0, maxRefundableCents) / 100).toFixed(2));
               setMode("refund");
             }}
             className="h-7 rounded-lg px-2 text-xs font-semibold"
@@ -128,7 +144,14 @@ export function StaffBookingActions({
       </div>
 
       {mode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            mode === "cancel" ? actionsCopy.cancelTitle : actionsCopy.refundTitle
+          }
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs"
+        >
           <div className="surface-card relative w-full max-w-md p-6 text-start shadow-2xl">
             <button
               type="button"
@@ -136,24 +159,27 @@ export function StaffBookingActions({
               aria-label={copy.common.close}
               className="text-foreground/60 hover:bg-muted absolute end-4 top-4 rounded-xl p-1.5"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <h3 className="text-lg font-bold text-[var(--navy)]">
+              <div className="border-border/60 border-b pb-3 pe-8">
+                <h3 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
                   {mode === "cancel"
                     ? actionsCopy.cancelTitle
                     : actionsCopy.refundTitle}
                 </h3>
-                <p className="text-foreground/65 font-mono text-xs">
+                <p dir="ltr" className="text-foreground/65 mt-0.5 inline-block font-mono text-xs">
                   {booking.reference}
                 </p>
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700">
-                  <AlertCircle className="size-4 shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700"
+                >
+                  <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
@@ -161,17 +187,20 @@ export function StaffBookingActions({
               {mode === "refund" && (
                 <div>
                   <label className="text-foreground mb-1 block text-xs font-semibold">
-                    {actionsCopy.refundAmountLabel} — {actionsCopy.maxLabel} $
-                    {(maxRefundableCents / 100).toFixed(2)}
+                    {actionsCopy.refundAmountLabel} — {actionsCopy.maxLabel}{" "}
+                    <span dir="ltr" className="font-mono tabular-nums">
+                      ${(maxRefundableCents / 100).toFixed(2)}
+                    </span>
                   </label>
                   <input
+                    dir="ltr"
                     type="number"
                     min="1"
                     step="0.01"
                     required
                     value={refundUsd}
                     onChange={(e) => setRefundUsd(e.target.value)}
-                    className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                    className="border-border w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                   />
                 </div>
               )}

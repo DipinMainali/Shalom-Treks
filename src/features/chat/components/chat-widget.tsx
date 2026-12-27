@@ -59,6 +59,15 @@ export function ChatWidget({ locale, messages }: ChatWidgetProps) {
     }
   }, [conversation, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
   const handleSend = (textToSend?: string) => {
     const text = (textToSend || input).trim();
     if (!text || isPending) return;
@@ -109,6 +118,7 @@ export function ChatWidget({ locale, messages }: ChatWidgetProps) {
   return (
     <div
       data-chat-widget
+      data-open={isOpen}
       className={`chat-widget fixed z-50 ltr:right-6 rtl:left-6 print:hidden ${
         isTripBuilder ? "bottom-24 lg:bottom-6" : "bottom-6"
       }`}
@@ -116,11 +126,13 @@ export function ChatWidget({ locale, messages }: ChatWidgetProps) {
       {/* Floating Toggle Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="group relative flex size-14 items-center justify-center rounded-full border border-[var(--glacier)]/40 bg-gradient-to-tr from-[var(--navy)] via-[var(--deep-ocean)] to-[var(--mountain-blue)] text-[var(--glacier-highlight)] shadow-xl shadow-[var(--navy)]/30 transition-all hover:scale-105 active:scale-95"
+          aria-expanded={isOpen}
+          className="group relative flex size-14 cursor-pointer items-center justify-center rounded-full border border-[var(--glacier)]/40 bg-gradient-to-tr from-[var(--navy)] via-[var(--deep-ocean)] to-[var(--mountain-blue)] text-[var(--glacier-highlight)] shadow-xl shadow-[var(--navy)]/30 transition-all hover:scale-105 active:scale-95"
           aria-label={isHe ? "פתיחת צ׳אט מדריך ההרים" : "Open Mountain AI Chat"}
         >
-          <span className="absolute -top-1 -right-1 flex size-3.5">
+          <span className="absolute -top-1 ltr:-right-1 rtl:-left-1 flex size-3.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--glacier)] opacity-75"></span>
             <span className="relative inline-flex size-3.5 rounded-full border-2 border-white bg-[var(--glacier-highlight)]"></span>
           </span>
@@ -130,7 +142,7 @@ export function ChatWidget({ locale, messages }: ChatWidgetProps) {
 
       {/* Expanded Chat Drawer */}
       {isOpen && (
-        <div className="border-border/80 bg-card flex h-[540px] w-[350px] flex-col overflow-hidden rounded-3xl border shadow-2xl sm:w-[400px]">
+        <div className="border-border/80 bg-card flex h-[540px] max-h-[calc(100svh-7rem)] w-[350px] flex-col overflow-hidden rounded-3xl border shadow-2xl sm:w-[400px]">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--glacier)]/20 bg-gradient-to-r from-[var(--navy)] via-[var(--deep-ocean)] to-[var(--mountain-blue)] px-5 py-3.5 text-white">
             <div className="flex items-center gap-2.5">

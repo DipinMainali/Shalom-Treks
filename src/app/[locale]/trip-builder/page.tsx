@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import {
   getAllTrips,
@@ -6,6 +7,8 @@ import {
 } from "@/server/db/repositories/trip-repository";
 import { getUpcomingDepartures } from "@/server/db/repositories/departure-repository";
 import { getActivePricingRules } from "@/server/db/repositories/pricing-rule-repository";
+import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { tripImage } from "@/features/home/home-images";
 import {
   TripBuilderClient,
@@ -15,11 +18,29 @@ import {
 } from "@/features/trip-builder/components/trip-builder-client";
 import { AnalyticsTracker } from "@/features/analytics/components/analytics-tracker";
 
-export const metadata = {
-  title: "Custom Trip Builder & Live Pricing — Shalom Treks",
-  description:
-    "Customize your Nepal trekking itinerary, group size, and comfort add-ons with authoritative live price calculation.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const validLocale: Locale = isLocale(locale) ? locale : "en";
+  const isHe = validLocale === "he";
+  const { metadata } = await resolvePageSeoMetadata({
+    routeKey: "trip-builder",
+    locale: validLocale,
+    fallback: {
+      title: isHe
+        ? "בונה טיול מותאם אישית ותמחור חי — שלום טרקס"
+        : "Custom Trip Builder & Live Pricing — Shalom Treks",
+      description: isHe
+        ? "הרכיבו מסלול טרק מותאם אישית בנפאל, גודל קבוצה ותוספות עם תמחור שקוף."
+        : "Customize your Nepal trekking itinerary, group size, and comfort add-ons with authoritative live price calculation.",
+      ogImageUrl: "/images/3d/expedition-compass.png",
+    },
+  });
+  return metadata;
+}
 
 export default async function TripBuilderPage({
   params,
@@ -38,12 +59,22 @@ export default async function TripBuilderPage({
 
   const validLocale = locale as Locale;
 
-  const [rawTrips, rawAddons, rawDepartures, activeRules] = await Promise.all([
-    getAllTrips(),
-    getAllAddons(),
-    getUpcomingDepartures(30),
-    getActivePricingRules(),
-  ]);
+  const [rawTrips, rawAddons, rawDepartures, activeRules, builderSeo] =
+    await Promise.all([
+      getAllTrips(),
+      getAllAddons(),
+      getUpcomingDepartures(30),
+      getActivePricingRules(),
+      resolvePageSeoMetadata({
+        routeKey: "trip-builder",
+        locale: validLocale,
+        fallback: {
+          title: "Custom Trip Builder & Live Pricing — Shalom Treks",
+          description:
+            "Customize your Nepal trekking itinerary, group size, and comfort add-ons with authoritative live price calculation.",
+        },
+      }),
+    ]);
 
   const trips: TripOption[] = rawTrips.map((t) => ({
     id: t.id,
@@ -85,12 +116,14 @@ export default async function TripBuilderPage({
     startDate: d.startDate.toISOString(),
     endDate: d.endDate.toISOString(),
     seatsRemaining: Math.max(0, d.maxCapacity - d.bookedSeats),
+    maxCapacity: d.maxCapacity,
     priceOverrideCents: d.priceOverrideCents,
     status: d.status,
   }));
 
   return (
     <main className="w-full pb-32 lg:pb-16">
+      <JsonLdScript data={builderSeo.jsonLd} />
       <AnalyticsTracker
         eventName="BUILDER_STEP"
         tripSlug={initialTripSlug || trips[0]?.slug}

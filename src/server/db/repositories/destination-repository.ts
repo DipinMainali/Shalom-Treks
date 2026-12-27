@@ -1,6 +1,11 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
+import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import {
+  fetchDestinationBySlugFromRust,
+  fetchDestinationsFromRust,
+} from "@/server/data/rust-catalog-adapter";
 
 function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
@@ -18,6 +23,7 @@ async function fetchAllDestinations() {
           titleHe: true,
           durationDays: true,
           difficulty: true,
+          bestSeasons: true,
           basePriceCents: true,
         },
       },
@@ -30,11 +36,19 @@ async function fetchAllDestinations() {
 
 const getCachedAllDestinations = unstable_cache(
   async () => fetchAllDestinations(),
-  ["catalog:getAllDestinations"],
+  ["catalog:getAllDestinations:v2"],
   { tags: ["catalog"], revalidate: 3600 },
 );
 
 export async function getAllDestinations() {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchDestinationsFromRust();
+  }
+  if (source === "unconfigured") {
+    return [];
+  }
+
   let destinations: Awaited<ReturnType<typeof fetchAllDestinations>>;
   try {
     destinations = await getCachedAllDestinations();
@@ -80,6 +94,14 @@ const getCachedDestinationBySlug = unstable_cache(
 );
 
 export async function getDestinationBySlug(slug: string) {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchDestinationBySlugFromRust(slug);
+  }
+  if (source === "unconfigured") {
+    return null;
+  }
+
   let destination: Awaited<ReturnType<typeof fetchDestinationBySlug>>;
   try {
     destination = await getCachedDestinationBySlug(slug);

@@ -1,7 +1,17 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { fetchUpcomingDeparturesFromRust } from "@/server/data/rust-catalog-adapter";
 
 export async function getUpcomingDepartures(limit = 12) {
+  const source = getCatalogDataSource();
+  if (source === "api") {
+    return fetchUpcomingDeparturesFromRust(limit);
+  }
+  if (source === "unconfigured") {
+    return [];
+  }
+
   return prisma.departure.findMany({
     where: {
       startDate: { gte: new Date() },

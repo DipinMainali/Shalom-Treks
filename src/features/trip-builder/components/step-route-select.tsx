@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   ArrowRight,
   Calendar,
+  CalendarRange,
   CheckCircle2,
   Mountain,
   Sparkles,
@@ -13,6 +14,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { createMoney, formatMoney } from "@/lib/money/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ISOMETRIC_ART } from "@/features/trip-builder/isometric-art";
 import {
   DepartureOption,
   TripBuilderCopy,
@@ -92,23 +94,48 @@ export function StepRouteSelect({
     }
   }
 
+  function getDifficultyBadgeClass(difficulty: string): string {
+    switch (difficulty) {
+      case "DEMANDING":
+      case "CHALLENGING":
+        return "border border-[var(--mountain-blue)]/30 bg-[var(--navy)] text-[var(--glacier-highlight)]";
+      case "MODERATE":
+        return "border border-[var(--glacier)]/40 bg-[var(--glacier)]/15 text-[var(--navy)]";
+      default:
+        return "border border-[var(--border-color)] bg-[var(--ice-blue)]/70 text-[var(--navy)]";
+    }
+  }
+
   return (
-    <section className="surface-card p-6 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span className="eyebrow">
-            {copy.stepWord} 1 {copy.stepOfTotal}
-          </span>
-          <h2 className="editorial-heading mt-1.5 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+    <section className="glass-light-card p-6 sm:p-8">
+      <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="eyebrow">
+              {copy.stepWord} 1 {copy.stepOfTotal}
+            </span>
+            <Badge className="bg-[var(--ice-blue)] text-[var(--navy)]">
+              {filteredTrips.length} {copy.step1.routesCountSuffix}
+            </Badge>
+          </div>
+          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
             {copy.steps[1].title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
             {copy.steps[1].description}
           </p>
         </div>
-        <Badge className="bg-[var(--ice-blue)] text-[var(--navy)]">
-          {filteredTrips.length} {copy.step1.routesCountSuffix}
-        </Badge>
+
+        <div className="hidden w-40 shrink-0 sm:block">
+          <Image
+            src={ISOMETRIC_ART.routeSelect}
+            alt=""
+            width={168}
+            height={160}
+            unoptimized
+            className="h-auto w-full object-contain"
+          />
+        </div>
       </div>
 
       {/* Destination & Difficulty Filter Chips */}
@@ -211,9 +238,9 @@ export function StepRouteSelect({
             return (
               <article
                 key={trip.slug}
-                className={`group flex flex-col overflow-hidden rounded-2xl border text-start transition-all ${
+                className={`group flex flex-col overflow-hidden rounded-2xl border text-start transition-all duration-300 ${
                   isSelected
-                    ? "border-[var(--glacier)] bg-[var(--glacier)]/[0.06] ring-2 ring-[var(--glacier)]/40 shadow-lg"
+                    ? "border-[var(--glacier)] bg-[var(--glacier)]/[0.06] ring-2 ring-[var(--glacier)]/45 shadow-[0_14px_34px_-10px_rgb(79_195_224/38%)]"
                     : "border-[var(--border-color)] bg-white hover:-translate-y-0.5 hover:border-[var(--mountain-blue)]/40 hover:shadow-md"
                 }`}
               >
@@ -223,7 +250,7 @@ export function StepRouteSelect({
                   onClick={() => onSelectTrip(trip.slug)}
                   className="flex flex-1 flex-col text-start"
                 >
-                  <div className="relative h-40 w-full overflow-hidden bg-[var(--navy)]">
+                  <div className="relative h-44 w-full overflow-hidden bg-[var(--navy)]">
                     {trip.imageUrl && (
                       <Image
                         src={trip.imageUrl}
@@ -233,14 +260,14 @@ export function StepRouteSelect({
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--navy)]/90 via-[var(--navy)]/25 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--navy)]/92 via-[var(--navy)]/30 to-transparent" />
                     <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[var(--navy)]/80 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white backdrop-blur-md">
+                      <span className="rounded-full border border-white/20 bg-[var(--navy)]/78 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white backdrop-blur-md">
                         {dest}
                       </span>
                       {isSelected && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--glacier)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--navy)] shadow">
-                          <CheckCircle2 className="size-3" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--glacier)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--navy)] shadow-[0_4px_14px_rgb(79_195_224/45%)]">
+                          <CheckCircle2 className="size-3.5" />
                           {copy.step1.selectedBadge}
                         </span>
                       )}
@@ -248,18 +275,21 @@ export function StepRouteSelect({
 
                     <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--glacier-highlight)]">
-                        <span>
+                        <span className="font-mono">
                           {trip.durationDays} {copy.step1.daysLabel}
                         </span>
                         {trip.maxAltitudeMeters && (
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 font-mono">
                             <Mountain className="size-3" />
                             {trip.maxAltitudeMeters.toLocaleString()}m
                           </span>
                         )}
                       </div>
                       <div className="text-end">
-                        <span className="block font-mono text-base font-black text-white">
+                        <span
+                          dir="ltr"
+                          className="block font-mono text-base font-black text-white tabular-nums"
+                        >
                           {formatMoney(
                             createMoney(trip.basePriceCents, "USD"),
                             locale,
@@ -274,10 +304,12 @@ export function StepRouteSelect({
 
                   <div className="flex-1 p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[var(--navy)] group-hover:text-[var(--mountain-blue)]">
+                      <h3 className="text-sm font-bold text-[var(--navy)] group-hover:text-[var(--mountain-blue)] sm:text-base">
                         {title}
                       </h3>
-                      <span className="shrink-0 rounded-md bg-[var(--ice-blue)]/70 px-2 py-0.5 text-[10px] font-bold text-[var(--navy)]">
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${getDifficultyBadgeClass(trip.difficulty)}`}
+                      >
                         {diffLabel}
                       </span>
                     </div>
@@ -288,11 +320,17 @@ export function StepRouteSelect({
                       </p>
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--cloud-white)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--mountain-blue)]">
                         <Sparkles className="size-3 text-[var(--glacier)]" />
                         {getBookingCue(trip.bookingMode)}
                       </span>
+                      {trip.bestSeasons && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[var(--navy)]">
+                          <CalendarRange className="size-3 text-[var(--mountain-blue)]" />
+                          {trip.bestSeasons}
+                        </span>
+                      )}
                       {openDepartures > 0 && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[var(--navy)]/6 px-2.5 py-0.5 text-[10px] font-semibold text-[var(--navy)]">
                           <Calendar className="size-3 text-[var(--mountain-blue)]" />

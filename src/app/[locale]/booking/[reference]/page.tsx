@@ -5,13 +5,14 @@ import { getMessages } from "@/lib/i18n/messages";
 import { getQuoteByReference } from "@/server/db/repositories/quote-repository";
 import { getBookingByReference } from "@/server/db/repositories/booking-repository";
 import { getDepartureById } from "@/server/db/repositories/departure-repository";
+import { photoUrl } from "@/features/home/home-images";
 import {
   BookingCheckoutClient,
   BookingQuoteData,
   ExistingBookingData,
 } from "@/features/bookings/components/booking-checkout-client";
 import { PageIntro } from "@/components/ui/page-intro";
-import { Mountain, HeartHandshake, Compass } from "lucide-react";
+import { Mountain, HeartHandshake, Compass, ShieldCheck, Lock } from "lucide-react";
 
 interface BookingPageProps {
   params: Promise<{
@@ -114,6 +115,22 @@ export default async function BookingPage({ params }: BookingPageProps) {
         }
         title={messages.bookingTitle}
         description={messages.bookingSubtitle}
+        backgroundImage={photoUrl("alpineLake", 1600)}
+        breadcrumbs={[
+          { label: messages.navHome, href: `/${locale}` },
+          { label: messages.navPortal, href: `/${locale}/portal` },
+          { label: reference },
+        ]}
+        metaChips={[
+          {
+            label: isHe ? "מצב Sandbox פעיל" : "Sandbox Mode Active",
+            icon: <Lock className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: isHe ? "תמחור נעול ב-USD" : "Locked USD Rate",
+            icon: <ShieldCheck className="size-3.5" aria-hidden="true" />,
+          },
+        ]}
       />
 
       <div className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 sm:px-6 lg:px-8">

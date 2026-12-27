@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { getAllCustomersWithStats } from "@/server/db/repositories/customer-repository";
 import { createMoney, formatMoney } from "@/lib/money/currency";
 import { getAdminCopy } from "@/features/admin/admin-copy";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { Search } from "lucide-react";
 
 export async function generateMetadata({
@@ -41,28 +40,28 @@ export default async function AdminCustomersPage({
     `/${locale}/admin/customers`,
     "customers:read",
   );
-  const messages = getMessages(locale);
   const copy = getAdminCopy(locale);
   const customers = await getAllCustomersWithStats(q);
 
   return (
-    <div className="admin-page min-h-screen pb-16">
-      <AdminNav
-        locale={locale}
-        activeTab="customers"
-        role={admin.role}
-        messages={messages}
-      />
-
-      <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="surface-card admin-table overflow-hidden">
+    <AdminShell
+      locale={locale}
+      activeTab="customers"
+      role={admin.role}
+      userEmail={admin.email}
+    >
+      <div>
+        <div className="admin-table overflow-hidden rounded-3xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
-            <h2 className="text-base font-bold text-[var(--navy)]">
-              {copy.customers.heading} ({customers.length})
+            <h2 className="editorial-heading text-lg font-semibold text-[var(--navy)]">
+              {copy.customers.heading}{" "}
+              <span className="font-mono text-sm font-bold text-[var(--mountain-blue)]">
+                ({customers.length})
+              </span>
             </h2>
             <form method="get" className="flex items-center gap-2">
               <div className="border-border flex items-center gap-2 rounded-xl border bg-[var(--cloud-white)] px-3 py-1.5">
-                <Search className="text-foreground/50 size-4" />
+                <Search className="text-foreground/50 size-4" aria-hidden="true" />
                 <input
                   type="search"
                   name="q"
@@ -73,7 +72,7 @@ export default async function AdminCustomersPage({
               </div>
               <button
                 type="submit"
-                className="rounded-xl bg-[var(--navy)] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[var(--deep-ocean)]"
+                className="rounded-xl bg-[var(--navy)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--deep-ocean)]"
               >
                 {copy.customers.filterBtn}
               </button>
@@ -82,24 +81,24 @@ export default async function AdminCustomersPage({
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
-              <thead className="border-border/70 bg-muted/40 text-foreground/75 border-b text-xs font-semibold uppercase">
+              <thead className="border-border/70 border-b text-xs font-semibold tracking-wider uppercase">
                 <tr>
-                  <th className="px-6 py-3.5">
+                  <th scope="col" className="px-6 py-3.5 text-start">
                     {copy.customers.headers.customer}
                   </th>
-                  <th className="px-4 py-3.5 text-center">
+                  <th scope="col" className="px-4 py-3.5 text-center">
                     {copy.customers.headers.enquiries}
                   </th>
-                  <th className="px-4 py-3.5 text-center">
+                  <th scope="col" className="px-4 py-3.5 text-center">
                     {copy.customers.headers.quotes}
                   </th>
-                  <th className="px-4 py-3.5 text-center">
+                  <th scope="col" className="px-4 py-3.5 text-center">
                     {copy.customers.headers.bookings}
                   </th>
-                  <th className="px-6 py-3.5 text-end">
+                  <th scope="col" className="px-6 py-3.5 text-end">
                     {copy.customers.headers.totalPaid}
                   </th>
-                  <th className="px-6 py-3.5 text-end">
+                  <th scope="col" className="px-6 py-3.5 text-end">
                     {copy.customers.headers.outstanding}
                   </th>
                 </tr>
@@ -121,26 +120,32 @@ export default async function AdminCustomersPage({
                         <span className="font-bold text-[var(--navy)]">
                           {c.name}
                         </span>
-                        <div className="text-foreground/70 font-mono text-xs">
+                        <div dir="ltr" className="text-foreground/70 font-mono text-xs">
                           {c.email}
                         </div>
-                        <div className="text-foreground/60 font-mono text-xs">
+                        <div dir="ltr" className="text-foreground/60 font-mono text-xs">
                           {c.phone}
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-center font-mono">
+                      <td className="px-4 py-4 text-center font-mono tabular-nums">
                         {c.enquiries.length}
                       </td>
-                      <td className="px-4 py-4 text-center font-mono">
+                      <td className="px-4 py-4 text-center font-mono tabular-nums">
                         {c.quotes.length}
                       </td>
-                      <td className="px-4 py-4 text-center font-mono">
+                      <td className="px-4 py-4 text-center font-mono tabular-nums">
                         {c.bookings.length}
                       </td>
-                      <td className="px-6 py-4 text-end font-mono font-bold text-[var(--navy)]">
+                      <td
+                        dir="ltr"
+                        className="px-6 py-4 text-end font-mono font-bold tabular-nums text-[var(--navy)]"
+                      >
                         {formatMoney(createMoney(c.totalPaidCents, "USD"), locale)}
                       </td>
-                      <td className="px-6 py-4 text-end font-mono text-[var(--mountain-blue)]">
+                      <td
+                        dir="ltr"
+                        className="px-6 py-4 text-end font-mono tabular-nums text-[var(--mountain-blue)]"
+                      >
                         {formatMoney(
                           createMoney(c.totalOutstandingCents, "USD"),
                           locale,
@@ -154,6 +159,6 @@ export default async function AdminCustomersPage({
           </div>
         </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }

@@ -1,12 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { buildWhatsAppUrl } from "@/lib/config/contact";
+import { photoUrl } from "@/features/home/home-images";
+import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { PageIntro } from "@/components/ui/page-intro";
+import { getPortalCopy } from "@/features/portal/portal-copy";
 import { PortalLookupClient } from "@/features/portal/components/portal-lookup-client";
-import { MessageCircle, Compass, Sliders, ArrowRight } from "lucide-react";
+import {
+  MessageCircle,
+  Compass,
+  Sliders,
+  ArrowRight,
+  ShieldCheck,
+  Lock,
+  Clock,
+} from "lucide-react";
 
 export async function generateMetadata({
   params,
@@ -16,14 +29,20 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const isHe = locale === "he";
-  return {
-    title: isHe
-      ? "מעקב הצעת מחיר והזמנה | שלום טרקס"
-      : "Track Quote & Booking | Shalom Treks",
-    description: isHe
-      ? "בדקו סטטוס הצעת מחיר או הזמנה קיימת באמצעות מספר אסמכתא וכתובת אימייל."
-      : "Look up your Shalom Treks quotation or booking status using your reference code and email address.",
-  };
+  const { metadata } = await resolvePageSeoMetadata({
+    routeKey: "portal",
+    locale,
+    fallback: {
+      title: isHe
+        ? "מעקב הצעת מחיר והזמנה | שלום טרקס"
+        : "Track Quote & Booking | Shalom Treks",
+      description: isHe
+        ? "בדקו סטטוס הצעת מחיר או הזמנה קיימת באמצעות מספר אסמכתא וכתובת אימייל."
+        : "Look up your Shalom Treks quotation or booking status using your reference code and email address.",
+      ogImageUrl: "/images/3d/alpine-portal-pass.png",
+    },
+  });
+  return metadata;
 }
 
 export default async function PortalPage({
@@ -38,7 +57,16 @@ export default async function PortalPage({
 
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
+  const copy = getPortalCopy(validLocale);
   const isHe = validLocale === "he";
+  const portalSeo = await resolvePageSeoMetadata({
+    routeKey: "portal",
+    locale: validLocale,
+    fallback: {
+      title: messages.portalTitle,
+      description: messages.portalSubtitle,
+    },
+  });
 
   const waUrl = buildWhatsAppUrl(
     isHe
@@ -48,21 +76,51 @@ export default async function PortalPage({
 
   return (
     <main className="transaction-page min-h-screen pb-16">
+      <JsonLdScript data={portalSeo.jsonLd} />
       <PageIntro
         compact
         alignment="center"
         eyebrow={messages.portalEyebrow}
         title={messages.portalTitle}
         description={messages.portalSubtitle}
+        backgroundImage={photoUrl("cairnFlags", 1600)}
         breadcrumbs={[
           { label: messages.navHome, href: `/${validLocale}` },
           { label: messages.navPortal },
         ]}
-      />
+        metaChips={[
+          {
+            label: copy.heroChips.verified,
+            icon: <ShieldCheck className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: copy.heroChips.privacy,
+            icon: <Lock className="size-3.5" aria-hidden="true" />,
+          },
+          {
+            label: copy.heroChips.liveStatus,
+            icon: <Clock className="size-3.5" aria-hidden="true" />,
+          },
+        ]}
+      >
+        <div className="mx-auto mt-1 flex w-fit items-center gap-3 rounded-full border border-[var(--glacier-highlight)]/25 bg-[var(--navy)]/55 px-4 py-1.5 backdrop-blur-md">
+          <Image
+            src="/images/3d/alpine-portal-pass.png"
+            alt=""
+            width={56}
+            height={56}
+            className="art-3d-float art-3d-cutout -my-2 size-14 shrink-0"
+          />
+          <span className="text-start text-xs font-semibold text-white/95">
+            {isHe ? "אימות מאובטח להצעה או להזמנה" : "Encrypted Quote & Permit Pass Lookup"}
+          </span>
+        </div>
+      </PageIntro>
 
       <div className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 sm:px-6 lg:px-8">
         <PortalLookupClient
           locale={validLocale}
+          copy={copy}
           messages={{
             portalRefLabel: messages.portalRefLabel,
             portalRefPlaceholder: messages.portalRefPlaceholder,

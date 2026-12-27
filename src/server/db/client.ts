@@ -3,7 +3,7 @@ import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
 import { getServerEnv } from "@/lib/env";
 
-const PRISMA_SCHEMA_VERSION = 2;
+const PRISMA_SCHEMA_VERSION = 3;
 
 const globalForPrisma = globalThis as typeof globalThis & {
   prisma?: PrismaClient;
@@ -24,7 +24,8 @@ function hasCurrentSchema(
       globalForPrisma.prismaSchemaVersion === PRISMA_SCHEMA_VERSION &&
       "departure" in client &&
       "pricingRule" in client &&
-      "adminAuditLog" in client,
+      "adminAuditLog" in client &&
+      "seoMetadata" in client,
   );
 }
 

@@ -7,16 +7,22 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border border-primary/15 bg-primary/8 text-primary",
-        secondary: "bg-muted text-foreground/80 border border-border",
-        outline: "border border-border text-foreground",
+        default:
+          "border border-[var(--navy)]/15 bg-[var(--navy)]/8 text-[var(--navy)]",
+        secondary:
+          "border border-border bg-[var(--ice-blue)]/70 text-[var(--deep-ocean)]",
+        outline:
+          "border border-border bg-white/80 text-[var(--primary-text)]",
         accent:
-          "bg-sky-500/10 text-sky-800 border border-sky-500/25",
-        gradient: "border border-primary/15 bg-primary/8 text-primary",
+          "border border-[var(--glacier)]/45 bg-[var(--glacier)]/15 text-[var(--mountain-blue)]",
+        glacier:
+          "border border-[var(--glacier)]/50 bg-[var(--glacier)]/20 text-[var(--navy)]",
+        gradient:
+          "border border-[var(--mountain-blue)]/25 bg-gradient-to-r from-[var(--navy)]/8 to-[var(--glacier)]/16 text-[var(--navy)]",
         success:
-          "border border-[var(--glacier)]/40 bg-[var(--navy)] text-[var(--glacier-highlight)]",
+          "border border-[var(--glacier)]/45 bg-[var(--navy)] text-[var(--glacier-highlight)]",
         destructive:
-          "bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/20",
+          "border border-rose-500/25 bg-rose-500/10 text-rose-800",
       },
     },
     defaultVariants: {

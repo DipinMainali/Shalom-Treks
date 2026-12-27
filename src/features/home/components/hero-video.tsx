@@ -7,7 +7,7 @@ interface NetworkInformationLike {
 }
 
 export function HeroVideo() {
-  const [shouldRenderVideo, setShouldRenderVideo] = useState(false);
+  const [shouldRenderVideo, setShouldRenderVideo] = useState(true);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -18,29 +18,9 @@ export function HeroVideo() {
     ).connection;
 
     if (prefersReducedMotion || connection?.saveData) {
-      return;
+      const id = window.requestAnimationFrame(() => setShouldRenderVideo(false));
+      return () => window.cancelAnimationFrame(id);
     }
-
-    let cancelled = false;
-    const activate = () => {
-      if (!cancelled) {
-        setShouldRenderVideo(true);
-      }
-    };
-
-    if (typeof window.requestIdleCallback === "function") {
-      const idleId = window.requestIdleCallback(activate, { timeout: 1200 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback?.(idleId);
-      };
-    }
-
-    const timerId = window.setTimeout(activate, 300);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timerId);
-    };
   }, []);
 
   if (!shouldRenderVideo) {
@@ -55,7 +35,7 @@ export function HeroVideo() {
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="auto"
       aria-hidden="true"
     />
   );

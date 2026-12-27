@@ -44,6 +44,7 @@ export interface DepartureOption {
   startDate: string;
   endDate: string;
   seatsRemaining: number;
+  maxCapacity?: number;
   priceOverrideCents: number | null;
   status: string;
 }
@@ -245,6 +246,9 @@ export interface TripBuilderCopy {
   stepsNavAria: string;
   stepWord: string;
   stepOfTotal: string;
+  stepperProgressLabel: string;
+  stepperUnsetRoute: string;
+  stepperAddonsCountSuffix: string;
   steps: Record<
     BuilderStep,
     {
@@ -266,6 +270,8 @@ export interface TripBuilderCopy {
     scheduledDeparturesCue: string;
     daysLabel: string;
     perPersonLabel: string;
+    bestSeasonLabel: string;
+    maxAltitudeLabel: string;
     selectAndContinue: string;
     selectedAndContinue: string;
     difficultyLabels: Record<string, string>;
@@ -283,6 +289,11 @@ export interface TripBuilderCopy {
     departureFullLabel: string;
     seatsInsufficientWarning: string;
     overridePriceLabel: string;
+    departureStatusLabels: {
+      OPEN: string;
+      LIMITED: string;
+      FULL: string;
+    };
     preferredDateLabel: string;
     preferredDateHint: string;
     travelersLabel: string;
@@ -292,9 +303,14 @@ export interface TripBuilderCopy {
     groupDiscountNoneConfigured: string;
     groupDiscountStandardTier: string;
     groupDiscountAppliedBanner: string;
+    groupTierProgressLabel: string;
+    groupTierNextHint: string;
+    groupTierMaxUnlocked: string;
     durationHeading: string;
     durationBaseLabel: string;
     durationEffectiveLabel: string;
+    extraDaysFormulaLabel: string;
+    extraDaysPricingNote: string;
     fewerDaysAria: string;
     moreDaysAria: string;
     baseDaysTag: string;
@@ -311,15 +327,33 @@ export interface TripBuilderCopy {
     selectedCountSuffix: string;
     allCategories: string;
     categoryLabels: Record<string, string>;
+    categoryDescriptions: Record<string, string>;
+    substepLabel: string;
+    allItemsTab: string;
+    nextCategoryBtn: string;
+    prevCategoryBtn: string;
+    skipCategoryBtn: string;
+    addItemBtn: string;
+    removeItemBtn: string;
+    includedBadge: string;
+    swapToThisBtn: string;
+    selectedItemsBarLabel: string;
+    clearAllAddonsBtn: string;
+    presetsLabel: string;
+    presetEssential: string;
+    presetComfort: string;
+    presetFull: string;
     perPersonType: string;
     perGroupType: string;
     perDayType: string;
     impactPrefix: string;
     unitsBreakdownLabel: string;
     conflictBadge: string;
+    conflictToastTitle: string;
     conflictExplanation: string;
     deselectFirstHint: string;
     noAddonsInCategory: string;
+    lodgingHonestyNote: string;
     skipOrContinueNote: string;
   };
   step4: {
@@ -340,6 +374,10 @@ export interface TripBuilderCopy {
     discountSavingsLabel: string;
     lockedTotalLabel: string;
     perPersonRateLabel: string;
+    coreItemBadge: string;
+    removeItemAria: string;
+    clearAddonsLink: string;
+    addonsSelectedCount: string;
     provisionalNote: string;
     formHeading: string;
     formSubheading: string;
@@ -364,6 +402,7 @@ export interface TripBuilderCopy {
     validUntilLabel: string;
     openQuoteBtn: string;
     proceedBookingBtn: string;
+    portalLinkBtn: string;
     customEnquiryNote: string;
     buildAnotherBtn: string;
   };
@@ -380,9 +419,14 @@ export interface TripBuilderCopy {
     perPersonSuffix: string;
     depositLabel: string;
     provisionalBadge: string;
+    fxPolicyNote: string;
     jumpToReviewBtn: string;
     completeLeftHint: string;
     noDepositFootnote: string;
+    removeItemAria: string;
+    coreItemBadge: string;
+    clearAddonsLink: string;
+    addonsSelectedCount: string;
     mobileExpandLabel: string;
     mobileCollapseLabel: string;
     mobileNextBtn: string;
@@ -410,6 +454,9 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
     stepsNavAria: "Trip builder steps",
     stepWord: "Step",
     stepOfTotal: "of 4",
+    stepperProgressLabel: "Guided trip configuration progress",
+    stepperUnsetRoute: "Choose a trek",
+    stepperAddonsCountSuffix: "upgrades",
     steps: {
       1: {
         shortTitle: "Route",
@@ -449,6 +496,8 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       scheduledDeparturesCue: "group dates",
       daysLabel: "days",
       perPersonLabel: "per person",
+      bestSeasonLabel: "Best season",
+      maxAltitudeLabel: "Max alt.",
       selectAndContinue: "Select & Continue",
       selectedAndContinue: "Continue with Selected",
       difficultyLabels: {
@@ -475,6 +524,11 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       seatsInsufficientWarning:
         "Your party size exceeds remaining seats on this departure. Reduce travelers or switch to Private Flexible Dates.",
       overridePriceLabel: "Departure rate",
+      departureStatusLabels: {
+        OPEN: "Open",
+        LIMITED: "Limited",
+        FULL: "Full",
+      },
       preferredDateLabel: "Preferred Start Date",
       preferredDateHint:
         "Optional — helps evaluate seasonal rules and Kathmandu permit timing.",
@@ -486,9 +540,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
         "Standard per-person pricing applies for this route.",
       groupDiscountStandardTier: "Standard rate",
       groupDiscountAppliedBanner: "Active discount applied",
+      groupTierProgressLabel: "Group discount tier progress",
+      groupTierNextHint: "Add {count} more traveler(s) to unlock {discount} off",
+      groupTierMaxUnlocked: "Highest configured group tier unlocked",
       durationHeading: "Trek Pace & Extra Days",
       durationBaseLabel: "Base itinerary",
       durationEffectiveLabel: "Adjusted total",
+      extraDaysFormulaLabel: "Total itinerary",
+      extraDaysPricingNote:
+        "Extra or fewer days adjust the base daily route rate per traveler and automatically update per-day add-ons.",
       fewerDaysAria: "Fewer days",
       moreDaysAria: "Add acclimatization day",
       baseDaysTag: "Base",
@@ -513,17 +573,41 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
         GEAR: "Mountain Gear",
         LODGING: "Lodging & Comfort",
       },
+      categoryDescriptions: {
+        LODGING: "Upgrade room privacy and teahouse comfort nights.",
+        SERVICE: "Dedicated porters, comfort passes, and trail support.",
+        TRANSPORT: "Private jeep transfers and scenic helicopter returns.",
+        GEAR: "Sanitized cold-weather down jackets and sleeping bags.",
+      },
+      substepLabel: "Station",
+      allItemsTab: "View All",
+      nextCategoryBtn: "Next Category",
+      prevCategoryBtn: "Previous Category",
+      skipCategoryBtn: "Skip & Continue",
+      addItemBtn: "Add Item",
+      removeItemBtn: "Remove",
+      includedBadge: "Included",
+      swapToThisBtn: "Swap to this",
+      selectedItemsBarLabel: "Active Upgrades",
+      clearAllAddonsBtn: "Clear all",
+      presetsLabel: "Quick bundles",
+      presetEssential: "Base Trek Only",
+      presetComfort: "Comfort Essentials",
+      presetFull: "Full Support Kit",
       perPersonType: "per traveler",
       perGroupType: "per group",
       perDayType: "per day / traveler",
       impactPrefix: "Adds",
       unitsBreakdownLabel: "Calculated for",
       conflictBadge: "Incompatible Option",
+      conflictToastTitle: "Incompatible option blocked",
       conflictExplanation: "Cannot be combined with",
-      deselectFirstHint: "Deselect the conflicting add-on above to choose this.",
+      deselectFirstHint: "Deselect the conflicting add-on above or swap directly.",
       noAddonsInCategory: "No add-ons in this category.",
+      lodgingHonestyNote:
+        "Room and lodge upgrades map strictly to configured per-person, per-group, or per-day options without hidden room-sharing surcharges.",
       skipOrContinueNote:
-        "Add-ons are completely optional. Continue whenever your kit looks right.",
+        "Every item is optional. Add or remove items freely and watch your USD estimate update live.",
     },
     step4: {
       editBtn: "Edit",
@@ -543,6 +627,10 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       discountSavingsLabel: "Applied Discount Savings",
       lockedTotalLabel: "Estimated Total (USD)",
       perPersonRateLabel: "Per Traveler",
+      coreItemBadge: "Core",
+      removeItemAria: "Remove item",
+      clearAddonsLink: "Clear add-ons",
+      addonsSelectedCount: "items selected",
       provisionalNote:
         "Provisional live estimate in USD. Final totals, seat capacity, and rule versions are recalculated authoritatively on the server when issuing your quote.",
       formHeading: "Issue Your Official 14-Day Quote",
@@ -575,6 +663,7 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       validUntilLabel: "Valid Until",
       openQuoteBtn: "Open Official Quote",
       proceedBookingBtn: "Proceed to Permit Deposit Booking",
+      portalLinkBtn: "Track in Traveler Portal",
       customEnquiryNote:
         "This bespoke route begins with a custom team review before deposit payment.",
       buildAnotherBtn: "Build Another Quote",
@@ -592,9 +681,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       perPersonSuffix: "per person",
       depositLabel: "Permit Deposit on Booking",
       provisionalBadge: "Live USD Estimate",
+      fxPolicyNote:
+        "ILS and NPR are display-only reference currencies. Official quotes lock strictly in USD.",
       jumpToReviewBtn: "Review & Issue Quote",
       completeLeftHint: "Complete your details on the left to issue your quote.",
       noDepositFootnote: "No payment charged here • Quote locked for 14 days",
+      removeItemAria: "Remove item",
+      coreItemBadge: "Core",
+      clearAddonsLink: "Clear add-ons",
+      addonsSelectedCount: "add-ons",
       mobileExpandLabel: "Breakdown",
       mobileCollapseLabel: "Hide",
       mobileNextBtn: "Next Step",
@@ -620,6 +715,9 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
     stepsNavAria: "שלבי תכנון המסלול",
     stepWord: "שלב",
     stepOfTotal: "מתוך 4",
+    stepperProgressLabel: "התקדמות התאמת המסע",
+    stepperUnsetRoute: "בחרו מסלול",
+    stepperAddonsCountSuffix: "שדרוגים",
     steps: {
       1: {
         shortTitle: "בחירת מסלול",
@@ -659,6 +757,8 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       scheduledDeparturesCue: "מועדי יציאה",
       daysLabel: "ימים",
       perPersonLabel: "לאדם",
+      bestSeasonLabel: "עונה מומלצת",
+      maxAltitudeLabel: "גובה מקס'",
       selectAndContinue: "בחירה והמשך",
       selectedAndContinue: "המשך עם המסלול הנבחר",
       difficultyLabels: {
@@ -685,6 +785,11 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       seatsInsufficientWarning:
         "מספר המטיילים גדול ממספר המקומות הפנויים ביציאה זו. הפחיתו משתתפים או עברו לטיול פרטי גמיש.",
       overridePriceLabel: "תעריף יציאה",
+      departureStatusLabels: {
+        OPEN: "פתוח",
+        LIMITED: "מקומות אחרונים",
+        FULL: "מלא",
+      },
       preferredDateLabel: "תאריך התחלה מועדף",
       preferredDateHint:
         "אופציונלי — מסייע בבדיקת תוספות עונתיות והיערכות לאישורים בקטמנדו.",
@@ -696,9 +801,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
         "על מסלול זה חל תעריף בסיס רגיל ללא מדרגות קבוצה פעילות.",
       groupDiscountStandardTier: "תעריף רגיל",
       groupDiscountAppliedBanner: "הנחה פעילה הוחלה",
+      groupTierProgressLabel: "התקדמות למדרגת הנחת קבוצה",
+      groupTierNextHint: "הוסיפו עוד {count} מטיילים לפתיחת הנחה של {discount}",
+      groupTierMaxUnlocked: "דרגת הנחת הקבוצה המרבית פעילה",
       durationHeading: "קצב והתאמת ימי הטרק",
       durationBaseLabel: "מסלול בסיס",
       durationEffectiveLabel: "סה״כ לאחר התאמה",
+      extraDaysFormulaLabel: "משך מסלול כולל",
+      extraDaysPricingNote:
+        "הוספה או קיצור ימים מתאימים את התעריף היומי הבסיסי למטייל ומעדכנים אוטומטית תוספות יומיות.",
       fewerDaysAria: "קיצור ימים",
       moreDaysAria: "הוספת יום התאקלמות",
       baseDaysTag: "בסיס",
@@ -723,17 +834,41 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
         GEAR: "ציוד הרים",
         LODGING: "לינה ונוחות",
       },
+      categoryDescriptions: {
+        LODGING: "שדרוגי פרטיות ולינה נוחה בבתי התה.",
+        SERVICE: "סבלים פרטיים, חבילות נוחות וליווי שטח.",
+        TRANSPORT: "העברות בג'יפ פרטי וטיסות מסוק פנורמיות.",
+        GEAR: "מעילי פוך ושקי שינה חמים ומחוטאים לקור גבוה.",
+      },
+      substepLabel: "תחנה",
+      allItemsTab: "הצגת הכל",
+      nextCategoryBtn: "לקטגוריה הבאה",
+      prevCategoryBtn: "לקטגוריה הקודמת",
+      skipCategoryBtn: "דלג והמשך",
+      addItemBtn: "הוספה",
+      removeItemBtn: "הסרה",
+      includedBadge: "כלול",
+      swapToThisBtn: "החלף לאפשרות זו",
+      selectedItemsBarLabel: "שדרוגים פעילים",
+      clearAllAddonsBtn: "נקה הכל",
+      presetsLabel: "ערכות מהירות",
+      presetEssential: "טרק בסיס בלבד",
+      presetComfort: "נוחות חיונית",
+      presetFull: "חבילת תמיכה מלאה",
       perPersonType: "למטייל",
       perGroupType: "לקבוצה",
       perDayType: "ליום / למטייל",
       impactPrefix: "מוסיף",
       unitsBreakdownLabel: "מחושב עבור",
       conflictBadge: "התנגשות בין תוספות",
+      conflictToastTitle: "תוספת מתנגשת נחסמה",
       conflictExplanation: "לא ניתן לשלב עם",
-      deselectFirstHint: "הסירו תחילה את התוספת המתנגשת כדי לבחור אפשרות זו.",
+      deselectFirstHint: "הסירו תחילה את התוספת המתנגשת או החליפו בלחיצה אחת.",
       noAddonsInCategory: "אין תוספות בקטגוריה זו.",
+      lodgingHonestyNote:
+        "שדרוגי לינה ונוחות מחושבים לפי האפשרויות המוגדרות (לאדם, לקבוצה או ליום) ללא נוסחאות חלוקת חדר נסתרות.",
       skipOrContinueNote:
-        "כל התוספות הן לבחירתכם. אפשר להמשיך בכל עת.",
+        "כל התוספות לבחירתכם. אפשר להוסיף או להסיר פריטים בכל רגע ולראות את העדכון מיידית.",
     },
     step4: {
       editBtn: "עריכה",
@@ -753,6 +888,10 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       discountSavingsLabel: "חיסכון והנחות שהוחלו",
       lockedTotalLabel: "סה״כ משוער (USD)",
       perPersonRateLabel: "עלות למטייל",
+      coreItemBadge: "בסיס",
+      removeItemAria: "הסרת רכיב",
+      clearAddonsLink: "נקה תוספות",
+      addonsSelectedCount: "פריטים נבחרו",
       provisionalNote:
         "זוהי הערכה חיה בדולר ארה״ב. המחיר הסופי, הזמינות וגרסת הכללים מחושבים וננעלים מחדש בשרת בעת הפקת ההצעה.",
       formHeading: "הפקת הצעת מחיר רשמית ל-14 יום",
@@ -785,6 +924,7 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       validUntilLabel: "בתוקף עד",
       openQuoteBtn: "לצפייה בהצעה הרשמית",
       proceedBookingBtn: "להמשך הזמנה ומקדמת אישורים",
+      portalLinkBtn: "מעקב בפורטל המטייל",
       customEnquiryNote:
         "מסלול זה מותאם אישית ועובר סקירת צוות לפני תשלום מקדמה.",
       buildAnotherBtn: "בניית הצעה נוספת",
@@ -802,9 +942,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       perPersonSuffix: "לאדם",
       depositLabel: "מקדמת אישורים בהזמנה",
       provisionalBadge: "הערכה חיה ב-USD",
+      fxPolicyNote:
+        "שקל (ILS) ורופי (NPR) מוצגים לייחוס בלבד. הצעות מחיר רשמיות ננעלות בדולר ארה״ב (USD) בלבד.",
       jumpToReviewBtn: "מעבר לסיכום והנפקת הצעה",
       completeLeftHint: "מלאו את פרטי הקשר בטופס כדי להנפיק את ההצעה.",
       noDepositFootnote: "ללא חיוב כעת • ההצעה ננעלת ל-14 יום",
+      removeItemAria: "הסרת רכיב",
+      coreItemBadge: "בסיס",
+      clearAddonsLink: "נקה תוספות",
+      addonsSelectedCount: "תוספות",
       mobileExpandLabel: "פירוט",
       mobileCollapseLabel: "סגור",
       mobileNextBtn: "לשלב הבא",

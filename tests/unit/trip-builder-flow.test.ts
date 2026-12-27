@@ -332,4 +332,30 @@ describe("Milestone 4: Design System Palette Compliance", () => {
     expect(pageSource).toContain("pb-32 lg:pb-16");
     expect(pageSource).not.toContain("getMessages");
   });
+
+  it("verifies custom flat-vector isometric SaaS illustrations exist with fine-grained deselection wiring", () => {
+    const isoDir = path.join(ROOT, "public", "images", "isometric");
+    const expected = [
+      "step-route-select.png",
+      "step-party-dates.png",
+      "step-addons-customize.png",
+      "step-review-quote.png",
+    ];
+    for (const file of expected) {
+      const abs = path.join(isoDir, file);
+      expect(fs.existsSync(abs), `Missing isometric illustration: ${file}`).toBe(true);
+      expect(fs.statSync(abs).size, `Too small isometric illustration: ${file}`).toBeGreaterThan(100_000);
+    }
+    expect(
+      fs.existsSync(path.join(ROOT, "public", "images", "3d", "isometric")),
+    ).toBe(false);
+
+    const clientSrc = fs.readFileSync(
+      path.join(ROOT, "src/features/trip-builder/components/trip-builder-client.tsx"),
+      "utf8",
+    );
+    expect(clientSrc).toContain("handleRemoveAddon");
+    expect(clientSrc).toContain("handleSwapAddon");
+    expect(clientSrc).toContain("handleClearAddons");
+  });
 });

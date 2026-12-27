@@ -8,13 +8,18 @@ import {
   ChevronUp,
   Clock,
   Mountain,
+  ReceiptText,
   Send,
   ShieldCheck,
   Users,
   X,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
-import { createMoney, formatMoney } from "@/lib/money/currency";
+import {
+  CurrencyCode,
+  createMoney,
+  formatMoney,
+} from "@/lib/money/currency";
 import type { PriceCalculationResult } from "@/features/pricing/pricing-engine";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,32 +31,42 @@ import {
 interface BuilderLiveSummaryProps {
   currentTrip: TripOption | undefined;
   travelersCount: number;
+  selectedCurrency?: CurrencyCode;
   calculation: PriceCalculationResult;
   pricingError: string | null;
+  disableContinue?: boolean;
   activeStep: BuilderStep;
   quoteSubmitted: boolean;
   locale: Locale;
   copy: TripBuilderCopy;
   onGoToStep: (step: BuilderStep) => void;
   onScrollToForm: () => void;
+  onRemoveAddon?: (slug: string) => void;
+  onClearAddons?: () => void;
 }
 
 export function BuilderLiveSummary({
   currentTrip,
   travelersCount,
+  selectedCurrency = "USD",
   calculation,
   pricingError,
+  disableContinue = false,
   activeStep,
   quoteSubmitted,
   locale,
   copy,
   onGoToStep,
   onScrollToForm,
+  onRemoveAddon,
+  onClearAddons,
 }: BuilderLiveSummaryProps) {
   const isHe = locale === "he";
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
   const depositPercent = currentTrip?.depositPercent ?? 20;
+  const showDepositPreview =
+    depositPercent > 0 && currentTrip?.bookingMode !== "ENQUIRY_ONLY";
   const depositCents = Math.round(
     (calculation.netTotal.amountCents * depositPercent) / 100,
   );
@@ -107,48 +122,91 @@ export function BuilderLiveSummary({
           <span className="font-semibold text-[var(--glacier-highlight)]">
             {calculation.appliedRuleSummary}
           </span>
-          <span className="shrink-0 font-mono font-bold text-white">
+          <span dir="ltr" className="shrink-0 font-mono font-bold text-white tabular-nums">
             -{formatMoney(calculation.totalDiscountAmount, locale)}
           </span>
         </div>
       )}
 
-      {/* Line Items */}
+      {/* Line Items with Fine-Grained Deselection */}
       <div className="space-y-2.5 border-b border-white/12 pb-4 text-xs">
-        <span className="block text-[10px] font-bold tracking-wider uppercase text-slate-400">
-          {copy.summary.lineItemsHeading}
-        </span>
-        {calculation.lineItems.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-start justify-between gap-4"
-          >
-            <span className="leading-snug text-slate-200">{item.label}</span>
-            <span className="shrink-0 font-mono font-semibold text-white">
-              {formatMoney(item.totalPrice, locale)}
-            </span>
-          </div>
-        ))}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+            {copy.summary.lineItemsHeading}
+          </span>
+          {!quoteSubmitted &&
+            onClearAddons &&
+            calculation.lineItems.some((i) => i.type === "ADDON") && (
+              <button
+                type="button"
+                onClick={onClearAddons}
+                className="text-[10px] font-semibold text-rose-300 underline hover:text-rose-200"
+              >
+                {copy.summary.clearAddonsLink}
+              </button>
+            )}
+        </div>
+        {calculation.lineItems.map((item) => {
+          const isAddon =
+            item.type === "ADDON" && item.id.startsWith("addon-");
+          const addonSlug = isAddon ? item.id.replace(/^addon-/, "") : "";
+
+          return (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-2.5 rounded-lg bg-white/[0.03] px-2 py-1.5"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                {(item.type === "BASE_TRIP" || item.type === "EXTRA_DAYS") && (
+                  <span className="shrink-0 rounded bg-white/12 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--glacier-highlight)]">
+                    {copy.summary.coreItemBadge}
+                  </span>
+                )}
+                <span className="truncate leading-snug text-slate-200">
+                  {item.label}
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  dir="ltr"
+                  className="font-mono font-semibold text-white tabular-nums"
+                >
+                  {formatMoney(item.totalPrice, locale)}
+                </span>
+                {isAddon && !quoteSubmitted && onRemoveAddon && (
+                  <button
+                    type="button"
+                    aria-label={`${copy.summary.removeItemAria}: ${item.label}`}
+                    onClick={() => onRemoveAddon(addonSlug)}
+                    className="flex size-5 items-center justify-center rounded-full bg-white/10 text-slate-300 transition hover:bg-rose-500/30 hover:text-white"
+                  >
+                    <X className="size-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Subtotals */}
       <div className="space-y-2 border-b border-white/12 py-4 text-xs">
         <div className="flex justify-between text-slate-300">
           <span>{copy.summary.baseSubtotal}</span>
-          <span className="font-mono font-semibold text-white">
+          <span dir="ltr" className="font-mono font-semibold text-white tabular-nums">
             {formatMoney(calculation.baseSubtotal, locale)}
           </span>
         </div>
         <div className="flex justify-between text-slate-300">
           <span>{copy.summary.addonsSubtotal}</span>
-          <span className="font-mono font-semibold text-white">
+          <span dir="ltr" className="font-mono font-semibold text-white tabular-nums">
             {formatMoney(calculation.addonsSubtotal, locale)}
           </span>
         </div>
         {calculation.seasonalSurcharge.amountCents > 0 && (
           <div className="flex justify-between text-sky-200">
             <span>{copy.summary.seasonalSurcharge}</span>
-            <span className="font-mono font-semibold">
+            <span dir="ltr" className="font-mono font-semibold tabular-nums">
               +{formatMoney(calculation.seasonalSurcharge, locale)}
             </span>
           </div>
@@ -156,7 +214,7 @@ export function BuilderLiveSummary({
         {calculation.totalDiscountAmount.amountCents > 0 && (
           <div className="flex justify-between font-semibold text-[var(--glacier-highlight)]">
             <span>{copy.summary.discountsLabel}</span>
-            <span className="font-mono">
+            <span dir="ltr" className="font-mono tabular-nums">
               -{formatMoney(calculation.totalDiscountAmount, locale)}
             </span>
           </div>
@@ -171,33 +229,50 @@ export function BuilderLiveSummary({
               {copy.summary.totalUsdLabel}
             </span>
             <span className="mt-0.5 block text-xs text-slate-400">
-              {formatMoney(calculation.perPersonTotal, locale)}{" "}
+              <span dir="ltr" className="font-mono tabular-nums">
+                {formatMoney(calculation.perPersonTotal, locale)}
+              </span>{" "}
               {copy.summary.perPersonSuffix}
             </span>
           </div>
           <div className="text-end">
-            <span className="font-mono text-3xl font-black text-[var(--glacier-highlight)]">
+            <span
+              dir="ltr"
+              className="font-mono text-3xl font-black text-[var(--glacier-highlight)] tabular-nums"
+            >
               {formatMoney(calculation.netTotal, locale)}
             </span>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-white/6 px-3 py-2 text-[11px] text-slate-300">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="size-3.5 text-[var(--glacier)]" />
-            {copy.summary.depositLabel} ({depositPercent}%):
-          </span>
-          <span className="font-mono font-bold text-white">
-            {formatMoney(createMoney(depositCents, "USD"), locale)}
-          </span>
-        </div>
+        {showDepositPreview && (
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-white/6 px-3 py-2 text-[11px] text-slate-300">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5 text-[var(--glacier)]" />
+              {copy.summary.depositLabel} ({depositPercent}%):
+            </span>
+            <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
+              {formatMoney(createMoney(depositCents, "USD"), locale)}
+            </span>
+          </div>
+        )}
+
+        <p
+          className={`mt-2.5 rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${
+            selectedCurrency !== "USD"
+              ? "border-[var(--glacier)]/40 bg-[var(--glacier)]/12 text-[var(--glacier-highlight)]"
+              : "border-white/10 bg-white/4 text-slate-300"
+          }`}
+        >
+          {copy.summary.fxPolicyNote}
+        </p>
       </div>
 
       {/* Action CTA */}
       {activeStep < 4 ? (
         <Button
           type="button"
-          disabled={Boolean(pricingError)}
+          disabled={Boolean(pricingError) || disableContinue}
           onClick={() => onGoToStep(4)}
           className="h-12 w-full rounded-full bg-[var(--glacier)] text-sm font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
         >
@@ -222,9 +297,14 @@ export function BuilderLiveSummary({
       <aside className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
         <div className="builder-summary-dark p-6 sm:p-7">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="text-xs font-extrabold tracking-wider uppercase text-slate-300">
-              {copy.summary.title}
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[var(--glacier)]/18 text-[var(--glacier-highlight)]">
+                <ReceiptText className="size-4" />
+              </span>
+              <h2 className="text-xs font-extrabold tracking-wider uppercase text-slate-300">
+                {copy.summary.title}
+              </h2>
+            </div>
             <span className="rounded-full border border-[var(--glacier)]/35 bg-[var(--glacier)]/12 px-2.5 py-0.5 text-[10px] font-bold text-[var(--glacier-highlight)]">
               {copy.summary.provisionalBadge}
             </span>
@@ -268,7 +348,10 @@ export function BuilderLiveSummary({
                 <span className="block text-[10px] font-bold tracking-wider uppercase text-slate-300">
                   {copy.summary.totalUsdLabel}
                 </span>
-                <span className="font-mono text-lg font-black text-[var(--glacier-highlight)]">
+                <span
+                  dir="ltr"
+                  className="font-mono text-lg font-black text-[var(--glacier-highlight)] tabular-nums"
+                >
                   {formatMoney(calculation.netTotal, locale)}
                 </span>
               </div>
@@ -289,7 +372,7 @@ export function BuilderLiveSummary({
             {activeStep < 4 ? (
               <Button
                 type="button"
-                disabled={Boolean(pricingError)}
+                disabled={Boolean(pricingError) || disableContinue}
                 onClick={() => {
                   setMobileExpanded(false);
                   onGoToStep((activeStep + 1) as BuilderStep);

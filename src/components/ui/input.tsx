@@ -9,7 +9,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "border-border placeholder:text-foreground/45 focus-visible:ring-primary flex h-12 w-full rounded-xl border bg-white px-4 py-3 text-sm transition-shadow outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-12 w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-[var(--primary-text)] placeholder:text-[var(--secondary-text)]/80 transition-all outline-none focus:border-[var(--mountain-blue)] focus-visible:ring-2 focus-visible:ring-[var(--glacier)]/35 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       type={type}

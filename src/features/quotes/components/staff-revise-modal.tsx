@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Locale } from "@/lib/i18n/config";
 import { staffReviseQuoteAction } from "@/features/quotes/actions";
@@ -43,6 +43,17 @@ export function StaffReviseModal({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [newQuoteRef, setNewQuoteRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isPending) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isPending]);
 
   const handleRevise = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +98,12 @@ export function StaffReviseModal({
       </Button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={messages?.adminReviseQuote || modalCopy.modalTitle}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs"
+        >
           <div className="surface-card relative w-full max-w-lg p-6 text-start shadow-2xl">
             <button
               type="button"
@@ -95,20 +111,20 @@ export function StaffReviseModal({
               aria-label={copy.common.close}
               className="text-foreground/60 hover:text-foreground absolute end-4 top-4 rounded-lg p-1.5"
             >
-              <X className="size-5" />
+              <X className="size-5" aria-hidden="true" />
             </button>
 
             {newQuoteRef ? (
               <div className="py-4 text-center">
                 <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[var(--glacier)]/20 text-[var(--navy)]">
-                  <CheckCircle2 className="size-7" />
+                  <CheckCircle2 className="size-7" aria-hidden="true" />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-[var(--navy)]">
+                <h3 className="editorial-heading mt-4 text-lg font-semibold text-[var(--navy)]">
                   {modalCopy.revisionSuccessTitle}
                 </h3>
                 <p className="text-foreground/70 mt-1 text-xs">
                   {modalCopy.revisionSuccessDesc}{" "}
-                  <strong className="font-mono text-[var(--mountain-blue)]">
+                  <strong dir="ltr" className="font-mono text-[var(--mountain-blue)]">
                     {newQuoteRef}
                   </strong>
                 </p>
@@ -132,35 +148,42 @@ export function StaffReviseModal({
               </div>
             ) : (
               <form onSubmit={handleRevise} className="space-y-4">
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--navy)]">
-                    <Sparkles className="size-4 text-[var(--mountain-blue)]" />
+                <div className="border-border/60 border-b pb-3 pe-8">
+                  <h3 className="editorial-heading flex items-center gap-2 text-lg font-semibold text-[var(--navy)]">
+                    <Sparkles className="size-4 text-[var(--mountain-blue)]" aria-hidden="true" />
                     {messages?.adminReviseQuote || modalCopy.modalTitle}
                   </h3>
                   <p className="text-foreground/65 mt-1 text-xs">
-                    {modalCopy.baseLabel} <strong>{quote.reference}</strong> (v
-                    {quote.version}) • {quote.customerName}
+                    {modalCopy.baseLabel}{" "}
+                    <strong dir="ltr" className="font-mono text-[var(--navy)]">
+                      {quote.reference}
+                    </strong>{" "}
+                    (v{quote.version}) • {quote.customerName}
                   </p>
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700">
-                    <AlertCircle className="size-4 shrink-0" />
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700"
+                  >
+                    <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 <div>
                   <label className="text-foreground mb-1 block text-xs font-bold">
-                    {modalCopy.adjustmentLabel} ({quote.currency})
+                    {messages?.adminAdjustmentLabel || modalCopy.adjustmentLabel} ({quote.currency})
                   </label>
                   <input
+                    dir="ltr"
                     type="number"
                     step="0.01"
                     value={adjustmentDollars}
                     onChange={(e) => setAdjustmentDollars(e.target.value)}
                     placeholder={modalCopy.adjustmentPlaceholder}
-                    className="border-border text-foreground w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                    className="border-border text-foreground w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                   />
                   <span className="text-foreground/50 mt-1 block text-[11px]">
                     {modalCopy.adjustmentHint}

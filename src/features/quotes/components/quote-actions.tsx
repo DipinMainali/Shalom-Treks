@@ -114,8 +114,8 @@ export function QuoteActions({
   return (
     <div className="space-y-4 print:hidden">
       {errorMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600">
-          <AlertCircle className="size-5 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-800">
+          <AlertCircle className="size-5 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -166,7 +166,7 @@ export function QuoteActions({
             href={`/${locale}/booking/${reference}`}
             className="bg-primary hover:bg-mountain-blue inline-flex h-12 items-center justify-center rounded-xl px-6 font-bold text-white shadow-lg"
           >
-            <ShieldCheck className="size-5 ltr:mr-2 rtl:ml-2" />
+            <ShieldCheck className="me-2 size-5" />
             <span>
               {isHe
                 ? "המשך להזמנת הטרק ומקדמת אישורים"
@@ -182,7 +182,7 @@ export function QuoteActions({
               disabled={isPending}
               className="h-12 rounded-xl px-6 font-bold text-white shadow-lg"
             >
-              <ShieldCheck className="size-5 ltr:mr-2 rtl:ml-2" />
+              <ShieldCheck className="me-2 size-5" />
               {isPending ? messages.quoteAccepting : messages.quoteAcceptBtn}
             </Button>
 
@@ -192,7 +192,7 @@ export function QuoteActions({
               disabled={isPending}
               className="border-border h-12 rounded-xl px-5 text-sm font-medium"
             >
-              <MessageSquarePlus className="size-4 ltr:mr-2 rtl:ml-2" />
+              <MessageSquarePlus className="me-2 size-4" />
               {isHe ? "בקש שינויים" : "Request Changes"}
             </Button>
 
@@ -202,7 +202,7 @@ export function QuoteActions({
               disabled={isPending}
               className="border-rose-300 text-rose-700 hover:bg-rose-50 h-12 rounded-xl px-5 text-sm font-medium"
             >
-              <XCircle className="size-4 ltr:mr-2 rtl:ml-2" />
+              <XCircle className="me-2 size-4" />
               {isHe ? "דחה הצעה" : "Decline Quote"}
             </Button>
           </>
@@ -214,7 +214,7 @@ export function QuoteActions({
           rel="noopener noreferrer"
           className="inline-flex h-12 items-center justify-center rounded-xl bg-[var(--mountain-blue)] px-6 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--navy)]"
         >
-          <MessageCircle className="size-5 ltr:mr-2 rtl:ml-2" />
+          <MessageCircle className="me-2 size-5" />
           {messages.quoteWhatsAppBtn}
         </a>
 
@@ -223,7 +223,7 @@ export function QuoteActions({
           onClick={handlePrint}
           className="border-border h-12 rounded-xl px-5 text-sm font-medium"
         >
-          <Printer className="size-4 ltr:mr-2 rtl:ml-2" />
+          <Printer className="me-2 size-4" />
           {messages.quotePrintBtn}
         </Button>
       </div>

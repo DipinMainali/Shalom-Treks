@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { Heebo, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import {
   isLocale,
   localeDirection,
@@ -12,6 +13,27 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ChatWidget } from "@/features/chat/components/chat-widget";
 import "../globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans-latin",
+  display: "swap",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-display-latin",
+  display: "swap",
+});
+
+const heebo = Heebo({
+  subsets: ["hebrew", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-hebrew",
+  display: "swap",
+});
 
 export async function generateMetadata({
   params,
@@ -57,8 +79,9 @@ export default async function LocaleLayout({
       lang={locale}
       dir={localeDirection(locale as Locale)}
       data-scroll-behavior="smooth"
+      className={`${plusJakarta.variable} ${outfit.variable} ${heebo.variable}`}
     >
-      <body className="bg-background text-foreground selection:bg-glacier/30 selection:text-navy flex min-h-screen flex-col justify-between antialiased">
+      <body className="bg-background text-foreground selection:bg-glacier/30 selection:text-navy m-0 flex min-h-screen w-full flex-col justify-between overflow-x-clip p-0 antialiased">
         <Suspense
           fallback={
             <div className="site-header--fallback">
@@ -94,7 +117,7 @@ export default async function LocaleLayout({
             }}
           />
         </Suspense>
-        <div className="site-content flex-1">{children}</div>
+        <div className="site-content m-0 w-full flex-1">{children}</div>
         <Footer
           locale={locale as Locale}
           messages={{

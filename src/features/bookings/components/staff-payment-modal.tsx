@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/lib/i18n/config";
 import { staffRecordManualPaymentAction } from "@/features/bookings/actions";
@@ -41,6 +41,21 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    setAmountDollars((booking.balanceDueCents / 100).toFixed(2));
+  }, [booking.balanceDueCents, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isPending) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isPending]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +98,8 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
           setIsOpen(true);
           setSuccess(false);
           setError(null);
+          setNotes("");
+          setAmountDollars((booking.balanceDueCents / 100).toFixed(2));
         }}
         className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
       >
@@ -91,7 +108,12 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
       </Button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={modalCopy.modalTitle}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/65 p-4 backdrop-blur-xs"
+        >
           <div className="surface-card relative w-full max-w-md p-6 text-start shadow-2xl">
             <button
               type="button"
@@ -99,20 +121,20 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
               aria-label={copy.common.close}
               className="text-foreground/60 hover:text-foreground absolute end-4 top-4 rounded-lg p-1.5"
             >
-              <X className="size-5" />
+              <X className="size-5" aria-hidden="true" />
             </button>
 
             {success ? (
               <div className="py-4 text-center">
                 <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[var(--glacier)]/20 text-[var(--navy)]">
-                  <CheckCircle2 className="size-7" />
+                  <CheckCircle2 className="size-7" aria-hidden="true" />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-[var(--navy)]">
+                <h3 className="editorial-heading mt-4 text-lg font-semibold text-[var(--navy)]">
                   {modalCopy.successTitle}
                 </h3>
                 <p className="text-foreground/70 mt-1 text-xs">
                   {modalCopy.successDescPrefix}{" "}
-                  <strong className="font-mono text-[var(--navy)]">
+                  <strong dir="ltr" className="font-mono text-[var(--navy)]">
                     {booking.reference}
                   </strong>{" "}
                   {modalCopy.successDescSuffix}
@@ -130,21 +152,26 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--navy)]">
-                    <Building2 className="size-5 text-[var(--mountain-blue)]" />
+                <div className="border-border/60 border-b pb-3 pe-8">
+                  <h3 className="editorial-heading flex items-center gap-2 text-lg font-semibold text-[var(--navy)]">
+                    <Building2 className="size-5 text-[var(--mountain-blue)]" aria-hidden="true" />
                     {modalCopy.modalTitle}
                   </h3>
                   <p className="text-foreground/65 mt-1 text-xs">
                     {modalCopy.bookingLabel}{" "}
-                    <strong className="font-mono">{booking.reference}</strong> •{" "}
-                    {booking.customerName}
+                    <strong dir="ltr" className="font-mono text-[var(--navy)]">
+                      {booking.reference}
+                    </strong>{" "}
+                    • {booking.customerName}
                   </p>
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700">
-                    <AlertCircle className="size-4 shrink-0" />
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-700"
+                  >
+                    <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
@@ -154,17 +181,20 @@ export function StaffPaymentModal({ booking, locale }: StaffPaymentModalProps) {
                     {modalCopy.amountLabel} ({booking.currency})
                   </label>
                   <input
+                    dir="ltr"
                     type="number"
                     step="0.01"
                     min="1"
                     required
                     value={amountDollars}
                     onChange={(e) => setAmountDollars(e.target.value)}
-                    className="border-border text-foreground w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 text-sm"
+                    className="border-border text-foreground w-full rounded-xl border bg-[var(--cloud-white)] px-3 py-2 font-mono text-sm tabular-nums"
                   />
                   <span className="text-foreground/50 mt-1 block text-[11px]">
-                    {modalCopy.outstandingLabel} $
-                    {(booking.balanceDueCents / 100).toFixed(2)}
+                    {modalCopy.outstandingLabel}{" "}
+                    <span dir="ltr" className="font-mono font-semibold tabular-nums">
+                      ${(booking.balanceDueCents / 100).toFixed(2)}
+                    </span>
                   </span>
                 </div>
 
