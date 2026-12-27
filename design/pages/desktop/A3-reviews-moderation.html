@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>A3 · Reviews &amp; UGC Moderation — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Shared Admin Shell Refinements ---------- */
+  .admin { min-height: 1180px; background: var(--snow); }
+  .admin__side {
+    padding: 22px 16px 20px; gap: 2px;
+    border-inline-end: 1px solid rgb(255 255 255 / .06);
+  }
+  .admin__brand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px 18px; margin-bottom: 6px;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+  }
+  .admin__brand img { height: 34px; width: auto; }
+  .admin__env {
+    font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--glacier-400); background: rgb(79 195 224 / .14);
+    border: 1px solid rgb(79 195 224 / .3); border-radius: var(--r-pill); padding: 4px 8px;
+  }
+  .admin__side a {
+    justify-content: space-between; padding: 10px 12px; border-radius: 10px;
+    color: rgb(255 255 255 / .74); font-size: 13.5px;
+  }
+  .admin__side a .nav-l { display: flex; align-items: center; gap: 11px; }
+  .admin__side a.is-active { background: rgb(79 195 224 / .14); color: var(--white); box-shadow: inset 3px 0 0 var(--glacier-500); }
+  .side-pill {
+    font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .86);
+  }
+  .side-pill--ember { background: var(--ember-500); color: var(--white); }
+  .side-pill--glacier { background: rgb(79 195 224 / .2); color: var(--glacier-400); }
+  .side-pill--rhodo { background: rgb(194 65 107 / .28); color: var(--rhodo-100); }
+  .admin__sidefoot {
+    margin-top: auto; padding: 14px 12px; border-radius: var(--r-md);
+    background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin__sidefoot .avatar { width: 36px; height: 36px; border-color: rgb(255 255 255 / .25); }
+  .admin__main { padding: 24px 28px 64px; gap: 16px; background: #eef1f6; }
+
+  /* ---------- Top Header & Tabs ---------- */
+  .ops-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .ops-title { font-family: var(--font-display); font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--navy-900); }
+  .ops-user {
+    display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 4px;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--sh-1);
+  }
+  .ops-user .avatar { width: 30px; height: 30px; border: 0; }
+  .tab-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--stone-300); padding-inline: 2px;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px;
+    font: 700 13.5px/1 var(--font-sans); color: var(--ink-500);
+    border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+  }
+  .tab.is-active { color: var(--navy-900); border-bottom-color: var(--ember-500); }
+  .tab-cnt {
+    font: 700 11px/1 var(--font-mono); padding: 4px 8px; border-radius: var(--r-pill);
+    background: var(--snow); color: var(--ink-700); border: 1px solid var(--line);
+  }
+  .tab.is-active .tab-cnt { background: var(--ember-500); color: var(--white); border-color: var(--ember-500); }
+  .tab-cnt--warn { background: var(--rhodo-100); color: var(--rhodo-600); border-color: #efb9cb; }
+  .tab-cnt--glacier { background: var(--glacier-100); color: var(--blue-600); border-color: var(--glacier-200); }
+
+  /* ---------- KPI Mini Row ---------- */
+  .mini-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mini-kpi {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md);
+    padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: var(--sh-1);
+  }
+  .mini-kpi__lbl { font: 700 10.5px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-500); }
+  .mini-kpi__val { font: 700 24px/1.1 var(--font-mono); color: var(--navy-900); margin-top: 5px; }
+  .mini-kpi__val small { font-size: 13px; color: var(--ink-400); font-weight: 600; }
+  .mini-kpi__ico {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--glacier-100); color: var(--blue-600); flex: none;
+  }
+  .mini-kpi__ico--ember { background: var(--ember-100); color: var(--ember-600); }
+  .mini-kpi__ico--rhodo { background: var(--rhodo-100); color: var(--rhodo-600); }
+
+  /* ---------- Split Moderation Workspace ---------- */
+  .mod-split { display: grid; grid-template-columns: 382px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .mod-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .sla-card {
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sla-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-700); padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .sla-row:last-child { padding-bottom: 0; border-bottom: 0; }
+  .panel {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    box-shadow: var(--sh-1); overflow: hidden;
+  }
+  .q-head { padding: 13px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; background: var(--snow); }
+  .q-search {
+    height: 36px; padding-inline: 11px; border-radius: 9px;
+    background: var(--white); border: 1px solid var(--stone-300);
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-400);
+  }
+  .q-item {
+    padding: 13px 14px; border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 8px; background: var(--white);
+    border-inline-start: 3px solid transparent;
+  }
+  .q-item:last-child { border-bottom: 0; }
+  .q-item.is-selected {
+    background: rgb(230 247 252 / .42);
+    border-inline-start-color: var(--glacier-500);
+  }
+  .q-item.is-flag { border-inline-start-color: var(--rhodo-500); }
+  .q-item__bk {
+    font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: 6px;
+    background: var(--glacier-100); color: var(--blue-600); border: 1px solid var(--glacier-200);
+  }
+  .q-item__bk--unv { background: var(--rhodo-100); color: var(--rhodo-600); border-color: #efb9cb; }
+  .sent-pill {
+    font: 700 10px/1 var(--font-sans); letter-spacing: .04em; text-transform: uppercase;
+    padding: 4px 8px; border-radius: var(--r-pill); border: 1px solid;
+  }
+  .sent-pill--pos { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .sent-pill--mix { background: var(--pend-bg); color: var(--pend-fg); border-color: var(--pend-bd); }
+  .sent-pill--con { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .sent-pill--rhodo { background: var(--rhodo-100); color: var(--rhodo-600); border-color: #efb9cb; }
+  .p-tag {
+    font: 600 10.5px/1 var(--font-sans); padding: 4px 8px; border-radius: var(--r-pill);
+    background: var(--snow); color: var(--ink-700); border: 1px solid var(--line);
+  }
+  .q-foot {
+    padding: 10px 14px; background: var(--snow); border-top: 1px solid var(--line);
+    font-size: 11px; color: var(--ink-500); display: flex; justify-content: space-between;
+  }
+
+  /* ---------- Right Inspector ---------- */
+  .insp-top {
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--white);
+  }
+  .insp-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .fact-strip {
+    display: grid; grid-template-columns: 1.05fr 1.3fr .95fr 1fr; gap: 10px;
+    padding: 12px 14px; border-radius: var(--r-md);
+    background: var(--snow); border: 1px solid var(--line);
+  }
+  .fact-cell span { display: block; font: 700 9.5px/1 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-500); }
+  .fact-cell > b { display: block; font: 700 12.5px/1.25 var(--font-sans); color: var(--navy-900); margin-top: 4px; white-space: nowrap; }
+  .fact-cell > b.mono { font-family: var(--font-mono); font-size: 12px; }
+
+  .review-box {
+    padding: 16px 18px; border-radius: var(--r-md);
+    background: var(--paper); border: 1px solid var(--stone-200);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .review-hl { font: 600 19px/1.3 var(--font-display); color: var(--navy-900); letter-spacing: -0.015em; }
+  .review-txt { font-size: 13.5px; line-height: 1.58; color: var(--ink-700); }
+  .sub-ratings { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 4px; }
+  .sub-rate {
+    font: 600 11px/1 var(--font-sans); padding: 5px 9px; border-radius: var(--r-pill);
+    background: var(--white); border: 1px solid var(--line); color: var(--ink-700);
+  }
+  .sub-rate b { font-family: var(--font-mono); color: var(--navy-900); }
+
+  /* ---------- UGC Photo Moderation Strip ---------- */
+  .ugc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ugc-card {
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white);
+  }
+  .ugc-card--blur { border-color: var(--warn-bd); }
+  .ugc-img { position: relative; height: 108px; background: var(--navy-800); overflow: hidden; }
+  .ugc-img img { width: 100%; height: 100%; object-fit: cover; }
+  .ugc-badge {
+    position: absolute; inset-block-start: 7px; inset-inline-start: 7px;
+    font: 700 9.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill);
+    background: rgb(7 15 29 / .78); color: var(--white); backdrop-filter: blur(8px);
+  }
+  .ugc-badge--ok { background: var(--glacier-100); color: var(--blue-600); border: 1px solid var(--glacier-200); }
+  .ugc-badge--warn { background: var(--ember-500); color: var(--white); }
+  .face-box {
+    position: absolute; inset-block-start: 22px; inset-inline-end: 28px;
+    width: 24px; height: 24px; border-radius: 6px;
+    border: 1.5px dashed var(--ember-400); background: rgb(255 255 255 / .34);
+    backdrop-filter: blur(7px);
+  }
+  .ugc-meta { padding: 8px 10px; font-size: 10.5px; color: var(--ink-500); display: flex; justify-content: space-between; }
+  .ugc-acts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .ugc-btn {
+    height: 30px; border: 0; border-inline-end: 1px solid var(--line);
+    background: var(--white); font: 700 10px/1 var(--font-sans); color: var(--ink-700);
+  }
+  .ugc-btn:last-child { border-inline-end: 0; }
+  .ugc-btn--ok { background: var(--glacier-100); color: var(--blue-600); }
+  .ugc-btn--blur { background: var(--ember-100); color: var(--ember-600); }
+
+  /* ---------- Tag Checkboxes ---------- */
+  .tags-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tag-group {
+    padding: 12px 14px; border-radius: var(--r-md); background: var(--snow); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .tag-group__lbl { font: 700 10.5px/1 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-500); }
+  .chk-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chk-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding-inline: 10px;
+    border-radius: var(--r-pill); border: 1px solid var(--stone-300); background: var(--white);
+    font: 600 11.5px/1 var(--font-sans); color: var(--ink-700);
+  }
+  .chk-chip.is-on { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .chk-chip.is-on .chk-box { background: var(--glacier-400); color: var(--navy-900); border-color: var(--glacier-400); }
+  .chk-box {
+    width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid var(--stone-300);
+    display: grid; place-items: center; font-size: 9px; font-weight: 800; line-height: 1;
+  }
+
+  /* ---------- Operator Reply Editor & Preview ---------- */
+  .reply-wrap {
+    border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+  }
+  .reply-head {
+    padding: 10px 14px; background: var(--snow); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .tpl-chip {
+    height: 25px; padding-inline: 10px; border-radius: var(--r-pill);
+    background: var(--white); border: 1px solid var(--line);
+    font: 600 11px/1 var(--font-sans); color: var(--ink-700);
+  }
+  .tpl-chip.is-on { background: var(--glacier-100); border-color: var(--glacier-500); color: var(--blue-600); font-weight: 700; }
+  .reply-editor {
+    padding: 12px 14px; background: var(--white); font-size: 13px; line-height: 1.52; color: var(--ink-900);
+  }
+  .reply-preview {
+    padding: 11px 14px; background: var(--glacier-100); border-top: 1px solid var(--glacier-200);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  /* ---------- Action Bar ---------- */
+  .action-bar {
+    padding: 13px 18px; background: var(--snow); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .act-ghost {
+    height: 36px; padding-inline: 12px; border-radius: var(--r-pill);
+    border: 1px solid var(--stone-300); background: var(--white); color: var(--ink-700);
+    font: 700 11.5px/1 var(--font-sans); white-space: nowrap;
+  }
+  .act-rhodo { border-color: #efb9cb; color: var(--rhodo-600); background: var(--rhodo-100); }
+  .act-navy { border-color: var(--navy-900); color: var(--navy-900); }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="A3">
+<!-- PSYCH: P1, P4, P10, P11 -->
+<div class="sample-tag"><b>A3</b> · Reviews &amp; UGC Moderation · Sample content</div>
+
+<div class="admin">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="admin__side">
+    <div class="admin__brand">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <span class="admin__env">OPS v2</span>
+    </div>
+
+    <div class="grp">Operations</div>
+    <a href="A1-ops-command.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Ops Command</span>
+      <span class="side-pill side-pill--ember">1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Departures</span>
+      <span class="side-pill">9</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Live Check-ins</span>
+      <span class="side-pill side-pill--rhodo">O1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.3.8 5.2 2.9-2.8 2.8-2.2-.4-.6.6 2.8 1.5 1.5 2.8.6-.6-.4-2.2 2.8-2.8 2.9 5.2.8-.3c.5-.2.8-.6.7-1.1z"/></svg>Lukla &amp; Weather</span>
+    </a>
+
+    <div class="grp">Team &amp; Fleet</div>
+    <a href="A2-guides-roster.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>Guides &amp; Roster</span>
+      <span class="side-pill side-pill--ember">2</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Porters &amp; Welfare</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Permits &amp; Insurance</span>
+    </a>
+
+    <div class="grp">Travellers</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Bookings &amp; Quotes</span>
+    </a>
+    <a class="is-active" href="A3-reviews-moderation.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Reviews &amp; UGC</span>
+      <span class="side-pill side-pill--glacier">5</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>WhatsApp Desk</span>
+    </a>
+
+    <div class="grp">System</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing &amp; Rules</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span>
+    </a>
+
+    <div class="admin__sidefoot">
+      <img class="avatar" src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=120&q=70" alt="Bikram R.">
+      <div style="min-width:0">
+        <div style="font:700 12.5px/1.2 var(--font-sans); color:var(--white)">Bikram R.</div>
+        <div style="font:500 11px/1.2 var(--font-mono); color:rgb(255 255 255 / .52); margin-top:2px">Thamel HQ · UTC+5:45</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="admin__main">
+    <!-- Top Header -->
+    <header class="ops-top">
+      <div>
+        <div class="row" style="gap:10px">
+          <h1 class="ops-title">Reviews &amp; UGC Moderation</h1>
+          <span class="badge badge--verified" style="height:24px">Booking-match required</span>
+        </div>
+        <p class="xs muted" style="margin-top:4px">Honest verification queue for T4 Reviews &amp; traveller photos · no unverified praise, no censored critiques · Sample data</p>
+      </div>
+      <div class="row" style="gap:10px">
+        <button class="btn btn--outline btn--sm" style="height:36px;padding-inline:14px;background:var(--white);font-size:12.5px">Moderation policy</button>
+        <button class="btn btn--outline btn--sm" style="height:36px;padding-inline:14px;background:var(--white);font-size:12.5px">Export audit log</button>
+        <div class="ops-user">
+          <img class="avatar" src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=100&q=70" alt="Bikram R.">
+          <span style="font:700 12px/1 var(--font-sans);color:var(--navy-900)">Bikram R.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tab-bar" aria-label="Moderation queues">
+      <div class="tabs">
+        <a class="tab is-active" href="#">Pending Verification <span class="tab-cnt">5</span></a>
+        <a class="tab" href="#">Published <span class="tab-cnt">474</span></a>
+        <a class="tab" href="#">Flagged <span class="tab-cnt tab-cnt--warn">2</span></a>
+        <a class="tab" href="#">Photos <span class="tab-cnt tab-cnt--glacier">18</span></a>
+      </div>
+      <span class="xs muted mono" style="padding-bottom:8px">Audit rule: honest critiques stay published</span>
+    </nav>
+
+    <!-- KPI Mini Row -->
+    <section class="mini-kpis">
+      <div class="mini-kpi">
+        <div>
+          <div class="mini-kpi__lbl">Avg Verified Rating</div>
+          <div class="mini-kpi__val">4.86 <small>/ 5.0</small></div>
+          <div class="xs muted" style="font-size:11px;margin-top:3px">474 matched bookings · sample</div>
+        </div>
+        <div class="mini-kpi__ico mini-kpi__ico--ember">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+      </div>
+      <div class="mini-kpi">
+        <div>
+          <div class="mini-kpi__lbl">Response Rate</div>
+          <div class="mini-kpi__val">98<small>%</small></div>
+          <div class="xs muted" style="font-size:11px;margin-top:3px">Median reply time 6.4 hrs</div>
+        </div>
+        <div class="mini-kpi__ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+      <div class="mini-kpi">
+        <div>
+          <div class="mini-kpi__lbl">Pending SLA (&lt; 24h)</div>
+          <div class="mini-kpi__val">3 <small>/ 5 OK</small></div>
+          <div class="xs" style="font-size:11px;margin-top:3px;color:var(--ember-600);font-weight:700">2 approaching 24h target</div>
+        </div>
+        <div class="mini-kpi__ico mini-kpi__ico--ember">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+      </div>
+      <div class="mini-kpi">
+        <div>
+          <div class="mini-kpi__lbl">Photos &amp; Face Consent</div>
+          <div class="mini-kpi__val">18 <small>queued</small></div>
+          <div class="xs muted" style="font-size:11px;margin-top:3px">Manual blur check before publish</div>
+        </div>
+        <div class="mini-kpi__ico mini-kpi__ico--rhodo">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split Workspace -->
+    <div class="mod-split">
+      <!-- LEFT: Moderation Queue List -->
+      <div class="mod-left">
+      <section class="panel">
+        <div class="q-head">
+          <div class="row row--between">
+            <b style="font-size:13.5px;color:var(--navy-900)">Moderation Queue (5)</b>
+            <span class="xs muted mono">Oldest SLA</span>
+          </div>
+          <div class="q-search">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            Search ref, trek, traveller…
+          </div>
+          <div class="row" style="gap:6px">
+            <span class="chip chip--active" style="height:26px;font-size:11px;padding-inline:10px">All (5)</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Concern (1)</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Photos (4)</span>
+          </div>
+        </div>
+
+        <!-- Queue Item 1: Selected -->
+        <article class="q-item is-selected">
+          <div class="row row--between">
+            <span class="q-item__bk">BK-2026-0612 matched ✓</span>
+            <span class="sent-pill sent-pill--pos">Positive</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="avatar avatar-initials" style="width:34px;height:34px;font-size:12px;border:0">DL</span>
+            <div style="min-width:0;flex:1">
+              <div class="row row--between">
+                <b style="font-size:13.5px;color:var(--navy-900)">Dana L., 52</b>
+                <span class="stars" style="font-size:12.5px">★★★★★</span>
+              </div>
+              <div class="xs muted" style="font-size:11.5px">EBC Classic · Oct 2026 · 3 photos</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="p-tag">First trek</span><span class="p-tag">50+</span><span class="p-tag">Israeli</span>
+            <span class="mono xs muted" style="margin-inline-start:auto;font-size:10.5px">4h ago</span>
+          </div>
+        </article>
+
+        <!-- Queue Item 2: Mixed -->
+        <article class="q-item">
+          <div class="row row--between">
+            <span class="q-item__bk">BK-2026-0598 matched ✓</span>
+            <span class="sent-pill sent-pill--mix">Mixed</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="avatar avatar-initials" style="width:34px;height:34px;font-size:12px;border:0;background:var(--navy-700)">AM</span>
+            <div style="min-width:0;flex:1">
+              <div class="row row--between">
+                <b style="font-size:13.5px;color:var(--navy-900)">Avi M., 24</b>
+                <span class="stars" style="font-size:12.5px">★★★★<span style="color:var(--stone-300)">★</span></span>
+              </div>
+              <div class="xs muted" style="font-size:11.5px">Annapurna Circuit · Oct 2026 · 2 photos</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="p-tag">Post-army</span><span class="p-tag">Group</span>
+            <span class="mono xs muted" style="margin-inline-start:auto;font-size:10.5px">9h ago</span>
+          </div>
+        </article>
+
+        <!-- Queue Item 3: Concern -->
+        <article class="q-item">
+          <div class="row row--between">
+            <span class="q-item__bk">BK-2026-0584 matched ✓</span>
+            <span class="sent-pill sent-pill--con">Concern</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="avatar avatar-initials" style="width:34px;height:34px;font-size:12px;border:0;background:var(--ember-600)">SP</span>
+            <div style="min-width:0;flex:1">
+              <div class="row row--between">
+                <b style="font-size:13.5px;color:var(--navy-900)">Sarah P., 34</b>
+                <span class="stars" style="font-size:12.5px">★★★<span style="color:var(--stone-300)">★★</span></span>
+              </div>
+              <div class="xs muted" style="font-size:11.5px">Langtang Valley · Sep 2026 · 1 photo</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="p-tag">Solo woman</span><span class="p-tag">Lodge noise</span>
+            <span class="mono xs" style="margin-inline-start:auto;font-size:10.5px;color:var(--ember-600);font-weight:700">17h · SLA</span>
+          </div>
+        </article>
+
+        <!-- Queue Item 4: Unverified Flag -->
+        <article class="q-item is-flag">
+          <div class="row row--between">
+            <span class="q-item__bk q-item__bk--unv">Ref not matched</span>
+            <span class="sent-pill sent-pill--rhodo">Unverified</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="avatar avatar-initials" style="width:34px;height:34px;font-size:12px;border:0;background:var(--rhodo-600)">YK</span>
+            <div style="min-width:0;flex:1">
+              <div class="row row--between">
+                <b style="font-size:13.5px;color:var(--navy-900)">Yoni K.</b>
+                <span class="stars" style="font-size:12.5px">★★★★★</span>
+              </div>
+              <div class="xs muted" style="font-size:11.5px">Gokyo Lakes · Sep 2026 · 0 photos</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="p-tag">Needs ID check</span>
+            <span class="mono xs" style="margin-inline-start:auto;font-size:10.5px;color:var(--rhodo-600);font-weight:700">19h · SLA</span>
+          </div>
+        </article>
+
+        <!-- Queue Item 5: Positive -->
+        <article class="q-item">
+          <div class="row row--between">
+            <span class="q-item__bk">BK-2026-0571 matched ✓</span>
+            <span class="sent-pill sent-pill--pos">Positive</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="avatar avatar-initials" style="width:34px;height:34px;font-size:12px;border:0;background:var(--blue-600)">DR</span>
+            <div style="min-width:0;flex:1">
+              <div class="row row--between">
+                <b style="font-size:13.5px;color:var(--navy-900)">David &amp; Ruth, 54</b>
+                <span class="stars" style="font-size:12.5px">★★★★★</span>
+              </div>
+              <div class="xs muted" style="font-size:11.5px">ABC Classic · Sep 2026 · 4 photos</div>
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="p-tag">50+</span><span class="p-tag">First trek</span><span class="p-tag">Couple</span>
+            <span class="mono xs muted" style="margin-inline-start:auto;font-size:10.5px">21h ago</span>
+          </div>
+        </article>
+
+        <div class="q-foot">
+          <span>Showing 5 of 5 pending</span>
+          <span class="mono">Never auto-published</span>
+        </div>
+      </section>
+
+      <!-- Integrity & Audit Summary Card (balances column) -->
+      <section class="panel sla-card">
+        <div class="row row--between">
+          <b style="font-size:12.5px;color:var(--navy-900)">Verification Ledger Summary</b>
+          <span class="badge badge--verified" style="height:20px;font-size:9.5px">Policy v2</span>
+        </div>
+        <div>
+          <div class="sla-row"><span>Booking-matched published</span><b class="mono" style="color:var(--blue-600)">474 / 474</b></div>
+          <div class="sla-row"><span>Rejected (unverified ref)</span><b class="mono">12 YTD</b></div>
+          <div class="sla-row"><span>Bystander faces blurred</span><b class="mono">39 photos</b></div>
+          <div class="sla-row"><span>3★ or lower kept live</span><b class="mono" style="color:var(--ember-600)">100%</b></div>
+        </div>
+        <div class="xs muted" style="font-size:11px;line-height:1.4;background:var(--snow);padding:8px 10px;border-radius:8px;border:1px solid var(--line)">
+          <b>Anti-censorship rule:</b> Low ratings tied to real bookings stay visible on <span class="mono">T4-reviews</span> alongside an honest operator reply.
+        </div>
+      </section>
+
+      <div style="padding:10px 14px;border-radius:var(--r-md);background:var(--white);border:1px dashed var(--glacier-500);font-size:11.5px;color:var(--ink-700)">
+        All reviewer names, ratings, booking IDs &amp; photo EXIF tags shown here are <b>illustrative sample data</b>. Consent record ID <span class="placeholder-val" style="font-size:10px">[to supply]</span>.
+      </div>
+      </div>
+
+      <!-- RIGHT: Selected Review Inspector -->
+      <section class="panel">
+        <div class="insp-top">
+          <div class="row" style="gap:10px">
+            <span class="q-item__bk" style="font-size:11.5px;padding:5px 10px">BK-2026-0612 matched ✓</span>
+            <span class="sent-pill sent-pill--pos">Positive</span>
+            <span class="xs muted">Submitted 12 Oct 2027 · 10:15 NPT</span>
+          </div>
+          <div class="row" style="gap:6px">
+            <span class="mono xs muted">1 / 5</span>
+            <button class="icon-btn" style="width:30px;height:30px" aria-label="Previous"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button class="icon-btn" style="width:30px;height:30px" aria-label="Next"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </div>
+
+        <div class="insp-body">
+          <!-- Matched Booking Facts -->
+          <div class="fact-strip">
+            <div class="fact-cell">
+              <span>Booking Ref</span>
+              <b class="mono" style="color:var(--blue-600)">BK-2026-0612</b>
+            </div>
+            <div class="fact-cell">
+              <span>Trek &amp; Dates</span>
+              <b>EBC Classic · <span class="mono" style="font-size:11px">04–17 Oct</span></b>
+            </div>
+            <div class="fact-cell">
+              <span>Assigned Guide</span>
+              <div class="row" style="gap:6px;margin-top:4px;white-space:nowrap">
+                <img class="avatar" style="width:19px;height:19px;border:0" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=60&q=70" alt="">
+                <b style="font:700 12.5px/1.2 var(--font-sans);color:var(--navy-900)">Pemba S.</b>
+              </div>
+            </div>
+            <div class="fact-cell">
+              <span>Party &amp; Profile</span>
+              <b>2 adults · Tel Aviv</b>
+            </div>
+          </div>
+
+          <!-- Full Review Text -->
+          <div class="review-box">
+            <div class="row row--between">
+              <div class="row" style="gap:10px">
+                <span class="stars" style="font-size:16px">★★★★★</span>
+                <span class="mono xs" style="font-weight:700;color:var(--navy-900)">5.0 overall</span>
+              </div>
+              <span class="badge badge--verified" style="height:22px;font-size:10.5px">Original: English · Consent signed</span>
+            </div>
+            <div class="review-hl">“I was terrified of the altitude — and never once felt rushed.”</div>
+            <p class="review-txt">At 52, my biggest worry was slowing down a group of twenty-somethings. Pemba checked my oxygen every evening in the teahouse and suggested our extra rest day in Dingboche before I even asked. The price receipt we got before paying matched our final bill down to the porter wage. Only minor note: our Lukla flight slipped 90 minutes due to morning cloud, though Kathmandu ops texted us an hour ahead with a clear backup plan.</p>
+            <div class="sub-ratings">
+              <span class="sub-rate">Guide <b>5/5</b></span>
+              <span class="sub-rate">Safety &amp; SpO₂ <b>5/5</b></span>
+              <span class="sub-rate">Price Honesty <b>5/5</b></span>
+              <span class="sub-rate">Comfort <b>4/5</b></span>
+              <span class="sub-rate">Flight Logistics <b>4/5</b></span>
+            </div>
+          </div>
+
+          <!-- Attached UGC Photo Moderation Strip -->
+          <div>
+            <div class="row row--between" style="margin-bottom:8px">
+              <b style="font-size:12.5px;color:var(--navy-900)">Attached UGC Photo Moderation (3)</b>
+              <span class="xs muted">Check third-party faces &amp; EXIF before approving</span>
+            </div>
+            <div class="ugc-grid">
+              <div class="ugc-card">
+                <div class="ugc-img">
+                  <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=420&q=70" alt="Everest prayer flags">
+                  <span class="ugc-badge ugc-badge--ok">Approved</span>
+                </div>
+                <div class="ugc-meta"><span class="mono">5,180m · EXIF ok</span><span>0 faces</span></div>
+                <div class="ugc-acts">
+                  <button class="ugc-btn ugc-btn--ok">Approve</button>
+                  <button class="ugc-btn">Blur face</button>
+                  <button class="ugc-btn">Reject</button>
+                </div>
+              </div>
+
+              <div class="ugc-card ugc-card--blur">
+                <div class="ugc-img">
+                  <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=420&q=70" alt="Hikers on trail">
+                  <span class="ugc-badge ugc-badge--warn">Blur face queued</span>
+                  <div class="face-box" title="Bystander face box"></div>
+                </div>
+                <div class="ugc-meta"><span class="mono">3,920m · EXIF ok</span><span style="color:var(--ember-600);font-weight:700">2 bystanders</span></div>
+                <div class="ugc-acts">
+                  <button class="ugc-btn">Approve</button>
+                  <button class="ugc-btn ugc-btn--blur">Blur face</button>
+                  <button class="ugc-btn">Reject</button>
+                </div>
+              </div>
+
+              <div class="ugc-card">
+                <div class="ugc-img">
+                  <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=420&q=70" alt="Alpine lake and peaks">
+                  <span class="ugc-badge">Pending</span>
+                </div>
+                <div class="ugc-meta"><span class="mono">4,410m · EXIF ok</span><span>0 faces</span></div>
+                <div class="ugc-acts">
+                  <button class="ugc-btn">Approve</button>
+                  <button class="ugc-btn">Blur face</button>
+                  <button class="ugc-btn">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Persona & Topic Tag Checkboxes -->
+          <div class="tags-split">
+            <div class="tag-group">
+              <div class="tag-group__lbl">Persona Tags (“People Like Me” Filter)</div>
+              <div class="chk-wrap">
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>First trek</span>
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>50+</span>
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>Israeli</span>
+                <span class="chk-chip"><span class="chk-box"></span>Solo woman</span>
+                <span class="chk-chip"><span class="chk-box"></span>Post-army</span>
+                <span class="chk-chip"><span class="chk-box"></span>Family</span>
+              </div>
+            </div>
+            <div class="tag-group">
+              <div class="tag-group__lbl">Topic Tags (Indexed on T4)</div>
+              <div class="chk-wrap">
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>Altitude &amp; SpO₂</span>
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>Guide continuity</span>
+                <span class="chk-chip is-on"><span class="chk-box">✓</span>Honest pricing</span>
+                <span class="chk-chip"><span class="chk-box"></span>Lukla delays</span>
+                <span class="chk-chip"><span class="chk-box"></span>Shabbat &amp; kosher</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operator Reply Editor -->
+          <div class="reply-wrap">
+            <div class="reply-head">
+              <div class="row" style="gap:8px">
+                <b style="font-size:12.5px;color:var(--navy-900)">Operator Reply Editor</b>
+                <span class="xs muted">Honest tone templates:</span>
+              </div>
+              <div class="row" style="gap:5px">
+                <button class="tpl-chip is-on">Warm + honest</button>
+                <button class="tpl-chip">Weather note</button>
+                <button class="tpl-chip">Follow-up call</button>
+                <button class="tpl-chip">Hebrew draft</button>
+              </div>
+            </div>
+            <div class="reply-editor">
+              Thank you, Dana — we’re proud to have walked alongside you on your first trek, and we’ve shared your kind note with Pemba S. Thanks too for calling out the 90-minute Lukla cloud hold honestly; mountain mornings do keep us flexible, and we’ll keep sending early updates whenever ceiling shifts. Wishing you both many more clear trail days ahead! — Bikram &amp; the Kathmandu team
+            </div>
+            <div class="reply-preview">
+              <span class="tiny-tag" style="background:var(--navy-900);color:var(--white);border-color:var(--navy-900);height:21px;padding:0 8px;border-radius:99px;font:700 10px/1 var(--font-sans);display:inline-flex;align-items:center;flex:none">Live preview</span>
+              <div style="font-size:11.5px;line-height:1.4;color:var(--blue-600)">
+                <b>Official reply · Shalom Treks Kathmandu (Bikram R.)</b> — Shown directly beneath Dana’s verified card on <span class="mono">T4-reviews</span> once approved.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Inspector Action Bar -->
+        <div class="action-bar">
+          <div class="row" style="gap:8px">
+            <button class="act-ghost">Hold</button>
+            <button class="act-ghost act-rhodo">Flag as Unverified</button>
+            <button class="act-ghost act-navy">Request Clarification</button>
+          </div>
+          <div class="row" style="gap:10px;flex:none">
+            <span class="xs muted mono" style="font-size:10px;white-space:nowrap">Unlocks P11 badge</span>
+            <button class="btn btn--primary btn--sm" style="height:38px;padding-inline:16px;font-size:12.5px">Approve &amp; Publish</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

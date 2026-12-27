@@ -42,8 +42,6 @@ export function TripReadinessSections({
   guides,
   copy,
 }: TripReadinessSectionsProps) {
-  const isHe = locale === "he";
-
   const altitudeDays = itineraryDays.filter(
     (d): d is ItineraryPoint & { altitudeMeters: number } =>
       typeof d.altitudeMeters === "number" && d.altitudeMeters > 0,
@@ -53,7 +51,7 @@ export function TripReadinessSections({
     (max, day) => Math.max(max, day.altitudeMeters),
     maxAltitudeMeters ?? 0,
   );
-  const scaleCeiling = Math.max(highestDayAlt, 1000);
+  const scaleCeiling = Math.max(Math.ceil(highestDayAlt / 1000) * 1000, 3000);
 
   const permitBundle =
     copy.permitsByDestination[destinationSlug] ??
@@ -70,10 +68,43 @@ export function TripReadinessSections({
     .filter(Boolean)
     .slice(0, 3);
 
+  // Build SVG coordinates for the Altitude Profile Chart (D5)
+  const svgWidth = 680;
+  const svgHeight = 220;
+  const padLeft = 48;
+  const padRight = 24;
+  const padTop = 26;
+  const padBottom = 34;
+  const plotW = svgWidth - padLeft - padRight;
+  const plotH = svgHeight - padTop - padBottom;
+
+  const chartPoints = altitudeDays.map((day, idx) => {
+    const x =
+      altitudeDays.length === 1
+        ? padLeft + plotW / 2
+        : padLeft + (idx / (altitudeDays.length - 1)) * plotW;
+    const y =
+      padTop + plotH - Math.min(1, day.altitudeMeters / scaleCeiling) * plotH;
+    return { ...day, x: Math.round(x), y: Math.round(y) };
+  });
+
+  const polylinePts = chartPoints.map((p) => `${p.x},${p.y}`).join(" ");
+  const areaPath =
+    chartPoints.length > 1
+      ? `M${chartPoints[0].x},${chartPoints[0].y} ` +
+        chartPoints
+          .slice(1)
+          .map((p) => `L${p.x},${p.y}`)
+          .join(" ") +
+        ` L${chartPoints[chartPoints.length - 1].x},${padTop + plotH} L${chartPoints[0].x},${padTop + plotH} Z`
+      : "";
+
+  const y3000 = padTop + plotH - (3000 / scaleCeiling) * plotH;
+
   return (
     <>
-      {/* Band A: Altitude Safety & Elevation Profile (Dark) */}
-      <section className="sec sec--dark sec--dark-to-soft">
+      {/* Band A: Altitude Safety & Elevation Profile (Dark, D5) */}
+      <section id="altitude" className="sec sec--dark sec--dark-to-soft">
         <div className="container-home">
           <div className="sec__head">
             <span className="sec-eyebrow">{copy.altitudeSection.eyebrow}</span>
@@ -82,57 +113,145 @@ export function TripReadinessSections({
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Visual Elevation Profile from ItineraryDay.altitudeMeters */}
+            {/* Inline SVG Altitude Profile Chart */}
             <div className="elevation-profile lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--glacier-highlight)]">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--glacier-400)]">
                   <Mountain className="size-4" aria-hidden="true" />
                   <span>{copy.altitudeSection.chartHeading}</span>
                 </div>
                 {maxAltitudeMeters && (
-                  <span className="rounded-full border border-[var(--glacier)]/40 bg-[var(--glacier)]/15 px-3 py-1 font-mono text-xs font-bold text-[var(--glacier-highlight)] tabular-nums">
+                  <span className="sd-mono rounded-full border border-[var(--glacier-500)]/40 bg-[var(--glacier-500)]/15 px-3 py-1 text-xs font-bold text-[var(--glacier-200)] tabular-nums">
                     {copy.altitudeSection.peakLabel}:{" "}
-                    {maxAltitudeMeters.toLocaleString()}m
+                    <bdi dir="ltr">{maxAltitudeMeters.toLocaleString()} m</bdi>
                   </span>
                 )}
               </div>
 
-              {altitudeDays.length > 0 ? (
-                <div
-                  className="elevation-profile__bars"
-                  role="list"
-                  aria-label={copy.altitudeSection.chartHeading}
-                >
-                  {altitudeDays.map((day) => {
-                    const heightPct = Math.max(
-                      18,
-                      Math.round((day.altitudeMeters / scaleCeiling) * 100),
-                    );
-                    const dayTitle = isHe ? day.titleHe : day.titleEn;
-                    return (
-                      <div
-                        key={day.dayNumber}
-                        role="listitem"
-                        title={`${copy.altitudeSection.dayLabel} ${day.dayNumber}: ${dayTitle} (${day.altitudeMeters.toLocaleString()}m)`}
-                        className="elevation-profile__track"
+              {chartPoints.length > 0 ? (
+                <div className="mt-5" dir="ltr">
+                  <svg
+                    viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+                    className="block w-full overflow-visible"
+                    role="img"
+                    aria-label={copy.altitudeSection.chartHeading}
+                  >
+                    <defs>
+                      <linearGradient
+                        id="sdTripAltGrad"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
                       >
-                        <span className="font-mono text-[10px] font-bold text-[var(--glacier-highlight)] tabular-nums">
-                          {day.altitudeMeters.toLocaleString()}m
-                        </span>
-                        <div className="flex h-32 w-full items-end">
-                          <div
-                            className="elevation-profile__bar"
-                            style={{ height: `${heightPct}%` }}
+                        <stop
+                          offset="0%"
+                          stopColor="#4fc3e0"
+                          stopOpacity="0.38"
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="#4fc3e0"
+                          stopOpacity="0.02"
+                        />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Grid lines */}
+                    {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+                      const gy = Math.round(padTop + plotH * (1 - ratio));
+                      const meters = Math.round(scaleCeiling * ratio);
+                      return (
+                        <g key={ratio}>
+                          <line
+                            x1={padLeft}
+                            y1={gy}
+                            x2={svgWidth - padRight}
+                            y2={gy}
+                            stroke="rgb(255 255 255 / 0.12)"
+                            strokeWidth="1"
                           />
-                        </div>
-                        <span className="text-[10px] font-semibold text-slate-300 tabular-nums">
-                          {isHe
-                            ? `י${day.dayNumber}`
-                            : `D${day.dayNumber}`}
-                        </span>
-                      </div>
-                    );
-                  })}
+                          <text
+                            x={padLeft - 6}
+                            y={gy + 3}
+                            textAnchor="end"
+                            fill="rgb(255 255 255 / 0.58)"
+                            fontSize="10"
+                            fontFamily="monospace"
+                          >
+                            {meters.toLocaleString()}m
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* 3,000m AMS watch threshold */}
+                    {scaleCeiling >= 3000 && (
+                      <line
+                        x1={padLeft}
+                        y1={y3000}
+                        x2={svgWidth - padRight}
+                        y2={y3000}
+                        stroke="#7fd6ec"
+                        strokeOpacity="0.45"
+                        strokeDasharray="4 4"
+                      />
+                    )}
+
+                    {/* Area + Polyline */}
+                    {areaPath && <path d={areaPath} fill="url(#sdTripAltGrad)" />}
+                    {chartPoints.length > 1 && (
+                      <polyline
+                        points={polylinePts}
+                        fill="none"
+                        stroke="#7fd6ec"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+
+                    {/* Day nodes */}
+                    {chartPoints.map((pt) => {
+                      const isPeak = pt.altitudeMeters === highestDayAlt;
+                      return (
+                        <g key={pt.dayNumber}>
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={isPeak ? 6 : 4.5}
+                            fill={isPeak ? "#e8603c" : "#0b1628"}
+                            stroke={isPeak ? "#ffffff" : "#7fd6ec"}
+                            strokeWidth="2.2"
+                          />
+                          <text
+                            x={pt.x}
+                            y={padTop + plotH + 18}
+                            textAnchor="middle"
+                            fill={isPeak ? "#f08566" : "rgb(255 255 255 / 0.65)"}
+                            fontSize="10"
+                            fontWeight={isPeak ? "700" : "500"}
+                            fontFamily="monospace"
+                          >
+                            {`D${pt.dayNumber}`}
+                          </text>
+                          {isPeak && (
+                            <text
+                              x={pt.x}
+                              y={Math.max(14, pt.y - 11)}
+                              textAnchor="middle"
+                              fill="#fde8e1"
+                              fontSize="10"
+                              fontWeight="700"
+                              fontFamily="monospace"
+                            >
+                              {`${pt.altitudeMeters.toLocaleString()}m`}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </svg>
                 </div>
               ) : (
                 <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-6 text-sm leading-relaxed text-slate-200">
@@ -140,9 +259,9 @@ export function TripReadinessSections({
                 </div>
               )}
 
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[var(--glacier)]/25 bg-white/5 p-3.5 text-xs text-slate-200">
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[var(--glacier-500)]/25 bg-white/5 p-3.5 text-xs text-slate-200">
                 <AlertTriangle
-                  className="mt-0.5 size-4 shrink-0 text-[var(--glacier)]"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--ember-400)]"
                   aria-hidden="true"
                 />
                 <span>
@@ -154,12 +273,12 @@ export function TripReadinessSections({
               </div>
             </div>
 
-            {/* Acclimatization Pillars from guides-content.ts */}
+            {/* Acclimatization Pillars */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5">
               {guides.altitude.pillars.map((pillar) => (
                 <div key={pillar.title} className="surface-glass-dark p-5">
                   <div className="mb-2.5 flex items-center gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--glacier)]/30 bg-[var(--glacier)]/15 text-[var(--glacier-highlight)]">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--glacier-500)]/30 bg-[var(--glacier-500)]/15 text-[var(--glacier-400)]">
                       <HeartPulse className="size-4" aria-hidden="true" />
                     </span>
                     <h3 className="text-sm font-bold text-white">
@@ -190,15 +309,15 @@ export function TripReadinessSections({
             <article className="surface-card flex flex-col justify-between p-6">
               <div>
                 <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--ice-100)] text-[var(--blue-600)]">
                     <FileCheck2 className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="rounded-full bg-[var(--navy)] px-3 py-1 text-[10px] font-bold uppercase text-[var(--glacier-highlight)]">
+                  <span className="rounded-full bg-[var(--navy-900)] px-3 py-1 text-[10px] font-bold uppercase text-[var(--glacier-400)]">
                     {permitBundle.regionLabel}
                   </span>
                 </div>
 
-                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy)]">
+                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy-900)]">
                   {copy.readinessGrid.permitsTitle}
                 </h3>
 
@@ -206,17 +325,20 @@ export function TripReadinessSections({
                   {permitBundle.permits.map((permit) => (
                     <div
                       key={permit.code}
-                      className="rounded-xl border border-[var(--border-color)] bg-[var(--cloud-white)] p-3.5"
+                      className="rounded-xl border border-[var(--line)] bg-[var(--snow)] p-3.5"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-[var(--navy)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--glacier-highlight)]">
+                        <span
+                          className="sd-mono rounded-md bg-[var(--navy-900)] px-2 py-0.5 text-[10px] font-bold text-[var(--glacier-400)]"
+                          dir="ltr"
+                        >
                           {permit.code}
                         </span>
-                        <strong className="text-xs font-bold text-[var(--navy)]">
+                        <strong className="text-xs font-bold text-[var(--navy-900)]">
                           {permit.name}
                         </strong>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--secondary-text)]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-500)]">
                         {permit.detail}
                       </p>
                     </div>
@@ -224,15 +346,15 @@ export function TripReadinessSections({
                 </div>
 
                 {inclusionSnippets.length > 0 && (
-                  <div className="mt-4 border-t border-[var(--border-color)] pt-3">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--mountain-blue)]">
+                  <div className="mt-4 border-t border-[var(--line)] pt-3">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--blue-600)]">
                       {copy.readinessGrid.inclusionsMatchLabel}
                     </span>
-                    <ul className="mt-2 space-y-1 text-xs text-[var(--primary-text)]">
+                    <ul className="mt-2 space-y-1 text-xs text-[var(--ink-900)]">
                       {inclusionSnippets.map((item) => (
                         <li key={item} className="flex items-center gap-1.5">
                           <Check
-                            className="size-3.5 shrink-0 text-[var(--mountain-blue)]"
+                            className="size-3.5 shrink-0 text-[var(--blue-600)]"
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -243,7 +365,7 @@ export function TripReadinessSections({
                 )}
               </div>
 
-              <p className="mt-4 rounded-xl border border-[var(--mountain-blue)]/20 bg-[var(--ice-blue)]/45 p-3 text-[11px] leading-relaxed text-[var(--navy)]">
+              <p className="mt-4 rounded-xl border border-[var(--glacier-200)] bg-[var(--glacier-100)] p-3 text-[11px] leading-relaxed text-[var(--navy-900)]">
                 {copy.readinessGrid.permitsNote}
               </p>
             </article>
@@ -252,36 +374,36 @@ export function TripReadinessSections({
             <article className="surface-card flex flex-col justify-between p-6">
               <div>
                 <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--ice-100)] text-[var(--blue-600)]">
                     <Sun className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="rounded-full border border-[var(--mountain-blue)]/25 bg-[var(--cloud-white)] px-3 py-1 text-[11px] font-bold text-[var(--mountain-blue)]">
+                  <span className="rounded-full border border-[var(--line)] bg-[var(--snow)] px-3 py-1 text-[11px] font-bold text-[var(--blue-600)]">
                     {bestSeasons}
                   </span>
                 </div>
 
-                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy)]">
+                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy-900)]">
                   {copy.readinessGrid.seasonalTitle}
                 </h3>
 
-                <p className="mt-3 text-xs leading-relaxed text-[var(--secondary-text)]">
+                <p className="mt-3 text-xs leading-relaxed text-[var(--ink-500)]">
                   {seasonalAdvice}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--secondary-text)]">
+                <p className="mt-2 text-xs leading-relaxed text-[var(--ink-500)]">
                   {copy.seasonalAdvisory.generalLayersNote}
                 </p>
 
-                <div className="mt-4 space-y-2.5 border-t border-[var(--border-color)] pt-4">
+                <div className="mt-4 space-y-2.5 border-t border-[var(--line)] pt-4">
                   {guides.packing.categories.map((cat) => (
                     <div key={cat.title}>
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--navy)]">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--navy-900)]">
                         <Backpack
-                          className="size-3.5 text-[var(--mountain-blue)]"
+                          className="size-3.5 text-[var(--blue-600)]"
                           aria-hidden="true"
                         />
                         <span>{cat.title}</span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[var(--secondary-text)]">
+                      <p className="mt-0.5 text-xs text-[var(--ink-500)]">
                         {cat.items[0]}
                       </p>
                     </div>
@@ -290,7 +412,7 @@ export function TripReadinessSections({
               </div>
 
               <Link
-                href={`/${locale}/guides#packing`}
+                href={`/${locale}/packing-list`}
                 className="sec-link mt-5 text-xs"
               >
                 <span>{copy.readinessGrid.packingLink}</span>
@@ -302,12 +424,12 @@ export function TripReadinessSections({
             <article className="surface-card flex flex-col justify-between p-6">
               <div>
                 <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--navy)] text-[var(--glacier-highlight)]">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--glacier-400)]">
                     <Utensils className="size-5" aria-hidden="true" />
                   </span>
                 </div>
 
-                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy)]">
+                <h3 className="editorial-heading text-xl font-semibold text-[var(--navy-900)]">
                   {copy.readinessGrid.israeliTitle}
                 </h3>
 
@@ -315,12 +437,12 @@ export function TripReadinessSections({
                   {guides.kosher.points.slice(0, 3).map((point) => (
                     <div
                       key={point.title}
-                      className="rounded-xl border border-[var(--border-color)] bg-[var(--cloud-white)] p-3.5"
+                      className="rounded-xl border border-[var(--line)] bg-[var(--snow)] p-3.5"
                     >
-                      <strong className="block text-xs font-bold text-[var(--navy)]">
+                      <strong className="block text-xs font-bold text-[var(--navy-900)]">
                         {point.title}
                       </strong>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--secondary-text)]">
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-500)]">
                         {point.text}
                       </p>
                     </div>

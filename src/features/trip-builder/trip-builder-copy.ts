@@ -322,6 +322,10 @@ export interface TripBuilderCopy {
     promoNotFoundMsg: string;
     localTravelerLabel: string;
     localTravelerHint: string;
+    shabbatBriefingTitle: string;
+    shabbatBriefingDesc: string;
+    shabbatPassoverChip: string;
+    shabbatPacingChip: string;
   };
   step3: {
     selectedCountSuffix: string;
@@ -405,6 +409,14 @@ export interface TripBuilderCopy {
     portalLinkBtn: string;
     customEnquiryNote: string;
     buildAnotherBtn: string;
+    israeliHubTitle: string;
+    israeliHubDesc: string;
+    israeliZoomLabel: string;
+    israeliThamelLabel: string;
+    israeliKosherPrompt: string;
+    israeliShabbatPrompt: string;
+    israeliHebrewBriefingPrompt: string;
+    israeliAddPromptPrefix: string;
   };
   summary: {
     title: string;
@@ -432,6 +444,10 @@ export interface TripBuilderCopy {
     mobileNextBtn: string;
     mobileReviewBtn: string;
     mobileFormBtn: string;
+    receiptLockedBadge: string;
+    receiptNotIncludedLabel: string;
+    receiptInsuranceLabel: string;
+    receiptInsuranceVal: string;
   };
   navigation: {
     backBtn: string;
@@ -563,6 +579,11 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       localTravelerLabel: "Nepal local-resident traveler",
       localTravelerHint:
         "Eligible for configured local-resident discount rules (non-stacking unless marked stackable).",
+      shabbatBriefingTitle: "Israeli Trekker Pacing & Holidays (Passover / Sukkot)",
+      shabbatBriefingDesc:
+        "Planning around Shabbat or Jewish holidays? Add 1–2 extra acclimatization/rest days above and mention Shabbat stops (e.g. Namche or Manang) in Step 4.",
+      shabbatPassoverChip: "Spring / Passover window",
+      shabbatPacingChip: "Shabbat rest day pacing",
     },
     step3: {
       selectedCountSuffix: "selected",
@@ -667,6 +688,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       customEnquiryNote:
         "This bespoke route begins with a custom team review before deposit payment.",
       buildAnotherBtn: "Build Another Quote",
+      israeliHubTitle: "Pre-Trek Hebrew Briefing & Kosher / Shabbat Planning",
+      israeliHubDesc:
+        "Free Hebrew Zoom briefing before you fly + coffee briefing in Thamel on arrival. Teahouses use shared kitchens without rabbinical certification, have no eruv, and rely on limited solar power (no Shabbat hotplates/timers) — note your preferences below so our ops team plans realistic vegetarian/sealed-pack logistics.",
+      israeliZoomLabel: "Hebrew Zoom pre-trek briefing",
+      israeliThamelLabel: "Thamel coffee briefing on arrival",
+      israeliKosherPrompt: "Kosher-style / vegetarian teahouse meals (no rabbinical certification)",
+      israeliShabbatPrompt: "Shabbat stationary rest stop (no walking)",
+      israeliHebrewBriefingPrompt: "Request pre-trek Hebrew Zoom + Thamel coffee briefing",
+      israeliAddPromptPrefix: "Quick-add to request notes:",
     },
     summary: {
       title: "Live Expedition Summary",
@@ -695,6 +725,10 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       mobileNextBtn: "Next Step",
       mobileReviewBtn: "Review Quote",
       mobileFormBtn: "Go to Form",
+      receiptLockedBadge: "Locked 14d",
+      receiptNotIncludedLabel: "Not included (own policy)",
+      receiptInsuranceLabel: "6,000 m rescue insurance",
+      receiptInsuranceVal: "Own policy",
     },
     navigation: {
       backBtn: "Back",
@@ -824,6 +858,11 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       localTravelerLabel: "מטייל תושב נפאל",
       localTravelerHint:
         "זכאי להנחת תושב מקומי בהתאם לכללי התמחור הפעילים (ללא כפל הנחות אלא אם הותר).",
+      shabbatBriefingTitle: "תכנון קצב שבת וחגים (פסח / סוכות)",
+      shabbatBriefingDesc:
+        "מתכננים עצירת שבת על השביל או טיסה בחגים? תוכלו להוסיף 1–2 ימי מנוחה והתאקלמות למעלה ולציין זאת בשלב 4.",
+      shabbatPassoverChip: "חלון פסח / אביב",
+      shabbatPacingChip: "יום מנוחה בשבת",
     },
     step3: {
       selectedCountSuffix: "נבחרו",
@@ -928,6 +967,15 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       customEnquiryNote:
         "מסלול זה מותאם אישית ועובר סקירת צוות לפני תשלום מקדמה.",
       buildAnotherBtn: "בניית הצעה נוספת",
+      israeliHubTitle: "תדריך עברית מהארץ ותכנון כשרות ושבת מציאותי",
+      israeliHubDesc:
+        "תדריך זום בעברית לפני הטיסה + פגישת קפה בטאמל עם ההגעה. בבתי התה המטבחים משותפים וללא השגחת כשרות, אין עירוב והחשמל סולארי מוגבל (ללא פלטה או שעון שבת) — ציינו העדפות למטה כדי שנתאם פתרונות צמחוניים או מארזים יבשים מראש.",
+      israeliZoomLabel: "תדריך זום בעברית לפני הטיסה",
+      israeliThamelLabel: "פגישת קפה בטאמל בקטמנדו",
+      israeliKosherPrompt: "ארוחות צמחוניות / סגנון כשר בבתי התה (ללא השגחה)",
+      israeliShabbatPrompt: "עצירת שבת במקום (ללא הליכה)",
+      israeliHebrewBriefingPrompt: "בקשה לתדריך זום בעברית + קפה בטאמל",
+      israeliAddPromptPrefix: "הוספה מהירה להערות:",
     },
     summary: {
       title: "סיכום מסע בזמן אמת",
@@ -956,6 +1004,10 @@ export const tripBuilderCopy: Record<Locale, TripBuilderCopy> = {
       mobileNextBtn: "לשלב הבא",
       mobileReviewBtn: "לסיכום והצעה",
       mobileFormBtn: "לטופס ההצעה",
+      receiptLockedBadge: "נעול 14 יום",
+      receiptNotIncludedLabel: "לא כלול (באחריות המטייל)",
+      receiptInsuranceLabel: "ביטוח חילוץ עד 6,000 מ׳",
+      receiptInsuranceVal: "פוליסה עצמאית",
     },
     navigation: {
       backBtn: "חזרה",

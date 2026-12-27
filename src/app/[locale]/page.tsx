@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { getAllTrips, getTripSearchOptions } from "@/server/db/repositories/trip-repository";
+import {
+  getAllTrips,
+  getTripSearchOptions,
+} from "@/server/db/repositories/trip-repository";
 import { getAllDestinations } from "@/server/db/repositories/destination-repository";
 import { getUpcomingDepartures } from "@/server/db/repositories/departure-repository";
 import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
@@ -21,23 +24,33 @@ import { BuilderMotion } from "@/features/home/components/builder-motion";
 import { NewsletterForm } from "@/features/home/components/newsletter-form";
 import { Reveal } from "@/features/home/components/reveal";
 import { getHomeCopy } from "@/features/home/home-content";
-import { destinationImage, photoUrl } from "@/features/home/home-images";
-import { PointerGlowLink } from "@/components/ui/pointer-glow-link";
 import {
+  destinationImage,
+  guidePortraitUrl,
+  photoUrl,
+} from "@/features/home/home-images";
+import { PointerGlowLink } from "@/components/ui/pointer-glow-link";
+import { Badge } from "@/components/ui/badge";
+import { buildWhatsAppUrl } from "@/lib/config/contact";
+import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   BusFront,
   CalendarDays,
+  Check,
   CheckCircle2,
   Compass,
+  FileCheck2,
   Languages,
+  ListChecks,
   MapPin,
+  MessageCircle,
   Plus,
-  Quote,
   ShieldCheck,
   Sliders,
   Sparkles,
-  UserRound,
   UsersRound,
 } from "lucide-react";
 
@@ -95,6 +108,7 @@ export default async function LocaleHome({
         },
       }),
     ]);
+
   const featuredTrips = allTrips.filter((trip) => trip.featured);
   const departureTrips = featuredTrips.slice(0, 4);
 
@@ -113,11 +127,12 @@ export default async function LocaleHome({
     image: destinationImage(dest.slug, dest.heroImage),
   }));
 
-  const trustAssets = [
-    "/images/3d/expedition-compass.png",
-    "/images/3d/trek-pack-gear.png",
-    "/images/3d/alpine-portal-pass.png",
-    "/images/3d/himalayan-peak-island.png",
+  const trustIcons = [
+    FileCheck2,
+    UsersRound,
+    Activity,
+    MapPin,
+    MessageCircle,
   ];
   const stepAssets = [
     "/images/3d/expedition-compass.png",
@@ -150,7 +165,7 @@ export default async function LocaleHome({
     {
       title: messages.homeWayDepartures,
       description: messages.homeWayDeparturesDesc,
-      href: `/${validLocale}/trips`,
+      href: `/${validLocale}/departures`,
       icon: CalendarDays,
     },
     {
@@ -187,69 +202,199 @@ export default async function LocaleHome({
     },
   ];
 
-  const galleryPhotos = [
-    photoUrl("everestFlags", 1400),
-    photoUrl("khumjungTrail", 1000),
-    photoUrl("cairnFlags", 1000),
-    photoUrl("annapurnaFlags", 1000),
-    photoUrl("alpineLake", 1600),
-  ];
-
   const guidePhotos = [
     photoUrl("annapurnaFlags", 900),
     photoUrl("khumjungTrail", 900),
     photoUrl("alpineLake", 900),
   ];
 
+  const waUrl = buildWhatsAppUrl(
+    isHe
+      ? "שלום שלום טרקס! אשמח להתייעץ לגבי מסלול מתאים בנפאל."
+      : "Shalom Treks! I would like to ask a few questions about trekking in Nepal.",
+  );
+
+  const departureStatusLabels: Record<string, string> = isHe
+    ? {
+        OPEN: "פתוח להרשמה",
+        LIMITED: "מקומות אחרונים",
+        FULL: "מלא",
+        CLOSED: "סגור",
+      }
+    : {
+        OPEN: "Open",
+        LIMITED: "Limited",
+        FULL: "Full",
+        CLOSED: "Closed",
+      };
+
+  const renderBidi = (text: string) => {
+    if (!isHe) return text;
+    const parts = text.split(
+      /([A-Za-z0-9][A-Za-z0-9.,:–\-/₂\s]*[A-Za-z0-9₂]|[A-Za-z0-9]+)/g,
+    );
+    return parts.map((part, i) =>
+      part && /^[A-Za-z0-9]/.test(part) ? (
+        <bdi key={i} dir="ltr">
+          {part}
+        </bdi>
+      ) : (
+        part
+      ),
+    );
+  };
+
   return (
     <main className="home-page">
       <JsonLdScript data={homeSeo.jsonLd} />
-      {/* 1 — Unshaded Cinematic Video Hero --------------------------------- */}
+
+      {/* 1 — Summit Dawn Hero + Readiness Teaser + Search Dock -------------- */}
       <section className="home-hero relative isolate overflow-hidden">
         <HeroVideo />
 
         <div className="home-hero__content hero-content mx-auto flex min-h-[inherit] w-full max-w-[1480px] flex-col justify-center px-4 sm:px-6 lg:px-10">
-          <div className="max-w-3xl">
-            <div className="home-hero__eyebrow hero-fade mb-7">
-              <Sparkles className="size-4" aria-hidden="true" />
-              <span>{messages.heroBadge}</span>
+          <div className="home-hero__grid">
+            <div className="min-w-0">
+              <div className="home-hero__eyebrow hero-fade mb-6">
+                <span className="sd-dot sd-dot--live" aria-hidden="true" />
+                <span>{copy.heroDawn.liveChip}</span>
+              </div>
+
+              <h1 className="editorial-heading max-w-3xl text-5xl leading-[1.02] font-semibold tracking-[-0.045em] text-white sm:text-7xl lg:text-[5rem]">
+                <span className="hero-title-line">{messages.heroTitle}</span>
+                <span className="hero-title-line hero-title-line--accent home-hero__title-accent">
+                  {messages.heroTitleAccent}
+                </span>
+              </h1>
+
+              <p
+                className="hero-fade mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg"
+                style={{ "--delay": "320ms" } as CSSProperties}
+              >
+                {messages.heroSubtitle}
+              </p>
+
+              <div
+                className="hero-fade mt-8 flex flex-wrap items-center gap-3"
+                style={{ "--delay": "460ms" } as CSSProperties}
+              >
+                <Link
+                  href={`/${validLocale}/readiness`}
+                  className="sd-btn sd-btn--ember sd-btn--lg"
+                >
+                  <span>{copy.heroDawn.primaryCta}</span>
+                  <ArrowRight className="size-4 rtl:rotate-180" />
+                </Link>
+                <Link
+                  href={`/${validLocale}/trips`}
+                  className="sd-btn sd-btn--glass sd-btn--lg"
+                >
+                  <span>{copy.hero.exploreTrips}</span>
+                </Link>
+                <Link
+                  href={`/${validLocale}/trip-builder`}
+                  className="sd-btn sd-btn--glass sd-btn--lg"
+                >
+                  <Sliders className="size-4" />
+                  <span>{copy.hero.buildTrip}</span>
+                </Link>
+              </div>
+
+              {/* 2 Fear-Reducer Pills */}
+              <div
+                className="home-fear-pills hero-fade"
+                style={{ "--delay": "540ms" } as CSSProperties}
+              >
+                <div className="home-fear-pill">
+                  <span className="home-fear-pill__ico" aria-hidden="true">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                  <div>
+                    <b className="block text-xs font-bold text-white sm:text-sm">
+                      {copy.heroDawn.fearPills[0].title}
+                    </b>
+                    <span className="block text-[11px] text-white/70">
+                      {copy.heroDawn.fearPills[0].subtitle}
+                    </span>
+                  </div>
+                </div>
+                <div className="home-fear-pill">
+                  <span className="home-fear-pill__ico" aria-hidden="true">
+                    <ListChecks className="size-4" />
+                  </span>
+                  <div>
+                    <b className="block text-xs font-bold text-white sm:text-sm">
+                      {copy.heroDawn.fearPills[1].title}
+                    </b>
+                    <span className="block text-[11px] text-white/70">
+                      {copy.heroDawn.fearPills[1].subtitle}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h1 className="editorial-heading max-w-3xl text-5xl leading-[1.02] font-semibold tracking-[-0.045em] text-white sm:text-7xl lg:text-8xl">
-              <span className="hero-title-line">{messages.heroTitle}</span>
-              <span className="hero-title-line hero-title-line--accent home-hero__title-accent">
-                {messages.heroTitleAccent}
-              </span>
-            </h1>
-            <p
-              className="hero-fade mt-7 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg"
-              style={{ "--delay": "320ms" } as CSSProperties}
-            >
-              {messages.heroSubtitle}
-            </p>
+
+            {/* Right: Trek Readiness Sample Teaser Card */}
             <div
-              className="hero-fade mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center"
-              style={{ "--delay": "480ms" } as CSSProperties}
+              className="home-ready-card hero-fade"
+              style={{ "--delay": "520ms" } as CSSProperties}
             >
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <span className="sd-eyebrow sd-eyebrow--light">
+                  {copy.heroDawn.readinessCard.eyebrow}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="sd-sample-tag">
+                    {copy.heroDawn.readinessCard.sampleTag}
+                  </span>
+                  <Badge variant="navy">{copy.heroDawn.readinessCard.badge}</Badge>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-5 sm:flex-row">
+                <div className="home-ready-meter" aria-hidden="true">
+                  <div className="home-ready-meter__inner">
+                    <b dir="ltr">{copy.heroDawn.readinessCard.score}</b>
+                    <small>{copy.heroDawn.readinessCard.readyLabel}</small>
+                  </div>
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-2.5 text-center sm:text-start">
+                  <p className="text-base font-bold leading-snug text-white">
+                    {copy.heroDawn.readinessCard.matchPrefix}{" "}
+                    <span className="text-[var(--glacier-400)]">
+                      {copy.heroDawn.readinessCard.matchTrek}
+                    </span>
+                  </p>
+                  <p className="text-xs leading-relaxed text-white/75">
+                    {copy.heroDawn.readinessCard.description}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
+                    {copy.heroDawn.readinessCard.chips.map((chip) => (
+                      <span
+                        key={chip}
+                        className="sd-chip sd-chip--glass sd-chip--xs"
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <Link
-                href={`/${validLocale}/trips`}
-                className="button-glacier hero-cta"
+                href={`/${validLocale}/readiness`}
+                className="sd-btn sd-btn--glacier sd-btn--block mt-5"
               >
-                <span>{copy.hero.exploreTrips}</span>
+                <span>{copy.heroDawn.readinessCard.cta}</span>
                 <ArrowRight className="size-4 rtl:rotate-180" />
-              </Link>
-              <Link
-                href={`/${validLocale}/trip-builder`}
-                className="button-glass hero-cta"
-              >
-                <Sliders className="size-4" />
-                <span>{copy.hero.buildTrip}</span>
               </Link>
             </div>
           </div>
 
           <div
             className="hero-fade mt-8 w-full lg:mt-10"
-            style={{ "--delay": "600ms" } as CSSProperties}
+            style={{ "--delay": "620ms" } as CSSProperties}
           >
             <HomeTripSearch
               locale={validLocale}
@@ -284,7 +429,7 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 2 — Trust highlights (light) --------------------------------------- */}
+      {/* 2 — 5-Item Trust Strip (Summit Dawn D1) --------------------------- */}
       <section className="sec sec--trust">
         <Image
           src="/himalayan-trekking-panorama.png"
@@ -296,34 +441,86 @@ export default async function LocaleHome({
         />
         <div className="sec--trust__veil" aria-hidden="true" />
         <div className="container-home">
-          <div className="trust-grid">
-            {copy.trust.items.map((item, index) => {
-              const asset = trustAssets[index] ?? trustAssets[0];
+          <div className="sd-trust-strip">
+            {copy.trustStrip.items.map((item, idx) => {
+              const Icon = trustIcons[idx] ?? ShieldCheck;
               return (
-                <Reveal key={item.title} delay={index * 90}>
-                  <div className="trust-item items-center">
-                    <Image
-                      src={asset}
-                      alt=""
-                      width={64}
-                      height={64}
-                      unoptimized
-                      className="art-3d-float art-3d-cutout--soft size-14 shrink-0"
-                    />
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                    </div>
+                <div key={item.title} className="sd-trust-item">
+                  <span className="sd-trust-item__icon" aria-hidden="true">
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <b>{renderBidi(item.title)}</b>
+                    <span>
+                      {renderBidi(item.subtitle)}{" "}
+                      {item.placeholder && (
+                        <span className="sd-placeholder">{item.placeholder}</span>
+                      )}
+                    </span>
                   </div>
-                </Reveal>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 3 — Popular destinations: rotating coverflow (dark) ---------------- */}
-      <section className="sec sec--dark " id="destinations">
+      {/* 3 — Three Honest Ways to Begin (D1) -------------------------------- */}
+      <section className="sd-section">
+        <div className="sd-container">
+          <Reveal className="sd-section-head">
+            <span className="sd-eyebrow">{copy.threePaths.eyebrow}</span>
+            <h2 className="sd-h2">
+              {copy.threePaths.heading}{" "}
+              <span className="sd-italic-accent">
+                {copy.threePaths.headingAccent}
+              </span>
+            </h2>
+          </Reveal>
+
+          <div className="sd-grid sd-g-3">
+            {copy.threePaths.cards.map((card, index) => (
+              <Reveal key={card.num} delay={index * 80}>
+                <article
+                  className={`home-path-card ${
+                    card.dark ? "home-path-card--dark" : ""
+                  }`}
+                >
+                  <span className="home-path-card__num">{card.num}</span>
+                  <h3 className="sd-h3 max-w-[16ch]">{card.title}</h3>
+                  <p
+                    className={`sd-small max-w-[26ch] ${
+                      card.dark ? "text-white/75" : "sd-muted"
+                    }`}
+                  >
+                    {card.text}
+                  </p>
+                  <Link
+                    href={`/${validLocale}${card.href}`}
+                    className={`sd-btn sd-btn--sm mt-auto self-start ${
+                      card.dark ? "sd-btn--glacier" : "sd-btn--outline"
+                    }`}
+                  >
+                    <span>{card.cta}</span>
+                    <ArrowRight className="size-3.5 rtl:rotate-180" />
+                  </Link>
+                  <Image
+                    src={card.image}
+                    alt=""
+                    width={210}
+                    height={210}
+                    unoptimized
+                    className="home-path-card__iso"
+                  />
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4 — Popular destinations: rotating coverflow (dark) ---------------- */}
+      <section className="sec sec--dark" id="destinations">
         <div className="container-home">
           <Reveal className="sec__head sec__head--center">
             <span className="sec-eyebrow">{messages.destinationsEyebrow}</span>
@@ -356,13 +553,13 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 4 — Living 3D Journey Story (luminous glacier stage) ------------- */}
+      {/* 5 — Living 3D Journey Story (luminous glacier stage) --------------- */}
       <JourneyStory3D locale={validLocale} />
 
-      {/* 5 — Featured trips (dark) ------------------------------------------ */}
-      <section className="sec sec--dark ">
+      {/* 6 — Featured trips (dark) ------------------------------------------ */}
+      <section className="sec sec--dark">
         <div className="container-home">
-          <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="sec__head" style={{ marginBottom: 0 }}>
               <span className="sec-eyebrow">{messages.featuredTrips}</span>
               <h2 className="sec-title">{messages.tripsHeading}</h2>
@@ -373,6 +570,22 @@ export default async function LocaleHome({
               <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </Reveal>
+
+          {/* Summit Dawn D1 Category Filter Jump Chips */}
+          <div className="mb-10 flex flex-wrap gap-2">
+            {copy.featuredFilters.chips.map((chip, idx) => (
+              <Link
+                key={chip.href}
+                href={`/${validLocale}${chip.href}`}
+                className={`sd-chip ${
+                  idx === 0 ? "sd-chip--active" : "sd-chip--glass"
+                }`}
+              >
+                {chip.label}
+              </Link>
+            ))}
+          </div>
+
           {featuredTrips.length > 0 ? (
             <div className="tc-grid">
               {featuredTrips.map((trip, index) => (
@@ -405,8 +618,104 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 6 — Travel experiences (light) ------------------------------------- */}
-      <section className="sec ">
+      {/* 7 — Honest Price Promise + Receipt (D1) ---------------------------- */}
+      <section className="sd-section">
+        <div className="sd-container home-promise">
+          <Reveal className="sd-stack-lg">
+            <span className="sd-eyebrow">{copy.honestPromise.eyebrow}</span>
+            <h2 className="sd-h2">
+              {copy.honestPromise.heading}{" "}
+              <span className="sd-italic-accent">
+                {copy.honestPromise.headingAccent}
+              </span>
+            </h2>
+            <p className="sd-lead">{copy.honestPromise.lead}</p>
+            <div className="sd-grid sd-g-2">
+              {copy.honestPromise.points.map((pt) => (
+                <div key={pt} className="sd-do flex items-start gap-2">
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-[var(--blue-600)]"
+                    aria-hidden="true"
+                  />
+                  <span>{pt}</span>
+                </div>
+              ))}
+            </div>
+            <Link
+              href={`/${validLocale}/honest-pricing`}
+              className="sd-btn sd-btn--outline self-start"
+            >
+              <span>{copy.honestPromise.cta}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
+          </Reveal>
+
+          <Reveal delay={120} className="home-promise__receipt">
+            <div className="sd-receipt">
+              <div className="sd-receipt__head">
+                <div>
+                  <span className="sd-sample-tag mb-2">
+                    {copy.honestPromise.receipt.sampleBadge}
+                  </span>
+                  <b className="block text-sm font-bold text-white">
+                    {copy.honestPromise.receipt.title}
+                  </b>
+                </div>
+                <span className="sd-mono sd-xs text-[var(--glacier-400)]" dir="ltr">
+                  {copy.honestPromise.receipt.quoteRef}
+                </span>
+              </div>
+              <div className="sd-receipt__body">
+                <div className="sd-receipt__group">
+                  {copy.honestPromise.receipt.includedGroup}
+                </div>
+                {copy.honestPromise.receipt.includedLines.map((line) => (
+                  <div
+                    key={line.label}
+                    className="sd-receipt__line sd-receipt__line--inc"
+                  >
+                    <span>{line.label}</span>
+                    <span className="sd-mono" dir="ltr">
+                      {line.amount}
+                    </span>
+                  </div>
+                ))}
+                <div className="sd-receipt__group">
+                  {copy.honestPromise.receipt.optionalGroup}
+                </div>
+                {copy.honestPromise.receipt.optionalLines.map((line) => (
+                  <div
+                    key={line.label}
+                    className="sd-receipt__line sd-receipt__line--opt"
+                  >
+                    <span>{line.label}</span>
+                    <span className="sd-mono" dir="ltr">
+                      {line.amount}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="sd-receipt__total">
+                <div>
+                  <b className="block text-sm text-[var(--navy-900)]">
+                    {copy.honestPromise.receipt.totalLabel}
+                  </b>
+                  <span className="sd-xs sd-muted">
+                    {copy.honestPromise.receipt.totalSub}
+                  </span>
+                </div>
+                <span className="sd-mono" dir="ltr">
+                  {copy.honestPromise.receipt.totalAmount}
+                </span>
+              </div>
+              <div className="sd-receipt__edge" aria-hidden="true" />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 8 — Travel experiences (light) ------------------------------------- */}
+      <section className="sec">
         <div className="container-home">
           <Reveal className="sec__head">
             <span className="sec-eyebrow">{copy.experiences.eyebrow}</span>
@@ -465,8 +774,138 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 7 — Custom trip builder promotion (dark, 3D motion stage) ---------- */}
-      <section className="sec sec--dark ">
+      {/* 9 — Real Faces Guides Band (Dark, D1) ------------------------------ */}
+      <section className="sd-section sd-section--dark">
+        <div className="sd-container home-guides-band">
+          <Reveal className="sd-stack-lg">
+            <span className="sd-eyebrow">{copy.realGuides.eyebrow}</span>
+            <h2 className="sd-h2">
+              {copy.realGuides.heading}{" "}
+              <span className="sd-italic-accent">
+                {copy.realGuides.headingAccent}
+              </span>
+            </h2>
+            <p className="sd-lead">{copy.realGuides.lead}</p>
+            <div className="flex flex-wrap gap-7">
+              {copy.realGuides.stats.map((st) => (
+                <div key={st.label}>
+                  <b
+                    className="sd-mono block text-2xl font-bold text-[var(--glacier-400)]"
+                    dir={st.ltr ? "ltr" : undefined}
+                  >
+                    {st.value}
+                  </b>
+                  <span className="sd-xs text-white/70">{st.label}</span>
+                </div>
+              ))}
+            </div>
+            <Link
+              href={`/${validLocale}/guides#directory`}
+              className="sd-btn sd-btn--glacier self-start"
+            >
+              <span>{copy.realGuides.cta}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
+          </Reveal>
+
+          <Reveal delay={100} className="sd-grid sd-g-2">
+            {copy.realGuides.guides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/${validLocale}/guides/${guide.slug}`}
+                className="home-guide-mini"
+              >
+                <Image
+                  src={guidePortraitUrl(guide.portrait, 200)}
+                  alt={guide.name}
+                  width={72}
+                  height={72}
+                  className="sd-avatar sd-avatar--lg"
+                />
+                <div className="min-w-0">
+                  <b className="block text-sm font-bold text-white">
+                    {guide.name}
+                  </b>
+                  <p className="sd-xs text-white/70">{guide.meta}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {guide.badges.map((b, i) => (
+                      <Badge
+                        key={b}
+                        variant={i === 0 ? "ok" : "pend"}
+                        className="text-[10px]"
+                      >
+                        {renderBidi(b)}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
+
+            <div className="sd-card--glass col-span-full p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="sd-dot sd-dot--live" aria-hidden="true" />
+                  <span className="sd-xs text-white/85">
+                    {copy.realGuides.placeholderNote}
+                  </span>
+                </div>
+                <span className="sd-proposed-flag">
+                  {copy.realGuides.placeholderBadge}
+                </span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 10 — 4-Step Safety Net (D1) ---------------------------------------- */}
+      <section className="sd-section">
+        <div className="sd-container">
+          <Reveal className="sd-section-head sd-section-head--center">
+            <span className="sd-eyebrow">{copy.safetyNet.eyebrow}</span>
+            <h2 className="sd-h2">{copy.safetyNet.heading}</h2>
+            <p className="sd-lead">{copy.safetyNet.lead}</p>
+          </Reveal>
+
+          <div className="sd-grid sd-g-4">
+            {copy.safetyNet.steps.map((step, idx) => (
+              <Reveal key={step.tag} delay={idx * 70}>
+                <article
+                  className={`sd-card sd-card--pad sd-stack h-full ${
+                    step.tinted ? "sd-card--tint" : ""
+                  }`}
+                >
+                  <span
+                    className={`sd-mono sd-xs font-bold ${
+                      step.tinted
+                        ? "text-[var(--blue-600)]"
+                        : "text-[var(--ember-600)]"
+                    }`}
+                  >
+                    {step.tag}
+                  </span>
+                  <h3 className="sd-h4 text-[var(--navy-900)]">{step.title}</h3>
+                  <p className="sd-small sd-muted">{step.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-center">
+            <Link
+              href={`/${validLocale}/safety`}
+              className="sd-btn sd-btn--outline"
+            >
+              <span>{copy.safetyNet.cta}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 11 — Custom trip builder promotion (dark, 3D motion stage) ---------- */}
+      <section className="sec sec--dark">
         <div className="container-home builder">
           <Reveal>
             <span className="sec-eyebrow">{messages.builderEyebrow}</span>
@@ -502,8 +941,8 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 8 — Why choose Shalom Treks (light) -------------------------------- */}
-      <section className="sec ">
+      {/* 12 — Why choose Shalom Treks (light) ------------------------------- */}
+      <section className="sec">
         <div className="container-home why">
           <Reveal>
             <div className="why__visual relative">
@@ -562,13 +1001,19 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 9 — Upcoming group departures (dark) ------------------------------- */}
-      <section className="sec sec--dark ">
+      {/* 13 — Upcoming group departures (dark) ------------------------------ */}
+      <section className="sec sec--dark">
         <div className="container-home">
-          <Reveal className="sec__head">
-            <span className="sec-eyebrow">{copy.departures.eyebrow}</span>
-            <h2 className="sec-title">{copy.departures.heading}</h2>
-            <p className="sec-sub">{copy.departures.subheading}</p>
+          <Reveal className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="sec__head" style={{ marginBottom: 0 }}>
+              <span className="sec-eyebrow">{copy.departures.eyebrow}</span>
+              <h2 className="sec-title">{copy.departures.heading}</h2>
+              <p className="sec-sub">{copy.departures.subheading}</p>
+            </div>
+            <Link href={`/${validLocale}/departures`} className="sec-link">
+              <span>{copy.departures.calendarLink}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
           </Reveal>
           <div className="dep-list">
             {upcomingDepartures.length > 0
@@ -591,37 +1036,42 @@ export default async function LocaleHome({
                         <div className="dep__date">
                           <CalendarDays className="size-5" aria-hidden="true" />
                           <span>
-                            {dateFmt.format(dep.startDate)}
+                            <bdi dir="ltr">{dateFmt.format(dep.startDate)}</bdi>
                             <br />
-                            {dep.startDate.getUTCFullYear()}
+                            <bdi dir="ltr">{dep.startDate.getUTCFullYear()}</bdi>
                           </span>
                         </div>
                         <div>
                           <span className="dep__tag">
-                            {dep.status} •{" "}
-                            {isFull
-                              ? copy.departures.fullLabel
-                              : `${seatsLeft} ${copy.departures.seatsLeft}`}
+                            {departureStatusLabels[dep.status] ?? dep.status} •{" "}
+                            {isFull ? (
+                              copy.departures.fullLabel
+                            ) : (
+                              <>
+                                <bdi dir="ltr">{seatsLeft}</bdi>{" "}
+                                {copy.departures.seatsLeft}
+                              </>
+                            )}
                           </span>
                           <h3 className="dep__title">
                             {isHe ? dep.trip.titleHe : dep.trip.titleEn}
                           </h3>
                           <div className="dep__meta">
-                            <span>
+                            <bdi dir="ltr">
                               {dateFmt.format(dep.startDate)} –{" "}
                               {dateFmt.format(dep.endDate)}
-                            </span>
+                            </bdi>
                             <span>
                               {isHe
                                 ? dep.trip.destination.nameHe
                                 : dep.trip.destination.nameEn}
                             </span>
-                            <span>
+                            <bdi dir="ltr">
                               {formatMoney(
                                 createMoney(priceCents, "USD"),
                                 validLocale,
                               )}
-                            </span>
+                            </bdi>
                           </div>
                         </div>
                         <Link
@@ -659,14 +1109,31 @@ export default async function LocaleHome({
                         </h3>
                         <div className="dep__meta">
                           <span>
-                            {trip.durationDays} {messages.days}
+                            <bdi dir="ltr">{trip.durationDays}</bdi>{" "}
+                            {messages.days}
                           </span>
                           <span>
                             {isHe
                               ? trip.destination.nameHe
                               : trip.destination.nameEn}
                           </span>
-                          <span>{trip.difficulty}</span>
+                          <span>
+                            {copy.featuredFilters.chips[1]?.label
+                              ? (isHe
+                                  ? ({
+                                      EASY: "קל",
+                                      MODERATE: "בינוני",
+                                      CHALLENGING: "מאתגר",
+                                      DEMANDING: "תובעני",
+                                    }[trip.difficulty] ?? trip.difficulty)
+                                  : ({
+                                      EASY: "Easy",
+                                      MODERATE: "Moderate",
+                                      CHALLENGING: "Challenging",
+                                      DEMANDING: "Demanding",
+                                    }[trip.difficulty] ?? trip.difficulty))
+                              : trip.difficulty}
+                          </span>
                         </div>
                       </div>
                       <Link
@@ -684,8 +1151,190 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 10 — How it works (light) ------------------------------------------ */}
-      <section className="sec " id="how-it-works">
+      {/* 14 — Sample Reviews ("Hear from people like you", Stone) ----------- */}
+      <section className="sd-section sd-section--stone">
+        <div className="sd-container">
+          <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+            <div className="sd-section-head sd-section-head--flush">
+              <span className="sd-eyebrow">{copy.testimonials.eyebrow}</span>
+              <h2 className="sd-h2">{copy.testimonials.heading}</h2>
+              <p className="sd-small sd-muted">{copy.testimonials.subheading}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {copy.testimonials.personaChips.map((chip, idx) => (
+                <Link
+                  key={chip.slug}
+                  href={`/${validLocale}/reviews?persona=${chip.slug}`}
+                  className={`sd-chip ${idx === 0 ? "sd-chip--active" : ""}`}
+                >
+                  {chip.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="sd-grid sd-g-3">
+            {copy.testimonials.items.map((item, idx) => (
+              <Reveal key={item.name} delay={idx * 80}>
+                <article className="home-review-card h-full">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="sd-sample-tag">
+                      {copy.testimonials.sampleTag}
+                    </span>
+                    <Badge variant="verified">
+                      <BadgeCheck className="size-3" aria-hidden="true" />
+                      <span>{item.trip}</span>
+                    </Badge>
+                  </div>
+
+                  <blockquote className="text-base leading-relaxed font-medium text-[var(--ink-900)]">
+                    {item.quote}
+                  </blockquote>
+
+                  <div className="flex items-center gap-3 pt-2">
+                    <span className="sd-avatar sd-avatar-initials">
+                      {item.initials}
+                    </span>
+                    <div>
+                      <b className="block text-sm text-[var(--navy-900)]">
+                        {item.name}
+                      </b>
+                      <span className="sd-xs sd-muted">{item.meta}</span>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="mt-7 flex justify-center">
+            <Link
+              href={`/${validLocale}/reviews`}
+              className="sd-btn sd-btn--outline sd-btn--sm"
+            >
+              <span>{copy.testimonials.viewAll}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 15 — R-C1 Woven Israeli Traveller Hub Band (NO standalone route) ---- */}
+      <section className="sd-section">
+        <div className="sd-container">
+          <Reveal>
+            <div className="home-israel-band">
+              <div className="relative min-h-[18rem] bg-[var(--navy-900)]">
+                <Image
+                  src="/israel-nepal-flag-panorama.png"
+                  alt={
+                    isHe
+                      ? "דגל ישראל ודגלי תפילה נפאליים בהרי ההימלאיה"
+                      : "Israeli and Nepalese prayer flags in the Himalaya"
+                  }
+                  fill
+                  sizes="(max-width: 1099px) 100vw, 48vw"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="sd-stack-lg p-7 sm:p-10 lg:p-12">
+                <span className="sd-eyebrow">{copy.israeliHub.eyebrow}</span>
+                <h2 className="sd-h2">{copy.israeliHub.heading}</h2>
+                <p className="sd-lead">{copy.israeliHub.lead}</p>
+                <div className="flex flex-wrap gap-2">
+                  {copy.israeliHub.chips.map((chip) => (
+                    <span key={chip} className="sd-chip">
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+                <p className="sd-xs rounded-xl border border-dashed border-[var(--stone-300)] bg-[var(--snow)] p-3 text-[var(--ink-700)]">
+                  {copy.israeliHub.note}
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <Link
+                    href={`/${validLocale}/guides#kosher`}
+                    className="sd-btn sd-btn--navy"
+                  >
+                    <span>{copy.israeliHub.primaryCta}</span>
+                    <ArrowRight className="size-4 rtl:rotate-180" />
+                  </Link>
+                  <Link
+                    href={`/${validLocale}/trips?shabbat=1`}
+                    className="sd-btn sd-btn--outline"
+                  >
+                    <span>{copy.israeliHub.secondaryCta}</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 16 — Trail Stories Grid (D1 -> /stories) --------------------------- */}
+      <section className="sd-section sd-section--sunk" id="gallery">
+        <div className="sd-container">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="sd-section-head sd-section-head--flush">
+              <span className="sd-eyebrow">{copy.stories.eyebrow}</span>
+              <h2 className="sd-h2">{copy.stories.heading}</h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="sd-sample-tag">{copy.stories.sampleTag}</span>
+              <Link
+                href={`/${validLocale}/stories`}
+                className="sd-btn sd-btn--outline sd-btn--sm"
+              >
+                <span>{copy.stories.cta}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="home-story-grid">
+            {copy.stories.items.map((story, idx) => (
+              <Link
+                key={story.title}
+                href={`/${validLocale}/stories`}
+                className="sd-photo-card group block"
+              >
+                <Image
+                  src={photoUrl(story.photo, idx === 0 ? 1200 : 800)}
+                  alt={story.title}
+                  fill
+                  sizes={
+                    idx === 0
+                      ? "(max-width: 1099px) 100vw, 45vw"
+                      : "(max-width: 639px) 100vw, 25vw"
+                  }
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="sd-photo-card__scrim" />
+                <div className="sd-photo-card__body">
+                  <Badge variant="navy" className="self-start">
+                    {story.tag}
+                  </Badge>
+                  <h3
+                    className={
+                      idx === 0
+                        ? "sd-h3 text-white"
+                        : "text-base font-bold leading-snug text-white"
+                    }
+                  >
+                    {story.title}
+                  </h3>
+                  <span className="sd-xs text-white/80">{story.meta}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 17 — How it works (light) ------------------------------------------ */}
+      <section className="sec" id="how-it-works">
         <div className="container-home">
           <Reveal className="sec__head sec__head--center">
             <span className="sec-eyebrow">{copy.how.eyebrow}</span>
@@ -716,73 +1365,14 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 11 — Verified testimonials (dark) ---------------------------------- */}
-      <section className="sec sec--dark ">
-        <div className="container-home">
-          <Reveal className="sec__head sec__head--center">
-            <span className="sec-eyebrow">{copy.testimonials.eyebrow}</span>
-            <h2 className="sec-title">{copy.testimonials.heading}</h2>
-            <p className="sec-sub">{copy.testimonials.subheading}</p>
-          </Reveal>
-          <div className="quote-grid">
-            {copy.testimonials.items.map((item, index) => (
-              <Reveal key={index} delay={index * 100}>
-                <figure className="quote">
-                  <span className="quote__tag">{copy.testimonials.sampleTag}</span>
-                  <Quote className="quote__mark size-9" aria-hidden="true" />
-                  <blockquote>{item.quote}</blockquote>
-                  <figcaption className="quote__who">
-                    <span className="quote__avatar">
-                      <UserRound className="size-5" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <strong>{item.name}</strong>
-                      <span>{item.trip}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 12 — Travel stories & photography gallery (light) ------------------ */}
-      <section className="sec" id="gallery">
-        <div className="container-home">
-          <Reveal className="sec__head sec__head--center">
-            <span className="sec-eyebrow">{copy.gallery.eyebrow}</span>
-            <h2 className="sec-title">{copy.gallery.heading}</h2>
-            <p className="sec-sub">{copy.gallery.subheading}</p>
-          </Reveal>
-          <div className="gallery">
-            {galleryPhotos.map((src, index) => (
-              <Reveal key={src} delay={index * 80} className="gallery__item">
-                <Image
-                  src={src}
-                  alt={copy.gallery.captions[index]}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 50vw"
-                />
-                <span className="gallery__cap">{copy.gallery.captions[index]}</span>
-              </Reveal>
-            ))}
-          </div>
-          <p className="gallery__note">{copy.gallery.placeholderNote}</p>
-        </div>
-      </section>
-
-      {/* 13 — FAQ (dark) ----------------------------------------------------- */}
-      <section className="sec sec--dark " id="faq">
+      {/* 18 — FAQ (dark) ---------------------------------------------------- */}
+      <section className="sec sec--dark" id="faq">
         <div className="container-home faq">
           <Reveal>
             <span className="sec-eyebrow">{copy.faq.eyebrow}</span>
             <h2 className="sec-title">{copy.faq.heading}</h2>
             <p className="sec-sub">
-              <Link
-                href={`/${validLocale}/contact`}
-                className="sec-link"
-              >
+              <Link href={`/${validLocale}/contact`} className="sec-link">
                 <span>{messages.navContact}</span>
                 <ArrowRight className="size-4 rtl:rotate-180" />
               </Link>
@@ -806,8 +1396,8 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 14 — Travel guides & blog highlights (light) ----------------------- */}
-      <section className="sec ">
+      {/* 19 — Travel guides & blog highlights (light) ----------------------- */}
+      <section className="sec">
         <div className="container-home">
           <Reveal className="sec__head">
             <span className="sec-eyebrow">{copy.guides.eyebrow}</span>
@@ -817,10 +1407,7 @@ export default async function LocaleHome({
           <div className="guide-grid">
             {copy.guides.items.map((item, index) => (
               <Reveal key={item.title} delay={index * 100}>
-                <Link
-                  href={`/${validLocale}${item.href}`}
-                  className="guide"
-                >
+                <Link href={`/${validLocale}${item.href}`} className="guide">
                   <div className="guide__media">
                     <span className="guide__tag">{item.tag}</span>
                     <Image
@@ -845,8 +1432,8 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 15 — Newsletter subscription (dark) -------------------------------- */}
-      <section className="sec sec--dark " id="newsletter">
+      {/* 20 — Newsletter subscription (dark) -------------------------------- */}
+      <section className="sec sec--dark" id="newsletter">
         <div className="container-home">
           <Reveal>
             <div className="nl">
@@ -868,36 +1455,48 @@ export default async function LocaleHome({
         </div>
       </section>
 
-      {/* 16 — Final adventure CTA (light) ----------------------------------- */}
-      <section className="sec ">
-        <div className="container-home">
+      {/* 21 — "Not ready to book? Good." Human-Planner CTA (D1) ------------- */}
+      <section className="sd-section">
+        <div className="sd-container">
           <Reveal>
-            <div className="final-cta">
+            <div className="home-cta-final">
               <Image
-                src={photoUrl("cairnFlags", 1800)}
+                src="/himalayan-trekking-panorama.png"
                 alt=""
                 fill
                 sizes="100vw"
-                className="final-cta__bg"
+                className="object-cover"
               />
-              <span className="sec-eyebrow">{copy.finalCta.eyebrow}</span>
-              <h2>{copy.finalCta.heading}</h2>
-              <p>{copy.finalCta.text}</p>
-              <div className="final-cta__actions">
-                <Link
-                  href={`/${validLocale}/trips`}
-                  className="button-glacier hero-cta"
-                >
-                  <span>{copy.hero.exploreTrips}</span>
-                  <ArrowRight className="size-4 rtl:rotate-180" />
-                </Link>
-                <Link
-                  href={`/${validLocale}/trip-builder`}
-                  className="button-glass hero-cta"
-                >
-                  <Sliders className="size-4" />
-                  <span>{copy.hero.buildTrip}</span>
-                </Link>
+              <div className="home-cta-final__scrim" aria-hidden="true" />
+              <div className="relative z-10 max-w-2xl space-y-5 p-7 text-white sm:p-14">
+                <span className="sd-eyebrow sd-eyebrow--light">
+                  {copy.humanCta.eyebrow}
+                </span>
+                <h2 className="sd-h1 text-white">
+                  {copy.humanCta.heading}{" "}
+                  <span className="sd-italic-accent">
+                    {copy.humanCta.headingAccent}
+                  </span>
+                </h2>
+                <p className="sd-lead sd-lead--light">{copy.humanCta.lead}</p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sd-btn sd-btn--ember sd-btn--lg"
+                  >
+                    <MessageCircle className="size-4" aria-hidden="true" />
+                    <span>{copy.humanCta.whatsappCta}</span>
+                  </a>
+                  <Link
+                    href={`/${validLocale}/contact`}
+                    className="sd-btn sd-btn--glass sd-btn--lg"
+                  >
+                    <span>{copy.humanCta.callCta}</span>
+                    <ArrowRight className="size-4 rtl:rotate-180" />
+                  </Link>
+                </div>
               </div>
             </div>
           </Reveal>

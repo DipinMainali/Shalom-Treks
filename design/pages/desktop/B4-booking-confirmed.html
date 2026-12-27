@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>B4 · Booking Confirmed — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Celebratory Dawn Hero ---- */
+  .b4-hero {
+    position: relative;
+    background: var(--grad-dawn);
+    color: var(--white);
+    overflow: hidden;
+    padding-top: 136px;
+    padding-bottom: 108px;
+  }
+  .b4-hero__photo {
+    position: absolute;
+    inset: 0;
+    opacity: .18;
+    mix-blend-mode: luminosity;
+    pointer-events: none;
+  }
+  .b4-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+  .b4-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(95deg, rgb(7 15 29 / .78) 0%, rgb(11 22 40 / .52) 52%, rgb(194 65 107 / .22) 84%, rgb(232 96 60 / .24) 100%),
+      radial-gradient(circle at 22% 38%, rgb(79 195 224 / .18) 0%, transparent 46%),
+      linear-gradient(180deg, rgb(7 15 29 / .35) 0%, transparent 42%, rgb(7 15 29 / .58) 100%);
+    pointer-events: none;
+  }
+  .b4-rays {
+    position: absolute;
+    inset-inline-start: 72px;
+    inset-block-start: 92px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    border: 1px dashed rgb(127 214 236 / .2);
+    pointer-events: none;
+  }
+  .b4-rays::before {
+    content: "";
+    position: absolute;
+    inset: 44px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / .12);
+  }
+  .b4-rays::after {
+    content: "";
+    position: absolute;
+    inset: 108px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(79 195 224 / .14) 0%, transparent 70%);
+  }
+  .b4-hero__grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .b4-check-seal {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--grad-glacier);
+    color: var(--navy-950);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 10px rgb(79 195 224 / .18), 0 0 0 22px rgb(79 195 224 / .08), var(--sh-glacier);
+    flex: none;
+  }
+  .b4-check-seal svg { width: 40px; height: 40px; stroke-width: 2.6; }
+  .b4-hero h1.h1 {
+    font-size: 62px;
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+  }
+  .b4-hero h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glacier-200);
+  }
+  .b4-ref-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 10px 18px 10px 12px;
+    border-radius: var(--r-pill);
+    background: rgb(7 15 29 / .48);
+    border: 1px solid rgb(255 255 255 / .22);
+    backdrop-filter: var(--blur);
+  }
+  .b4-ref-pill {
+    font: 700 13.5px/1 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--navy-950);
+    background: var(--glacier-400);
+    padding: 7px 13px;
+    border-radius: var(--r-pill);
+  }
+  .b4-accent-line {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .b4-accent-line i {
+    display: block;
+    height: 3px;
+    border-radius: 99px;
+  }
+  .b4-accent-line i:nth-child(1) { width: 44px; background: var(--glacier-400); }
+  .b4-accent-line i:nth-child(2) { width: 22px; background: var(--white); opacity: .7; }
+  .b4-accent-line i:nth-child(3) { width: 32px; background: var(--rhodo-500); }
+  .b4-accent-line i:nth-child(4) { width: 18px; background: var(--ember-400); }
+
+  /* ---- Countdown Glass Card ---- */
+  .b4-countdown {
+    padding: 32px;
+    border-radius: var(--r-2xl);
+    background: rgb(7 15 29 / .62);
+    border: 1px solid rgb(255 255 255 / .24);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--sh-3);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .b4-count-ring {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    background: conic-gradient(var(--glacier-400) 0 18%, var(--ember-400) 18% 24%, rgb(255 255 255 / .12) 24% 100%);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .b4-count-ring::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background: var(--navy-900);
+  }
+  .b4-count-ring__val {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .b4-count-ring__val b {
+    display: block;
+    font: 700 48px/0.95 var(--font-display);
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+  }
+  .b4-count-ring__val span {
+    display: block;
+    margin-top: 6px;
+    font: 700 10.5px/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--glacier-400);
+  }
+  .b4-count-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgb(255 255 255 / .14);
+  }
+  .b4-count-meta div span {
+    display: block;
+    font: 700 10.5px/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / .56);
+    margin-bottom: 6px;
+  }
+  .b4-count-meta div b {
+    font: 700 13.5px/1.2 var(--font-mono);
+    color: var(--white);
+  }
+
+  /* ---- Floating Action Strip ---- */
+  .b4-actions-dock {
+    position: relative;
+    z-index: 8;
+    margin-top: -42px;
+  }
+  .b4-actions-dock__bar {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 1.05fr 1.15fr;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--r-2xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-3);
+  }
+  .b4-act {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    border-radius: var(--r-lg);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    color: var(--navy-900);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .b4-act--primary {
+    background: var(--ember-500);
+    border-color: var(--ember-500);
+    color: var(--white);
+    box-shadow: var(--sh-ember);
+  }
+  .b4-act__ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--white);
+    color: var(--blue-600);
+    flex: none;
+    border: 1px solid var(--line);
+  }
+  .b4-act--primary .b4-act__ico {
+    background: rgb(255 255 255 / .18);
+    border-color: transparent;
+    color: var(--white);
+  }
+  .b4-act small {
+    display: block;
+    font: 500 11.5px/1.2 var(--font-sans);
+    color: var(--ink-500);
+    margin-top: 3px;
+  }
+  .b4-act--primary small { color: rgb(255 255 255 / .84); }
+  .b4-act .proposed-flag { padding: 3px 6px; font-size: 9px; margin-top: 3px; }
+
+  /* ---- Receipt + Summary Split ---- */
+  .b4-summary-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .b4-trip-banner {
+    position: relative;
+    height: 184px;
+    overflow: hidden;
+  }
+  .b4-trip-banner img { width: 100%; height: 100%; object-fit: cover; }
+  .b4-trip-banner__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .12) 0%, rgb(7 15 29 / .84) 100%);
+  }
+  .b4-trip-banner__meta {
+    position: absolute;
+    inset-inline: 22px;
+    inset-block-end: 18px;
+    color: var(--white);
+  }
+  .b4-hold-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .b4-hold-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .b4-hold-ico {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    border: 1px solid var(--ok-bd);
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-top: 2px;
+  }
+
+  /* ---- 4-Stage Visual Timeline ---- */
+  .b4-stages-wrap { position: relative; }
+  .b4-stage-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+  }
+  .b4-stage-track::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 27px;
+    inset-inline: 56px;
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--glacier-500) 0%, var(--blue-500) 36%, var(--rhodo-500) 72%, var(--ember-500) 100%);
+    z-index: 0;
+  }
+  .b4-stage {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .b4-stage__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .b4-stage__node {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--white);
+    border: 3px solid var(--glacier-500);
+    color: var(--navy-900);
+    font: 700 17px/1 var(--font-mono);
+    box-shadow: var(--sh-2);
+    flex: none;
+  }
+  .b4-stage--now .b4-stage__node {
+    background: var(--glacier-500);
+    color: var(--navy-950);
+    box-shadow: 0 0 0 7px rgb(79 195 224 / .22), var(--sh-glacier);
+  }
+  .b4-stage--mid .b4-stage__node { border-color: var(--blue-500); }
+  .b4-stage--prep .b4-stage__node { border-color: var(--rhodo-500); }
+  .b4-stage--day1 .b4-stage__node {
+    background: var(--ember-500);
+    border-color: var(--ember-500);
+    color: var(--white);
+    box-shadow: 0 0 0 7px rgb(232 96 60 / .18), var(--sh-ember);
+  }
+  .b4-stage__card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-1);
+  }
+  .b4-stage--now .b4-stage__card {
+    border-color: var(--glacier-400);
+    box-shadow: var(--sh-2);
+  }
+  .b4-stage--day1 .b4-stage__card {
+    background: var(--navy-900);
+    color: var(--white);
+    border-color: transparent;
+  }
+  .b4-stage--day1 .b4-stage__card .muted { color: rgb(255 255 255 / .72); }
+
+  /* ---- Guide + Utilities Band ---- */
+  .b4-guide-band {
+    display: grid;
+    grid-template-columns: 1fr 376px;
+    gap: 32px;
+    align-items: stretch;
+  }
+  .b4-guide-hero {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: var(--r-2xl);
+    background: var(--grad-night);
+    color: var(--white);
+    box-shadow: var(--sh-3);
+  }
+  .b4-guide-hero__photo {
+    position: relative;
+    min-height: 360px;
+  }
+  .b4-guide-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .b4-guide-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 58%, rgb(7 15 29 / .86) 100%);
+  }
+  .b4-guide-hero__body {
+    padding: 30px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+  }
+  .b4-guide-quote {
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1.48;
+    font-style: italic;
+    color: rgb(255 255 255 / .92);
+    padding-inline-start: 18px;
+    border-inline-start: 3px solid var(--glacier-400);
+  }
+  .placeholder-val--dark {
+    color: var(--glacier-200);
+    background: rgb(79 195 224 / .14);
+    border-color: var(--glacier-400);
+  }
+  .b4-pass-box {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 20px;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+  }
+  .b4-pass-box img {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .b4-quick-wins {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .b4-qw {
+    padding: 26px;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .b4-qw__ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    display: grid;
+    place-items: center;
+  }
+  .b4-stage__card .ico { align-self: flex-start; margin-top: 2px; }
+  .footer { padding-bottom: 56px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="B4">
+<!-- PSYCH: P11, P7, P3, P1, P2, P13, P16 -->
+<div class="sample-tag"><b>B4</b> · Booking Confirmed · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="b4-hero">
+  <div class="b4-hero__photo"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=75" alt=""></div>
+  <div class="b4-hero__scrim"></div>
+  <div class="b4-rays"></div>
+
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm is-active"><span class="dot dot--live"></span> BK-2027-0891</a>
+      <a class="btn btn--primary btn--sm">Open Portal</a>
+    </div>
+  </nav>
+
+  <div class="container b4-hero__grid">
+    <div class="stack-lg">
+      <div class="row" style="gap:20px; align-items:center">
+        <div class="b4-check-seal" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>
+        </div>
+        <div class="stack" style="gap:8px">
+          <span class="eyebrow" style="color:var(--glacier-400)">Booking confirmed · Peak moment</span>
+          <div class="b4-accent-line" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span class="xs" style="color:rgb(255 255 255 / .78)">Deposit recorded · 16 Jun 2027 · illustrative confirmation</span>
+        </div>
+      </div>
+
+      <h1 class="h1">You’re going to the Himalaya, <em>Maya!</em></h1>
+
+      <p class="lead" style="max-width:590px; color:rgb(255 255 255 / .86)">
+        Your spot on the <strong style="color:var(--white)">Everest Base Camp Classic</strong> is locked in. No guesswork, no vanishing salesperson — Pemba S. and our Thamel team are holding your flights, permits dossier, and teahouse beds from today through summit morning.
+      </p>
+
+      <div class="b4-ref-bar">
+        <span class="b4-ref-pill">BK-2027-0891</span>
+        <span class="small" style="font-weight:600; color:var(--white)">12 Oct – 25 Oct 2027</span>
+        <span style="opacity:.4">·</span>
+        <span class="small" style="color:rgb(255 255 255 / .82)">2 travellers (Maya K. + 1 invite pending)</span>
+      </div>
+
+      <div class="row xs" style="gap:18px; color:rgb(255 255 255 / .76)">
+        <span class="row" style="gap:7px">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Receipt queued for <span class="mono" style="color:var(--white)">maya@example.com</span>
+        </span>
+        <span class="row" style="gap:7px">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+          Refund &amp; date-change rules <span class="placeholder-val placeholder-val--dark">[to supply]</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Countdown Card -->
+    <aside class="b4-countdown">
+      <div class="row row--between">
+        <span class="eyebrow" style="color:var(--glacier-400); font-size:11px">Your countdown</span>
+        <span class="badge" style="background:rgb(79 195 224 / .16); color:var(--glacier-200); border-color:rgb(79 195 224 / .36)">Autumn peak</span>
+      </div>
+      <div class="row" style="gap:22px; align-items:center">
+        <div class="b4-count-ring">
+          <div class="b4-count-ring__val">
+            <b>118</b>
+            <span>days to Lukla</span>
+          </div>
+        </div>
+        <div class="stack" style="gap:8px">
+          <div class="h4" style="font-size:19px; color:var(--white)">Departure locked for 12 Oct 2027</div>
+          <p class="xs" style="color:rgb(255 255 255 / .72); line-height:1.5">Day 1 Kathmandu briefing over masala tea, followed by the morning Lukla wave on 13 Oct. Weather-delay buffer day built in.</p>
+          <span class="xs mono" style="color:var(--glacier-400)">Today · 16 Jun 2027 (illustrative)</span>
+        </div>
+      </div>
+      <div class="b4-count-meta">
+        <div><span>Max altitude</span><b>5,364 m</b></div>
+        <div><span>Trek pace</span><b>14d · 3 rest</b></div>
+        <div><span>Oct typical</span><b>-4° / 11°C</b></div>
+      </div>
+    </aside>
+  </div>
+</header>
+
+<!-- ================= ACTION STRIP ================= -->
+<div class="container b4-actions-dock">
+  <div class="b4-actions-dock__bar">
+    <a class="b4-act b4-act--primary" href="#">
+      <span class="b4-act__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></span>
+      <span>Open Traveler Portal<small>Checklist, docs &amp; chat</small></span>
+    </a>
+    <a class="b4-act" href="#">
+      <span class="b4-act__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+      <span>Add to Calendar<small>.ics · Google · Apple</small></span>
+    </a>
+    <a class="b4-act" href="#">
+      <span class="b4-act__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg></span>
+      <span>Download Receipt PDF<small>BK-2027-0891 · $756</small></span>
+    </a>
+    <a class="b4-act" href="#">
+      <span class="b4-act__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg></span>
+      <span>Invite Companion<small>1 of 2 guest slots open</small></span>
+    </a>
+    <a class="b4-act" href="#">
+      <span class="b4-act__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg></span>
+      <span>Share Family Link<br><span class="proposed-flag">Proposed</span></span>
+    </a>
+  </div>
+</div>
+
+<!-- ================= SECTION 1: DEPOSIT RECEIPT & SUMMARY ================= -->
+<section class="section" style="padding-top:72px">
+  <div class="container b4-summary-grid">
+    <!-- Honest Price Deposit Receipt -->
+    <div class="stack" style="gap:16px">
+      <div class="row row--between" style="align-items:end">
+        <div>
+          <span class="eyebrow">Deposit receipt summary</span>
+          <h2 class="h3" style="margin-top:10px">Clear numbers. Zero surprise invoices.</h2>
+        </div>
+        <span class="badge badge--ok"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg> 20% Deposit recorded</span>
+      </div>
+
+      <div class="receipt">
+        <div class="receipt__head">
+          <div>
+            <b>EBC Classic · 14 days · 2 travellers</b>
+            <div class="xs" style="color:rgb(255 255 255 / .68); margin-top:4px">Maya K. + 1 guest · Teahouse shared room · Autumn Oct–Nov</div>
+          </div>
+          <span class="mono xs" style="color:var(--glacier-400)">REF BK-2027-0891</span>
+        </div>
+        <div class="receipt__body">
+          <div class="receipt__group">All-in Package (Illustrative rates · $1,890 × 2)</div>
+          <div class="receipt__line receipt__line--inc"><span>Licensed guide &amp; 1:2 porter (wages + insurance)</span><span class="mono">$1,220</span></div>
+          <div class="receipt__line receipt__line--inc"><span>Kathmandu ⇄ Lukla flights (2 return seats)</span><span class="mono">$872</span></div>
+          <div class="receipt__line receipt__line--inc"><span>Sagarmatha NP + Khumbu rural municipality permits</span><span class="mono">$100</span></div>
+          <div class="receipt__line receipt__line--inc"><span>Teahouses (12 nights) + 3 trail meals / day</span><span class="mono">$1,368</span></div>
+          <div class="receipt__line receipt__line--inc"><span>Daily SpO₂ checks, first-aid kit &amp; sat-messenger</span><span class="mono">$220</span></div>
+
+          <div class="receipt__group">Payment Schedule (20% Deposit / 80% Balance)</div>
+          <div class="receipt__line" style="background:var(--glacier-100); margin-inline:-24px; padding-inline:24px; border-bottom:1px solid var(--ok-bd)">
+            <span><b>Deposit paid today</b> <span class="xs muted">· 16 Jun 2027 · placeholder •••• 4242</span></span>
+            <span class="mono" style="color:var(--blue-600)">−$756</span>
+          </div>
+          <div class="receipt__line">
+            <span><b>Remaining balance</b> <span class="xs muted">· Auto-reminder sent 29 Aug 2027</span></span>
+            <span class="mono" style="color:var(--navy-900)">$3,024</span>
+          </div>
+          <div class="receipt__line receipt__line--opt">
+            <span>Balance due date (30 days prior to departure)</span>
+            <span class="mono">12 Sep 2027</span>
+          </div>
+
+          <div class="receipt__group">Not Charged · Guidance Only</div>
+          <div class="receipt__line receipt__line--opt" style="border-bottom:0">
+            <span>Suggested team tips (paid directly on trail, 2 travellers)</span>
+            <span class="mono">~$300</span>
+          </div>
+        </div>
+        <div class="receipt__total">
+          <div>
+            <b style="color:var(--navy-900)">Balance due 12 Sep 2027</b>
+            <div class="xs muted">$756 paid · $3,780 all-in total · USD · illustrative</div>
+          </div>
+          <span class="mono" style="color:var(--navy-900)">$3,024</span>
+        </div>
+        <div class="receipt__edge"></div>
+      </div>
+
+      <p class="xs muted">
+        Payment values above are illustrative placeholders. Live payment processor, invoice entity &amp; tax/PAN registration: <span class="placeholder-val">[to supply]</span>.
+      </p>
+    </div>
+
+    <!-- Reserved Now + Trip Snapshot -->
+    <div class="stack-lg">
+      <div class="card" style="overflow:hidden">
+        <div class="b4-trip-banner">
+          <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt="">
+          <div class="b4-trip-banner__scrim"></div>
+          <div class="b4-trip-banner__meta">
+            <span class="eyebrow" style="color:var(--glacier-400); font-size:10.5px">Everest · Khumbu</span>
+            <h3 class="h3" style="font-size:25px; margin-top:4px">Everest Base Camp Classic</h3>
+            <div class="xs mono" style="opacity:.86; margin-top:6px">14 days · EBC 5,364 m · Kala Patthar option 5,644 m</div>
+          </div>
+        </div>
+        <div class="card--pad stack" style="gap:8px">
+          <span class="spec-label">Already reserved on your booking</span>
+          <div class="b4-hold-row">
+            <span class="b4-hold-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></span>
+            <div><b class="small">Lead guide hold — Pemba S. (illustrative)</b><div class="xs muted">Continuity promise: same guide from WhatsApp intro to Base Camp.</div></div>
+          </div>
+          <div class="b4-hold-row">
+            <span class="b4-hold-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></span>
+            <div><b class="small">2× morning Lukla flight requests queued</b><div class="xs muted">Manifest finalised upon passport upload · weather buffer included.</div></div>
+          </div>
+          <div class="b4-hold-row">
+            <span class="b4-hold-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></span>
+            <div><b class="small">Permit dossier prepared (no TIMS required)</b><div class="xs muted">Khumbu uses Sagarmatha NP + Khumbu Rural Municipality permits.</div></div>
+          </div>
+          <div class="b4-hold-row">
+            <span class="b4-hold-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></span>
+            <div><b class="small">Teahouse allocation + dietary notes slot</b><div class="xs muted">Kosher / vegetarian / Shabbat pacing requests open in your portal.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card--tint card--pad row" style="align-items:flex-start; gap:14px">
+        <div class="trust-item__icon" style="background:var(--white); border:1px solid var(--ok-bd)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+        </div>
+        <div class="stack" style="gap:6px">
+          <b class="small" style="color:var(--navy-900)">Need to change a date or swap a companion?</b>
+          <p class="xs muted" style="line-height:1.5">Message our Kathmandu desk directly — replies in English or Hebrew within 2 working hours. Official refund &amp; deferral policy: <span class="placeholder-val">[terms to supply]</span>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 2: WHAT HAPPENS NEXT (4-STAGE TIMELINE) ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:44px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">What happens next</span>
+        <h2 class="h2">Four calm milestones to <span class="italic-accent">Kathmandu.</span></h2>
+        <p class="lead">You never have to guess what we need or when. Each stage unlocks inside your Traveler Portal with friendly reminders.</p>
+      </div>
+      <span class="badge badge--pend mono" style="height:30px; padding-inline:14px">Stage 1 begins within 24h</span>
+    </div>
+
+    <div class="b4-stages-wrap">
+      <div class="b4-stage-track">
+        <!-- Stage 1 -->
+        <article class="b4-stage b4-stage--now">
+          <div class="b4-stage__head">
+            <span class="b4-stage__node">01</span>
+            <span class="badge badge--ok">Next up</span>
+          </div>
+          <div class="b4-stage__card">
+            <span class="mono xs" style="color:var(--blue-600); font-weight:700">WITHIN 24 HOURS · 17 JUN</span>
+            <div class="row" style="gap:10px">
+              <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+              <h3 class="h4" style="font-size:18px">Meet your guide on WhatsApp</h3>
+            </div>
+            <p class="small muted">Pemba S. sends a personal voice intro and calendar link for a 15-minute video chat about pace, gear, and any questions you’re shy to ask.</p>
+            <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Preview intro chat →</a>
+          </div>
+        </article>
+
+        <!-- Stage 2 -->
+        <article class="b4-stage b4-stage--mid">
+          <div class="b4-stage__head">
+            <span class="b4-stage__node">02</span>
+            <span class="badge badge--pend">Upcoming</span>
+          </div>
+          <div class="b4-stage__card">
+            <span class="mono xs" style="color:var(--ink-500); font-weight:700">8 WEEKS PRIOR · 17 AUG</span>
+            <div class="row" style="gap:10px">
+              <svg class="ico" style="color:var(--blue-500)" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+              <h3 class="h4" style="font-size:18px">Training &amp; gear check</h3>
+            </div>
+            <p class="small muted">Run through your 8-week stair &amp; hike check-in, confirm your boot break-in, and pick any Thamel rental items (down jacket, −15°C bag, poles).</p>
+            <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Open packing list →</a>
+          </div>
+        </article>
+
+        <!-- Stage 3 -->
+        <article class="b4-stage b4-stage--prep">
+          <div class="b4-stage__head">
+            <span class="b4-stage__node">03</span>
+            <span class="badge badge--pend">Due 12 Sep</span>
+          </div>
+          <div class="b4-stage__card">
+            <span class="mono xs" style="color:var(--rhodo-600); font-weight:700">30 DAYS PRIOR · 12 SEP</span>
+            <div class="row" style="gap:10px">
+              <svg class="ico" style="color:var(--rhodo-500)" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              <h3 class="h4" style="font-size:18px">Upload insurance &amp; passport</h3>
+            </div>
+            <p class="small muted">Upload passport photo pages, rescue insurance covering ≥ 6,000 m, and settle the <span class="mono">$3,024</span> balance. We submit your Sagarmatha &amp; Khumbu permits.</p>
+            <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Documents vault →</a>
+          </div>
+        </article>
+
+        <!-- Stage 4 -->
+        <article class="b4-stage b4-stage--day1">
+          <div class="b4-stage__head">
+            <span class="b4-stage__node">04</span>
+            <span class="badge badge--warn">Launch day</span>
+          </div>
+          <div class="b4-stage__card">
+            <span class="mono xs" style="color:var(--ember-400); font-weight:700">DAY 1 KATHMANDU · 12 OCT</span>
+            <div class="row" style="gap:10px">
+              <svg class="ico" style="color:var(--ember-400)" viewBox="0 0 24 24"><path d="M12 2L4 19l8-4 8 4z"/></svg>
+              <h3 class="h4" style="font-size:18px; color:var(--white)">Airport pickup &amp; masala tea briefing</h3>
+            </div>
+            <p class="small muted">Name-sign welcome at Tribhuvan Airport, transfer to Thamel, complimentary duffel drop, rental fitting, and an unhurried route briefing over masala tea.</p>
+            <span class="xs mono" style="margin-top:auto; color:var(--glacier-400)">Chabad Kathmandu 8-min walk</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 3: ASSIGNED GUIDE + COMPANION / FAMILY SHARE ================= -->
+<section class="section">
+  <div class="container b4-guide-band">
+    <!-- Assigned Guide Hero Card -->
+    <div class="b4-guide-hero">
+      <div class="b4-guide-hero__photo">
+        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=560&q=75" alt="Illustrative guide portrait for Pemba S.">
+        <div class="b4-guide-hero__scrim"></div>
+        <div style="position:absolute; inset-inline:18px; inset-block-end:18px">
+          <span class="badge" style="background:rgb(7 15 29 / .78); color:var(--glacier-400); border-color:rgb(79 195 224 / .36)">
+            <span class="dot dot--live"></span> Replies on WhatsApp
+          </span>
+        </div>
+      </div>
+      <div class="b4-guide-hero__body">
+        <div class="row row--between">
+          <span class="eyebrow" style="color:var(--glacier-400); font-size:11px">Your assigned guide</span>
+          <span class="proposed-flag" style="background:rgb(194 65 107 / .22); color:var(--white); border-color:rgb(240 133 102 / .4)">Illustrative profile</span>
+        </div>
+        <div>
+          <h3 class="h2" style="font-size:38px; color:var(--white)">Pemba S.</h3>
+          <p class="small" style="color:rgb(255 255 255 / .74); margin-top:4px">Senior Everest Specialist · 14 years guiding · Khumbu Valley</p>
+        </div>
+        <p class="b4-guide-quote">
+          “Looking forward to walking with you to Base Camp, Maya. Don’t worry about speed — we move at the mountain’s pace, with evening oxygen checks and plenty of tea stops.”
+        </p>
+        <div class="row" style="gap:8px; flex-wrap:wrap">
+          <span class="chip chip--glass" style="height:29px; font-size:12px">English · Nepali · basic עברית</span>
+          <span class="chip chip--glass" style="height:29px; font-size:12px">SpO₂ &amp; Lake Louise logger</span>
+          <span class="chip chip--glass" style="height:29px; font-size:12px">NMA licence <span class="placeholder-val placeholder-val--dark">[to supply]</span></span>
+          <span class="chip chip--glass" style="height:29px; font-size:12px">WFR <span class="placeholder-val placeholder-val--dark">[to supply]</span></span>
+        </div>
+        <div class="row" style="gap:10px; margin-top:auto; padding-top:8px; flex-wrap:wrap">
+          <a class="btn btn--glacier btn--sm">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+            Message on WhatsApp
+          </a>
+          <a class="btn btn--glass btn--sm">Book 15-min call</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Cards: Companion Invite + Family Share + Portal Pass -->
+    <div class="stack-lg" style="justify-content:space-between">
+      <div class="card card--pad stack" style="gap:12px">
+        <div class="row row--between">
+          <b class="h4" style="font-size:17px">Invite your travel companion</b>
+          <span class="badge badge--warn">1 slot open</span>
+        </div>
+        <p class="small muted">Send a one-tap link so your second traveller can add passport details, dietary preferences, and gear rental sizes inside <span class="mono">BK-2027-0891</span>.</p>
+        <div class="row" style="gap:8px">
+          <div class="input" style="height:44px; flex:1; font-size:13.5px; color:var(--ink-500)">companion@example.com</div>
+          <a class="btn btn--navy btn--sm" style="height:44px">Send invite</a>
+        </div>
+      </div>
+
+      <div class="card card--pad stack" style="gap:12px; border-color:#efb9cb; background:linear-gradient(180deg, var(--white) 0%, var(--rhodo-100) 100%)">
+        <div class="row row--between">
+          <div class="row" style="gap:8px">
+            <b class="h4" style="font-size:17px">Share Family Link</b>
+            <span class="proposed-flag">Proposed</span>
+          </div>
+          <span class="toggle" aria-label="Family sharing off by default"></span>
+        </div>
+        <p class="small muted">Optionally let parents or partners view evening camp check-ins (no account required). Disabled by default — you stay in control.</p>
+        <div class="row row--between">
+          <span class="xs mono muted" style="white-space:nowrap">Read-only · off by default</span>
+          <a class="btn btn--outline btn--sm" style="height:36px; background:var(--white); flex-shrink:0">Configure</a>
+        </div>
+      </div>
+
+      <div class="b4-pass-box">
+        <img src="../../assets/img/alpine-portal-pass.png" alt="3D illustration of the Shalom Treks Alpine Portal Pass">
+        <div class="stack" style="gap:5px">
+          <span class="spec-label">Saved in your portal</span>
+          <b class="small">Offline trail dossier &amp; permits pass</b>
+          <p class="xs muted">Access day-by-day elevation maps, rescue contacts, and e-tickets even in Lukla airplane mode.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 4: QUICK WINS ================= -->
+<section class="section section--stone section--tight">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:28px">
+      <div>
+        <span class="eyebrow">While excitement is fresh</span>
+        <h2 class="h3" style="margin-top:8px">Three easy 2-minute wins</h2>
+      </div>
+      <span class="small muted">Portal checklist starts at 1 of 5 done (Deposit paid)</span>
+    </div>
+    <div class="b4-quick-wins">
+      <div class="b4-qw">
+        <span class="b4-qw__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+        <b class="h4" style="font-size:18px">Start your interactive packing list</b>
+        <p class="small muted">Weighed against the 10.0 kg Khumbu porter duffel limit, with Thamel rental estimates.</p>
+        <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Open packing list →</a>
+      </div>
+      <div class="b4-qw">
+        <span class="b4-qw__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <b class="h4" style="font-size:18px">Check altitude insurance rules</b>
+        <p class="small muted">Confirm your policy covers helicopter evacuation up to 6,000 m. Partner list: <span class="placeholder-val">[to supply]</span>.</p>
+        <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Visit safety center →</a>
+      </div>
+      <div class="b4-qw">
+        <span class="b4-qw__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a7 7 0 0 1 14 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span>
+        <b class="h4" style="font-size:18px">Add dietary or Shabbat notes</b>
+        <p class="small muted">Tell Pemba about kosher meals, allergies, or Friday pacing before teahouses are confirmed.</p>
+        <a class="btn btn--ghost btn--sm" style="margin-top:auto; align-self:flex-start; padding-inline:0">Update preferences →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER (matches D1) ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr; gap:40px">
+      <div class="stack">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px; width:auto">
+        <p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p>
+        <p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p>
+      </div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1); margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

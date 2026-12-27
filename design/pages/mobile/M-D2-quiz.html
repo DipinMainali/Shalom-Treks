@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-D2 · Mobile Find My Trek Quiz — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--snow); }
+  .artboard--mobile { width: 390px; background: var(--snow); }
+
+  /* Mobile annotation placed cleanly above sticky bottom bar clearance */
+  .m-tag-wrap { padding: 10px 20px 104px; display: flex; justify-content: center; background: var(--paper); }
+  .m-tag-wrap .sample-tag { position: static; margin: 0; font-size: 9.5px; padding: 6px 10px; text-align: center; }
+
+  /* Light status bar */
+  .m-status { color: var(--navy-900); padding-inline: 22px; background: var(--white); }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+  .m-status__icons svg { width: 15px; height: 15px; display: block; }
+
+  /* Compact quiz top header */
+  .mq-head {
+    background: var(--white);
+    padding: 4px 16px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mq-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mq-brand { display: flex; align-items: center; gap: 8px; }
+  .mq-brand img { height: 26px; width: auto; }
+  .mq-close { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--snow); border: 1px solid var(--line); color: var(--navy-900); }
+  .mq-save { height: 44px; padding-inline: 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; font: 700 12.5px/1 var(--font-sans); color: var(--blue-600); }
+
+  /* 3/7 segmented progress bar */
+  .mq-meta { display: flex; align-items: center; justify-content: space-between; font: 700 11px/1 var(--font-mono); color: var(--ink-500); letter-spacing: .05em; }
+  .mq-meta b { color: var(--navy-900); }
+  .mq-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .mq-steps i { display: block; height: 6px; border-radius: 99px; background: var(--ice-100); }
+  .mq-steps i.is-done { background: var(--glacier-500); }
+  .mq-steps i.is-now { background: linear-gradient(90deg, var(--navy-900) 0 55%, var(--ice-100) 55%); }
+  .mq-step-lbls { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font: 700 9.5px/1 var(--font-sans); text-transform: uppercase; color: var(--ink-400); text-align: center; }
+  .mq-step-lbls .is-done { color: var(--blue-600); }
+  .mq-step-lbls .is-now { color: var(--navy-900); }
+
+  /* Floating live matches pill */
+  .mq-float-wrap { padding: 14px 20px 0; }
+  .mq-live-pill {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-radius: var(--r-pill);
+    background: var(--navy-900); color: var(--white);
+    box-shadow: var(--sh-3);
+  }
+  .mq-live-count { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); }
+  .mq-live-count s { font-size: 19px; color: rgb(255 255 255 / .45); text-decoration-thickness: 2px; }
+  .mq-live-count b { font-size: 24px; line-height: 1; color: var(--white); }
+  .mq-live-count .ico { color: var(--ember-400); width: 16px; height: 16px; }
+  .mq-live-right { display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--font-mono); color: var(--glacier-400); }
+
+  /* Question heading */
+  .mq-q { padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .mq-title { font-family: var(--font-display); font-size: 38px; line-height: 1.04; font-weight: 700; letter-spacing: var(--tracking-display); color: var(--navy-900); }
+  .mq-q p { font-size: 14.5px; line-height: 1.5; color: var(--ink-700); }
+
+  /* Stacked tactile answer cards */
+  .mq-answers { padding-inline: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .m-ans {
+    position: relative; border-radius: var(--r-xl); overflow: hidden;
+    background: var(--white); border: 1.5px solid var(--line); box-shadow: var(--sh-1);
+    display: flex; flex-direction: column;
+  }
+  .m-ans__media { position: relative; height: 112px; }
+  .m-ans__media img { width: 100%; height: 100%; object-fit: cover; }
+  .m-ans__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .12) 0%, rgb(7 15 29 / .62) 100%); }
+  .m-ans__key {
+    position: absolute; inset-inline-start: 12px; inset-block-start: 12px; z-index: 2;
+    width: 28px; height: 28px; border-radius: 9px;
+    background: rgb(255 255 255 / .92); color: var(--navy-900);
+    display: grid; place-items: center; font: 700 12px/1 var(--font-mono);
+  }
+  .m-ans__alt {
+    position: absolute; inset-inline-start: 12px; inset-block-end: 10px; z-index: 2;
+    color: var(--white); font: 700 12px/1 var(--font-mono);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .m-ans__check {
+    position: absolute; inset-inline-end: 12px; inset-block-start: 12px; z-index: 3;
+    height: 28px; padding-inline: 9px 11px; border-radius: var(--r-pill);
+    background: var(--navy-900); color: var(--white);
+    display: inline-flex; align-items: center; gap: 5px;
+    font: 700 11.5px/1 var(--font-sans);
+  }
+  .m-ans__body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 6px; }
+  .m-ans__body b { font-size: 16.5px; line-height: 1.25; color: var(--navy-900); }
+  .m-ans__body p { font-size: 13px; line-height: 1.42; color: var(--ink-500); }
+  .m-ans__eg { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .m-ans__eg span { font: 600 11px/1 var(--font-sans); padding: 5px 8px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line); color: var(--ink-700); }
+
+  /* Selected state */
+  .m-ans.is-selected { border: 2px solid var(--navy-900); box-shadow: 0 0 0 4px rgb(11 22 40 / .09), var(--sh-2); }
+  .m-ans.is-selected .m-ans__key { background: var(--navy-900); color: var(--white); }
+
+  /* Unsure option */
+  .m-ans--unsure .m-ans__media { background: var(--navy-900); display: grid; place-items: center; height: 100px; }
+  .m-ans--unsure .m-ans__media::after { display: none; }
+  .m-ans--unsure .m-ans__media img { width: auto; height: 84px; object-fit: contain; }
+
+  /* Reassurance pill */
+  .m-reassure {
+    margin: 16px 20px 0; padding: 14px; border-radius: var(--r-lg);
+    background: var(--glacier-100); border: 1px solid var(--glacier-200);
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12.5px; line-height: 1.45; color: var(--navy-800);
+  }
+  .m-reassure .ico { color: var(--blue-600); flex: none; margin-top: 1px; }
+
+  /* Mini live funnel bar */
+  .m-funnel {
+    margin: 16px 20px 0; padding: 16px; border-radius: var(--r-xl);
+    background: var(--navy-950); color: var(--white); display: flex; flex-direction: column; gap: 10px;
+  }
+  .m-fn-row { display: grid; grid-template-columns: 98px 1fr 24px; align-items: center; gap: 10px; font-size: 11.5px; }
+  .m-fn-row span:first-child { color: rgb(255 255 255 / .72); }
+  .m-fn-bar { height: 7px; border-radius: 99px; background: rgb(255 255 255 / .12); overflow: hidden; }
+  .m-fn-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad-glacier); }
+  .m-fn-row.is-live .m-fn-bar i { background: var(--grad-ember); }
+  .m-fn-row b { font-family: var(--font-mono); text-align: end; }
+
+  /* Peek results section */
+  .m-results-peek {
+    margin-top: 28px; padding: 28px 20px 20px;
+    background: var(--paper); border-top: 2px dashed var(--stone-300);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .m-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--font-sans); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--blue-600); }
+  .m-eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--ember-500); border-radius: 2px; }
+  .m-match-card {
+    background: var(--white); border: 2px solid var(--navy-900); border-radius: var(--r-xl);
+    overflow: hidden; box-shadow: var(--sh-3);
+  }
+  .m-match__media { position: relative; height: 164px; }
+  .m-match__media img { width: 100%; height: 100%; object-fit: cover; }
+  .m-match__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .22) 0%, transparent 45%, rgb(7 15 29 / .84) 100%); }
+  .m-match__top { position: absolute; inset-inline: 12px; inset-block-start: 12px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .m-rank-pill { display: inline-flex; align-items: center; height: 26px; padding-inline: 10px; border-radius: var(--r-pill); background: var(--ember-500); color: var(--white); font: 800 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .m-match__bot { position: absolute; inset-inline: 14px; inset-block-end: 12px; z-index: 2; color: var(--white); font: 700 11px/1 var(--font-mono); display: flex; justify-content: space-between; gap: 8px; }
+  .m-match__body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .m-score-ring {
+    width: 58px; height: 58px; border-radius: 50%; flex: none; position: relative; display: grid; place-items: center;
+    background: conic-gradient(var(--glacier-500) 0 94%, var(--ice-100) 94% 100%);
+  }
+  .m-score-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--white); }
+  .m-score-ring__txt { position: relative; z-index: 2; text-align: center; line-height: 1; }
+  .m-score-ring__txt b { display: block; font: 700 15px/1 var(--font-mono); color: var(--navy-900); }
+  .m-score-ring__txt small { display: block; font: 700 8.5px/1.2 var(--font-sans); text-transform: uppercase; color: var(--ink-400); margin-top: 1px; }
+  .m-honest { border-radius: var(--r-md); padding: 11px 12px; font-size: 12px; line-height: 1.4; display: flex; flex-direction: column; gap: 5px; }
+  .m-honest--fit { background: var(--glacier-100); border: 1px solid var(--glacier-200); color: var(--ink-900); }
+  .m-honest--hard { background: var(--ember-100); border: 1px dashed var(--ember-400); color: var(--ink-900); }
+  .m-honest b.lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; display: inline-flex; align-items: center; gap: 5px; }
+  .m-honest--fit b.lbl { color: var(--blue-600); }
+  .m-honest--hard b.lbl { color: var(--ember-600); }
+
+  /* Runner-up peek row */
+  .m-runner {
+    display: grid; grid-template-columns: 52px 1fr auto; gap: 11px; align-items: center;
+    padding: 10px 12px 10px 10px; border-radius: var(--r-lg);
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1);
+  }
+  .m-runner img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+  .m-runner b { display: block; font-size: 13.5px; color: var(--navy-900); }
+  .m-runner span.xs { color: var(--ink-500); }
+  .m-pct { font: 700 11.5px/1 var(--font-mono); color: var(--blue-600); background: var(--glacier-100); border: 1px solid var(--glacier-200); padding: 6px 8px; border-radius: 8px; }
+
+  /* Planner helper card */
+  .m-planner {
+    padding: 16px; border-radius: var(--r-xl); background: var(--navy-900); color: var(--white);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .m-planner .avatar { width: 48px; height: 48px; object-position: center 20%; }
+
+  /* Sticky Back/Next bar */
+  .m-sticky-cta { padding: 12px 16px 24px; gap: 10px; }
+  .m-sticky-cta .btn { height: 48px; }
+</style>
+</head>
+<body class="artboard artboard--mobile" data-frame="M-D2">
+<!-- PSYCH: P8, P7, P1, P12, P3 -->
+
+<!-- ================= STATUS + HEADER ================= -->
+<div class="m-status">
+  <span>9:41</span>
+  <span class="m-status__icons" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg>
+    <svg viewBox="0 0 28 16" fill="none"><rect x="1" y="2" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="24.5" y="5.5" width="2" height="5" rx="1" fill="currentColor"/></svg>
+  </span>
+</div>
+
+<header class="mq-head">
+  <div class="mq-topbar">
+    <a class="mq-close" href="#" aria-label="Back to home"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    <div class="mq-brand">
+      <img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+    </div>
+    <a class="mq-save" href="#">Save</a>
+  </div>
+  <div class="stack" style="gap:7px">
+    <div class="mq-meta">
+      <span>QUESTION <b>3</b> OF 7</span>
+      <span>~2 MIN LEFT</span>
+    </div>
+    <div class="mq-steps" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="7">
+      <i class="is-done"></i>
+      <i class="is-done"></i>
+      <i class="is-now"></i>
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="mq-step-lbls">
+      <span class="is-done">When</span>
+      <span class="is-done">Days</span>
+      <span class="is-now">Alt</span>
+      <span>Fit</span>
+      <span>Stay</span>
+      <span>Trad</span>
+      <span>Cost</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= LIVE MATCHES FLOATING CHIP ================= -->
+<div class="mq-float-wrap">
+  <div class="mq-live-pill">
+    <div class="mq-live-count">
+      <s>24</s>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <b>7</b>
+      <span class="xs" style="color:rgb(255 255 255 / .78); font-family:var(--font-sans)">matches</span>
+    </div>
+    <span class="mq-live-right"><span class="dot dot--live"></span>LIVE FILTER</span>
+  </div>
+</div>
+
+<!-- ================= QUESTION ================= -->
+<section class="mq-q">
+  <h1 class="mq-title">How do you feel about <span class="italic-accent">altitude?</span></h1>
+  <p>Pick what sounds most like you. We build acclimatisation days around your choice — change it any time.</p>
+</section>
+
+<!-- ================= STACKED TACTILE ANSWER CARDS ================= -->
+<section class="mq-answers">
+  <!-- Option A -->
+  <article class="m-ans">
+    <div class="m-ans__media">
+      <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=700&q=75" alt="Forest trail hikers below 3500m">
+      <span class="m-ans__key">A</span>
+      <span class="m-ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>Below 3,500 m</span>
+    </div>
+    <div class="m-ans__body">
+      <b>Keep me comfortable and low</b>
+      <p>Forest trails, rhododendrons and big views without thin air.</p>
+      <div class="m-ans__eg"><span>Poon Hill 3,210 m</span><span>Namche loop 3,440 m</span></div>
+    </div>
+  </article>
+
+  <!-- Option B (SELECTED) -->
+  <article class="m-ans is-selected">
+    <div class="m-ans__media">
+      <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=700&q=75" alt="Annapurna Base Camp trail prayer flags">
+      <span class="m-ans__key">B</span>
+      <span class="m-ans__check"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg>Selected</span>
+      <span class="m-ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>Up to ~4,800 m</span>
+    </div>
+    <div class="m-ans__body">
+      <b>Happy to go high, with time to adjust</b>
+      <p>Base-camp views &amp; glaciers with rest days built in so your body catches up.</p>
+      <div class="m-ans__eg"><span>ABC 4,130 m</span><span>Kyanjin Ri 4,773 m</span></div>
+    </div>
+  </article>
+
+  <!-- Option C -->
+  <article class="m-ans">
+    <div class="m-ans__media">
+      <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=700&q=75" alt="High Everest trail prayer flags">
+      <span class="m-ans__key">C</span>
+      <span class="m-ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>5,000 m and above</span>
+    </div>
+    <div class="m-ans__body">
+      <b>I want the big ones: EBC, Thorong La</b>
+      <p>Cold mornings, slow steps &amp; 2–3 acclimatisation days.</p>
+      <div class="m-ans__eg"><span>EBC 5,364 m</span><span>Thorong La 5,416 m</span></div>
+    </div>
+  </article>
+
+  <!-- Option D (Unsure) -->
+  <article class="m-ans m-ans--unsure">
+    <div class="m-ans__media">
+      <img src="../../assets/img/expedition-compass.png" alt="Compass">
+      <span class="m-ans__key">D</span>
+    </div>
+    <div class="m-ans__body">
+      <b>Honestly, I have no idea yet</b>
+      <p>Totally normal. We'll include easy turn-around routes and keep options open.</p>
+      <div class="m-ans__eg"><span>First time above 3,000 m</span></div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= REASSURANCE PILL ================= -->
+<div class="m-reassure">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+  <span><b>Worried about altitude sickness?</b> Every route follows the ~300–500 m sleeping-gain rule above 3,000 m, with evening SpO₂ checks.</span>
+</div>
+
+<!-- ================= COMPACT FUNNEL RECAP ================= -->
+<div class="m-funnel">
+  <div class="row row--between">
+    <span class="xs" style="color:var(--glacier-400); font-weight:700; letter-spacing:.08em; text-transform:uppercase">How 24 became 7</span>
+    <span class="xs" style="color:rgb(255 255 255 / .64)">No email wall</span>
+  </div>
+  <div class="m-fn-row"><span>All routes</span><span class="m-fn-bar"><i style="width:100%"></i></span><b>24</b></div>
+  <div class="m-fn-row"><span>Oct–Nov '27</span><span class="m-fn-bar"><i style="width:75%"></i></span><b>18</b></div>
+  <div class="m-fn-row"><span>10–14 days</span><span class="m-fn-bar"><i style="width:46%"></i></span><b>11</b></div>
+  <div class="m-fn-row is-live"><span>Up to ~4,800 m</span><span class="m-fn-bar"><i style="width:29%"></i></span><b>7</b></div>
+</div>
+
+<!-- ================= PEEK PREVIEW: QUIZ → RESULTS FLOW ================= -->
+<section class="m-results-peek">
+  <div class="row row--between">
+    <span class="m-eyebrow">After Q7 · Preview</span>
+    <span class="badge badge--ok" style="height:22px; font-size:10px">Top 3 shown</span>
+  </div>
+  <h2 style="font-family:var(--font-display); font-size:26px; line-height:1.1; color:var(--navy-900)">Here's how your <span class="italic-accent">Top Match</span> lands</h2>
+
+  <!-- #1 Top Match Preview Card -->
+  <article class="m-match-card">
+    <div class="m-match__media">
+      <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=800&q=75" alt="Annapurna Base Camp sanctuary">
+      <div class="m-match__top">
+        <span class="m-rank-pill">#1 Best match</span>
+        <span class="badge badge--verified" style="height:22px; font-size:10px">4.8 · 168</span>
+      </div>
+      <div class="m-match__bot">
+        <span>10 DAYS · MAX 4,130 m</span>
+        <span>NO FLIGHTS</span>
+      </div>
+    </div>
+    <div class="m-match__body">
+      <div class="row row--between" style="align-items:flex-start; gap:10px">
+        <div>
+          <span class="xs" style="color:var(--blue-600); font-weight:700; text-transform:uppercase; letter-spacing:.08em">Annapurna · Sanctuary</span>
+          <h3 style="font-family:var(--font-display); font-size:23px; line-height:1.14; margin-top:3px">Annapurna Base Camp</h3>
+          <div class="mono" style="font-size:16px; font-weight:700; color:var(--navy-900); margin-top:4px">$1,140 <small style="font-family:var(--font-sans); font-weight:500; font-size:11px; color:var(--ink-500)">all-in / person</small></div>
+        </div>
+        <div class="m-score-ring">
+          <div class="m-score-ring__txt"><b>94%</b><small>fit</small></div>
+        </div>
+      </div>
+
+      <div class="m-honest m-honest--fit">
+        <b class="lbl"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg> Why it fits you</b>
+        <span>Stays inside 4,800 m, matches 10–14 days, and leaves Chhomrong as a Shabbat rest day.</span>
+      </div>
+      <div class="m-honest m-honest--hard">
+        <b class="lbl"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Honest trade-off</b>
+        <span>~3,200 stone steps on knees &amp; busy October lodges — poles included &amp; pre-booked.</span>
+      </div>
+
+      <div class="row" style="gap:8px">
+        <a class="btn btn--primary btn--sm" style="flex:1; height:44px">View day-by-day</a>
+        <a class="btn btn--outline btn--sm" style="height:44px; padding-inline:14px">Compare 3</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- #2 Runner-up peek -->
+  <div class="m-runner">
+    <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=200&q=70" alt="Langtang cairn">
+    <div>
+      <b>#2 Langtang &amp; Kyanjin Ri</b>
+      <span class="xs">10d · 4,773 m · $980 all-in</span>
+    </div>
+    <span class="m-pct">87%</span>
+  </div>
+
+  <!-- Planner escape hatch -->
+  <div class="m-planner">
+    <div class="row" style="gap:11px">
+      <img class="avatar" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=70" alt="Tamar R.">
+      <div>
+        <b class="small">Rather skip the quiz?</b>
+        <div class="xs" style="color:rgb(255 255 255 / .72)">Tamar R. · EN / עברית · illustrative</div>
+      </div>
+    </div>
+    <a class="btn btn--glass btn--block" style="height:44px; font-size:13px">WhatsApp Tamar · free advice</a>
+  </div>
+
+  <a class="btn btn--ghost btn--block" style="height:44px; font-size:13px">See all 24 treks anyway</a>
+</section>
+
+<div class="m-tag-wrap">
+  <div class="sample-tag"><b>M-D2</b> · Find My Trek Quiz (3/7) · Sample content</div>
+</div>
+
+<!-- ================= STICKY BACK / NEXT BAR ================= -->
+<div class="m-sticky-cta">
+  <a class="btn btn--outline" style="min-width:98px; padding-inline:16px">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back
+  </a>
+  <a class="btn btn--navy" style="flex:1; padding-inline:16px">
+    Next: Fitness <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+</div>
+</body>
+</html>

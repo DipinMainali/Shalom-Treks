@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>R-D5 · אוורסט בייס קמפ קלאסי — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* R-D5 Hebrew RTL mirror of D5 Trip Detail — logical properties, tokens only */
+  .sample-tag { direction: ltr; unicode-bidi: isolate; }
+  .placeholder-val { direction: ltr; unicode-bidi: isolate; }
+  .italic-accent { font-style: normal; }
+  .nav__links a { white-space: nowrap; }
+  .eyebrow { font-size: 12.5px; }
+
+  /* ---------- Gallery Hero ---------- */
+  .gallery-hero { position: relative; height: 640px; background: var(--navy-950); overflow: hidden; }
+  .gallery-grid { display: grid; grid-template-columns: 1.48fr 1fr; gap: 6px; height: 100%; }
+  .gallery-main { position: relative; overflow: hidden; height: 100%; }
+  .gallery-main img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+  .gallery-main__scrim {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(7 15 29 / .68) 0%, rgb(7 15 29 / .12) 32%, rgb(7 15 29 / .22) 48%, rgb(7 15 29 / .92) 100%),
+      linear-gradient(270deg, rgb(7 15 29 / .74) 0%, rgb(7 15 29 / .0) 68%);
+  }
+  .gallery-main__overlay {
+    position: absolute; inset-inline: 0; inset-block-end: 0;
+    padding-block: 0 44px; padding-inline: 72px 44px;
+    color: var(--white); display: flex; flex-direction: column; gap: 15px; z-index: 4;
+  }
+  .breadcrumb { display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--font-sans); color: rgb(255 255 255 / .82); }
+  .gallery-main__title { font-size: 56px; line-height: 1.04; max-width: 660px; font-weight: 800; }
+  .gallery-main__title em { font-style: normal; font-weight: 700; color: var(--glacier-400); }
+  .gallery-main__lead { color: rgb(255 255 255 / .88); max-width: 560px; font-size: 16.5px; line-height: 1.55; }
+  .gallery-sub { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 100%; }
+  .gallery-tile { position: relative; overflow: hidden; height: 100%; }
+  .gallery-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-tile__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .42) 0%, transparent 38%, rgb(7 15 29 / .68) 100%); }
+  .gallery-tile__label {
+    position: absolute; inset-inline-start: 14px; inset-block-end: 12px;
+    font: 600 12px/1 var(--font-sans); color: rgb(255 255 255 / .95);
+    display: inline-flex; align-items: center; gap: 6px; text-shadow: 0 2px 8px rgb(7 15 29 / .65);
+  }
+  .gallery-count {
+    position: absolute; inset-inline-end: 16px; inset-block-end: 16px; z-index: 6;
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-inline: 16px;
+    border-radius: var(--r-pill); background: rgb(7 15 29 / .84); border: 1px solid rgb(255 255 255 / .28);
+    backdrop-filter: var(--blur); color: var(--white); font: 700 13px/1 var(--font-sans);
+  }
+
+  /* ---------- Sticky Jump Bar ---------- */
+  .jumpbar { background: var(--white); border-bottom: 1px solid var(--line); }
+  .jumpbar__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 24px; }
+  .jumpbar__links { display: flex; align-items: center; gap: 22px; font: 600 13.5px/1 var(--font-sans); color: var(--ink-500); white-space: nowrap; }
+  .jumpbar__links a { height: 56px; display: inline-flex; align-items: center; border-bottom: 2px solid transparent; }
+  .jumpbar__links a.is-active { color: var(--navy-900); border-bottom-color: var(--ember-500); font-weight: 700; }
+  .jumpbar__meta { display: flex; align-items: center; gap: 10px; }
+
+  /* ---------- Telemetry Strip ---------- */
+  .telemetry {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl);
+    box-shadow: var(--sh-2); overflow: hidden;
+  }
+  .telemetry__cell { padding: 17px 18px 15px; border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+  .telemetry__cell:last-child { border-inline-end: 0; }
+  .telemetry__k { display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--font-sans); color: var(--ink-400); }
+  .telemetry__k .ico { width: 14px; height: 14px; color: var(--glacier-500); }
+  .telemetry__v { font: 700 18.5px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--navy-900); }
+  .telemetry__sub { font: 500 11.5px/1.3 var(--font-sans); color: var(--ink-500); }
+
+  /* ---------- Main 2-Column Layout ---------- */
+  .trip-layout { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 44px; align-items: start; }
+  .trip-main { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+  .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .block-head__title { display: flex; flex-direction: column; gap: 7px; }
+
+  /* ---------- Sticky Left Rail (second col in RTL) ---------- */
+  .trip-rail { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .booking-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--sh-3); overflow: hidden; }
+  .booking-card__top { padding: 22px 24px 18px; background: var(--grad-night); color: var(--white); display: flex; flex-direction: column; gap: 12px; }
+  .booking-price { display: flex; align-items: baseline; gap: 8px; }
+  .booking-price .mono { font-size: 38px; line-height: 1; font-weight: 700; color: var(--white); }
+  .ils-note { font-size: 11.5px; color: var(--glacier-200); background: rgb(79 195 224 / .12); border: 1px dashed rgb(127 214 236 / .35); border-radius: var(--r-xs); padding: 5px 9px; }
+  .deposit-box { background: rgb(79 195 224 / .14); border: 1px solid rgb(127 214 236 / .32); border-radius: var(--r-md); padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+  .deposit-box__row { display: flex; justify-content: space-between; align-items: baseline; font: 700 13.5px/1.2 var(--font-sans); color: var(--white); }
+  .deposit-box__row .mono { color: var(--glacier-400); font-size: 15px; }
+  .deposit-box__sub { font-size: 11.5px; color: rgb(255 255 255 / .78); line-height: 1.45; }
+  .booking-card__body { padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .seg-switch { display: grid; grid-template-columns: 1fr 1fr; background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px; gap: 4px; }
+  .seg-switch span { text-align: center; padding: 8px 10px; border-radius: var(--r-pill); font: 700 12.5px/1 var(--font-sans); color: var(--ink-500); }
+  .seg-switch span.is-on { background: var(--navy-900); color: var(--white); box-shadow: var(--sh-1); }
+  .pax-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); }
+  .pax-ctrl { display: inline-flex; align-items: center; gap: 12px; }
+  .pax-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--stone-300); background: var(--white); color: var(--navy-900); display: inline-grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .dep-list { display: flex; flex-direction: column; gap: 7px; }
+  .dep-item { border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--white); }
+  .dep-item.is-selected { border-color: var(--navy-900); background: var(--snow); box-shadow: 0 0 0 3px rgb(11 22 40 / .07); }
+  .dep-item__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dep-item__date { display: inline-flex; align-items: center; gap: 7px; font: 700 12.5px/1 var(--font-mono); color: var(--navy-900); }
+  .radio-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--stone-300); flex: none; display: inline-grid; place-items: center; }
+  .dep-item.is-selected .radio-dot { border-color: var(--navy-900); background: var(--navy-900); }
+  .dep-item.is-selected .radio-dot::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--glacier-400); }
+  .dep-bar { height: 5px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .dep-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--glacier-500); }
+  .dep-bar--tight > span { background: var(--ember-500); }
+  .dep-item__foot { display: flex; justify-content: space-between; font: 600 11px/1 var(--font-sans); color: var(--ink-500); }
+  .booking-honesty { padding: 11px 13px; background: var(--paper); border: 1px dashed var(--stone-300); border-radius: var(--r-md); font: 500 11.5px/1.45 var(--font-sans); color: var(--ink-700); display: flex; gap: 8px; align-items: flex-start; }
+  .addon-mini { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); gap: 10px; }
+  .addon-mini:last-child { border-bottom: 0; padding-bottom: 0; }
+  .mini-tl { display: flex; flex-direction: column; gap: 10px; }
+  .mini-tl__item { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; }
+  .mini-tl__num { width: 22px; height: 22px; border-radius: 50%; background: var(--glacier-100); color: var(--blue-600); border: 1px solid var(--glacier-200); font: 700 10.5px/1 var(--font-mono); display: inline-grid; place-items: center; flex: none; }
+
+  /* ---------- Self-check ---------- */
+  .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fit-card { border-radius: var(--r-xl); padding: 22px; display: flex; flex-direction: column; gap: 13px; }
+  .fit-card--yes { background: var(--glacier-100); border: 1px solid var(--glacier-200); }
+  .fit-card--alt { background: var(--ember-100); border: 1px solid var(--warn-bd); }
+  .fit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .fit-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.48; color: var(--ink-900); }
+  .fit-list .ico { width: 16px; height: 16px; margin-top: 3px; }
+
+  /* ---------- Altitude Chart ---------- */
+  .alt-card { background: var(--grad-night); border-radius: var(--r-xl); padding: 24px 26px 22px; color: var(--white); box-shadow: var(--sh-3); }
+  .alt-legend { display: flex; flex-wrap: wrap; gap: 14px; font: 600 11.5px/1 var(--font-sans); color: rgb(255 255 255 / .8); }
+  .alt-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+  .alt-swatch { width: 13px; height: 3px; border-radius: 2px; display: inline-block; }
+  .alt-swatch--dash { border-top: 2px dashed var(--ember-400); height: 0; background: transparent; }
+  .alt-swatch--dot { width: 9px; height: 9px; border-radius: 50%; }
+  .alt-note-bar { margin-top: 14px; padding: 11px 15px; border-radius: var(--r-md); background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12); display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; color: rgb(255 255 255 / .86); }
+  .alt-svg-wrap { direction: ltr; }
+
+  /* ---------- Itinerary ---------- */
+  .itin-list { display: flex; flex-direction: column; gap: 8px; }
+  .itin-row { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 11px 16px; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto 18px; align-items: center; gap: 14px; }
+  .itin-day-num { font: 700 10.5px/1 var(--font-sans); color: var(--ink-500); background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 4px; text-align: center; }
+  .itin-day-num b { display: block; font: 700 15px/1.1 var(--font-mono); color: var(--navy-900); margin-top: 2px; }
+  .itin-row__stats { display: flex; align-items: center; gap: 12px; font: 600 11.5px/1 var(--font-mono); color: var(--ink-500); white-space: nowrap; }
+  .itin-expanded { background: var(--white); border: 1.5px solid var(--navy-900); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); }
+  .itin-expanded__head { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; background: var(--snow); border-bottom: 1px solid var(--line); gap: 12px; }
+  .itin-expanded__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 18px; padding: 16px 18px; align-items: start; }
+  .itin-photo { width: 184px; height: 132px; border-radius: var(--r-md); overflow: hidden; position: relative; }
+  .itin-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .itin-photo__tag { position: absolute; inset-inline-start: 8px; inset-block-end: 8px; background: rgb(7 15 29 / .8); color: var(--white); font: 700 10.5px/1 var(--font-sans); padding: 4px 8px; border-radius: var(--r-pill); }
+  .itin-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .metric-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line); font: 600 11px/1 var(--font-sans); color: var(--navy-900); }
+  .metric-pill .ico { width: 12px; height: 12px; color: var(--blue-600); }
+  .metric-pill--spo2 { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .alt-note { margin-top: 10px; padding: 8px 11px; border-radius: var(--r-sm); background: var(--paper); border-inline-start: 3px solid var(--glacier-500); font: 500 12px/1.45 var(--font-sans); color: var(--ink-700); }
+  .alt-note--peak { border-inline-start-color: var(--ember-500); background: var(--ember-100); color: var(--navy-900); }
+
+  /* ---------- Money ---------- */
+  .money-grid { display: grid; grid-template-columns: 1.38fr .62fr; gap: 28px; align-items: start; }
+  .alloc-bar { height: 16px; border-radius: var(--r-pill); overflow: hidden; display: flex; gap: 2px; background: var(--ice-100); margin: 14px 0 18px; }
+  .alloc-bar span { display: block; height: 100%; }
+  .alloc-list { display: flex; flex-direction: column; gap: 10px; }
+  .alloc-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 10px; }
+  .alloc-row__dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .receipt__line--notinc .mono { color: var(--ink-500); }
+  .receipt__group { letter-spacing: .04em; }
+
+  /* ---------- Guide Card ---------- */
+  .guide-feature { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 28px 32px; box-shadow: var(--sh-2); display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 32px; align-items: center; }
+  .guide-feature__img { width: 196px; height: 224px; border-radius: var(--r-lg); overflow: hidden; position: relative; }
+  .guide-feature__img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .guide-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+  .guide-stat { background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-md); padding: 11px 14px; }
+  .guide-stat b { display: block; font: 700 17px/1.1 var(--font-mono); color: var(--navy-900); }
+  .guide-stat span { font-size: 11.5px; color: var(--ink-500); }
+
+  /* ---------- Permits ---------- */
+  .permit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .permit-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sh-1); }
+  .permit-card__num { font: 700 11px/1 var(--font-sans); color: var(--blue-600); }
+  .no-tims { background: var(--glacier-100); border: 1px solid var(--glacier-200); border-radius: var(--r-xl); padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 16px; }
+
+  /* ---------- FAQ ---------- */
+  .faq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .faq-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 22px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--sh-1); }
+  .faq-card__q { display: flex; align-items: flex-start; gap: 11px; font: 700 15px/1.35 var(--font-sans); color: var(--navy-900); }
+  .faq-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--ember-100); color: var(--ember-600); display: inline-grid; place-items: center; flex: none; }
+  .faq-ico--glacier { background: var(--glacier-100); color: var(--blue-600); }
+  .faq-card p { font-size: 13.5px; line-height: 1.55; color: var(--ink-700); }
+
+  /* ---------- Comfort ---------- */
+  .comfort-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .comfort-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sh-1); }
+  .comfort-card.is-default { border: 1.5px solid var(--navy-900); box-shadow: var(--sh-2); }
+  .comfort-card__img { height: 192px; position: relative; }
+  .comfort-card__img img { width: 100%; height: 100%; object-fit: cover; }
+  .comfort-card__body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .comfort-spec { display: flex; justify-content: space-between; font-size: 13px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); gap: 12px; }
+  .comfort-spec span:first-child { color: var(--ink-500); white-space: nowrap; }
+  .comfort-spec b { color: var(--navy-900); text-align: end; }
+
+  /* ---------- Rating summary ---------- */
+  .rating-summary { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px 28px; display: grid; grid-template-columns: 220px 1fr; gap: 36px; align-items: center; margin-bottom: 24px; }
+  .rating-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; }
+  .rbar { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .rbar__label { width: 165px; color: var(--ink-700); font-weight: 600; }
+  .rbar__track { flex: 1; height: 7px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .rbar__track span { display: block; height: 100%; border-radius: inherit; background: var(--glacier-500); }
+  .star-svg { width: 15px; height: 15px; fill: var(--ember-500); stroke: none; }
+  .star-row { display: inline-flex; align-items: center; gap: 2px; }
+  .avatar-he { font-family: var(--font-sans); font-size: 13.5px; letter-spacing: 0; }
+  .footer { padding-bottom: 56px; }
+  .footer .placeholder-val { background: rgb(79 195 224 / .14); color: var(--glacier-200); border-color: rgb(127 214 236 / .45); font-size: 11.5px; }
+  .footer-bottom { padding-inline-end: 320px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="R-D5">
+<!-- PSYCH: P1, P2, P3, P4, P5, P6, P10, P12, P14, P16 -->
+<div class="sample-tag"><b>R-D5</b> · Everest Base Camp Classic (RTL) · Sample content</div>
+
+<!-- ================= GALLERY HERO ================= -->
+<header class="gallery-hero on-dark">
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a class="is-active" href="#">טרקים</a>
+      <a href="#">התאמת מסלול</a>
+      <a href="#">בטיחות</a>
+      <a href="#">מדריכים</a>
+      <a href="#">יציאות קבוצתיות</a>
+      <a href="#">סיפורים</a>
+      <a href="#">ישראלים</a>
+      <a href="#"><bdi dir="ltr">EN</bdi></a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm" href="#">הטרק שלי</a>
+      <a class="btn btn--primary btn--sm" href="#">דברו עם אדם אמיתי</a>
+    </div>
+  </nav>
+
+  <div class="gallery-grid">
+    <div class="gallery-main">
+      <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=1800&q=75" alt="דגלי תפילה מעל השביל לאוורסט בייס קמפ">
+      <div class="gallery-main__scrim"></div>
+      <div class="gallery-main__overlay">
+        <div class="breadcrumb">
+          <a href="#">טרקים</a><span>/</span><a href="#">אוורסט · ח׳ומבו</a><span>/</span><span style="color:var(--white)"><bdi dir="ltr">EBC</bdi> קלאסי</span>
+        </div>
+        <div class="row" style="gap:8px; flex-wrap:wrap">
+          <span class="chip chip--glass" style="height:28px; font-size:12px"><span class="dot dot--live"></span>מסלול הדגל · <bdi dir="ltr">2</bdi> ימי התאקלמות מלאים</span>
+          <span class="badge badge--verified"><svg class="star-svg" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> <bdi dir="ltr">4.9 · 212</bdi> מאומתים</span>
+          <span class="badge badge--dark" style="gap:6px"><span class="diff" data-level="4" style="color:var(--white)"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>מאתגר</span></span>
+        </div>
+        <h1 class="display gallery-main__title">אוורסט בייס קמפ קלאסי.<br><em><bdi dir="ltr">14</bdi> ימים, בלי למהר.</em></h1>
+        <p class="gallery-main__lead">הולכים בשבילי השרפה מלוקלה עד <bdi dir="ltr">5,364 m</bdi> עם שני ימי התאקלמות מובנים, מדריך עם שם ופנים שפוגשים בווידאו מראש, וכל אישור ושכר סבל מוצגים לפני ההזמנה.</p>
+      </div>
+    </div>
+
+    <div class="gallery-sub">
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1777445364843-e9be30324685?auto=format&fit=crop&w=900&q=75" alt="שביל ח׳ומג׳ונג מעל נמצ׳ה">
+        <div class="gallery-tile__scrim"></div>
+        <span class="gallery-tile__label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>סיבוב התאקלמות ח׳ומג׳ונג</span>
+      </div>
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=900&q=75" alt="פסגות ההימלאיה בזריחה">
+        <div class="gallery-tile__scrim"></div>
+        <span class="gallery-tile__label"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2"/></svg>זריחה מקאלה פתאר · <bdi dir="ltr">5,644 m</bdi></span>
+      </div>
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=75" alt="מנזר טנגבוצ׳ה">
+        <div class="gallery-tile__scrim"></div>
+        <span class="gallery-tile__label"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-6 7 6v12"/></svg>מנזר טנגבוצ׳ה</span>
+      </div>
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=75" alt="מטיילים בעמק קרחוני">
+        <div class="gallery-tile__scrim"></div>
+        <span class="gallery-count"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>לכל <bdi dir="ltr">42</bdi> התמונות</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= SUBNAV JUMP BAR ================= -->
+<div class="jumpbar">
+  <div class="container jumpbar__inner">
+    <div class="jumpbar__links">
+      <a class="is-active" href="#">סקירה</a>
+      <a href="#">פרופיל גובה</a>
+      <a href="#">מסלול <span style="margin-inline:2px"><bdi dir="ltr">14</bdi></span> ימים</a>
+      <a href="#">פירוט מחיר</a>
+      <a href="#">המדריך שלך</a>
+      <a href="#">שאלות מהבטן</a>
+      <a href="#">בתי תה</a>
+      <a href="#">אישורים</a>
+      <a href="#">ביקורות (<bdi dir="ltr">212</bdi>)</a>
+    </div>
+    <div class="jumpbar__meta">
+      <a class="btn btn--ghost btn--sm" style="height:36px" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>שיתוף</a>
+      <a class="btn btn--outline btn--sm" style="height:36px" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>השוואה</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TELEMETRY + MAIN 2-COL BODY ================= -->
+<section class="section" style="padding-top: 28px; padding-bottom: 64px;">
+  <div class="container" style="display:flex; flex-direction:column; gap:32px;">
+
+    <div class="telemetry">
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>משך הטרק</span>
+        <span class="telemetry__v"><bdi dir="ltr">14</bdi> ימים</span>
+        <span class="telemetry__sub"><bdi dir="ltr">13</bdi> לילות · כולל יום גיבוי</span>
+      </div>
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>גובה מקסימלי</span>
+        <span class="telemetry__v"><bdi dir="ltr">5,644 m</bdi></span>
+        <span class="telemetry__sub"><bdi dir="ltr">EBC 5,364 m</bdi> · לינה <bdi dir="ltr">5,164 m</bdi></span>
+      </div>
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>קצב יומי</span>
+        <span class="telemetry__v"><bdi dir="ltr">4–7</bdi> שע׳</span>
+        <span class="telemetry__sub">כ-<bdi dir="ltr">130 km</bdi> הלוך וחזור</span>
+      </div>
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>טיסות פנים</span>
+        <span class="telemetry__v"><bdi dir="ltr">Lukla ⇄ KTM</bdi></span>
+        <span class="telemetry__sub">כלול · מרווח ביטחון</span>
+      </div>
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>יחס סבלים</span>
+        <span class="telemetry__v"><bdi dir="ltr">1 : 2</bdi></span>
+        <span class="telemetry__sub">שכר, ביטוח ו-<bdi dir="ltr">20 kg</bdi> מקס׳</span>
+      </div>
+      <div class="telemetry__cell">
+        <span class="telemetry__k"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>פרוטוקול בטיחות</span>
+        <span class="telemetry__v"><bdi dir="ltr">SpO₂</bdi> יומי</span>
+        <span class="telemetry__sub"><bdi dir="ltr">2</bdi> ימי מנוחה · <bdi dir="ltr">Lake Louise</bdi></span>
+      </div>
+    </div>
+
+    <!-- 2-Column RTL layout: RIGHT main content, LEFT sticky booking rail -->
+    <div class="trip-layout">
+      <main class="trip-main">
+
+        <!-- 1. SELF CHECK -->
+        <section>
+          <div class="block-head">
+            <div class="block-head__title">
+              <span class="eyebrow">בדיקה עצמית כנה</span>
+              <h2 class="h2">האם הטרק הזה מתאים לי?</h2>
+            </div>
+            <a class="btn btn--outline btn--sm" style="flex:none" href="#">לבדיקת מוכנות (<bdi dir="ltr">2</bdi> דק׳)</a>
+          </div>
+          <p class="lead" style="margin-bottom:18px; font-size:16.5px">אוורסט בייס קמפ הוא לא טיפוס טכני — בלי חבלים ובלי קרמפונים. האתגר האמיתי הוא <bdi dir="ltr">12</bdi> ימים רצופים באוויר דליל, חדרים קרים מעל <bdi dir="ltr">4,400 m</bdi> ושירותים בסיסיים. תקראו את שני הצדדים לפני שמחליטים.</p>
+          <div class="fit-grid">
+            <div class="fit-card fit-card--yes">
+              <div class="row row--between">
+                <b class="h4" style="color:var(--navy-900); font-size:18px">מתאים לך בול אם…</b>
+                <span class="badge badge--ok"><bdi dir="ltr">EBC</bdi> תואם</span>
+              </div>
+              <ul class="fit-list">
+                <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>יכולים ללכת <strong><bdi dir="ltr">5–6</bdi> שעות בעלייה</strong> על מדרגות אבן עם תיק יום של <bdi dir="ltr">6–8 kg</bdi> (את השאר הסבלים סוחבים).</span></li>
+                <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>מוכנים לשמור על קצב רגוע ולכבד את <strong>שני ימי ההתאקלמות</strong> בלי לרוץ קדימה.</span></li>
+                <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>מתאמנים <bdi dir="ltr">3–4</bdi> פעמים בשבוע (מדרגות, טיולים, שיפוע) במשך <bdi dir="ltr">8</bdi> השבועות לפני הטיסה.</span></li>
+                <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>מעדיפים קירות קרח של <bdi dir="ltr">8,000 m</bdi> ותרבות שרפה על פני מקלחת חמה כל ערב.</span></li>
+              </ul>
+            </div>
+            <div class="fit-card fit-card--alt">
+              <div class="row row--between">
+                <b class="h4" style="color:var(--navy-900); font-size:18px">כדאי לשקול את <bdi dir="ltr">ABC</bdi> אם…</b>
+                <span class="badge badge--warn"><bdi dir="ltr">10</bdi> ימים · <bdi dir="ltr">4,130 m</bdi></span>
+              </div>
+              <ul class="fit-list">
+                <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>מעדיפים לישון <strong>מתחת ל-<bdi dir="ltr">4,200 m</bdi></strong> עם סיכון נמוך יותר למחלת גבהים בטרק ראשון.</span></li>
+                <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>מטוסים קטנים או <strong>עיכובי מזג אוויר בלוקלה</strong> מלחיצים לכם את לוח הטיסות הצפוף.</span></li>
+                <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>יש לכם <strong>עד <bdi dir="ltr">10</bdi> ימים</strong> בנפאל ובא לכם לסיים במעיינות חמים טבעיים.</span></li>
+                <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>מעדיפים לחסוך <bdi dir="ltr">$750</bdi> לאדם (<bdi dir="ltr">$1,140</bdi> מול <bdi dir="ltr">$1,890</bdi>) עם עמקים ירוקים יותר.</span></li>
+              </ul>
+              <a class="small" style="font-weight:700; color:var(--ember-600); margin-top:auto; display:inline-flex; align-items:center; gap:6px" href="#">השוואה בין <bdi dir="ltr">EBC</bdi>, <bdi dir="ltr">ABC</bdi> ולאנגטנג <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ALTITUDE PROFILE SVG -->
+        <section>
+          <div class="block-head">
+            <div class="block-head__title">
+              <span class="eyebrow">תכנית התאקלמות</span>
+              <h2 class="h2">פרופיל גובה ל-<bdi dir="ltr">14</bdi> ימים</h2>
+            </div>
+            <span class="badge badge--ok" style="white-space:nowrap">כלל <bdi dir="ltr">AMS</bdi>: עד <bdi dir="ltr">+500 m</bdi> שינה ליום</span>
+          </div>
+
+          <div class="alt-card">
+            <div class="row row--between" style="margin-bottom:14px; align-items:center">
+              <div>
+                <b class="h4" style="color:var(--white); font-size:17px">גובה שינה מול גיחות שיא יומיות</b>
+                <div class="xs muted" style="margin-top:3px">עיקרון ״מטפסים גבוה, ישנים נמוך״ — מלוקלה (<bdi dir="ltr">2,860 m</bdi>) עד קאלה פתאר (<bdi dir="ltr">5,644 m</bdi>) וירידה בטוחה.</div>
+              </div>
+              <div class="alt-legend">
+                <span class="alt-legend__item"><span class="alt-swatch" style="background:var(--glacier-400)"></span>גובה שינה</span>
+                <span class="alt-legend__item"><span class="alt-swatch alt-swatch--dash"></span>טיפוס יום / פסגה</span>
+                <span class="alt-legend__item"><span class="alt-swatch alt-swatch--dot" style="background:var(--white); border:2px solid var(--glacier-400)"></span>יום מנוחה</span>
+                <span class="alt-legend__item"><span class="alt-swatch alt-swatch--dot" style="background:var(--ember-500)"></span>נקודת שיא</span>
+              </div>
+            </div>
+
+            <div class="alt-svg-wrap">
+              <svg viewBox="0 0 760 310" width="100%" style="display:block; overflow:visible" role="img" aria-label="תרשים פרופיל גובה לאוורסט בייס קמפ">
+                <defs>
+                  <linearGradient id="altAreaRtl" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color:var(--glacier-500); stop-opacity:0.34"/>
+                    <stop offset="100%" style="stop-color:var(--glacier-500); stop-opacity:0.02"/>
+                  </linearGradient>
+                </defs>
+                <g style="stroke:rgb(255 255 255 / .11); stroke-width:1">
+                  <line x1="46" y1="28" x2="740" y2="28"/>
+                  <line x1="46" y1="67" x2="740" y2="67"/>
+                  <line x1="46" y1="106" x2="740" y2="106"/>
+                  <line x1="46" y1="146" x2="740" y2="146" style="stroke:rgb(127 214 236 / .32); stroke-dasharray:4 4"/>
+                  <line x1="46" y1="185" x2="740" y2="185"/>
+                  <line x1="46" y1="224" x2="740" y2="224"/>
+                </g>
+                <g style="fill:rgb(255 255 255 / .6); font-family:var(--font-mono); font-size:10px; font-weight:700" text-anchor="end">
+                  <text x="40" y="32">6,000m</text>
+                  <text x="40" y="71">5,000m</text>
+                  <text x="40" y="110">4,000m</text>
+                  <text x="40" y="150" style="fill:var(--glacier-400)">3,000m</text>
+                  <text x="40" y="189">2,000m</text>
+                  <text x="40" y="228">1,000m</text>
+                </g>
+                <text x="708" y="129" text-anchor="middle" style="fill:var(--glacier-400); font-family:var(--font-sans); font-size:9px; font-weight:700">אזור מעקב</text>
+                <text x="708" y="140" text-anchor="middle" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px; font-weight:700">3,000m+</text>
+
+                <rect x="197" y="26" width="28" height="198" rx="6" style="fill:rgb(79 195 224 / .11)"/>
+                <rect x="350" y="26" width="28" height="198" rx="6" style="fill:rgb(79 195 224 / .11)"/>
+                <path d="M58,208 L109,161 L160,128 L211,128 L262,112 L313,90 L364,90 L415,70 L466,61 L517,97 L568,128 L619,151 L670,208 L721,208 L721,224 L58,224 Z" fill="url(#altAreaRtl)"/>
+
+                <g style="stroke:var(--ember-400); stroke-width:2; stroke-dasharray:4 3; fill:none">
+                  <line x1="211" y1="128" x2="211" y2="108"/>
+                  <line x1="364" y1="90" x2="364" y2="65"/>
+                  <line x1="466" y1="61" x2="466" y2="50"/>
+                  <line x1="517" y1="97" x2="517" y2="41"/>
+                </g>
+                <circle cx="211" cy="108" r="3.5" style="fill:var(--navy-900); stroke:var(--ember-400); stroke-width:2"/>
+                <circle cx="364" cy="65" r="3.5" style="fill:var(--navy-900); stroke:var(--ember-400); stroke-width:2"/>
+                <circle cx="466" cy="50" r="5" style="fill:var(--ember-500); stroke:var(--white); stroke-width:1.8"/>
+                <circle cx="517" cy="41" r="5.5" style="fill:var(--rhodo-500); stroke:var(--white); stroke-width:2"/>
+
+                <polyline points="58,208 109,161 160,128 211,128 262,112 313,90 364,90 415,70 466,61 517,97 568,128 619,151 670,208 721,208"
+                          style="fill:none; stroke:var(--glacier-400); stroke-width:3; stroke-linejoin:round; stroke-linecap:round"/>
+
+                <g style="fill:var(--navy-900); stroke:var(--glacier-400); stroke-width:2.5">
+                  <circle cx="58" cy="208" r="4"/>
+                  <circle cx="109" cy="161" r="4.5"/>
+                  <circle cx="160" cy="128" r="4.5"/>
+                  <circle cx="211" cy="128" r="5.5" style="fill:var(--white)"/>
+                  <circle cx="262" cy="112" r="4.5"/>
+                  <circle cx="313" cy="90" r="4.5"/>
+                  <circle cx="364" cy="90" r="5.5" style="fill:var(--white)"/>
+                  <circle cx="415" cy="70" r="4.5"/>
+                  <circle cx="466" cy="61" r="4.5"/>
+                  <circle cx="517" cy="97" r="4.5"/>
+                  <circle cx="568" cy="128" r="4"/>
+                  <circle cx="619" cy="151" r="4"/>
+                  <circle cx="670" cy="208" r="4"/>
+                  <circle cx="721" cy="208" r="4"/>
+                </g>
+
+                <g style="font-family:var(--font-sans); font-size:9.5px; font-weight:700" text-anchor="middle">
+                  <text x="58" y="192" style="fill:rgb(255 255 255 / .75)">קטמנדו</text>
+                  <text x="109" y="150" style="fill:rgb(255 255 255 / .9)">לוקלה</text>
+                  <text x="109" y="176" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px">2,860m</text>
+
+                  <text x="160" y="117" style="fill:rgb(255 255 255 / .9)">נמצ׳ה</text>
+                  <text x="160" y="143" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px">3,440m</text>
+
+                  <rect x="190" y="84" width="42" height="16" rx="8" style="fill:var(--glacier-500)"/>
+                  <text x="211" y="95" style="fill:var(--navy-950); font-size:9px">מנוחה</text>
+
+                  <text x="262" y="101" style="fill:rgb(255 255 255 / .9)">טנגבוצ׳ה</text>
+                  <text x="262" y="128" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px">3,860m</text>
+
+                  <text x="313" y="79" style="fill:rgb(255 255 255 / .9)">דינגבוצ׳ה</text>
+                  <text x="313" y="105" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px">4,410m</text>
+
+                  <rect x="343" y="42" width="42" height="16" rx="8" style="fill:var(--glacier-500)"/>
+                  <text x="364" y="53" style="fill:var(--navy-950); font-size:9px">מנוחה</text>
+
+                  <text x="415" y="59" style="fill:rgb(255 255 255 / .9)">לובוצ׳ה</text>
+                  <text x="415" y="85" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:8.5px">4,940m</text>
+
+                  <rect x="424" y="23" width="68" height="18" rx="9" style="fill:var(--ember-500)"/>
+                  <text x="458" y="35" style="fill:var(--white); font-family:var(--font-mono); font-size:8.5px">EBC 5,364m</text>
+                  <text x="466" y="77" style="fill:rgb(255 255 255 / .75); font-family:var(--font-mono); font-size:8px">5,164m</text>
+
+                  <rect x="500" y="14" width="68" height="18" rx="9" style="fill:var(--rhodo-500)"/>
+                  <text x="534" y="26" style="fill:var(--white); font-family:var(--font-mono); font-size:8.5px">KP 5,644m</text>
+                  <text x="517" y="114" style="fill:rgb(255 255 255 / .86)">פריצ׳ה</text>
+
+                  <text x="568" y="117" style="fill:rgb(255 255 255 / .8)">נמצ׳ה</text>
+                  <text x="619" y="140" style="fill:rgb(255 255 255 / .8)">לוקלה</text>
+                  <text x="676" y="193" style="fill:rgb(255 255 255 / .75)">קטמנדו</text>
+                  <text x="721" y="198" style="fill:rgb(255 255 255 / .75)">הביתה</text>
+                </g>
+
+                <g style="font-family:var(--font-mono); font-size:9px; fill:rgb(255 255 255 / .64)" text-anchor="middle">
+                  <text x="58" y="246">D1</text><text x="109" y="246">D2</text><text x="160" y="246">D3</text>
+                  <text x="211" y="246" style="fill:var(--glacier-400); font-weight:700">D4</text><text x="262" y="246">D5</text><text x="313" y="246">D6</text>
+                  <text x="364" y="246" style="fill:var(--glacier-400); font-weight:700">D7</text><text x="415" y="246">D8</text>
+                  <text x="466" y="246" style="fill:var(--ember-400); font-weight:700">D9</text><text x="517" y="246" style="fill:var(--ember-400); font-weight:700">D10</text>
+                  <text x="568" y="246">D11</text><text x="619" y="246">D12</text><text x="670" y="246">D13</text><text x="721" y="246">D14</text>
+                </g>
+                <text x="40" y="274" text-anchor="end" style="fill:rgb(255 255 255 / .5); font-family:var(--font-sans); font-size:9px; font-weight:700">שע׳</text>
+                <g>
+                  <rect x="49" y="279" width="18" height="3" rx="1.5" style="fill:rgb(255 255 255 / .22)"/>
+                  <rect x="100" y="270" width="18" height="12" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="151" y="264" width="18" height="18" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="202" y="270" width="18" height="12" rx="2" style="fill:var(--glacier-200)"/>
+                  <rect x="253" y="264" width="18" height="18" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="304" y="264" width="18" height="18" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="355" y="267" width="18" height="15" rx="2" style="fill:var(--glacier-200)"/>
+                  <rect x="406" y="264" width="18" height="18" rx="2" style="fill:var(--glacier-400)"/>
+                  <rect x="457" y="256" width="18" height="26" rx="2" style="fill:var(--ember-500)"/>
+                  <rect x="508" y="256" width="18" height="26" rx="2" style="fill:var(--ember-500)"/>
+                  <rect x="559" y="261" width="18" height="21" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="610" y="261" width="18" height="21" rx="2" style="fill:var(--glacier-500)"/>
+                  <rect x="661" y="278" width="18" height="4" rx="2" style="fill:rgb(255 255 255 / .28)"/>
+                  <rect x="712" y="279" width="18" height="3" rx="1.5" style="fill:rgb(255 255 255 / .22)"/>
+                </g>
+                <g style="font-family:var(--font-mono); font-size:8px; fill:rgb(255 255 255 / .56)" text-anchor="middle">
+                  <text x="58" y="294">0h</text><text x="109" y="294">3–4</text><text x="160" y="294">5–6</text>
+                  <text x="211" y="294">3–4</text><text x="262" y="294">5–6</text><text x="313" y="294">5–6</text>
+                  <text x="364" y="294">4–5</text><text x="415" y="294">5–6</text><text x="466" y="294" style="fill:var(--ember-400)">7–8</text>
+                  <text x="517" y="294" style="fill:var(--ember-400)">7–8</text><text x="568" y="294">6–7</text><text x="619" y="294">6–7</text>
+                  <text x="670" y="294">טיסה</text><text x="721" y="294">0h</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="alt-note-bar">
+              <div class="row" style="gap:10px"><svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><b>פרוטוקול עצירה:</b> כל ערב מעל <bdi dir="ltr">3,000 m</bdi> המדריך מתעד <bdi dir="ltr">SpO₂</bdi> ומדד <bdi dir="ltr">Lake Louise</bdi>. החמרה בתסמינים = מנוחה או ירידה, בלי יוצאים מן הכלל.</span></div>
+              <span class="mono xs" style="color:var(--glacier-400); white-space:nowrap">עליית שינה ממוצעת: <bdi dir="ltr">+395 m</bdi></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ITINERARY -->
+        <section>
+          <div class="block-head">
+            <div class="block-head__title">
+              <span class="eyebrow">צעד אחר צעד</span>
+              <h2 class="h2">מסלול מפורט יום אחר יום</h2>
+            </div>
+            <div class="row" style="gap:6px">
+              <span class="chip chip--active" style="height:30px; font-size:12px">כל <bdi dir="ltr">14</bdi> הימים</span>
+              <span class="chip" style="height:30px; font-size:12px">ימי מפתח</span>
+              <span class="chip" style="height:30px; font-size:12px">התאמת שבת</span>
+            </div>
+          </div>
+
+          <div class="itin-list">
+            <div class="itin-row">
+              <div class="itin-day-num">יום<b><bdi dir="ltr">01</bdi></b></div>
+              <div><b class="small">נחיתה בקטמנדו · תדריך ובדיקת דאפל</b><div class="xs muted">מלון בטאמל · פגישה עם המדריך · סידור תיק · אפשרות לקפיצה לאזור בית חב״ד</div></div>
+              <div class="itin-row__stats"><span><bdi dir="ltr">1,400 m</bdi></span><span>· ארוחת ערב</span></div>
+              <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+
+            <div class="itin-expanded">
+              <div class="itin-expanded__head">
+                <div class="row" style="gap:10px">
+                  <span class="badge badge--dark">יום <bdi dir="ltr">02</bdi></span>
+                  <b style="font-size:15px">טיסה ללוקלה (<bdi dir="ltr">2,860 m</bdi>) ← הליכה לפאקדינג</b>
+                </div>
+                <div class="row" style="gap:8px"><span class="badge badge--pend">יום טיסה</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+              </div>
+              <div class="itin-expanded__body">
+                <div class="itin-photo">
+                  <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=600&q=75" alt="מטייל בעמק לפאקדינג">
+                  <span class="itin-photo__tag">בית תה בעמק</span>
+                </div>
+                <div>
+                  <p class="small" style="color:var(--ink-700)">טיסת בוקר של <bdi dir="ltr">35</bdi> דקות (או הסעה לרמצ׳אפ בשיא העונה). שקילת דאפלים (עד <bdi dir="ltr">15 kg</bdi>), ואז ירידה קלה ביער אורנים לאורך נהר דוד קושי לצד אבני תפילה.</p>
+                  <div class="itin-metrics">
+                    <span class="metric-pill"><bdi dir="ltr">+50 m / -250 m</bdi></span>
+                    <span class="metric-pill"><bdi dir="ltr">3–4</bdi> שע׳ · <bdi dir="ltr">8 km</bdi></span>
+                    <span class="metric-pill">לינה <bdi dir="ltr">2,610 m</bdi></span>
+                    <span class="metric-pill">בוקר · צהריים · ערב</span>
+                    <span class="metric-pill metric-pill--spo2">מדד בסיס <bdi dir="ltr">SpO₂</bdi></span>
+                  </div>
+                  <div class="alt-note"><b>הערת גובה וטיסה:</b> פאקדינג נמוכה ב-<bdi dir="ltr">250 m</bdi> מלוקלה ללילה ראשון רגוע. יום <bdi dir="ltr">13</bdi> שמור כגיבוי למזג אוויר.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itin-row">
+              <div class="itin-day-num">יום<b><bdi dir="ltr">03</bdi></b></div>
+              <div><b class="small">פאקדינג ← נמצ׳ה בזאר (בירת השרפה)</b><div class="xs muted">גשר הילרי התלוי · עמדת סגרמתה · עלייה רצינית לסיום</div></div>
+              <div class="itin-row__stats"><span><bdi dir="ltr">+830 m</bdi></span><span><bdi dir="ltr">5–6</bdi> שע׳</span><span><bdi dir="ltr">3,440 m</bdi></span></div>
+              <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+
+            <div class="itin-expanded">
+              <div class="itin-expanded__head" style="background:var(--glacier-100)">
+                <div class="row" style="gap:10px">
+                  <span class="badge badge--ok">יום <bdi dir="ltr">04</bdi> · מנוחה</span>
+                  <b style="font-size:15px">יום התאקלמות בנמצ׳ה בזאר</b>
+                </div>
+                <div class="row" style="gap:8px"><span class="badge badge--ok">מטפסים גבוה, ישנים נמוך</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+              </div>
+              <div class="itin-expanded__body">
+                <div class="itin-photo">
+                  <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=600&q=75" alt="נמצ׳ה ודגלי תפילה">
+                  <span class="itin-photo__tag">בית תה בנמצ׳ה</span>
+                </div>
+                <div>
+                  <p class="small" style="color:var(--ink-700)">טיול בוקר קצר למלון <bdi dir="ltr">Everest View (3,880 m)</bdi> לתצפית נקייה על אוורסט ואמא דבלאם, ואז חזרה בנחת למאפיות ולמוזיאון השרפה בנמצ׳ה.</p>
+                  <div class="itin-metrics">
+                    <span class="metric-pill"><bdi dir="ltr">+440 m / -440 m</bdi></span>
+                    <span class="metric-pill"><bdi dir="ltr">3–4</bdi> שע׳</span>
+                    <span class="metric-pill">לינה <bdi dir="ltr">3,440 m</bdi></span>
+                    <span class="metric-pill">בוקר · צהריים · ערב</span>
+                    <span class="metric-pill metric-pill--spo2"><bdi dir="ltr">SpO₂</bdi> + דופק</span>
+                  </div>
+                  <div class="alt-note"><b>אפשרות לקצב שבת:</b> לשומרי שבת אנחנו מצמידים את ההגעה לנמצ׳ה לשישי מוקדם עם תיאום מראש של הארוחות בבית התה.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itin-row">
+              <div class="itin-day-num">יום<b><bdi dir="ltr">05</bdi></b></div>
+              <div><b class="small">נמצ׳ה בזאר ← מנזר טנגבוצ׳ה</b><div class="xs muted">שביל נופי על המצוק · ירידה לנהר · חצר המנזר האייקונית</div></div>
+              <div class="itin-row__stats"><span><bdi dir="ltr">+420 m</bdi></span><span><bdi dir="ltr">5–6</bdi> שע׳</span><span><bdi dir="ltr">3,860 m</bdi></span></div>
+              <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="itin-row">
+              <div class="itin-day-num">יום<b><bdi dir="ltr">06</bdi></b></div>
+              <div><b class="small">טנגבוצ׳ה ← דינגבוצ׳ה (קו העצים נגמר)</b><div class="xs muted">אמא דבלאם מקרוב · עצירת צהריים בפנגבוצ׳ה</div></div>
+              <div class="itin-row__stats"><span><bdi dir="ltr">+550 m</bdi></span><span><bdi dir="ltr">5–6</bdi> שע׳</span><span><bdi dir="ltr">4,410 m</bdi></span></div>
+              <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+
+            <div class="itin-expanded">
+              <div class="itin-expanded__head" style="background:var(--glacier-100)">
+                <div class="row" style="gap:10px">
+                  <span class="badge badge--ok">יום <bdi dir="ltr">07</bdi> · מנוחה</span>
+                  <b style="font-size:15px">התאקלמות בדינגבוצ׳ה · רכס נגארג׳ון</b>
+                </div>
+                <div class="row" style="gap:8px"><span class="badge badge--ok">יום בטיחות קריטי</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+              </div>
+              <div class="itin-expanded__body">
+                <div class="itin-photo">
+                  <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=600&q=75" alt="רכס מעל עמק דינגבוצ׳ה">
+                  <span class="itin-photo__tag">נגארג׳ון <bdi dir="ltr">5,050 m</bdi></span>
+                </div>
+                <div>
+                  <p class="small" style="color:var(--ink-700)">יום המנוחה הכי חשוב במסלול. עולים בהתמדה לרכס נגארג׳ון לכיוון <bdi dir="ltr">5,050 m</bdi> מול מקאלו ואיילנד פיק, ויורדים לישון ב-<bdi dir="ltr">4,410 m</bdi> עם בדיקת נוזלים וניקוד <bdi dir="ltr">Lake Louise</bdi>.</p>
+                  <div class="itin-metrics">
+                    <span class="metric-pill"><bdi dir="ltr">+640 m / -640 m</bdi></span>
+                    <span class="metric-pill"><bdi dir="ltr">4–5</bdi> שע׳</span>
+                    <span class="metric-pill">לינה <bdi dir="ltr">4,410 m</bdi></span>
+                    <span class="metric-pill">בוקר · צהריים · ערב</span>
+                    <span class="metric-pill metric-pill--spo2"><bdi dir="ltr">Lake Louise</bdi></span>
+                  </div>
+                  <div class="alt-note"><b>למה לא מדלגים על יום <bdi dir="ltr">7</bdi>:</b> קיצור היום הזה חוסך כסף בהצעות זולות — ואחראי לרוב הפינויים בלובוצ׳ה.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itin-row">
+              <div class="itin-day-num">יום<b><bdi dir="ltr">08</bdi></b></div>
+              <div><b class="small">דינגבוצ׳ה ← לובוצ׳ה</b><div class="xs muted">אנדרטאות מעבר תוקלה · מורנת קרחון ח׳ומבו · לילה קר</div></div>
+              <div class="itin-row__stats"><span><bdi dir="ltr">+530 m</bdi></span><span><bdi dir="ltr">5–6</bdi> שע׳</span><span><bdi dir="ltr">4,940 m</bdi></span></div>
+              <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+
+            <div class="itin-expanded" style="border-color:var(--ember-500)">
+              <div class="itin-expanded__head" style="background:var(--ember-100)">
+                <div class="row" style="gap:10px">
+                  <span class="badge badge--warn">יום <bdi dir="ltr">09</bdi> · שיא</span>
+                  <b style="font-size:15px">גורק שפ ← אוורסט בייס קמפ (<bdi dir="ltr">5,364 m</bdi>)</b>
+                </div>
+                <div class="row" style="gap:8px"><span class="badge badge--dark">יום היעד</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+              </div>
+              <div class="itin-expanded__body">
+                <div class="itin-photo">
+                  <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=600&q=75" alt="פסגות ליד אוורסט בייס קמפ">
+                  <span class="itin-photo__tag"><bdi dir="ltr">EBC · 5,364 m</bdi></span>
+                </div>
+                <div>
+                  <p class="small" style="color:var(--ink-700)">הולכים לאורך הקרחון לגורק שפ לארוחת צהריים, משאירים ציוד כבד, וממשיכים מתחת למפל הקרח עד הבייס קמפ עצמו — ואז חוזרים לישון בגורק שפ.</p>
+                  <div class="itin-metrics">
+                    <span class="metric-pill"><bdi dir="ltr">+424 m / -200 m</bdi></span>
+                    <span class="metric-pill"><bdi dir="ltr">7–8</bdi> שע׳</span>
+                    <span class="metric-pill">לינה <bdi dir="ltr">5,164 m</bdi></span>
+                    <span class="metric-pill">בוקר · צהריים · ערב</span>
+                    <span class="metric-pill metric-pill--spo2">בדיקת ערב <bdi dir="ltr">SpO₂</bdi></span>
+                  </div>
+                  <div class="alt-note alt-note--peak"><b>תיאום ציפיות ישר:</b> פסגת האוורסט מוסתרת מאחורי נופטסה מהבייס קמפ עצמו — למחרת מקאלה פתאר מקבלים את הגלויה האמיתית.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itin-expanded">
+              <div class="itin-expanded__head">
+                <div class="row" style="gap:10px">
+                  <span class="badge badge--dark">יום <bdi dir="ltr">10</bdi> · נקודת שיא</span>
+                  <b style="font-size:15px">זריחה בקאלה פתאר (<bdi dir="ltr">5,644 m</bdi>) ← פריצ׳ה</b>
+                </div>
+                <div class="row" style="gap:8px"><span class="badge badge--ok">ירידה לנשימה קלה</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+              </div>
+              <div class="itin-expanded__body">
+                <div class="itin-photo">
+                  <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=75" alt="אור ראשון על פסגות ההימלאיה">
+                  <span class="itin-photo__tag"><bdi dir="ltr">KP · 5,644 m</bdi></span>
+                </div>
+                <div>
+                  <p class="small" style="color:var(--ink-700)">יציאה עם פנס ראש ב-<bdi dir="ltr">04:45</bdi> (מינוס <bdi dir="ltr">10°</bdi> עד <bdi dir="ltr">15°C</bdi>). שעתיים עלייה לנוף פתוח על הדופן של אוורסט, ואז ירידה משחררת לפריצ׳ה (<bdi dir="ltr">4,240 m</bdi>).</p>
+                  <div class="itin-metrics">
+                    <span class="metric-pill"><bdi dir="ltr">+480 m / -1,404 m</bdi></span>
+                    <span class="metric-pill"><bdi dir="ltr">7–8</bdi> שע׳</span>
+                    <span class="metric-pill">לינה <bdi dir="ltr">4,240 m</bdi></span>
+                    <span class="metric-pill">בוקר · צהריים · ערב</span>
+                    <span class="metric-pill metric-pill--spo2">מעקב התאוששות</span>
+                  </div>
+                  <div class="alt-note"><b>בחירה חופשית:</b> עייפים או עם כאב ראש קל? נשארים בחדר האוכל החמים — אפס בושה, הקצב שלכם קובע.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="itin-row"><div class="itin-day-num">יום<b><bdi dir="ltr">11</bdi></b></div><div><b class="small">פריצ׳ה ← נמצ׳ה בזאר</b><div class="xs muted">חזרה ליערות אורן · מאפייה חמה ומקלחת אמיתית ראשונה מזה שבוע</div></div><div class="itin-row__stats"><span><bdi dir="ltr">-800 m</bdi></span><span><bdi dir="ltr">6–7</bdi> שע׳</span><span><bdi dir="ltr">3,440 m</bdi></span></div><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="itin-row"><div class="itin-day-num">יום<b><bdi dir="ltr">12</bdi></b></div><div><b class="small">נמצ׳ה בזאר ← לוקלה</b><div class="xs muted">חציות נהר אחרונות · ארוחת סיום וחלוקת מעטפת טיפ (לפי בחירה)</div></div><div class="itin-row__stats"><span><bdi dir="ltr">-580 m</bdi></span><span><bdi dir="ltr">6–7</bdi> שע׳</span><span><bdi dir="ltr">2,860 m</bdi></span></div><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="itin-row"><div class="itin-day-num">יום<b><bdi dir="ltr">13</bdi></b></div><div><b class="small">טיסה לוקלה ← קטמנדו · יום גיבוי מובנה</b><div class="xs muted">טיסת בוקר · מלון בטאמל · תעודת סיום אישית</div></div><div class="itin-row__stats"><span>טיסה <bdi dir="ltr">35</bdi> דק׳</span><span><bdi dir="ltr">1,400 m</bdi></span></div><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="itin-row"><div class="itin-day-num">יום<b><bdi dir="ltr">14</bdi></b></div><div><b class="small">פרידה בקטמנדו והסעה לשדה</b><div class="xs muted">ארוחת בוקר רגועה · הסעה <bdi dir="ltr">3</bdi> שעות לפני הטיסה · גלריית זיכרונות</div></div><div class="itin-row__stats"><span><bdi dir="ltr">1,400 m</bdi></span><span>ארוחת בוקר</span></div><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- STICKY LEFT BOOKING RAIL -->
+      <aside class="trip-rail">
+        <div class="booking-card">
+          <div class="booking-card__top">
+            <div class="row row--between">
+              <span class="xs" style="color:var(--glacier-400); font-weight:700">הכל כלול לאדם</span>
+              <span class="badge badge--ok" style="height:22px; font-size:10.5px">אין עמלות סמויות</span>
+            </div>
+            <div class="booking-price">
+              <span class="mono"><bdi dir="ltr">$1,890</bdi></span>
+              <span class="small" style="color:rgb(255 255 255 / .74)"><bdi dir="ltr">USD</bdi> / מטייל</span>
+            </div>
+            <div class="ils-note">שקלים להצגה בלבד (<span class="placeholder-val" style="font-size:10px;padding:0 4px;background:rgb(79 195 224 / .2);color:var(--white);border-color:var(--glacier-400)">[שער יציג ליום העסקה]</span>) · החיוב הרשמי מתבצע ב-<bdi dir="ltr">USD</bdi>.</div>
+            <div class="deposit-box">
+              <div class="deposit-box__row">
+                <span>שריון מקום היום (מקדמה <bdi dir="ltr">20%</bdi>)</span>
+                <span class="mono"><bdi dir="ltr">$378</bdi></span>
+              </div>
+              <div class="deposit-box__sub">יתרה של <b class="mono"><bdi dir="ltr">$1,512</bdi></b> לתשלום עד <bdi dir="ltr">28 Aug 2027</bdi> · שינוי תאריך חינם עד <bdi dir="ltr">30</bdi> יום מראש.</div>
+            </div>
+          </div>
+
+          <div class="booking-card__body">
+            <div class="seg-switch">
+              <span class="is-on">הצטרפות לקבוצה</span>
+              <span>טרק פרטי</span>
+            </div>
+
+            <div class="pax-row">
+              <div><b class="small" style="display:block">מטיילים</b><span class="xs muted"><bdi dir="ltr">2 × $1,890 =</bdi> <span class="mono" style="color:var(--navy-900); font-weight:700"><bdi dir="ltr">$3,780</bdi></span></span></div>
+              <div class="pax-ctrl">
+                <span class="pax-btn">−</span>
+                <span class="mono" style="font-weight:700; font-size:15px"><bdi dir="ltr">2</bdi></span>
+                <span class="pax-btn">+</span>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:7px">
+              <div class="row row--between">
+                <span class="label" style="font-size:11.5px; color:var(--ink-400)">בחירת תאריך יציאה</span>
+                <span class="xs" style="color:var(--blue-600); font-weight:700">זמינות חיה</span>
+              </div>
+              <div class="dep-list">
+                <div class="dep-item is-selected">
+                  <div class="dep-item__head">
+                    <span class="dep-item__date"><span class="radio-dot"></span><bdi dir="ltr">12–25 Oct 2027</bdi></span>
+                    <span class="badge badge--warn" style="height:20px; font-size:10px">נותרו <bdi dir="ltr">4/12</bdi></span>
+                  </div>
+                  <div class="dep-bar dep-bar--tight"><span style="width:67%"></span></div>
+                  <div class="dep-item__foot"><span>שיא העונה · שמיים נקיים</span><span>מובטח</span></div>
+                </div>
+                <div class="dep-item">
+                  <div class="dep-item__head">
+                    <span class="dep-item__date"><span class="radio-dot"></span><bdi dir="ltr">02–15 Nov 2027</bdi></span>
+                    <span class="badge badge--ok" style="height:20px; font-size:10px">נותרו <bdi dir="ltr">7/12</bdi></span>
+                  </div>
+                  <div class="dep-bar"><span style="width:42%"></span></div>
+                  <div class="dep-item__foot"><span>סתיו צלול ושקט</span><span class="mono"><bdi dir="ltr">$1,890</bdi></span></div>
+                </div>
+                <div class="dep-item">
+                  <div class="dep-item__head">
+                    <span class="dep-item__date"><span class="radio-dot"></span><bdi dir="ltr">18–31 Mar 2028</bdi></span>
+                    <span class="badge badge--ok" style="height:20px; font-size:10px">נותרו <bdi dir="ltr">9/12</bdi></span>
+                  </div>
+                  <div class="dep-bar"><span style="width:25%"></span></div>
+                  <div class="dep-item__foot"><span>פריחת אביב · בקרים בהירים</span><span class="mono"><bdi dir="ltr">$1,890</bdi></span></div>
+                </div>
+                <div class="dep-item">
+                  <div class="dep-item__head">
+                    <span class="dep-item__date"><span class="radio-dot"></span><bdi dir="ltr">09–22 Apr 2028</bdi></span>
+                    <span class="badge badge--warn" style="height:20px; font-size:10px">נותרו <bdi dir="ltr">3/12</bdi></span>
+                  </div>
+                  <div class="dep-bar dep-bar--tight"><span style="width:75%"></span></div>
+                  <div class="dep-item__foot"><span>חלון פסח</span><span class="mono"><bdi dir="ltr">$1,890</bdi></span></div>
+                </div>
+              </div>
+              <div class="xs muted" style="font-size:11px">נתוני קבוצה לדוגמה — ללא טיימרי לחץ מזויפים.</div>
+            </div>
+
+            <div class="stack" style="gap:9px">
+              <a class="btn btn--primary btn--block" href="#">שריון עם מקדמה (<bdi dir="ltr">20%</bdi>) · <bdi dir="ltr">$378</bdi></a>
+              <a class="btn btn--outline btn--block btn--sm" style="height:44px" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>התאמה אישית בבונה הטיול</a>
+              <a class="btn btn--ghost btn--block btn--sm" style="height:40px; border:1px solid var(--glacier-200); background:var(--glacier-100); border-radius:var(--r-pill)" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>שיחת וידאו עם המדריך (חינם)</a>
+            </div>
+
+            <div class="booking-honesty">
+              <svg class="ico ico-sm" style="color:var(--blue-600); margin-top:2px" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+              <span>כולל טיסות ללוקלה, שני אישורי ח׳ומבו, סבל (<bdi dir="ltr">1:2</bdi>) ובדיקות <bdi dir="ltr">SpO₂</bdi>. רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val" style="font-size:10px; padding:0 4px">[to supply]</span>.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card--pad" style="border-radius:var(--r-xl)">
+          <div class="row row--between" style="margin-bottom:6px"><b class="small" style="color:var(--navy-900)">תוספות פופולריות</b><span class="xs muted">תצוגה בלבד</span></div>
+          <div class="addon-mini"><div><b class="xs" style="display:block">שדרוג חדר פרטי</b><span class="xs muted"><bdi dir="ltr">+$140</bdi> / מטייל</span></div><span class="toggle"></span></div>
+          <div class="addon-mini"><div><b class="xs" style="display:block">מארז יבש כשר</b><span class="xs muted"><bdi dir="ltr">+$180</bdi> · תיאום מראש</span></div><span class="toggle"></span></div>
+          <div class="addon-mini"><div><div class="row" style="gap:6px"><b class="xs">עדכון ערב למשפחה</b><span class="proposed-flag" style="padding:2px 6px; font-size:9px">Proposed</span></div><span class="xs muted">קישור פרטי להורים</span></div><span class="toggle is-on"></span></div>
+        </div>
+
+        <div class="card card--pad" style="border-radius:var(--r-xl)">
+          <div class="row row--between" style="margin-bottom:12px"><b class="small" style="color:var(--navy-900)">רשת ביטחון יומית</b><span class="badge badge--ok" style="height:20px; font-size:10px">כל ערב</span></div>
+          <div class="mini-tl">
+            <div class="mini-tl__item"><span class="mini-tl__num">01</span><div><b class="xs"><bdi dir="ltr">SpO₂</bdi> ומדד <bdi dir="ltr">Lake Louise</bdi></b><div class="xs muted">מתועד כל ערב מעל <bdi dir="ltr">3,000 m</bdi></div></div></div>
+            <div class="mini-tl__item"><span class="mini-tl__num">02</span><div><b class="xs">חובת מנוחה או ירידה</b><div class="xs muted">אין העפלה עם תסמיני <bdi dir="ltr">AMS</bdi></div></div></div>
+            <div class="mini-tl__item"><span class="mini-tl__num">03</span><div><b class="xs">שרשרת חילוץ בלוויין</b><div class="xs muted">שותף ביטוח <span class="placeholder-val" style="font-size:10px; padding:0 4px">[to supply]</span></div></div></div>
+            <div class="mini-tl__item"><span class="mini-tl__num">04</span><div><b class="xs">צ׳ק-אין ערב למשפחה</b> <span class="proposed-flag" style="padding:1px 5px; font-size:8.5px">Proposed</span><div class="xs muted">שיתוף בהסכמת המטייל</div></div></div>
+          </div>
+        </div>
+
+        <div class="card card--tint card--pad" style="border-radius:var(--r-xl); display:flex; flex-direction:column; gap:12px">
+          <div class="row" style="gap:12px">
+            <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="פמבה ס.">
+            <div><b class="small" style="display:block; color:var(--navy-900)">שאלו את פמבה או הצוות</b><span class="xs" style="color:var(--blue-600)">מענה תוך שעתיים · עברית ו-<bdi dir="ltr">EN</bdi></span></div>
+          </div>
+          <a class="btn btn--navy btn--sm btn--block" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>וואטסאפ ישיר לקטמנדו</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FULL HONEST PRICE RECEIPT ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:28px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">אפס הפתעות</span><h2 class="h2">קבלה שקופה — <span class="italic-accent">כל שורה על השולחן</span></h2></div>
+      <span class="badge badge--ok">מחיר נעול ל-<bdi dir="ltr">14</bdi> ימים מההצעה</span>
+    </div>
+    <div class="money-grid">
+      <div class="receipt">
+        <div class="receipt__head">
+          <div><b>אוורסט בייס קמפ קלאסי · <bdi dir="ltr">14</bdi> ימים · לאדם</b><div class="xs" style="color:rgb(255 255 255 / .7); margin-top:3px">הצטרפות לקבוצה (עד <bdi dir="ltr">12</bdi>) · חיוב ב-<bdi dir="ltr">USD</bdi> · שקלים להצגה בלבד</div></div>
+          <span class="mono xs" style="color:var(--glacier-400)"><bdi dir="ltr">REF ST-2027-EBC-04</bdi></span>
+        </div>
+        <div class="receipt__body">
+          <div class="receipt__group">כלול במחיר <bdi dir="ltr">$1,890</bdi></div>
+          <div class="receipt__line receipt__line--inc"><span>מדריך מוסמך (<bdi dir="ltr">14</bdi> ימים · רשום <bdi dir="ltr">DoT + NMA</bdi>)</span><span class="mono"><bdi dir="ltr">$420</bdi></span></div>
+          <div class="receipt__line receipt__line--inc"><span>סבל, <bdi dir="ltr">1</bdi> ל-<bdi dir="ltr">2</bdi> מטיילים (שכר, ארוחות, ביטוח וציוד חורף)</span><span class="mono"><bdi dir="ltr">$190</bdi></span></div>
+          <div class="receipt__line receipt__line--inc"><span>טיסות קטמנדו ⇄ לוקלה + הסעות שדה</span><span class="mono"><bdi dir="ltr">$436</bdi></span></div>
+          <div class="receipt__line receipt__line--inc"><span>אישור סגרמתה + אגרת מועצת ח׳ומבו</span><span class="mono"><bdi dir="ltr">$50</bdi></span></div>
+          <div class="receipt__line receipt__line--inc"><span>בתי תה (<bdi dir="ltr">12</bdi> לילות כולל גיבוי) + <bdi dir="ltr">3</bdi> ארוחות ביום</span><span class="mono"><bdi dir="ltr">$684</bdi></span></div>
+          <div class="receipt__line receipt__line--inc"><span>מד <bdi dir="ltr">SpO₂</bdi> יומי · ערכת ע״ר · מכשיר לווייני לכוננות</span><span class="mono"><bdi dir="ltr">$110</bdi></span></div>
+          <div class="receipt__group">שדרוגים לבחירתכם</div>
+          <div class="receipt__line receipt__line--opt"><span>שדרוג חדר פרטי · מארז יבש כשר (<bdi dir="ltr">+$180</bdi>)</span><span class="mono"><bdi dir="ltr">+$140</bdi></span></div>
+          <div class="receipt__line receipt__line--opt"><span>השכרת מעיל פוך ושק שינה <bdi dir="ltr">−15°C</bdi> (<bdi dir="ltr">14</bdi> ימים)</span><span class="mono"><bdi dir="ltr">+$45</bdi></span></div>
+          <div class="receipt__line receipt__line--opt"><span>מסוק חזור לוקלה ← קטמנדו (למושב, אינדיקטיבי)</span><span class="mono"><bdi dir="ltr">+$520</bdi></span></div>
+          <div class="receipt__group">לא כלול (מתוכנן בנפרד)</div>
+          <div class="receipt__line receipt__line--notinc"><span>טיסות בינלאומיות, ויזה לנפאל וביטוח חילוץ ל-<bdi dir="ltr">6,000 m</bdi></span><span class="mono">הזמנה עצמאית</span></div>
+          <div class="receipt__line receipt__line--notinc"><span>מקלחות חמות, וויי-פיי, טעינה וארוחות בקטמנדו</span><span class="mono"><bdi dir="ltr">~$140–250</bdi></span></div>
+          <div class="receipt__group">המלצה לטיפים (להכוונה בלבד — לא מחויב אוטומטית)</div>
+          <div class="receipt__line receipt__line--opt"><span>מעטפת טיפ סיום למדריך ולסבל</span><span class="mono"><bdi dir="ltr">~$150</bdi></span></div>
+        </div>
+        <div class="receipt__total">
+          <div><b>סה״כ כולל</b><div class="xs muted">מקדמה <bdi dir="ltr">20% ($378)</bdi> שומרת מקום · יתרה <bdi dir="ltr">$1,512</bdi> · תצוגת <bdi dir="ltr">ILS</bdi> משוערת בלבד</div></div>
+          <span class="mono"><bdi dir="ltr">$1,890</bdi></span>
+        </div>
+        <div class="receipt__edge"></div>
+      </div>
+
+      <div class="stack" style="gap:18px">
+        <div class="card card--pad-lg" style="border-radius:var(--r-xl)">
+          <span class="eyebrow" style="font-size:11px">לאן הולכים <bdi dir="ltr">$1,890</bdi> שלכם</span>
+          <div class="alloc-bar">
+            <span style="width:36.2%; background:var(--navy-900)"></span>
+            <span style="width:23.1%; background:var(--blue-500)"></span>
+            <span style="width:22.2%; background:var(--glacier-500)"></span>
+            <span style="width:10.1%; background:var(--ember-500)"></span>
+            <span style="width:5.8%; background:var(--glacier-200)"></span>
+            <span style="width:2.6%; background:var(--rhodo-500)"></span>
+          </div>
+          <div class="alloc-list">
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--navy-900)"></i>בתי תה וארוחות</span><span class="mono" style="font-weight:700"><bdi dir="ltr">36% · $684</bdi></span></div>
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--blue-500)"></i>טיסות לוקלה והסעות</span><span class="mono" style="font-weight:700"><bdi dir="ltr">23% · $436</bdi></span></div>
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--glacier-500)"></i>מדריך מוסמך (<bdi dir="ltr">14</bdi> יום)</span><span class="mono" style="font-weight:700"><bdi dir="ltr">22% · $420</bdi></span></div>
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--ember-500)"></i>שכר סבל וביטוח</span><span class="mono" style="font-weight:700"><bdi dir="ltr">10% · $190</bdi></span></div>
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--glacier-200)"></i><bdi dir="ltr">SpO₂</bdi>, ע״ר ולוויין</span><span class="mono" style="font-weight:700"><bdi dir="ltr">6% · $110</bdi></span></div>
+            <div class="alloc-row"><span class="row" style="gap:8px"><i class="alloc-row__dot" style="background:var(--rhodo-500)"></i>אישורי ח׳ומבו וסגרמתה</span><span class="mono" style="font-weight:700"><bdi dir="ltr">3% · $50</bdi></span></div>
+          </div>
+        </div>
+
+        <div class="card card--tint card--pad" style="border-radius:var(--r-xl); display:flex; flex-direction:column; gap:8px">
+          <b class="small" style="color:var(--navy-900)">לוח תשלומים וגמישות</b>
+          <div class="xs" style="color:var(--ink-700); display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--glacier-200)"><span>היום (שריון מקום)</span><b class="mono" style="color:var(--blue-600)"><bdi dir="ltr">$378 (20%)</bdi></b></div>
+          <div class="xs" style="color:var(--ink-700); display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--glacier-200)"><span><bdi dir="ltr">45</bdi> יום לפני הטרק</span><b class="mono" style="color:var(--navy-900)"><bdi dir="ltr">$1,512 (80%)</bdi></b></div>
+          <div class="xs" style="color:var(--ink-700); padding-top:4px">שינוי תאריך חינם עד <bdi dir="ltr">30</bdi> יום לפני. המחיר ב-<bdi dir="ltr">USD</bdi> הוא המחייב; שקלים מוצגים כהערכה בלבד לפי <span class="placeholder-val" style="font-size:10px;padding:0 4px">[שער יומי]</span>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUIDE & PERMITS ================= -->
+<section class="section">
+  <div class="container" style="display:flex; flex-direction:column; gap:48px">
+    <div>
+      <div class="block-head">
+        <div class="block-head__title"><span class="eyebrow">פנים אמיתיות, לא לוגו</span><h2 class="h2">המדריך שלכם בטרק הזה</h2></div>
+        <span class="proposed-flag">Illustrative profile</span>
+      </div>
+      <div class="guide-feature">
+        <div class="guide-feature__img">
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=480&q=75" alt="מדריך לדוגמה פמבה ס.">
+          <span class="badge badge--dark" style="position:absolute; inset-inline-start:12px; inset-block-end:12px; height:22px; font-size:10px">מדריך מוביל</span>
+        </div>
+        <div class="stack" style="gap:10px">
+          <div class="row row--between" style="flex-wrap:wrap; gap:12px">
+            <div><h3 class="h3" style="font-size:28px">פמבה ס. (<bdi dir="ltr">Pemba S.</bdi>)</h3><div class="small muted">נולד בח׳ומג׳ונג (<bdi dir="ltr">3,790 m</bdi>) · מתגורר בקטמנדו</div></div>
+            <div class="row" style="gap:10px; font-size:12.5px"><span class="muted">רישיון <bdi dir="ltr">NMA</bdi> <span class="placeholder-val">[to supply]</span></span><span class="muted">הסמכת <bdi dir="ltr">WFR</bdi> <span class="placeholder-val">[to supply]</span></span></div>
+          </div>
+          <p style="font-size:15.5px; line-height:1.58; color:var(--ink-700); max-width:820px">״הכלל שלי פשוט: הולכים בקצב של הנשימה הכי רגועה בקבוצה, לא של האגו הכי מהיר. נפגשים בווידאו שבועות לפני שאורזים — בלי החלפה למדריך זר בשדה התעופה.״</p>
+          <div class="guide-stats">
+            <div class="guide-stat"><b><bdi dir="ltr">14</bdi> שנה</b><span>הדרכה בח׳ומבו*</span></div>
+            <div class="guide-stat"><b><bdi dir="ltr">62+</bdi></b><span>מסלולי <bdi dir="ltr">EBC</bdi> שהוביל*</span></div>
+            <div class="guide-stat"><b><bdi dir="ltr">4</bdi> שפות</b><span>נפאלית · שרפה · אנגלית · עברית</span></div>
+            <div class="guide-stat"><b><bdi dir="ltr">1 : 6</bdi></b><span>יחס מדריך-מטיילים מקס׳</span></div>
+          </div>
+          <div class="row" style="gap:12px; margin-top:4px">
+            <a class="btn btn--navy btn--sm" href="#">תיאום שיחת וידאו · <bdi dir="ltr">15</bdi> דק׳</a>
+            <a class="btn btn--outline btn--sm" href="#">לכל המדריכים</a>
+            <span class="xs muted">*נתונים להמחשה · רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val">[to supply]</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="block-head">
+        <div class="block-head__title"><span class="eyebrow">כללי טרקים בנפאל</span><h2 class="h2">אישורי כניסה — שניהם כלולים במחיר</h2></div>
+        <span class="xs muted" style="white-space:nowrap">מונפקים על ידינו · עותק בפורטל</span>
+      </div>
+      <div class="permit-grid">
+        <div class="permit-card">
+          <span class="permit-card__num">אישור <bdi dir="ltr">01</bdi> · כלול</span>
+          <b class="h4" style="font-size:18px">כניסה לפארק הלאומי סגרמתה</b>
+          <p class="small muted">אגרת שמורת הטבע הנבדקת בשער מונג׳ו ביום <bdi dir="ltr">3</bdi>. מכסה את שבילי אונסק״ו עד הבייס קמפ וקאלה פתאר.</p>
+          <div class="row row--between xs" style="margin-top:auto; padding-top:12px; border-top:1px dashed var(--line)"><span class="muted">צילום דרכון נדרש בהזמנה</span><span class="mono" style="color:var(--blue-600); font-weight:700"><bdi dir="ltr">NPR 3,000 (~$23)</bdi></span></div>
+        </div>
+        <div class="permit-card">
+          <span class="permit-card__num">אישור <bdi dir="ltr">02</bdi> · כלול</span>
+          <b class="h4" style="font-size:18px">אגרת מועצה מקומית ח׳ומבו פאסאנג לאמו</b>
+          <p class="small muted">אגרת מועצה מקומית שמונפקת בלוקלה או מונג׳ו — מחליפה כרטיס לאומי ומממנת תחזוקת שבילים ונקודות חילוץ.</p>
+          <div class="row row--between xs" style="margin-top:auto; padding-top:12px; border-top:1px dashed var(--line)"><span class="muted">אגרה מאומתת לפני עונה</span><span class="mono" style="color:var(--blue-600); font-weight:700"><bdi dir="ltr">~$20–27</bdi></span></div>
+        </div>
+      </div>
+      <div class="no-tims">
+        <div class="row" style="gap:14px">
+          <span class="trust-item__icon" style="width:40px; height:40px; background:var(--white)"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><b class="small" style="color:var(--navy-900)">אין צורך בכרטיס <bdi dir="ltr">TIMS</bdi> באזור האוורסט (ח׳ומבו)</b><div class="xs muted">ח׳ומבו עובד עם אגרת מועצה משלו במקום <bdi dir="ltr">e-TIMS</bdi>. מאז <bdi dir="ltr">2023</bdi>, שכירת מדריך מוסמך דרך סוכנות רשומה היא חובה ברוב הפארקים בנפאל.</div></div>
+        </div>
+        <a class="btn btn--outline btn--sm" style="white-space:nowrap; background:var(--white)" href="#">לכל כללי האישורים ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEARS FAQ (INCL. KOSHER/SHABBAT/TOILETS/RESCUE) ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="block-head">
+      <div class="block-head__title"><span class="eyebrow">השאלות שכולם לוחשים</span><h2 class="h2">שאלות מהבטן — תשובות בלי פילטר</h2></div>
+      <span class="xs muted" style="white-space:nowrap">מידע תפעולי ישר · פתוח בלי הרשמה</span>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span>מה אם אחטוף מחלת גבהים ואעכב את כולם?</span></div>
+        <p>אף אחד לא מושך אתכם למעלה עם תסמינים. מעל <bdi dir="ltr">3,000 m</bdi> כאב ראש קל קורה; החמרה של סחרחורת או בחילה מפעילה מנוחה או ירידה מלווה עם עוזר מדריך בזמן שהקבוצה ממשיכה בבטחה.</p>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico faq-ico--glacier"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12h16M4 12V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M6 12v8m12-8v8"/></svg></span><span>שירותי בול פגיעה או אסלה מערבית — מה האמת?</span></div>
+        <p>עד דינגבוצ׳ה יש שילוב של אסלות מערביות ותאי כריעה — לרוב משותפים במסדרון ברמה הבסיסית. מעל לובוצ׳ה הדחה בדלי או תא כריעה; הביאו נייר טואלט וג׳ל חיטוי.</p>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico faq-ico--glacier"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg></span><span>באמת יש מקלחות חמות — ושווה להתקלח?</span></div>
+        <p>עד נמצ׳ה וטנגבוצ׳ה יש מקלחות גז טובות (<bdi dir="ltr">~$4–6</bdi> במקום). מעל <bdi dir="ltr">4,400 m</bdi> הצינורות קופאים — רוב המטיילים עוברים למגבונים בימים <bdi dir="ltr">7–10</bdi> ומתפנקים בירידה.</p>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico faq-ico--glacier"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.6a11 11 0 0 1 14 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></svg></span><span>יש קליטה, וויי-פיי וחשמל מעל נמצ׳ה?</span></div>
+        <p>יש כרטיסי <bdi dir="ltr">Everest Link ($5–8</bdi> ליום), איטי יותר בערב ובשלג הקליטה נופלת. טעינה עולה <bdi dir="ltr">$3–5</bdi> למכשיר למעלה — הביאו סוללת גיבוי <bdi dir="ltr">20,000 mAh</bdi> ושמרו בשק השינה.</p>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span>איך מסתדרים עם כשרות, צמחונות ושבת?</span></div>
+        <p>אין תעודת כשרות בבתי התה — אומרים את זה ישר. מנות צמחוניות פשוטות (דאל באט, תפו״א, ביצים, אורז) זמינות בכל תחנה; אפשר לצרף מצרכים יבשים כשרים ולתכנן עצירת שבת בנמצ׳ה.</p>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card__q"><span class="faq-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span><span>פינוי במסוק: מי מזמין ומי משלם?</span></div>
+        <p>המדריך מדווח בלוויין לקטמנדו; חדר המצב פונה למבטח לאישור כיסוי לפני הזנקה (שותף <span class="placeholder-val" style="font-size:10px;padding:0 4px">[to supply]</span>). הפוליסה <b>חייבת</b> לכסות חילוץ עד <bdi dir="ltr">6,000 m</bdi>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAHOUSE COMFORT ================= -->
+<section class="section">
+  <div class="container">
+    <div class="block-head">
+      <div class="block-head__title"><span class="eyebrow">איפה ישנים</span><h2 class="h2">רמות נוחות בבתי התה</h2></div>
+      <span class="xs muted" style="white-space:nowrap">ביושר: לודג׳ים יוקרתיים נגמרים מתחת ללובוצ׳ה</span>
+    </div>
+    <div class="comfort-grid">
+      <div class="comfort-card is-default">
+        <div class="comfort-card__img"><img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=75" alt="בית תה הרים"><span class="badge badge--dark" style="position:absolute; inset-inline-start:14px; inset-block-start:14px">כלול</span></div>
+        <div class="comfort-card__body"><div><b class="h4" style="font-size:18px">בית תה סטנדרטי</b><div class="xs muted">לודג׳ים משפחתיים של שרפה בכל <bdi dir="ltr">12</bdi> הלילות</div></div><div class="comfort-spec"><span>שירותים</span><b>משותפים (מערבי בנמוך)</b></div><div class="comfort-spec"><span>חימום</span><b>תנור גללים בחדר האוכל</b></div><div class="comfort-spec"><span>מצעים</span><b>שמיכה + שק שינה <bdi dir="ltr">−15°C</bdi></b></div><div class="comfort-spec"><span>מתאים ל</span><b>חוויה אותנטית בתמורה מלאה</b></div></div>
+      </div>
+      <div class="comfort-card">
+        <div class="comfort-card__img"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=75" alt="נוף עמק אלפיני"><span class="badge badge--ok" style="position:absolute; inset-inline-start:14px; inset-block-start:14px"><bdi dir="ltr">+$140–320</bdi></span></div>
+        <div class="comfort-card__body"><div><b class="h4" style="font-size:18px">שדרוג לודג׳ נוחות</b><div class="xs muted">חדר פרטי עד דינגבוצ׳ה; הטוב ביותר מעל</div></div><div class="comfort-spec"><span>שירותים</span><b>צמודים (עד <bdi dir="ltr">4,410 m</bdi>)</b></div><div class="comfort-spec"><span>חימום</span><b>מזרן מחומם בתחנות נמוכות</b></div><div class="comfort-spec"><span>מצעים</span><b>פוך עבה ומצעים נקיים</b></div><div class="comfort-spec"><span>מתאים ל</span><b>זוגות ומטיילי <bdi dir="ltr">50+</bdi></b></div></div>
+      </div>
+      <div class="comfort-card">
+        <div class="comfort-card__img"><img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=75" alt="פסגות ההימלאיה"><span class="badge badge--pend" style="position:absolute; inset-inline-start:14px; inset-block-start:14px">הצעה אישית</span></div>
+        <div class="comfort-card__body"><div><b class="h4" style="font-size:18px">לודג׳י בוטיק יוקרתיים</b><div class="xs muted">לוקלה–דבוצ׳ה בלבד; אפשרות למסוק חזור</div></div><div class="comfort-spec"><span>שירותים</span><b>צמודים + מקלחת גשם חמה</b></div><div class="comfort-spec"><span>חימום</span><b>חדרים מחוממים בעמק</b></div><div class="comfort-spec"><span>מצעים</span><b>בוטיק מלא</b></div><div class="comfort-spec"><span>מתאים ל</span><b>טרק קצר / חזרה במסוק</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VERIFIED REVIEWS ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:26px; gap:18px">
+      <div class="section-head" style="margin:0; max-width:440px"><span class="eyebrow">אנשים שדומים לכם</span><h2 class="h2">ביקורות <bdi dir="ltr">EBC</bdi> מאומתות, <span class="italic-accent">מסוננות.</span></h2></div>
+      <div class="row" style="gap:7px; flex-wrap:nowrap; flex:none">
+        <span class="chip chip--active" style="height:32px; font-size:12px; padding-inline:12px">הכל (<bdi dir="ltr">212</bdi>)</span>
+        <span class="chip" style="height:32px; font-size:12px; padding-inline:12px">טרק ראשון</span>
+        <span class="chip" style="height:32px; font-size:12px; padding-inline:12px"><bdi dir="ltr">50+</bdi></span>
+        <span class="chip" style="height:32px; font-size:12px; padding-inline:12px">נשים סולו</span>
+        <span class="chip" style="height:32px; font-size:12px; padding-inline:12px">קבוצות ישראליות</span>
+        <span class="chip" style="height:32px; font-size:12px; padding-inline:12px">משפחות</span>
+      </div>
+    </div>
+
+    <div class="rating-summary">
+      <div style="border-inline-end:1px solid var(--line); padding-inline-end:24px">
+        <div class="row" style="align-items:baseline; gap:10px"><span class="display" style="font-size:56px; line-height:1"><bdi dir="ltr">4.9</bdi></span><span class="small muted"><bdi dir="ltr">/ 5.0</bdi></span></div>
+        <div class="star-row" style="margin-top:8px"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></div>
+        <div class="xs muted" style="margin-top:6px"><bdi dir="ltr">212</bdi> יציאות מאומתות · להמחשה</div>
+      </div>
+      <div class="rating-bars">
+        <div class="rbar"><span class="rbar__label">מדריך וליווי אישי</span><div class="rbar__track"><span style="width:98%"></span></div><span class="mono xs" style="font-weight:700"><bdi dir="ltr">4.9</bdi></span></div>
+        <div class="rbar"><span class="rbar__label">שקיפות מחיר</span><div class="rbar__track"><span style="width:100%"></span></div><span class="mono xs" style="font-weight:700"><bdi dir="ltr">5.0</bdi></span></div>
+        <div class="rbar"><span class="rbar__label">קצב התאקלמות</span><div class="rbar__track"><span style="width:98%"></span></div><span class="mono xs" style="font-weight:700"><bdi dir="ltr">4.9</bdi></span></div>
+        <div class="rbar"><span class="rbar__label">נוחות לודג׳ (בכנות)</span><div class="rbar__track"><span style="width:88%; background:var(--blue-500)"></span></div><span class="mono xs" style="font-weight:700"><bdi dir="ltr">4.4</bdi></span></div>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <div class="review-card">
+        <div class="row row--between"><span class="star-row"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span><span class="badge badge--verified">מאומת · <bdi dir="ltr">Oct 2026</bdi></span></div>
+        <p class="quote">״בגיל <bdi dir="ltr">54</bdi> חששתי שנהיה הכי איטיים. יום המנוחה בדינגבוצ׳ה הציל לנו את הזריחה — אפס דרמה, רק קצב נקי.״</p>
+        <div class="row" style="margin-top:auto"><span class="avatar avatar-initials avatar-he">דר</span><div><b class="small">דוד ורות מ., <bdi dir="ltr">54</bdi></b><div class="xs muted">תל אביב · טרק ראשון · <bdi dir="ltr">50+</bdi></div></div></div>
+      </div>
+      <div class="review-card">
+        <div class="row row--between"><span class="star-row"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span><span class="badge badge--verified">מאומת · <bdi dir="ltr">Apr 2026</bdi></span></div>
+        <p class="quote">״ההסבר הכנה על מקלחות ושירותים בגובה חסך לי הלם מוחלט — ידעתי למה לצפות ופשוט נהניתי מהפשטות.״</p>
+        <div class="row" style="margin-top:auto"><span class="avatar avatar-initials avatar-he">מאיה</span><div><b class="small">מאיה ק., <bdi dir="ltr">31</bdi></b><div class="xs muted">תל אביב · סולו</div></div></div>
+      </div>
+      <div class="review-card">
+        <div class="row row--between"><span class="star-row"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span><span class="badge badge--verified">מאומת · <bdi dir="ltr">Nov 2026</bdi></span></div>
+        <p class="quote">״ארבע סוכנויות הסתירו טיסה או ביטוח סבלים. כאן כל שורה ישבה בדף אחד, ואפילו סידרו כניסה מוקדמת לשבת בנמצ׳ה.״</p>
+        <div class="row" style="margin-top:auto"><span class="avatar avatar-initials avatar-he">נועה</span><div><b class="small">נועה ב., <bdi dir="ltr">23</bdi></b><div class="xs muted">חיפה · קבוצת אחרי צבא</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMILAR TREKS ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:30px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">חלופות שכדאי להכיר</span><h2 class="h2">מסלולים דומים להשוואה</h2></div>
+      <a class="btn btn--outline" href="#">השוואת <bdi dir="ltr">EBC, ABC</bdi> ולאנגטנג ←</a>
+    </div>
+    <div class="grid g-3">
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=75" alt="אגמי גוקיו"><div class="photo-card__top"><span class="badge badge--verified"><bdi dir="ltr">4.9 · 86</bdi> מאומתים</span><span class="badge badge--ok">פחות עומס</span></div></div>
+        <div class="trip-card__body"><div class="row row--between"><span class="eyebrow" style="font-size:11px">אוורסט · ח׳ומבו</span><span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>מאתגר</span></div><h3 class="h3" style="font-size:23px">אגמי גוקיו וגוקיו רי</h3><div class="trip-card__meta"><span><bdi dir="ltr">12</bdi> ימים</span><span>· שיא <bdi dir="ltr">5,357 m</bdi></span><span>· אגמי קרחון</span></div><p class="small muted">אותה דרמה של ח׳ומבו בלי העומס של השביל הראשי — תצפית על ארבע פסגות של <bdi dir="ltr">8,000 m</bdi>.</p><div class="trip-card__foot"><div><small class="xs muted">החל מ-</small><div class="price"><bdi dir="ltr">$1,740</bdi> <small>/ מטייל</small></div></div><a class="btn btn--navy btn--sm" href="#">צפייה בטרק</a></div></div>
+      </article>
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=900&q=75" alt="אנאפורנה"><div class="photo-card__top"><span class="badge badge--verified"><bdi dir="ltr">4.8 · 168</bdi> מאומתים</span><span class="badge badge--ok">מעולה לטרק ראשון</span></div></div>
+        <div class="trip-card__body"><div class="row row--between"><span class="eyebrow" style="font-size:11px">אנאפורנה</span><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני</span></div><h3 class="h3" style="font-size:23px">אנאפורנה בייס קמפ</h3><div class="trip-card__meta"><span><bdi dir="ltr">10</bdi> ימים</span><span>· שיא <bdi dir="ltr">4,130 m</bdi></span><span>· בלי טיסות</span></div><p class="small muted">גובה מתון יותר, מעיינות חמים וגישה בג׳יפ מפוקרה — אפס סיכון לעיכובי טיסת הרים.</p><div class="trip-card__foot"><div><small class="xs muted">החל מ-</small><div class="price"><bdi dir="ltr">$1,140</bdi> <small>/ מטייל</small></div></div><a class="btn btn--navy btn--sm" href="#">צפייה בטרק</a></div></div>
+      </article>
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=900&q=75" alt="לאנגטנג"><div class="photo-card__top"><span class="badge badge--verified"><bdi dir="ltr">4.9 · 94</bdi> מאומתים</span><span class="badge badge--pend">עמק שקט</span></div></div>
+        <div class="trip-card__body"><div class="row row--between"><span class="eyebrow" style="font-size:11px">לאנגטנג</span><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני+</span></div><h3 class="h3" style="font-size:23px">עמק לאנגטנג וקיאנג׳ין רי</h3><div class="trip-card__meta"><span><bdi dir="ltr">8</bdi> ימים</span><span>· שיא <bdi dir="ltr">4,773 m</bdi></span><span>· תמורה מעולה</span></div><p class="small muted">כפרי טמאנג אותנטיים, מחלבת יאק, נסיעה יבשתית מקטמנדו ופחות מחצי מהמחיר.</p><div class="trip-card__foot"><div><small class="xs muted">החל מ-</small><div class="price"><bdi dir="ltr">$860</bdi> <small>/ מטייל</small></div></div><a class="btn btn--navy btn--sm" href="#">צפייה בטרק</a></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HEBREW FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack" style="gap:14px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start">
+        <p class="small">סוכנות טרקים מקומית בקטמנדו למטיילים שמחפשים ודאות, שקיפות וליווי אנושי לפני ואחרי ההרפתקה.</p>
+        <p class="xs" style="line-height:1.95">טאמל, קטמנדו<br>רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val">[No. to supply]</span><br>חברות <bdi dir="ltr">TAAN</bdi> <span class="placeholder-val">[No. to supply]</span></p>
+      </div>
+      <div><h5>תכנון</h5><a href="#">כל הטרקים</a><a href="#">התאמת מסלול</a><a href="#">בדיקת מוכנות</a><a href="#">מתכנן עונות</a><a href="#">בניית מסלול אישי</a></div>
+      <div><h5>אמון ושקיפות</h5><a href="#">רישיונות והסמכות</a><a href="#">מרכז בטיחות וגובה</a><a href="#">מחיר שקוף והוגן</a><a href="#">ביקורות מאומתות</a><a href="#">כללי טרקים בנפאל</a></div>
+      <div><h5>קהילה</h5><a href="#">מרכז המטיילים הישראלי</a><a href="#">יציאות קבוצתיות</a><a href="#">סיפורים וגלריה</a><a href="#">השפעה ורווחת סבלים</a></div>
+      <div><h5>עזרה</h5><a href="#">אזור אישי · הטרק שלי</a><a href="#">וואטסאפ בעברית</a><a href="#">יצירת קשר</a><a href="#">מדיניות וביטולים</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:44px">
+    <div class="row row--between xs footer-bottom"><span><bdi dir="ltr">© 2027 Shalom Treks</bdi> · כל הזכויות שמורות</span><span>עברית · <bdi dir="ltr">English · USD</bdi></span></div>
+  </div>
+</footer>
+</body>
+</html>

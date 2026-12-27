@@ -1,7 +1,7 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Locale } from "@/lib/i18n/config";
-import { getHomeCopy } from "@/features/home/home-content";
+import type { Locale } from "@/lib/i18n/config";
 import {
   Globe2,
   HeartHandshake,
@@ -16,28 +16,49 @@ interface FooterProps {
   messages: {
     brand: string;
     motto: string;
-    footerText: string;
     israeliTravelerTrust: string;
     israeliTravelerDesc: string;
     hebrewSupportBadge: string;
     featureChoiceDesc: string;
     footerDescription: string;
-    footerExplore: string;
-    footerCompany: string;
     footerLocation: string;
-    navTrips: string;
-    navDestinations: string;
-    navGuides: string;
-    navPortal: string;
+    footerTagline: string;
+    footerLicenseLine: string;
+    footerLanguages: string;
+    footerRights: string;
+    footerColPlan: string;
+    footerColTrust: string;
+    footerColCommunity: string;
+    footerColHelp: string;
+    footerWhatsApp: string;
+    navAllTreks: string;
+    navFindMyTrek: string;
+    navReadinessCheck: string;
+    navSeasonPlanner: string;
+    navCompareTreks: string;
     navTripBuilder: string;
+    navDestinations: string;
+    navAboutCredentials: string;
+    navSafetyCenter: string;
+    navHonestPricing: string;
+    navVerifiedReviews: string;
+    navNepalRules: string;
+    navGuidesPrep: string;
+    navGroupDepartures: string;
+    navStories: string;
+    navImpactPorters: string;
+    navMyTrip: string;
+    navPackingList: string;
+    navPolicies: string;
     navEnquiry: string;
-    navAbout: string;
-    navContact: string;
+    navLiveTrackerPreview: string;
+    navFamilySharePreview: string;
+    navMemoriesPreview: string;
   };
 }
 
 export function Footer({ locale, messages }: FooterProps) {
-  const copy = getHomeCopy(locale).footer;
+  const licenseParts = messages.footerLicenseLine.split("[to supply]");
 
   return (
     <footer className="site-footer sf">
@@ -86,37 +107,65 @@ export function Footer({ locale, messages }: FooterProps) {
             </div>
           </div>
 
-          <div className="sf__grid">
-            <div>
+          <div className="sd-footer__grid">
+            <div className="sd-footer__brand-col">
               <Image
-                src="/shalom_treks_logo.svg"
+                src="/shalom_treks_logo_light.svg"
                 alt={messages.brand}
                 width={176}
                 height={41}
-                className="sf__logo"
+                unoptimized
+                className="h-11 w-auto self-start"
               />
-              <p className="sf__about">{messages.footerDescription}</p>
-              <div className="sf__chips">
+              <p className="sf__about mt-1">{messages.footerTagline}</p>
+              <p className="sd-footer__license">
+                {licenseParts.map((part, idx) => (
+                  <Fragment key={idx}>
+                    {part}
+                    {idx < licenseParts.length - 1 && (
+                      <span className="sd-placeholder">
+                        <bdi dir="ltr">[to supply]</bdi>
+                      </span>
+                    )}
+                  </Fragment>
+                ))}
+              </p>
+              <div className="sf__chips mt-1">
                 <span className="sf__chip">
                   <Languages className="size-3.5" aria-hidden="true" />
-                  {copy.languages}
+                  <span>{messages.footerLanguages}</span>
                 </span>
                 <span className="sf__chip">
                   <MapPin className="size-3.5" aria-hidden="true" />
-                  {messages.footerLocation}
+                  <span>{messages.footerLocation}</span>
                 </span>
               </div>
             </div>
 
             <div>
-              <h4 className="sf__heading">{messages.footerExplore}</h4>
-              <ul className="sf__links">
+              <h4 className="sd-footer__heading">{messages.footerColPlan}</h4>
+              <ul className="sd-footer__links">
                 <li>
-                  <Link href={`/${locale}/trips`}>{messages.navTrips}</Link>
+                  <Link href={`/${locale}/trips`}>{messages.navAllTreks}</Link>
                 </li>
                 <li>
-                  <Link href={`/${locale}/destinations`}>
-                    {messages.navDestinations}
+                  <Link href={`/${locale}/find-my-trek`}>
+                    {messages.navFindMyTrek}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/readiness`}>
+                    {messages.navReadinessCheck}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/season-planner`}>
+                    {messages.navSeasonPlanner}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/compare`}>
+                    {messages.navCompareTreks}
                   </Link>
                 </li>
                 <li>
@@ -125,63 +174,115 @@ export function Footer({ locale, messages }: FooterProps) {
                   </Link>
                 </li>
                 <li>
+                  <Link href={`/${locale}/destinations`}>
+                    {messages.navDestinations}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="sd-footer__heading">{messages.footerColTrust}</h4>
+              <ul className="sd-footer__links">
+                <li>
+                  <Link href={`/${locale}/about`}>
+                    {messages.navAboutCredentials}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/safety`}>
+                    {messages.navSafetyCenter}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/honest-pricing`}>
+                    {messages.navHonestPricing}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/reviews`}>
+                    {messages.navVerifiedReviews}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/rules`}>
+                    {messages.navNepalRules}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/guides`}>
+                    {messages.navGuidesPrep}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="sd-footer__heading">
+                {messages.footerColCommunity}
+              </h4>
+              <ul className="sd-footer__links">
+                <li>
+                  <Link href={`/${locale}/departures`}>
+                    {messages.navGroupDepartures}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/stories`}>{messages.navStories}</Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/impact`}>
+                    {messages.navImpactPorters}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/tracker`}>
+                    {messages.navLiveTrackerPreview}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/family-share`}>
+                    {messages.navFamilySharePreview}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/memories`}>
+                    {messages.navMemoriesPreview}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="sd-footer__heading">{messages.footerColHelp}</h4>
+              <ul className="sd-footer__links">
+                <li>
+                  <Link href={`/${locale}/portal`}>{messages.navMyTrip}</Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/packing-list`}>
+                    {messages.navPackingList}
+                  </Link>
+                </li>
+                <li>
                   <Link href={`/${locale}/enquiry`}>{messages.navEnquiry}</Link>
                 </li>
                 <li>
-                  <Link href={`/${locale}/guides`}>{messages.navGuides}</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="sf__heading">{copy.planHeading}</h4>
-              <ul className="sf__links">
-                <li>
-                  <Link href={`/${locale}/portal`}>{messages.navPortal}</Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}#how-it-works`}>
-                    {copy.howItWorks}
+                  <Link href={`/${locale}/contact`}>
+                    {messages.footerWhatsApp}
                   </Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}#gallery`}>{copy.gallery}</Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}#faq`}>{copy.faq}</Link>
                 </li>
                 <li>
                   <Link href={`/${locale}/policies`}>
-                    {locale === "he" ? "מדיניות ותנאים" : "Policies & Terms"}
+                    {messages.navPolicies}
                   </Link>
                 </li>
               </ul>
-            </div>
-
-            <div>
-              <h4 className="sf__heading">{messages.footerCompany}</h4>
-              <ul className="sf__links">
-                <li>
-                  <Link href={`/${locale}/about`}>{messages.navAbout}</Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}/contact`}>{copy.whatsapp}</Link>
-                </li>
-              </ul>
-              <h4 className="sf__heading" style={{ marginTop: "1.75rem" }}>
-                {copy.contactHeading}
-              </h4>
-              <p className="sf__contact">
-                <MapPin className="size-4" aria-hidden="true" />
-                <span>{messages.footerLocation}</span>
-              </p>
             </div>
           </div>
 
           <div className="sf__bottom">
-            <p>
-              {messages.footerText} {copy.rights}
-            </p>
+            <p>{messages.footerRights}</p>
             <div className="sf__lang">
               <Globe2 className="size-4" aria-hidden="true" />
               <Link href="/en" hrefLang="en" lang="en">

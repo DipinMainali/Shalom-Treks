@@ -1,5 +1,6 @@
 @import "./compiled-tailwind.css";
 @import "./site-chrome.css";
+@import "./summit-dawn.css";
 
 :root {
   color-scheme: light;
@@ -13,6 +14,85 @@
   --primary-text: #172437;
   --secondary-text: #64748b;
   --border-color: #dce3ec;
+
+  /* Summit Dawn v2 palette & surface tokens */
+  --navy-950: #070f1d;
+  --navy-900: #0b1628;
+  --navy-800: #142640;
+  --navy-700: #1c3352;
+  --blue-600: #24476b;
+  --blue-500: #3a6690;
+  --glacier-500: #4fc3e0;
+  --glacier-400: #7fd6ec;
+  --glacier-200: #c6eef8;
+  --glacier-100: #e6f7fc;
+  --ice-100: #dce5ef;
+  --ember-600: #c94a2a;
+  --ember-500: #e8603c;
+  --ember-400: #f08566;
+  --ember-100: #fde8e1;
+  --rhodo-600: #a3304f;
+  --rhodo-500: #c2416b;
+  --rhodo-100: #f9e1e9;
+
+  --snow: #f7f8fa;
+  --paper: #fbfaf7;
+  --stone-200: #e7e2da;
+  --stone-300: #d6cfc4;
+  --ink-900: #0f1724;
+  --ink-700: #34404f;
+  --ink-500: #5d6878;
+  --ink-400: #8590a0;
+  --line: #e3e7ee;
+  --white: #ffffff;
+
+  --ok-bg: var(--glacier-100);
+  --ok-fg: var(--blue-600);
+  --ok-bd: #9fdcee;
+  --pend-bg: #e9eef5;
+  --pend-fg: var(--navy-700);
+  --pend-bd: #c3cfdd;
+  --warn-bg: var(--ember-100);
+  --warn-fg: var(--ember-600);
+  --warn-bd: #f6c3b3;
+  --err-bg: #fdecec;
+  --err-fg: #a11d2b;
+  --err-bd: #f3c1c6;
+
+  --diff-1: #7fd6ec;
+  --diff-2: #4fc3e0;
+  --diff-3: #3a6690;
+  --diff-4: #e8603c;
+  --diff-5: #a3304f;
+
+  --grad-dawn: linear-gradient(135deg, #0b1628 0%, #1c3352 48%, #c2416b 82%, #e8603c 100%);
+  --grad-glacier: linear-gradient(135deg, #4fc3e0 0%, #7fd6ec 100%);
+  --grad-ember: linear-gradient(135deg, #e8603c 0%, #c2416b 100%);
+  --grad-night: linear-gradient(180deg, #070f1d 0%, #0b1628 60%, #142640 100%);
+  --scrim-bottom: linear-gradient(180deg, rgb(7 15 29 / 0) 0%, rgb(7 15 29 / 0.55) 55%, rgb(7 15 29 / 0.92) 100%);
+
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-2xl: 36px;
+  --r-pill: 999px;
+
+  --sh-1: 0 1px 2px rgb(11 22 40 / 0.06), 0 1px 1px rgb(11 22 40 / 0.04);
+  --sh-2: 0 6px 18px -6px rgb(11 22 40 / 0.14), 0 2px 6px rgb(11 22 40 / 0.05);
+  --sh-3: 0 22px 48px -18px rgb(11 22 40 / 0.28), 0 6px 14px -6px rgb(11 22 40 / 0.1);
+  --sh-ember: 0 14px 30px -12px rgb(232 96 60 / 0.55);
+  --sh-glacier: 0 14px 30px -12px rgb(79 195 224 / 0.55);
+
+  --glass-dark: rgb(11 22 40 / 0.52);
+  --glass-light: rgb(255 255 255 / 0.72);
+  --glass-border-dawn: rgb(255 255 255 / 0.22);
+  --blur-dawn: blur(22px) saturate(1.6);
+
+  --tracking-display: -0.025em;
+  --tracking-eyebrow: 0.16em;
+
   --nav-glass: rgb(245 247 250 / 86%);
   --nav-glass-scrolled: rgb(245 247 250 / 96%);
   --nav-glass-mobile: rgb(245 247 250 / 97%);
@@ -32,23 +112,26 @@
   --status-warning-bg: rgb(11 22 40 / 8%);
   --status-warning-border: rgb(36 71 107 / 42%);
   --status-warning-text: var(--mountain-blue);
-  --background: var(--cloud-white);
-  --foreground: var(--primary-text);
+  --background: var(--paper);
+  --foreground: var(--ink-900);
   --primary: var(--navy);
   --primary-foreground: #ffffff;
   --muted: var(--ice-blue);
   --border: var(--border-color);
   --surface: var(--white-surface);
   --accent: var(--glacier);
-  --text-muted: var(--secondary-text);
+  --text-muted: var(--ink-500);
   --page-gutter: clamp(1.25rem, 5vw, 5rem);
   --font-sans: var(--font-sans-latin), var(--font-hebrew), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-display-latin), var(--font-hebrew), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display-serif), var(--font-hebrew-serif), serif;
+  --font-mono: var(--font-mono-code), ui-monospace, monospace;
 }
 
 :root[dir="rtl"] {
   --font-sans: var(--font-hebrew), var(--font-sans-latin), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-hebrew), var(--font-display-latin), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-hebrew-serif), var(--font-display-serif), serif;
+  --tracking-display: -0.01em;
+  --tracking-eyebrow: 0.04em;
 }
 
 @theme inline {
@@ -1502,8 +1585,72 @@ a {
   }
 }
 
-.chat-widget button {
+@keyframes chat-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chat-typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.22rem);
+  }
+}
+
+.chat-panel {
+  width: min(370px, calc(100vw - 1.5rem));
+  height: min(540px, calc(100svh - 5.5rem));
+}
+
+.chat-panel--expanded {
+  width: min(460px, calc(100vw - 2rem));
+  height: min(640px, calc(100svh - 4.5rem));
+}
+
+.chat-composer-input:focus,
+.chat-composer-input:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.chat-panel-enter {
+  animation: chat-panel-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.chat-typing-dot {
+  width: 0.38rem;
+  height: 0.38rem;
   border-radius: 999px;
+  background: var(--mountain-blue);
+  animation: chat-typing-dot 1.2s ease-in-out infinite;
+}
+
+.chat-typing-dot:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.chat-typing-dot:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel-enter,
+  .chat-typing-dot {
+    animation: none !important;
+  }
 }
 
 .site-footer {

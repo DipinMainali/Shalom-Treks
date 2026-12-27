@@ -6,6 +6,8 @@ import {
   ChatMessage,
 } from "@/server/integrations/ai/rag-service";
 import { checkRateLimit } from "@/server/security/rate-limit";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { sendChatMessageToRust } from "@/server/data/rust-public-adapter";
 
 export type ActionResponse<T> = {
   success: boolean;
@@ -20,14 +22,24 @@ const chatInputSchema = z.object({
     .min(1, "Message cannot be empty")
     .max(1000, "Message is too long"),
   locale: z.enum(["en", "he"]).default("en"),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().max(1500),
+      }),
+    )
+    .max(12)
+    .optional(),
 });
 
 export async function sendChatMessageAction(
   message: string,
   locale: "en" | "he" = "en",
+  history?: Array<{ role: "user" | "assistant"; content: string }>,
 ): Promise<ActionResponse<ChatMessage>> {
   try {
-    const validated = chatInputSchema.parse({ message, locale });
+    const validated = chatInputSchema.parse({ message, locale, history });
 
     const limitCheck = checkRateLimit({
       key: `chat:${validated.locale}`,
@@ -44,10 +56,16 @@ export async function sendChatMessageAction(
       };
     }
 
-    const response = await generateGroundedResponse({
-      message: validated.message,
-      locale: validated.locale,
-    });
+    const response = isBackendApiEnabled()
+      ? await sendChatMessageToRust({
+          message: validated.message,
+          locale: validated.locale,
+          history: validated.history,
+        })
+      : await generateGroundedResponse({
+          message: validated.message,
+          locale: validated.locale,
+        });
 
     return {
       success: true,

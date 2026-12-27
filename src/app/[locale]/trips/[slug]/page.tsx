@@ -15,8 +15,12 @@ import { AnalyticsTracker } from "@/features/analytics/components/analytics-trac
 import { getGuidesContent } from "@/features/content/guides-content";
 import { getTripsCopy } from "@/features/trips/trips-copy";
 import { TripReadinessSections } from "@/features/trips/components/trip-readiness-sections";
+import {
+  TripDetailEnhancements,
+  TripJumpBar,
+  TripMobileStickyBar,
+} from "@/features/trips/components/trip-detail-enhancements";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Mountain,
   MapPin,
@@ -34,6 +38,7 @@ import {
   BedDouble,
   MessageSquare,
   Camera,
+  Activity,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -76,6 +81,13 @@ export async function generateMetadata({
   });
   return metadata;
 }
+
+const DIFFICULTY_LEVELS: Record<string, number> = {
+  EASY: 1,
+  MODERATE: 2,
+  CHALLENGING: 3,
+  DEMANDING: 4,
+};
 
 export default async function TripDetailPage({
   params,
@@ -120,8 +132,21 @@ export default async function TripDetailPage({
     createMoney(trip.basePriceCents, "USD"),
     validLocale,
   );
+  const depositCents = Math.round(
+    (trip.basePriceCents * trip.depositPercent) / 100,
+  );
+  const remainingCents = trip.basePriceCents - depositCents;
+  const formattedDeposit = formatMoney(
+    createMoney(depositCents, "USD"),
+    validLocale,
+  );
+  const formattedRemaining = formatMoney(
+    createMoney(remainingCents, "USD"),
+    validLocale,
+  );
+
   const heroBg = tripImage(trip.slug, trip.featuredImage, 1600);
-  const galleryUrls = tripGalleryImages(trip.slug, trip.featuredImage);
+  const galleryUrls = tripGalleryImages(trip.slug, trip.featuredImage).slice(0, 4);
   const galleryCaptions = isHe
     ? [
         `${destinationName} — נופי פסגות ומעברי הרים`,
@@ -151,6 +176,7 @@ export default async function TripDetailPage({
 
   const difficultyLabel =
     copy.filters.difficultyLabels[trip.difficulty] ?? trip.difficulty;
+  const difficultyLevel = DIFFICULTY_LEVELS[trip.difficulty] ?? 3;
   const bookingModeLabel =
     copy.compare.bookingModes[trip.bookingMode] ?? trip.bookingMode;
 
@@ -160,33 +186,74 @@ export default async function TripDetailPage({
     year: "numeric",
   });
 
-  const telemetryCards = [
+  const departureStatusLabels: Record<string, string> = isHe
+    ? {
+        OPEN: "פתוח להרשמה",
+        LIMITED: "מקומות אחרונים",
+        FULL: "מלא",
+        CLOSED: "סגור",
+      }
+    : {
+        OPEN: "Open",
+        LIMITED: "Limited",
+        FULL: "Full",
+        CLOSED: "Closed",
+      };
+
+  const telemetryCells = [
     {
       icon: Clock,
       label: messages.searchDuration,
-      value: `${trip.durationDays} ${messages.days}`,
+      value: (
+        <>
+          <bdi dir="ltr">{trip.durationDays}</bdi> {messages.days}
+        </>
+      ),
+      sub: isHe ? "כולל התאקלמות" : "Acclimatization paced",
+      ltr: false,
     },
     {
       icon: Mountain,
       label: messages.maxAltitude,
       value: trip.maxAltitudeMeters
-        ? `${trip.maxAltitudeMeters.toLocaleString()}m`
+        ? `${trip.maxAltitudeMeters.toLocaleString()} m`
         : "N/A",
+      sub: destinationName,
+      ltr: true,
     },
     {
       icon: Compass,
       label: isHe ? "רמת קושי" : "Difficulty",
       value: difficultyLabel,
+      sub: `${difficultyLevel}/5`,
+      isDiff: true,
+      ltr: false,
     },
     {
       icon: Sun,
       label: messages.bestSeasons,
       value: trip.bestSeasons || (isHe ? "אביב וסתיו" : "Spring & Autumn"),
+      sub: isHe ? "חלונות מזג אוויר" : "Best windows",
+      ltr: false,
+    },
+    {
+      icon: MapPin,
+      label: isHe ? "נקודת התחלה" : "Trailhead",
+      value: trip.startingPoint || (isHe ? "קטמנדו" : "Kathmandu"),
+      sub: bookingModeLabel,
+      ltr: false,
+    },
+    {
+      icon: Activity,
+      label: isHe ? "פרוטוקול בטיחות" : "Safety Protocol",
+      value: "SpO₂",
+      sub: isHe ? "בדיקת ערב בגובה" : "Evening checks",
+      ltr: true,
     },
   ];
 
   return (
-    <main className="w-full bg-[var(--cloud-white)]">
+    <main className="w-full bg-[var(--paper)] pb-20 lg:pb-0">
       <JsonLdScript data={tripSeo.jsonLd} />
       <AnalyticsTracker
         eventName="TRIP_VIEW"
@@ -215,21 +282,21 @@ export default async function TripDetailPage({
           >
             <Link
               href={`/${validLocale}`}
-              className="transition-colors hover:text-[var(--glacier-highlight)]"
+              className="transition-colors hover:text-[var(--glacier-400)]"
             >
               {messages.navHome}
             </Link>
             <ChevronRight className="size-3.5 rtl:rotate-180" />
             <Link
               href={`/${validLocale}/trips`}
-              className="transition-colors hover:text-[var(--glacier-highlight)]"
+              className="transition-colors hover:text-[var(--glacier-400)]"
             >
               {messages.navTrips}
             </Link>
             <ChevronRight className="size-3.5 rtl:rotate-180" />
             <Link
               href={`/${validLocale}/destinations/${trip.destination.slug}`}
-              className="truncate font-semibold text-white hover:text-[var(--glacier-highlight)]"
+              className="truncate font-semibold text-white hover:text-[var(--glacier-400)]"
             >
               {destinationName}
             </Link>
@@ -238,7 +305,7 @@ export default async function TripDetailPage({
           <div className="detail-grid items-center">
             <div className="min-w-0">
               <div className="mb-4 flex flex-wrap items-center gap-2">
-                <Badge className="border-[var(--glacier)]/50 bg-[var(--glacier)]/20 text-[var(--glacier-highlight)] backdrop-blur-md">
+                <Badge variant="glacier">
                   <MapPin className="size-3" />
                   <span>{destinationName}</span>
                 </Badge>
@@ -248,6 +315,21 @@ export default async function TripDetailPage({
                 >
                   {bookingModeLabel}
                 </Badge>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[var(--navy-900)]/70 px-3 py-1 text-xs font-semibold text-white">
+                  <span
+                    className="sd-diff text-white"
+                    data-level={difficultyLevel}
+                  >
+                    <span className="sd-diff__bars" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span>{difficultyLabel}</span>
+                  </span>
+                </span>
               </div>
 
               <h1 className="editorial-heading text-3xl leading-[1.06] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
@@ -258,33 +340,31 @@ export default async function TripDetailPage({
                 {summary}
               </p>
 
-              {/* 4 Frosted Glass Telemetry Cards */}
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {telemetryCards.map(({ icon: Icon, label, value }) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl border border-white/18 bg-[var(--navy)]/48 p-3.5 backdrop-blur-md"
-                  >
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--glacier-highlight)]">
-                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>{label}</span>
-                    </div>
-                    <strong className="mt-1.5 block font-mono text-sm font-bold text-white tabular-nums sm:text-base">
-                      {value}
-                    </strong>
-                  </div>
-                ))}
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href={`/${validLocale}/trip-builder?trip=${trip.slug}`}
+                  className="sd-btn sd-btn--ember"
+                >
+                  <Sliders className="size-4" aria-hidden="true" />
+                  <span>{messages.ctaCustomize}</span>
+                </Link>
+                <Link
+                  href={`/${validLocale}/compare?slugs=${trip.slug}`}
+                  className="sd-btn sd-btn--glass"
+                >
+                  <span>{copy.detail.selfCheck.compareLink}</span>
+                </Link>
               </div>
             </div>
 
-            {/* Right Floating 3D Peak + Quick Price Card */}
+            {/* Right Floating 3D Peak + Quick Deposit Price Card */}
             <div className="relative flex flex-col items-center gap-4">
-              <div className="hidden w-52 lg:block">
+              <div className="hidden w-44 lg:block">
                 <Image
                   src="/images/3d/himalayan-peak-island.png"
                   alt=""
-                  width={220}
-                  height={220}
+                  width={200}
+                  height={200}
                   unoptimized
                   className="art-3d-float art-3d-cutout aspect-square w-full"
                 />
@@ -296,7 +376,10 @@ export default async function TripDetailPage({
                     <span className="block text-[11px] font-semibold tracking-wider text-slate-300 uppercase">
                       {messages.fromPrice}
                     </span>
-                    <div className="mt-0.5 font-mono text-3xl font-extrabold text-[var(--glacier-highlight)] tabular-nums">
+                    <div
+                      className="sd-mono mt-0.5 text-3xl font-extrabold text-[var(--glacier-400)] tabular-nums"
+                      dir="ltr"
+                    >
                       {formattedPrice}
                     </div>
                   </div>
@@ -305,24 +388,30 @@ export default async function TripDetailPage({
                   </span>
                 </div>
 
-                <div className="mt-5 space-y-2.5">
+                <div className="mt-4 rounded-xl border border-[var(--glacier-400)]/30 bg-[var(--glacier-500)]/12 p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 font-bold text-white">
+                    <span>
+                      {copy.detail.depositBoxLabel} (<bdi dir="ltr">{trip.depositPercent}%</bdi>)
+                    </span>
+                    <span className="sd-mono text-[var(--glacier-400)]" dir="ltr">
+                      {formattedDeposit}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-200/80">
+                    {isHe
+                      ? `יתרה של ${formattedRemaining} לתשלום לפני היציאה`
+                      : `Remaining ${formattedRemaining} due prior to departure`}
+                  </p>
+                </div>
+
+                <div className="mt-4">
                   <Link
                     href={`/${validLocale}/trip-builder?trip=${trip.slug}`}
-                    className="block"
+                    className="sd-btn sd-btn--ember sd-btn--block"
                   >
-                    <Button
-                      size="lg"
-                      className="h-12 w-full rounded-full bg-[var(--glacier)] font-extrabold text-[var(--navy)] shadow-lg hover:bg-[var(--glacier-highlight)]"
-                    >
-                      <Sliders className="me-2 size-4" />
-                      <span>{messages.ctaCustomize}</span>
-                    </Button>
+                    <Sliders className="size-4" />
+                    <span>{messages.ctaCustomize}</span>
                   </Link>
-                  <p className="text-center text-[11px] leading-relaxed text-slate-300">
-                    {isHe
-                      ? `מקדמה של ${trip.depositPercent}% מאבטחת אישורים. הנחות קבוצה מחושבות אוטומטית.`
-                      : `${trip.depositPercent}% deposit secures permits. Group savings calculate automatically.`}
-                  </p>
                 </div>
               </div>
             </div>
@@ -330,27 +419,73 @@ export default async function TripDetailPage({
         </div>
       </section>
 
+      {/* D5 Sticky Subnav Jump Bar */}
+      <TripJumpBar copy={copy.detail.jumpBar} />
+
       {/* Main Content Container */}
-      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
-        {/* Trail & Expedition Photo Gallery Mosaic */}
-        <section className="mb-14" aria-labelledby="gallery-heading">
+      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
+        {/* D5 6-Cell Telemetry Strip */}
+        <section
+          className="mb-10 grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-md md:grid-cols-3 lg:grid-cols-6"
+          aria-label="Route Telemetry"
+        >
+          {telemetryCells.map(({ icon: Icon, label, value, sub, isDiff, ltr }) => (
+            <div
+              key={label}
+              className="flex flex-col gap-1 border-b border-e border-[var(--line)] p-4 last:border-e-0 lg:border-b-0"
+            >
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-400)]">
+                <Icon
+                  className="size-3.5 text-[var(--glacier-500)]"
+                  aria-hidden="true"
+                />
+                <span>{label}</span>
+              </span>
+              <strong
+                className="sd-mono text-base font-bold text-[var(--navy-900)]"
+                dir={ltr ? "ltr" : undefined}
+              >
+                {value}
+              </strong>
+              {isDiff ? (
+                <span
+                  className="sd-diff text-[var(--ink-500)]"
+                  data-level={difficultyLevel}
+                >
+                  <span className="sd-diff__bars" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </span>
+              ) : (
+                <span className="text-[11px] text-[var(--ink-500)]">{sub}</span>
+              )}
+            </div>
+          ))}
+        </section>
+
+        {/* D5 4-Photo Expedition Mosaic */}
+        <section className="mb-12" aria-labelledby="gallery-heading">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="sec-eyebrow">
+              <p className="sd-eyebrow">
                 <Camera className="size-3.5" aria-hidden="true" />
                 <span>{isHe ? "גלריית המסלול" : "Expedition Gallery"}</span>
               </p>
               <h2
                 id="gallery-heading"
-                className="editorial-heading mt-1.5 text-2xl font-bold text-[var(--navy)] sm:text-3xl"
+                className="sd-h2 mt-2 text-[var(--navy-900)]"
               >
                 {isHe
                   ? `תמונות שטח מאזור ${destinationName}`
                   : `Scenes from the ${destinationName} Trail`}
               </h2>
             </div>
-            <span className="text-xs text-[var(--secondary-text)]">
-              {trip.startingPoint || (isHe ? "יציאה מקטמנדו" : "Starts in Kathmandu")}
+            <span className="sd-sample-tag">
+              {isHe ? "צילומי אווירה להמחשה" : "Illustrative trail imagery"}
             </span>
           </div>
 
@@ -358,7 +493,9 @@ export default async function TripDetailPage({
             {galleryUrls.map((url, idx) => (
               <figure
                 key={`${url}-${idx}`}
-                className={`photo-mosaic__tile ${idx === 0 ? "photo-mosaic__lead" : ""}`}
+                className={`photo-mosaic__tile ${
+                  idx === 0 ? "photo-mosaic__lead" : ""
+                }`}
               >
                 <Image
                   src={url}
@@ -382,24 +519,36 @@ export default async function TripDetailPage({
         <div className="detail-grid">
           <div className="min-w-0 space-y-12">
             {/* Overview */}
-            <section className="glass-light-card p-6 sm:p-8">
-              <h2 className="editorial-heading text-2xl font-bold text-[var(--navy)] sm:text-3xl">
+            <section
+              id="overview"
+              className="sd-card sd-card--pad-lg scroll-mt-36"
+            >
+              <h2 className="sd-h2 text-[var(--navy-900)]">
                 {copy.detail.overviewHeading}
               </h2>
-              <div className="text-foreground/80 mt-4 space-y-4 text-sm leading-relaxed sm:text-base">
+              <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--ink-700)] sm:text-base">
                 <p>{description}</p>
               </div>
-              <div className="mt-6 flex flex-wrap gap-2.5 border-t border-[var(--border-color)] pt-5 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--mountain-blue)]/18 bg-[var(--ice-blue)]/45 px-3 py-1.5 font-semibold text-[var(--navy)]">
-                  <MapPin className="size-3.5 text-[var(--mountain-blue)]" />
-                  {trip.startingPoint || "Kathmandu"}
+              <div className="mt-6 flex flex-wrap gap-2.5 border-t border-[var(--line)] pt-5 text-xs">
+                <span className="sd-chip">
+                  <MapPin
+                    className="size-3.5 text-[var(--blue-600)]"
+                    aria-hidden="true"
+                  />
+                  {trip.startingPoint || (isHe ? "קטמנדו" : "Kathmandu")}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--mountain-blue)]/18 bg-[var(--ice-blue)]/45 px-3 py-1.5 font-semibold text-[var(--navy)]">
-                  <ShieldCheck className="size-3.5 text-[var(--mountain-blue)]" />
-                  {isHe ? "מדריך מוסמך NMA" : "NMA-Licensed Lead Guide"}
+                <span className="sd-chip">
+                  <ShieldCheck
+                    className="size-3.5 text-[var(--blue-600)]"
+                    aria-hidden="true"
+                  />
+                  {isHe ? "מדריך מורשה" : "Licensed Lead Guide"}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--mountain-blue)]/18 bg-[var(--ice-blue)]/45 px-3 py-1.5 font-semibold text-[var(--navy)]">
-                  <Clock className="size-3.5 text-[var(--mountain-blue)]" />
+                <span className="sd-chip">
+                  <Clock
+                    className="size-3.5 text-[var(--blue-600)]"
+                    aria-hidden="true"
+                  />
                   {isHe ? "קצב התאקלמות מאוזן" : "Acclimatization-First Pacing"}
                 </span>
               </div>
@@ -407,18 +556,18 @@ export default async function TripDetailPage({
 
             {/* Fixed Group Departures with Live Capacity Meter */}
             <section>
-              <h2 className="editorial-heading mb-4 flex items-center gap-2.5 text-2xl font-bold text-[var(--navy)] sm:text-3xl">
-                <CalendarDays className="text-mountain-blue size-6" />
+              <h2 className="sd-h2 mb-4 flex items-center gap-2.5 text-[var(--navy-900)]">
+                <CalendarDays className="size-6 text-[var(--blue-600)]" />
                 <span>{copy.detail.departuresHeading}</span>
               </h2>
               {trip.departures.length === 0 ? (
-                <div className="glass-light-card p-6 text-sm">
-                  <p className="text-foreground/75">
+                <div className="sd-card sd-card--pad text-sm">
+                  <p className="text-[var(--ink-700)]">
                     {copy.detail.noDeparturesText}
                   </p>
                   <Link
                     href={`/${validLocale}/trip-builder?trip=${trip.slug}`}
-                    className="text-mountain-blue mt-3 inline-flex items-center gap-1 text-xs font-bold underline"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue-600)] underline"
                   >
                     <span>{messages.ctaCustomize}</span>
                     <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -462,29 +611,33 @@ export default async function TripDetailPage({
                     return (
                       <div
                         key={dep.id}
-                        className="glass-light-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                        className="sd-card sd-card--pad flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0 flex-1 space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge
-                              variant={isFull ? "destructive" : "default"}
-                              className={
-                                !isFull && meterTone === "limited"
-                                  ? "border-[var(--mountain-blue)]/30 bg-[var(--mountain-blue)] text-white"
-                                  : undefined
+                              variant={
+                                isFull
+                                  ? "err"
+                                  : meterTone === "limited"
+                                    ? "warn"
+                                    : "ok"
                               }
                             >
-                              {dep.status}
+                              {departureStatusLabels[dep.status] ?? dep.status}
                             </Badge>
-                            <span className="text-foreground text-sm font-bold">
+                            <bdi
+                              className="sd-mono text-sm font-bold text-[var(--navy-900)]"
+                              dir="ltr"
+                            >
                               {dateFmt.format(dep.startDate)} –{" "}
                               {dateFmt.format(dep.endDate)}
-                            </span>
+                            </bdi>
                           </div>
 
                           <div className="capacity-meter max-w-md">
-                            <div className="flex items-center justify-between text-xs text-[var(--secondary-text)]">
-                              <span className="font-medium text-[var(--navy)]">
+                            <div className="flex items-center justify-between text-xs text-[var(--ink-500)]">
+                              <span className="font-medium text-[var(--navy-900)]">
                                 {isFull
                                   ? copy.detail.seatsFull
                                   : copy.detail.seatsLeft
@@ -494,7 +647,7 @@ export default async function TripDetailPage({
                                         String(dep.maxCapacity),
                                       )}
                               </span>
-                              <span className="font-mono text-[11px] tabular-nums">
+                              <span className="sd-mono text-[11px] tabular-nums" dir="ltr">
                                 {dep.bookedSeats}/{dep.maxCapacity}
                               </span>
                             </div>
@@ -508,7 +661,7 @@ export default async function TripDetailPage({
                           </div>
 
                           {dep.notes && (
-                            <p className="text-xs text-[var(--secondary-text)]">
+                            <p className="text-xs text-[var(--ink-500)]">
                               {dep.notes}
                             </p>
                           )}
@@ -516,22 +669,28 @@ export default async function TripDetailPage({
 
                         <div className="flex shrink-0 items-center gap-4">
                           <div className="text-end">
-                            <span className="text-foreground block font-mono text-lg font-extrabold tabular-nums">
+                            <span
+                              className="sd-mono block text-lg font-extrabold text-[var(--navy-900)] tabular-nums"
+                              dir="ltr"
+                            >
                               {depPrice}
                             </span>
                             {hasPriceOverride && (
-                              <span className="block font-mono text-[11px] text-[var(--secondary-text)] line-through tabular-nums">
+                              <span
+                                className="sd-mono block text-[11px] text-[var(--ink-400)] line-through tabular-nums"
+                                dir="ltr"
+                              >
                                 {baseRateFormatted}
                               </span>
                             )}
-                            <span className="text-foreground/55 text-[11px]">
+                            <span className="text-[11px] text-[var(--ink-500)]">
                               {messages.perPerson}
                             </span>
                           </div>
                           {!isFull && (
                             <Link
                               href={`/${validLocale}/trip-builder?trip=${trip.slug}&departure=${dep.id}`}
-                              className="bg-primary hover:bg-mountain-blue inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-white transition-colors"
+                              className="sd-btn sd-btn--ember sd-btn--sm"
                             >
                               <span>{copy.detail.joinDeparture}</span>
                               <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -546,13 +705,13 @@ export default async function TripDetailPage({
             </section>
 
             {/* Connected Day-by-Day Itinerary Timeline */}
-            <section>
+            <section id="itinerary" className="scroll-mt-36">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-                <h2 className="editorial-heading text-2xl font-bold text-[var(--navy)] sm:text-3xl">
+                <h2 className="sd-h2 text-[var(--navy-900)]">
                   {messages.itineraryHeading}
                 </h2>
-                <span className="text-xs font-semibold text-[var(--mountain-blue)]">
-                  {trip.itinerary.length}{" "}
+                <span className="sd-mono text-xs font-semibold text-[var(--blue-600)]">
+                  <bdi dir="ltr">{trip.itinerary.length}</bdi>{" "}
                   {isHe ? "ימי מסלול מפורטים" : "Planned Days"}
                 </span>
               </div>
@@ -568,48 +727,45 @@ export default async function TripDetailPage({
                         className="itinerary-timeline__node"
                         aria-hidden="true"
                       />
-                      <div className="glass-light-card p-5 sm:p-6">
+                      <div className="sd-card sd-card--pad">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="inline-flex h-7 items-center justify-center rounded-lg bg-[var(--navy)] px-2.5 text-xs font-bold text-[var(--glacier-highlight)]">
+                            <span className="sd-mono inline-flex h-7 items-center justify-center rounded-lg bg-[var(--navy-900)] px-2.5 text-xs font-bold text-[var(--glacier-400)]">
                               {isHe
                                 ? `יום ${day.dayNumber}`
                                 : `Day ${day.dayNumber}`}
                             </span>
-                            <h3 className="text-foreground text-base font-bold sm:text-lg">
+                            <h3 className="text-base font-bold text-[var(--navy-900)] sm:text-lg">
                               {dayTitle}
                             </h3>
                           </div>
 
                           {day.altitudeMeters && (
-                            <Badge
-                              variant="outline"
-                              className="border-[var(--mountain-blue)]/25 bg-[var(--ice-blue)]/40 font-mono text-xs text-[var(--navy)] tabular-nums"
-                            >
-                              <Mountain className="size-3 text-[var(--mountain-blue)]" />
-                              <span>
-                                {day.altitudeMeters.toLocaleString()}m
-                              </span>
+                            <Badge variant="ok" className="sd-mono tabular-nums">
+                              <Mountain className="size-3 text-[var(--blue-600)]" />
+                              <bdi dir="ltr">
+                                {day.altitudeMeters.toLocaleString()} m
+                              </bdi>
                             </Badge>
                           )}
                         </div>
 
-                        <p className="text-foreground/78 mt-2.5 text-xs leading-relaxed sm:text-sm">
+                        <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-700)] sm:text-sm">
                           {dayDesc}
                         </p>
 
                         {(day.accommodation || day.meals) && (
-                          <div className="border-border/60 text-foreground/68 mt-3.5 flex flex-wrap gap-4 border-t pt-3 text-xs">
+                          <div className="mt-3.5 flex flex-wrap gap-4 border-t border-[var(--line)] pt-3 text-xs text-[var(--ink-500)]">
                             {day.accommodation && (
                               <span className="inline-flex items-center gap-1.5">
-                                <BedDouble className="size-3.5 text-[var(--mountain-blue)]" />
+                                <BedDouble className="size-3.5 text-[var(--blue-600)]" />
                                 <strong>{copy.detail.lodgingLabel}</strong>{" "}
                                 {day.accommodation}
                               </span>
                             )}
                             {day.meals && (
                               <span className="inline-flex items-center gap-1.5">
-                                <Utensils className="size-3.5 text-[var(--mountain-blue)]" />
+                                <Utensils className="size-3.5 text-[var(--blue-600)]" />
                                 <strong>{copy.detail.mealsLabel}</strong>{" "}
                                 {day.meals}
                               </span>
@@ -625,46 +781,61 @@ export default async function TripDetailPage({
 
             {/* Inclusions & Exclusions */}
             <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="glass-light-card border-[var(--glacier)]/40 bg-[var(--glacier)]/[0.06] p-6">
-                <h3 className="editorial-heading mb-4 flex items-center gap-2 text-lg font-bold text-[var(--navy)]">
-                  <Check className="size-5 text-[var(--mountain-blue)]" />
+              <div className="sd-card sd-card--pad border-[var(--glacier-200)] bg-[var(--glacier-100)]">
+                <h3 className="sd-h4 mb-4 flex items-center gap-2 text-[var(--navy-900)]">
+                  <Check className="size-5 text-[var(--blue-600)]" />
                   <span>{messages.inclusionsHeading}</span>
                 </h3>
-                <ul className="text-foreground/82 space-y-2.5 text-xs sm:text-sm">
+                <ul className="space-y-2.5 text-xs text-[var(--ink-900)] sm:text-sm">
                   {inclusions.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--glacier)]" />
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--glacier-500)]" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="glass-light-card border-rose-500/22 bg-rose-500/[0.04] p-6">
-                <h3 className="editorial-heading mb-4 flex items-center gap-2 text-lg font-bold text-rose-950">
-                  <XIcon className="size-5 text-rose-600" />
+              <div className="sd-card sd-card--pad border-[var(--err-bd)] bg-[var(--err-bg)]">
+                <h3 className="sd-h4 mb-4 flex items-center gap-2 text-[var(--err-fg)]">
+                  <XIcon className="size-5 text-[var(--err-fg)]" />
                   <span>{messages.exclusionsHeading}</span>
                 </h3>
-                <ul className="text-foreground/82 space-y-2.5 text-xs sm:text-sm">
+                <ul className="space-y-2.5 text-xs text-[var(--ink-900)] sm:text-sm">
                   {exclusions.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-rose-500" />
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--err-fg)]" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </section>
+
+            {/* Summit Dawn D5 & R-C1 Enhancements */}
+            <TripDetailEnhancements
+              locale={validLocale}
+              tripSlug={trip.slug}
+              destinationSlug={trip.destination.slug}
+              durationDays={trip.durationDays}
+              maxAltitudeMeters={trip.maxAltitudeMeters}
+              basePriceCents={trip.basePriceCents}
+              depositPercent={trip.depositPercent}
+              copy={copy.detail}
+            />
           </div>
 
           {/* Sticky Glassmorphic Booking & Kathmandu Desk Sidebar */}
           <aside>
-            <div className="builder-summary-dark sticky top-24 space-y-6 p-6 backdrop-blur-xl sm:p-7">
+            <div className="builder-summary-dark sticky top-28 space-y-6 p-6 backdrop-blur-xl sm:p-7">
               <div>
                 <span className="block text-[11px] font-bold tracking-wider text-slate-300 uppercase">
                   {copy.detail.sidebarRateLabel}
                 </span>
-                <div className="mt-1 font-mono text-3xl font-extrabold text-[var(--glacier-highlight)] tabular-nums">
+                <div
+                  className="sd-mono mt-1 text-3xl font-extrabold text-[var(--glacier-400)] tabular-nums"
+                  dir="ltr"
+                >
                   {formattedPrice}
                 </div>
                 <span className="text-xs text-slate-300">
@@ -672,22 +843,39 @@ export default async function TripDetailPage({
                 </span>
               </div>
 
+              <div className="rounded-xl border border-[var(--glacier-400)]/25 bg-[var(--glacier-500)]/10 p-3.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-white">
+                  <span>
+                    {copy.detail.depositBoxLabel} (<bdi dir="ltr">{trip.depositPercent}%</bdi>)
+                  </span>
+                  <span className="sd-mono text-[var(--glacier-400)]" dir="ltr">
+                    {formattedDeposit}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
+                  {copy.detail.depositBoxNote}
+                </p>
+              </div>
+
               <div className="grid grid-cols-2 gap-2.5 border-y border-white/15 py-4 text-xs">
                 <div>
                   <span className="block text-slate-400">
                     {messages.searchDuration}
                   </span>
-                  <strong className="text-white tabular-nums">
-                    {trip.durationDays} {messages.days}
+                  <strong className="sd-mono text-white tabular-nums">
+                    <bdi dir="ltr">{trip.durationDays}</bdi> {messages.days}
                   </strong>
                 </div>
                 <div>
                   <span className="block text-slate-400">
                     {messages.maxAltitude}
                   </span>
-                  <strong className="font-mono text-white tabular-nums">
+                  <strong
+                    className="sd-mono text-white tabular-nums"
+                    dir="ltr"
+                  >
                     {trip.maxAltitudeMeters
-                      ? `${trip.maxAltitudeMeters.toLocaleString()}m`
+                      ? `${trip.maxAltitudeMeters.toLocaleString()} m`
                       : "N/A"}
                   </strong>
                 </div>
@@ -701,11 +889,11 @@ export default async function TripDetailPage({
 
               <div className="space-y-2.5 text-xs text-slate-200">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="size-4 shrink-0 text-[var(--glacier)]" />
+                  <ShieldCheck className="size-4 shrink-0 text-[var(--glacier-500)]" />
                   <span>{copy.detail.licensedGuides}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="size-4 shrink-0 text-[var(--glacier)]" />
+                  <Clock className="size-4 shrink-0 text-[var(--glacier-500)]" />
                   <span>{copy.detail.flexibleChanges}</span>
                 </div>
               </div>
@@ -713,25 +901,23 @@ export default async function TripDetailPage({
               <div className="space-y-2.5 pt-1">
                 <Link
                   href={`/${validLocale}/trip-builder?trip=${trip.slug}`}
-                  className="block"
+                  className="sd-btn sd-btn--ember sd-btn--block"
                 >
-                  <Button className="h-12 w-full rounded-full bg-[var(--glacier)] font-extrabold text-[var(--navy)] shadow-lg hover:bg-[var(--glacier-highlight)]">
-                    <Sliders className="me-2 size-4" />
-                    <span>{messages.ctaCustomize}</span>
-                  </Button>
+                  <Sliders className="size-4" />
+                  <span>{messages.ctaCustomize}</span>
                 </Link>
                 <Link
                   href={`/${validLocale}/enquiry?trip=${trip.slug}`}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/22 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/18"
+                  className="sd-btn sd-btn--glass sd-btn--block"
                 >
-                  <MessageSquare className="size-3.5 text-[var(--glacier-highlight)]" />
+                  <MessageSquare className="size-3.5 text-[var(--glacier-400)]" />
                   <span>
                     {isHe ? "דברו עם הצוות בקטמנדו" : "Ask Kathmandu Desk"}
                   </span>
                 </Link>
                 <Link
                   href={`/${validLocale}/policies`}
-                  className="block pt-1 text-center text-xs text-slate-300 underline hover:text-[var(--glacier-highlight)]"
+                  className="block pt-1 text-center text-xs text-slate-300 underline hover:text-[var(--glacier-400)]"
                 >
                   {copy.detail.policiesLink}
                 </Link>
@@ -751,6 +937,14 @@ export default async function TripDetailPage({
         itineraryDays={trip.itinerary}
         guides={guides}
         copy={copy.detail}
+      />
+
+      {/* Mobile Sticky CTA Bar (M-D5) */}
+      <TripMobileStickyBar
+        locale={validLocale}
+        tripSlug={trip.slug}
+        basePriceCents={trip.basePriceCents}
+        copy={copy.detail.mobileSticky}
       />
     </main>
   );

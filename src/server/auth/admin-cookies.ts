@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_ACCESS_TTL_SECONDS,
@@ -58,4 +59,22 @@ export function clearAdminAuthCookies(cookies: CookieWriter) {
   cookies.set(ADMIN_ACCESS_COOKIE, "", cookieOptions(0, "/"));
   cookies.set(ADMIN_REFRESH_COOKIE, "", cookieOptions(0, "/api/admin/auth"));
   cookies.set(ADMIN_SESSION_HINT_COOKIE, "", cookieOptions(0, "/", false));
+}
+
+export async function getAdminAccessTokenFromCookies(): Promise<string | undefined> {
+  try {
+    const store = await cookies();
+    return store.get(ADMIN_ACCESS_COOKIE)?.value;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getAdminRefreshTokenFromCookies(): Promise<string | undefined> {
+  try {
+    const store = await cookies();
+    return store.get(ADMIN_REFRESH_COOKIE)?.value;
+  } catch {
+    return undefined;
+  }
 }

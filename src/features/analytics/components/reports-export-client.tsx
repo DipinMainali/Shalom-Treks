@@ -15,12 +15,16 @@ interface ReportsExportClientProps {
     totalQuotesIssued: number;
   };
   locale: Locale;
+  backendApiEnabled?: boolean;
+  activeRange?: "7d" | "30d" | "all";
 }
 
 export function ReportsExportClient({
   reportData,
   financialSummary,
   locale,
+  backendApiEnabled = false,
+  activeRange = "all",
 }: ReportsExportClientProps) {
   const copy = getAdminCopy(locale);
 
@@ -30,6 +34,17 @@ export function ReportsExportClient({
   };
 
   const handleExportCSV = () => {
+    if (backendApiEnabled) {
+      const url = `/api/admin/reports/trips?range=${encodeURIComponent(activeRange)}`;
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `shalom_treks_trips_${activeRange}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
     const headers = [
       "Route Slug",
       "Title (EN)",

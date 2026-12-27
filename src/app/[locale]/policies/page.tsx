@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { getTrustPagesCopy } from "@/features/content/trust-pages-copy";
 import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
 import { TravelerTrustSidebarCard } from "@/components/ui/traveler-trust-sidebar-card";
@@ -15,13 +17,26 @@ import {
   HeartPulse,
   Stamp,
   MessageSquare,
+  Moon,
 } from "lucide-react";
 
-export const metadata = {
-  title: "Policies, Permits & Terms — Shalom Treks",
-  description:
-    "Clear booking policies covering USD quote locks, permit deposits, date changes, mandatory rescue insurance, permits, and traveler data privacy.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const isHe = locale === "he";
+  return {
+    title: isHe
+      ? "מדיניות, אישורים ותנאי הזמנה | שלום טרקס"
+      : "Policies, Permits & Terms | Shalom Treks",
+    description: isHe
+      ? "מדיניות ברורה לנעילת הצעת מחיר בדולר ל-14 יום, מקדמות, שינוי תאריכים, ביטוח חילוץ חובה, אישורים, גבולות שבת וכשרות בבתי התה ופרטיות מטיילים."
+      : "Clear booking policies covering USD quote locks, permit deposits, date changes, mandatory rescue insurance, permits, Shabbat/kosher teahouse limits, and traveler privacy.",
+  };
+}
 
 export default async function PoliciesPage({
   params,
@@ -35,6 +50,9 @@ export default async function PoliciesPage({
 
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
+  const trustCopy = getTrustPagesCopy(validLocale);
+  const policyExtra = trustCopy.policies;
+  const badges = trustCopy.badges;
   const isHe = validLocale === "he";
 
   const sections = isHe
@@ -99,6 +117,13 @@ export default async function PoliciesPage({
             "אפס שמירה של פרטי כרטיס אשראי רגישים",
           ],
         },
+        {
+          id: policyExtra.shabbatCard.id,
+          icon: Moon,
+          title: policyExtra.shabbatCard.title,
+          text: policyExtra.shabbatCard.text,
+          points: policyExtra.shabbatCard.points,
+        },
       ]
     : [
         {
@@ -161,10 +186,17 @@ export default async function PoliciesPage({
             "Zero storage of raw payment card numbers",
           ],
         },
+        {
+          id: policyExtra.shabbatCard.id,
+          icon: Moon,
+          title: policyExtra.shabbatCard.title,
+          text: policyExtra.shabbatCard.text,
+          points: policyExtra.shabbatCard.points,
+        },
       ];
 
   return (
-    <main className="w-full bg-[var(--cloud-white)] pb-16">
+    <main className="w-full bg-[var(--paper)] pb-16">
       <PageIntro
         compact
         eyebrow={isHe ? "מדיניות ותנאים" : "Policies & Terms"}
@@ -175,8 +207,8 @@ export default async function PoliciesPage({
         }
         description={
           isHe
-            ? "הנחיות מסודרות למקדמות, תוקף הצעות מחיר, ביטוחי חילוץ בגובה, אישורי שמורה ופרטיות המטיילים."
-            : "Straightforward rules covering USD quote locks, permit deposits, date changes, rescue insurance, and data privacy."
+            ? "הנחיות מסודרות למקדמות, תוקף הצעות מחיר, ביטוחי חילוץ בגובה, אישורי שמורה, גבולות שבת וכשרות בבתי התה ופרטיות המטיילים."
+            : "Straightforward rules covering USD quote locks, permit deposits, date changes, rescue insurance, teahouse Shabbat/kosher limits, and data privacy."
         }
         backgroundImage={photoUrl("cairnFlags", 1600)}
         breadcrumbs={[
@@ -217,9 +249,9 @@ export default async function PoliciesPage({
           <aside className="space-y-5 lg:sticky lg:top-24">
             <nav
               aria-label={isHe ? "ניווט מהיר בסעיפי המדיניות" : "Policy sections"}
-              className="glass-light-card p-5"
+              className="sd-card p-5"
             >
-              <p className="mb-3 text-[11px] font-bold tracking-wider text-[var(--mountain-blue)] uppercase">
+              <p className="mb-3 text-[11px] font-bold tracking-wider text-[var(--blue-600)] uppercase">
                 {isHe ? "מעבר מהיר לסעיף" : "Jump to Section"}
               </p>
               <ul className="space-y-1.5 text-xs">
@@ -227,13 +259,22 @@ export default async function PoliciesPage({
                   <li key={section.id}>
                     <a
                       href={`#${section.id}`}
-                      className="block rounded-lg px-2.5 py-2 font-medium text-[var(--navy)] transition hover:bg-[var(--ice-blue)]/70 hover:text-[var(--mountain-blue)]"
+                      className="block rounded-lg px-2.5 py-2 font-medium text-[var(--navy-900)] transition hover:bg-[var(--glacier-100)] hover:text-[var(--blue-600)]"
                     >
                       {section.title}
                     </a>
                   </li>
                 ))}
               </ul>
+              <div className="mt-4 border-t border-[var(--line)] pt-3">
+                <Link
+                  href={`/${validLocale}/rules`}
+                  className="sd-btn sd-btn--outline sd-btn--sm sd-btn--block"
+                >
+                  <span>{policyExtra.depositDecision.rulesLinkLabel}</span>
+                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                </Link>
+              </div>
             </nav>
 
             <TravelerTrustSidebarCard
@@ -280,27 +321,76 @@ export default async function PoliciesPage({
                 <article
                   key={id}
                   id={id}
-                  className="glass-light-card scroll-mt-28 p-6 sm:p-7"
+                  className="sd-card scroll-mt-28 p-6 sm:p-7"
                 >
-                  <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
+                  <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--glacier-100)] text-[var(--blue-600)]">
                     <Icon className="size-6" />
                   </div>
-                  <h2 className="editorial-heading text-xl font-bold text-[var(--navy)]">
-                    {title}
-                  </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--secondary-text)]">
+                  <h2 className="sd-h3 text-[var(--navy-900)]">{title}</h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-500)]">
                     {text}
                   </p>
-                  <ul className="mt-4 space-y-1.5 border-t border-[var(--border-color)] pt-3.5 text-xs text-[var(--navy)]">
+                  <ul className="mt-4 space-y-1.5 border-t border-[var(--line)] pt-3.5 text-xs text-[var(--navy-900)]">
                     {points.map((pt) => (
                       <li key={pt} className="flex items-start gap-2">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--glacier)]" />
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--glacier-500)]" />
                         <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
                 </article>
               ))}
+            </div>
+
+            {/* T1 Draft Cancellation Schedule + Deposit Protection [OPEN DECISION] */}
+            <div className="sd-card sd-card--pad-lg space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="sd-eyebrow">
+                    {policyExtra.depositDecision.eyebrow}
+                  </span>
+                  <h2 className="sd-h3 mt-1 text-[var(--navy-900)]">
+                    {policyExtra.depositDecision.title}
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="sd-proposed-flag">{badges.openDecision}</span>
+                  <span className="sd-proposed-flag">{badges.proposed}</span>
+                </div>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[var(--ink-700)] sm:text-sm">
+                {policyExtra.depositDecision.text}
+              </p>
+
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-4">
+                <b className="mb-3 block text-xs font-bold uppercase tracking-wider text-[var(--blue-600)]">
+                  {policyExtra.depositDecision.scheduleTitle}
+                </b>
+                <div className="space-y-2 text-xs">
+                  {policyExtra.depositDecision.rows.map((r) => (
+                    <div
+                      key={r.label}
+                      className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--line)] pb-1.5 last:border-b-0"
+                    >
+                      <span className="text-[var(--ink-700)]">{r.label}</span>
+                      <span className="sd-mono font-bold text-[var(--navy-900)]">
+                        {r.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={`/${validLocale}/rules`}
+                  className="sd-btn sd-btn--outline sd-btn--sm"
+                >
+                  <span>{policyExtra.depositDecision.rulesLinkLabel}</span>
+                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                </Link>
+              </div>
             </div>
 
             {/* Bottom Action Band */}

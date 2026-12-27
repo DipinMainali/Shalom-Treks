@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { getTrustPagesCopy } from "@/features/content/trust-pages-copy";
 import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
+import { Badge } from "@/components/ui/badge";
 import { CONTACT_CONFIG, buildWhatsAppUrl } from "@/lib/config/contact";
 import {
   MessageSquare,
@@ -19,20 +21,32 @@ import {
   ShieldCheck,
   Plane,
   Briefcase,
+  Video,
 } from "lucide-react";
 
-export const metadata = {
-  title: "Contact & Kathmandu Briefing Desk — Shalom Treks",
-  description:
-    "Connect with Shalom Treks in Kathmandu via WhatsApp, email, or our Thamel briefing desk for trekking advice and custom itineraries.",
-};
-
-export default async function ContactPage({
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const copy = getTrustPagesCopy(locale as Locale).contact;
+  return {
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+  };
+}
+
+export default async function ContactPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ slot?: string }>;
+}) {
+  const { locale } = await params;
+  const { slot } = await searchParams;
 
   if (!isLocale(locale)) {
     notFound();
@@ -40,14 +54,19 @@ export default async function ContactPage({
 
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
+  const trustCopy = getTrustPagesCopy(validLocale);
+  const copy = trustCopy.contact;
   const isHe = validLocale === "he";
+
+  const selectedSlot =
+    copy.callDesk.slots.find((s) => s.id === slot) ?? copy.callDesk.slots[0];
 
   const consultationTopics = isHe
     ? [
         {
           icon: Compass,
           title: "בחירת מסלול ודרגת קושי",
-          text: "השוואה כנה בין אברסט, אנפורנה ולנגטנג לפי הניסיון, הגיל ומספר הימים שלכם.",
+          text: "השוואה כנה בין אוורסט, אנאפורנה ולנגטנג לפי הניסיון, הגיל ומספר הימים שלכם.",
         },
         {
           icon: Clock,
@@ -62,7 +81,7 @@ export default async function ContactPage({
         {
           icon: ShieldCheck,
           title: "ביטוחים וציוד מומלץ",
-          text: "מה חובה לכלול בביטוח חילוץ בגובה ואיזה ציוד כדאי להביא או לשכור בתאמל.",
+          text: "מה חובה לכלול בביטוח חילוץ בגובה ואיזה ציוד כדאי להביא או לשכור בטאמל.",
         },
         {
           icon: Briefcase,
@@ -71,8 +90,8 @@ export default async function ContactPage({
         },
         {
           icon: Plane,
-          title: "המשך לפוקהרה או צ'יטוואן",
-          text: "שילוב ימי מנוחה, אגם פוקהרה או ספארי טבע לאחר הירידה מההרים.",
+          title: "המשך לפוקרה או צ׳יטוואן",
+          text: "שילוב ימי מנוחה, אגם פוקרה או ספארי טבע לאחר הירידה מההרים.",
         },
       ]
     : [
@@ -84,7 +103,7 @@ export default async function ContactPage({
         {
           icon: Clock,
           title: "Seasons, Weather & Permits",
-          text: "Guidance on spring/autumn windows, Lukla flight buffers, TIMS cards, and national park entry permits.",
+          text: "Guidance on spring/autumn windows, Lukla flight buffers, e-TIMS cards, and national park entry permits.",
         },
         {
           icon: Languages,
@@ -133,19 +152,11 @@ export default async function ContactPage({
   ];
 
   return (
-    <main className="w-full bg-[var(--cloud-white)]">
+    <main className="w-full bg-[var(--paper)] pb-16">
       <PageIntro
-        eyebrow={messages.hebrewSupportBadge}
-        title={
-          isHe
-            ? "דברו איתנו ישירות בקטמנדו"
-            : "Connect With Our Kathmandu Desk"
-        }
-        description={
-          isHe
-            ? "אנחנו כאן לשאלות על מסלולים, עונות מומלצות, התאמות אישיות ותמחור שקוף בעברית ובאנגלית."
-            : "Reach our local team for honest route consultation, seasonal advice, permit details, and tailored expedition planning."
-        }
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.subtitle}
         backgroundImage={photoUrl("alpineLake", 1600)}
         breadcrumbs={[
           { label: messages.navHome, href: `/${validLocale}` },
@@ -179,122 +190,173 @@ export default async function ContactPage({
         }
       />
 
-      {/* Primary Contact Hub */}
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
+      {/* Primary Contact & Illustrative 15-Min Call Desk */}
+      <section className="sd-container py-12">
         <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-12">
-          {/* Direct WhatsApp Channel Card */}
-          <div className="builder-summary-dark flex flex-col justify-between p-7 sm:p-9 lg:col-span-5">
-            <div>
-              <div className="mb-6 flex size-14 items-center justify-center rounded-2xl bg-[var(--glacier)] text-[var(--navy)] shadow-lg">
-                <MessageSquare className="size-7" />
+          {/* Direct WhatsApp + 15-Min Call Slot Picker */}
+          <div className="sd-card--dark sd-card--pad-lg flex flex-col justify-between gap-6 rounded-3xl bg-[var(--navy-900)] text-white lg:col-span-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--glacier-500)] text-[var(--navy-900)] shadow">
+                  <MessageSquare className="size-6" aria-hidden="true" />
+                </div>
+                <Badge variant="navy">{copy.callDesk.tzLabel}</Badge>
               </div>
 
-              <h2 className="editorial-heading text-2xl font-bold text-white sm:text-3xl">
-                {isHe ? "שיחה ישירה בוואטסאפ" : "Direct WhatsApp Chat"}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                {isHe
-                  ? "קישור ישיר לצוות האופרציה שלנו בקטמנדו. מתאים להתייעצות מהירה לפני טיסה או לבירור זמינות לתאריכים שלכם."
-                  : "Start a direct conversation with our Kathmandu operations desk to discuss route options, dates, or group logistics in English or Hebrew."}
-              </p>
+              <div>
+                <h2 className="sd-h3 text-white">{copy.callDesk.whatsappTitle}</h2>
+                <p className="mt-2 text-xs leading-relaxed text-white/75 sm:text-sm">
+                  {copy.callDesk.whatsappDesc}
+                </p>
+              </div>
+
+              {/* Illustrative 15-min call slots */}
+              <div className="space-y-2.5 rounded-2xl border border-white/15 bg-white/5 p-4">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[var(--glacier-400)]">
+                    <Video className="size-3.5" aria-hidden="true" />
+                    {copy.callDesk.slotTitle}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {copy.callDesk.slots.map((s) => {
+                    const active = selectedSlot.id === s.id;
+                    return (
+                      <Link
+                        key={s.id}
+                        href={`/${validLocale}/contact?slot=${s.id}`}
+                        className={`rounded-xl border p-2.5 text-start transition ${
+                          active
+                            ? "border-[var(--glacier-400)] bg-[var(--glacier-500)]/20 text-white"
+                            : "border-white/15 bg-white/5 text-white/80 hover:border-white/35"
+                        }`}
+                      >
+                        <b className="block text-xs">{s.day}</b>
+                        <bdi dir="ltr" className="sd-mono mt-0.5 block text-[10px] text-[var(--glacier-200)]">
+                          {s.time}
+                        </bdi>
+                      </Link>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-white/70">
+                  {copy.callDesk.selectedConfirm}{" "}
+                  <span className="font-bold text-white">
+                    {selectedSlot.day} ·{" "}
+                    <bdi dir="ltr" className="sd-mono">
+                      {selectedSlot.time}
+                    </bdi>
+                  </span>
+                </p>
+              </div>
             </div>
 
-            <div className="mt-8 space-y-4">
+            <div className="space-y-3">
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppUrl(
+                  isHe
+                    ? `שלום שלום טרקס! אשמח לשיחת היכרות (${selectedSlot.day} ${selectedSlot.time}).`
+                    : `Shalom Treks! I'd love a 15-min planning call (${selectedSlot.day} ${selectedSlot.time}).`,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--glacier)] py-3.5 text-center text-sm font-extrabold text-[var(--navy)] shadow-md transition hover:bg-[var(--glacier-highlight)]"
+                className="sd-btn sd-btn--ember sd-btn--block"
               >
-                <MessageSquare className="size-4" />
-                <span>
-                  {isHe ? "פתיחת שיחה בוואטסאפ" : "Open WhatsApp Chat"}
-                </span>
+                <MessageSquare className="size-4" aria-hidden="true" />
+                <span>{copy.callDesk.whatsappBtn}</span>
               </a>
-              <p className="text-center text-xs text-slate-300">
-                {isHe
-                  ? "שעות פעילות המשרד: ראשון–שישי, 08:00–20:00 (שעון נפאל)"
-                  : "Desk hours: Sunday–Friday, 08:00 AM–08:00 PM NPT"}
+              <p className="text-center text-xs text-white/70">
+                {copy.callDesk.deskHours}
               </p>
             </div>
           </div>
 
-          {/* Office & Action Channels */}
-          <div className="glass-light-card flex flex-col justify-between p-7 sm:p-9 lg:col-span-7">
-            <div>
-              <h2 className="editorial-heading text-2xl font-bold text-[var(--navy)] sm:text-3xl">
-                {isHe ? "משרדי החברה בקטמנדו" : "Kathmandu Headquarters"}
-              </h2>
+          {/* Office & Action Channels (with [to supply] phone placeholders) */}
+          <div className="sd-card sd-card--pad-lg flex flex-col justify-between gap-6 lg:col-span-7">
+            <div className="space-y-5">
+              <h2 className="sd-h2 text-[var(--navy-900)]">{copy.hq.title}</h2>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[var(--border-color)] bg-white/75 p-4">
-                  <MapPin className="size-5 text-[var(--mountain-blue)]" />
-                  <strong className="mt-2 block text-sm font-bold text-[var(--navy)]">
-                    {isHe ? "מיקום המשרד" : "Office Location"}
+              <div className="sd-grid sd-g-2">
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-4">
+                  <MapPin className="size-5 text-[var(--blue-600)]" aria-hidden="true" />
+                  <strong className="mt-2 block text-sm font-bold text-[var(--navy-900)]">
+                    {copy.hq.locationLabel}
                   </strong>
-                  <span className="mt-1 block text-xs leading-relaxed text-[var(--secondary-text)]">
-                    Thamel Marg (Opposite Garden of Dreams), Kathmandu 44600,
-                    Nepal
+                  <span className="mt-1 block text-xs leading-relaxed text-[var(--ink-500)]">
+                    {copy.hq.locationAddress}
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--border-color)] bg-white/75 p-4">
-                  <Mail className="size-5 text-[var(--mountain-blue)]" />
-                  <strong className="mt-2 block text-sm font-bold text-[var(--navy)]">
-                    {isHe ? "פניות באימייל" : "Email Enquiries"}
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-4">
+                  <Mail className="size-5 text-[var(--blue-600)]" aria-hidden="true" />
+                  <strong className="mt-2 block text-sm font-bold text-[var(--navy-900)]">
+                    {copy.hq.emailLabel}
                   </strong>
-                  <span
+                  <bdi
                     dir="ltr"
-                    className="mt-1 block font-mono text-xs text-[var(--secondary-text)]"
+                    className="sd-mono mt-1 block text-xs text-[var(--ink-500)]"
                   >
                     {CONTACT_CONFIG.supportEmail}
                     <br />
                     {CONTACT_CONFIG.bookingsEmail}
-                  </span>
+                  </bdi>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--border-color)] bg-white/75 p-4">
-                  <Phone className="size-5 text-[var(--mountain-blue)]" />
-                  <strong className="mt-2 block text-sm font-bold text-[var(--navy)]">
-                    {isHe ? "מוקד תפעול וחירום" : "Operations Line"}
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-4">
+                  <Phone className="size-5 text-[var(--blue-600)]" aria-hidden="true" />
+                  <strong className="mt-2 block text-sm font-bold text-[var(--navy-900)]">
+                    {copy.hq.opsLineLabel}
                   </strong>
-                  <span
-                    dir="ltr"
-                    className="mt-1 block font-mono text-xs text-[var(--secondary-text)]"
-                  >
-                    +977-1-4250000
-                    <br />
-                    +977-9851000000
-                  </span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <span className="sd-placeholder">
+                      {copy.hq.opsLinePlaceholder}
+                    </span>
+                    <span className="text-[11px] text-[var(--ink-500)]">
+                      {isHe
+                        ? "יימסר מספר מקומי מאומת לפני השקה"
+                        : "Verified Kathmandu line added prior to launch"}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--border-color)] bg-white/75 p-4">
-                  <Clock className="size-5 text-[var(--mountain-blue)]" />
-                  <strong className="mt-2 block text-sm font-bold text-[var(--navy)]">
-                    {isHe ? "שעות פעילות המשרד" : "Office Hours"}
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-4">
+                  <Clock className="size-5 text-[var(--blue-600)]" aria-hidden="true" />
+                  <strong className="mt-2 block text-sm font-bold text-[var(--navy-900)]">
+                    {copy.hq.hoursLabel}
                   </strong>
-                  <span className="mt-1 block text-xs leading-relaxed text-[var(--secondary-text)]">
-                    {isHe
-                      ? "ראשון–שישי: 08:00–20:00 NPT (זמינות לקבוצות פעילות בשטח)"
-                      : "Sun – Fri: 08:00 AM – 08:00 PM NPT (24/7 line for active treks)"}
+                  <span className="mt-1 block text-xs leading-relaxed text-[var(--ink-500)]">
+                    {copy.hq.hoursValue}
                   </span>
+                </div>
+              </div>
+
+              {/* R-C1 Hebrew Zoom & Thamel Briefing Callout */}
+              <div className="sd-card sd-card--tint sd-card--pad flex items-start gap-3">
+                <Languages className="mt-0.5 size-5 shrink-0 text-[var(--blue-600)]" />
+                <div>
+                  <b className="block text-sm font-bold text-[var(--navy-900)]">
+                    {copy.hq.zoomTitle}
+                  </b>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-700)]">
+                    {copy.hq.zoomDesc}
+                  </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-3 border-t border-[var(--border-color)] pt-6">
+            <div className="flex flex-wrap gap-3 border-t border-[var(--line)] pt-5">
               <Link
                 href={`/${validLocale}/enquiry`}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--navy)] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--mountain-blue)]"
+                className="sd-btn sd-btn--navy sd-btn--sm"
               >
                 <span>{messages.navEnquiry}</span>
-                <ArrowRight className="size-3.5 rtl:rotate-180" />
+                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
               </Link>
               <Link
                 href={`/${validLocale}/trip-builder`}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--mountain-blue)]/25 bg-white px-5 py-2.5 text-xs font-bold text-[var(--navy)] transition hover:bg-[var(--ice-blue)]"
+                className="sd-btn sd-btn--outline sd-btn--sm"
               >
-                <Sliders className="size-3.5 text-[var(--mountain-blue)]" />
+                <Sliders className="size-3.5 text-[var(--blue-600)]" aria-hidden="true" />
                 <span>{messages.ctaCustomize}</span>
               </Link>
             </div>
@@ -303,26 +365,26 @@ export default async function ContactPage({
       </section>
 
       {/* Pre-Trek Briefing & Support Photo Showcase */}
-      <section className="sec sec--dark">
-        <div className="container-home">
-          <div className="sec__head">
-            <span className="sec-eyebrow">
+      <section className="sd-section sd-section--dark">
+        <div className="sd-container space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <span className="sd-eyebrow">
               {isHe ? "איך נראית התמיכה שלנו" : "From Arrival to Summit"}
             </span>
-            <h2 className="sec-title">
+            <h2 className="sd-h2 text-white">
               {isHe
                 ? "תדריך בקטמנדו וליווי לאורך כל המסלול"
                 : "Pre-Trek Briefings & On-Trail Support"}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="sd-grid sd-g-3">
             {briefingPhotos.map((card) => (
               <article
                 key={card.title}
-                className="surface-glass-dark overflow-hidden"
+                className="sd-card--dark overflow-hidden rounded-2xl border border-white/15"
               >
-                <div className="relative aspect-[16/10] bg-[var(--deep-ocean)]">
+                <div className="relative aspect-[16/10] bg-[var(--navy-800)]">
                   <Image
                     src={card.src}
                     alt={card.title}
@@ -331,11 +393,9 @@ export default async function ContactPage({
                     className="object-cover"
                   />
                 </div>
-                <div className="p-6">
-                  <h3 className="editorial-heading text-lg font-semibold text-white">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                <div className="p-5">
+                  <h3 className="sd-h4 text-white">{card.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-white/75">
                     {card.text}
                   </p>
                 </div>
@@ -346,28 +406,26 @@ export default async function ContactPage({
       </section>
 
       {/* Consultation Topics Grid */}
-      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10">
-        <div className="mb-8 max-w-2xl">
-          <p className="sec-eyebrow">
+      <section className="sd-container py-14 space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <p className="sd-eyebrow">
             {isHe ? "במה נוכל לעזור" : "Consultation Topics"}
           </p>
-          <h2 className="editorial-heading mt-1.5 text-2xl font-bold text-[var(--navy)] sm:text-4xl">
+          <h2 className="sd-h2 text-[var(--navy-900)]">
             {isHe
               ? "נושאים שאפשר לתכנן איתנו מראש"
               : "What We Can Help You Plan"}
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sd-grid sd-g-3">
           {consultationTopics.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="glass-light-card p-6">
-              <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-[var(--ice-blue)] text-[var(--mountain-blue)]">
-                <Icon className="size-5" />
+            <div key={title} className="sd-card sd-card--pad space-y-3">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--glacier-100)] text-[var(--blue-600)]">
+                <Icon className="size-5" aria-hidden="true" />
               </div>
-              <h3 className="editorial-heading text-base font-bold text-[var(--navy)]">
-                {title}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--secondary-text)]">
+              <h3 className="sd-h4 text-[var(--navy-900)]">{title}</h3>
+              <p className="text-xs leading-relaxed text-[var(--ink-500)]">
                 {text}
               </p>
             </div>

@@ -617,9 +617,10 @@ export function TripBuilderClient({
                 {activeStep < 4 && (
                   <Button
                     type="button"
+                    variant="ember"
                     disabled={Boolean(pricingError) || seatsBlocked}
                     onClick={() => goToStep((activeStep + 1) as BuilderStep)}
-                    className="h-11 rounded-full bg-[var(--navy)] px-6 text-xs font-bold text-white shadow-md hover:bg-[var(--mountain-blue)]"
+                    className="h-11 rounded-full px-6 text-xs font-bold shadow-[var(--sh-ember)]"
                   >
                     <span>
                       {activeStep === 1

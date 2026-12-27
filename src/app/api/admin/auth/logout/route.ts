@@ -8,6 +8,8 @@ import {
 } from "@/server/auth/admin-tokens";
 import { clearAdminAuthCookies } from "@/server/auth/admin-cookies";
 import { isSameOriginRequest } from "@/server/auth/admin-origin";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { logoutAdminInRust } from "@/server/data/rust-admin-adapter";
 import {
   getAdminSessionByRefreshHash,
   revokeAdminSession,
@@ -22,6 +24,21 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     const refreshToken = cookieStore.get(ADMIN_REFRESH_COOKIE)?.value;
     const accessToken = cookieStore.get(ADMIN_ACCESS_COOKIE)?.value;
+
+    if (isBackendApiEnabled()) {
+      if (accessToken) {
+        try {
+          await logoutAdminInRust(accessToken);
+        } catch {
+          // Best-effort remote revoke; always clear browser cookies.
+        }
+      }
+      const response = new NextResponse(null, { status: 204 });
+      clearAdminAuthCookies(response.cookies);
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    }
+
     const sessionByRefresh = refreshToken
       ? await getAdminSessionByRefreshHash(hashAdminRefreshToken(refreshToken))
       : null;

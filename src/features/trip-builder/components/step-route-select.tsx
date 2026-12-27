@@ -94,31 +94,46 @@ export function StepRouteSelect({
     }
   }
 
+  function getDifficultyLevel(difficulty: string): number {
+    switch (difficulty) {
+      case "EASY":
+        return 2;
+      case "MODERATE":
+        return 3;
+      case "CHALLENGING":
+        return 4;
+      case "DEMANDING":
+        return 5;
+      default:
+        return 3;
+    }
+  }
+
   function getDifficultyBadgeClass(difficulty: string): string {
     switch (difficulty) {
       case "DEMANDING":
       case "CHALLENGING":
-        return "border border-[var(--mountain-blue)]/30 bg-[var(--navy)] text-[var(--glacier-highlight)]";
+        return "border border-[var(--warn-bd)] bg-[var(--ember-100)] text-[var(--ember-600)]";
       case "MODERATE":
-        return "border border-[var(--glacier)]/40 bg-[var(--glacier)]/15 text-[var(--navy)]";
+        return "border border-[var(--ok-bd)] bg-[var(--glacier-100)] text-[var(--blue-600)]";
       default:
-        return "border border-[var(--border-color)] bg-[var(--ice-blue)]/70 text-[var(--navy)]";
+        return "border border-[var(--line)] bg-[var(--snow)] text-[var(--navy-900)]";
     }
   }
 
   return (
-    <section className="glass-light-card p-6 sm:p-8">
+    <section className="sd-card p-6 sm:p-8">
       <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="eyebrow">
+            <span className="sd-eyebrow">
               {copy.stepWord} 1 {copy.stepOfTotal}
             </span>
             <Badge className="bg-[var(--ice-blue)] text-[var(--navy)]">
               {filteredTrips.length} {copy.step1.routesCountSuffix}
             </Badge>
           </div>
-          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 mt-2 text-[var(--navy-900)]">
             {copy.steps[1].title}
           </h2>
           <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
@@ -281,7 +296,9 @@ export function StepRouteSelect({
                         {trip.maxAltitudeMeters && (
                           <span className="inline-flex items-center gap-1 font-mono">
                             <Mountain className="size-3" />
-                            {trip.maxAltitudeMeters.toLocaleString()}m
+                            <bdi dir="ltr">
+                              {trip.maxAltitudeMeters.toLocaleString()}m
+                            </bdi>
                           </span>
                         )}
                       </div>
@@ -304,13 +321,34 @@ export function StepRouteSelect({
 
                   <div className="flex-1 p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[var(--navy)] group-hover:text-[var(--mountain-blue)] sm:text-base">
+                      <h3 className="text-sm font-bold text-[var(--navy-900)] group-hover:text-[var(--blue-600)] sm:text-base">
                         {title}
                       </h3>
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${getDifficultyBadgeClass(trip.difficulty)}`}
                       >
                         {diffLabel}
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span
+                        className="sd-diff"
+                        data-level={getDifficultyLevel(trip.difficulty)}
+                        aria-label={`${diffLabel} (${getDifficultyLevel(trip.difficulty)}/5)`}
+                      >
+                        <span className="sd-diff__bars" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        <span className="sd-mono text-[10px] text-[var(--ink-500)]">
+                          <bdi dir="ltr">
+                            {getDifficultyLevel(trip.difficulty)}/5
+                          </bdi>
+                        </span>
                       </span>
                     </div>
 
@@ -342,14 +380,15 @@ export function StepRouteSelect({
                 </button>
 
                 {/* Explicit Select & Continue Action */}
-                <div className="border-t border-[var(--border-color)]/70 px-4 py-3">
+                <div className="border-t border-[var(--line)] px-4 py-3">
                   <Button
                     type="button"
+                    variant={isSelected ? "ember" : "outline"}
                     onClick={() => onSelectAndContinue(trip.slug)}
                     className={`h-9 w-full rounded-full text-xs font-bold transition-all ${
                       isSelected
-                        ? "bg-[var(--navy)] text-white hover:bg-[var(--mountain-blue)]"
-                        : "bg-[var(--ice-blue)] text-[var(--navy)] hover:bg-[var(--navy)] hover:text-white"
+                        ? ""
+                        : "border-[var(--line)] bg-[var(--snow)] text-[var(--navy-900)] hover:bg-[var(--navy-900)] hover:text-white"
                     }`}
                   >
                     <span>

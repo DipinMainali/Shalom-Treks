@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>A4 · Safety &amp; Incident Console — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Admin shell refinements (shared v2 SaaS bar) ---- */
+  .admin { grid-template-columns: 248px 1fr; min-height: 1180px; background: #eef1f6; }
+  .admin__side { position: relative; padding: 22px 14px 20px; gap: 3px; border-inline-end: 1px solid rgb(255 255 255 / .06); }
+  .side-brand { display: flex; flex-direction: column; gap: 10px; padding: 6px 10px 18px; border-bottom: 1px solid rgb(255 255 255 / .08); margin-bottom: 6px; }
+  .side-brand img { height: 38px; width: auto; align-self: flex-start; }
+  .side-brand__meta { display: flex; align-items: center; justify-content: space-between; font: 700 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--glacier-400); }
+  .admin__side a { padding: 10px 12px; font-size: 13.5px; color: rgb(255 255 255 / .74); justify-content: space-between; }
+  .admin__side a .nav-l { display: flex; align-items: center; gap: 10px; }
+  .admin__side a.is-active { background: rgb(79 195 224 / .15); color: var(--white); box-shadow: inset 3px 0 0 var(--glacier-500); }
+  html[dir="rtl"] .admin__side a.is-active { box-shadow: inset -3px 0 0 var(--glacier-500); }
+  .nav-pill { font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill); background: rgb(255 255 255 / .12); color: var(--white); }
+  .nav-pill--err { background: var(--ember-500); color: var(--white); }
+  .nav-pill--glacier { background: rgb(79 195 224 / .24); color: var(--glacier-200); }
+  .side-foot { margin-top: auto; padding: 14px 12px; border-radius: var(--r-md); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08); display: flex; flex-direction: column; gap: 10px; }
+  .side-user { display: flex; align-items: center; gap: 10px; }
+  .side-user__av { width: 34px; height: 34px; border-radius: 50%; background: var(--grad-ember); color: var(--white); display: grid; place-items: center; font: 800 12px/1 var(--font-sans); flex: none; }
+  .side-role { font: 700 10px/1 var(--font-mono); letter-spacing: .08em; padding: 3px 7px; border-radius: var(--r-xs); background: rgb(79 195 224 / .18); color: var(--glacier-400); align-self: flex-start; }
+
+  .admin__main { padding: 20px 26px 64px; gap: 16px; min-width: 0; }
+  .admin__top { gap: 16px; }
+  .top-crumb { display: flex; align-items: center; gap: 8px; font: 700 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); margin-bottom: 5px; }
+  .page-title { font: 700 28px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--navy-950); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .live-pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--white); border: 1px solid var(--line); font: 600 12px/1 var(--font-mono); color: var(--ink-700); }
+  .btn--xs { height: 34px; padding-inline: 13px; font-size: 12.5px; }
+  .btn--tiny { height: 28px; padding-inline: 10px; font-size: 11.5px; }
+
+  /* ---- Critical escalation banner ---- */
+  .crit-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 13px 18px; border-radius: var(--r-md);
+    background: linear-gradient(90deg, var(--navy-950) 0%, #2a1824 62%, #4a1e26 100%);
+    color: var(--white);
+    border: 1px solid #8c2d3a;
+    border-inline-start: 5px solid var(--ember-500);
+    box-shadow: var(--sh-2);
+  }
+  .crit-beacon { width: 12px; height: 12px; border-radius: 50%; background: var(--ember-500); box-shadow: 0 0 0 5px rgb(232 96 60 / .32); flex: none; }
+  .crit-title { font: 700 14px/1.3 var(--font-sans); color: var(--white); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .crit-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; font: 500 12px/1.2 var(--font-mono); color: rgb(255 255 255 / .78); }
+  .crit-chip { padding: 3px 8px; border-radius: var(--r-xs); background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .16); color: var(--white); font: 600 11px/1 var(--font-mono); }
+  .crit-chip--ember { background: rgb(232 96 60 / .24); border-color: var(--ember-400); color: var(--ember-100); }
+
+  /* ---- Compact KPI strip ---- */
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi-sm { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md); padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--sh-1); }
+  .kpi-sm__lbl { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); }
+  .kpi-sm__val { font: 700 24px/1.15 var(--font-mono); color: var(--navy-900); margin-top: 3px; }
+  .kpi-sm__sub { font-size: 11.5px; color: var(--ink-500); margin-top: 2px; }
+  .kpi-sm__ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--glacier-100); color: var(--blue-600); flex: none; }
+  .kpi-sm__ico--err { background: var(--err-bg); color: var(--err-fg); }
+  .kpi-sm__ico--warn { background: var(--warn-bg); color: var(--ember-600); }
+
+  /* ---- 3-column ops workspace ---- */
+  .ops-grid { display: grid; grid-template-columns: 266px minmax(0, 1fr) 292px; gap: 16px; align-items: start; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); overflow: hidden; }
+  .panel__head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--snow); }
+  .panel__title { font: 700 12.5px/1.2 var(--font-sans); letter-spacing: .02em; color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
+  .panel__body { padding: 14px 16px; }
+
+  /* ---- Left: Escalation Queue ---- */
+  .q-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--white); }
+  .q-tab { text-align: center; padding: 6px 4px; border-radius: var(--r-xs); font: 700 11px/1 var(--font-sans); color: var(--ink-500); background: var(--snow); }
+  .q-tab.is-active { background: var(--navy-900); color: var(--white); }
+  .q-list { display: flex; flex-direction: column; }
+  .q-item { padding: 12px 14px; border-bottom: 1px solid var(--line); border-inline-start: 4px solid transparent; display: flex; flex-direction: column; gap: 5px; }
+  .q-item.is-selected { background: var(--err-bg); border-inline-start-color: var(--err-fg); }
+  .q-item--warn { border-inline-start-color: var(--ember-500); }
+  .q-item--pend { border-inline-start-color: var(--blue-500); }
+  .q-item--closed { opacity: .78; border-inline-start-color: var(--glacier-500); }
+  .q-item__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .q-item__title { font: 700 13px/1.25 var(--font-sans); color: var(--navy-950); }
+  .q-item__sub { font-size: 11.5px; color: var(--ink-700); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .q-item__meta { font: 500 11px/1.2 var(--font-mono); color: var(--ink-500); display: flex; align-items: center; justify-content: space-between; }
+
+  .fleet-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+  .fleet-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fleet-id { font: 700 11.5px/1 var(--font-mono); color: var(--navy-900); display: flex; align-items: center; gap: 6px; }
+
+  /* ---- Center: Case Detail ---- */
+  .case-head { padding: 16px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+  .case-av { width: 46px; height: 46px; border-radius: 14px; background: var(--grad-dawn); color: var(--white); display: grid; place-items: center; font: 800 15px/1 var(--font-sans); flex: none; }
+  .case-name { font: 700 18px/1.2 var(--font-display); color: var(--navy-950); }
+  .case-facts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink-700); }
+  .case-facts span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chart-box { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; background: var(--snow); }
+  .chart-box__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .chart-box__title { font: 700 12px/1.2 var(--font-sans); color: var(--navy-900); }
+  .chart-box__val { font: 700 18px/1 var(--font-mono); color: var(--err-fg); }
+  .chart-box__val--ember { color: var(--ember-600); }
+  .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-legend { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; font: 600 10.5px/1 var(--font-mono); color: var(--ink-500); flex-wrap: wrap; }
+  .lls-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .lls-pill { font: 600 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-xs); background: var(--white); border: 1px solid var(--line); color: var(--ink-700); }
+
+  /* ---- Escalation chain ---- */
+  .chain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .chain-card { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--white); min-width: 0; }
+  .chain-card--active { border-color: var(--glacier-500); background: var(--glacier-100); }
+  .chain-card--due { border-color: #f6c3b3; background: var(--ember-100); }
+  .chain-card__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .chain-card__bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px dashed rgb(11 22 40 / .10); min-width: 0; }
+  .chain-step { width: 20px; height: 20px; border-radius: 50%; background: var(--navy-900); color: var(--white); font: 700 10px/1 var(--font-mono); display: grid; place-items: center; flex: none; }
+  .chain-step--warn { background: var(--ember-500); }
+  .chain-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--white); flex: none; }
+  .chain-info { min-width: 0; flex: 1; }
+  .chain-role { font: 700 9.5px/1.1 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chain-name { font: 700 12.5px/1.25 var(--font-sans); color: var(--navy-950); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chain-contact { font: 500 10.5px/1.2 var(--font-mono); color: var(--ink-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chain-card__top .badge { flex: none; white-space: nowrap; }
+  .badge--sm { white-space: nowrap; }
+  .ams-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 11.5px; }
+  .ams-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .shift-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 11.5px; }
+  .shift-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .draft-box { background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 10px; font-size: 11.5px; line-height: 1.45; color: var(--ink-700); margin-top: 8px; }
+
+  /* ---- Immutable Incident Timeline ---- */
+  .log-list { display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .log-list::before { content: ""; position: absolute; inset-block: 10px; inset-inline-start: 11px; width: 2px; background: var(--line); }
+  .log-entry { position: relative; padding-inline-start: 30px; display: flex; flex-direction: column; gap: 3px; }
+  .log-dot { position: absolute; inset-inline-start: 5px; inset-block-start: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--white); border: 2.5px solid var(--glacier-500); }
+  .log-dot--ops { border-color: var(--navy-900); background: var(--navy-900); }
+  .log-dot--sys { border-color: var(--rhodo-500); background: var(--rhodo-100); }
+  .log-dot--err { border-color: var(--ember-500); background: var(--ember-500); }
+  .log-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 11px/1 var(--font-mono); color: var(--ink-500); }
+  .log-head b { color: var(--navy-900); }
+  .log-body { font-size: 12.5px; line-height: 1.45; color: var(--ink-900); background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 11px; }
+  .log-composer { margin-top: 12px; padding: 11px; border: 1px solid var(--stone-300); border-radius: var(--r-md); background: var(--white); display: flex; flex-direction: column; gap: 8px; }
+  .log-input { font-size: 12.5px; color: var(--ink-400); min-height: 36px; line-height: 1.4; }
+  .log-composer__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .tag-mini { font: 600 10.5px/1 var(--font-sans); padding: 5px 8px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--snow); color: var(--ink-700); }
+
+  /* ---- Right column cards ---- */
+  .ins-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 8px; }
+  .ins-step { display: flex; flex-direction: column; gap: 4px; }
+  .ins-bar { height: 5px; border-radius: 99px; background: var(--ice-100); }
+  .ins-bar.is-done { background: var(--glacier-500); }
+  .ins-bar.is-curr { background: var(--ember-500); }
+  .ins-step span { font: 700 9.5px/1.1 var(--font-mono); color: var(--ink-500); }
+  .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+  .kv-row:last-child { border-bottom: 0; }
+  .kv-row span:first-child { color: var(--ink-500); }
+  .kv-row b { font-family: var(--font-mono); font-size: 11.5px; color: var(--navy-900); text-align: end; }
+
+  .wx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .wx-tile { background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; }
+  .wx-tile span { display: block; font: 700 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); }
+  .wx-tile b { display: block; font: 700 14px/1.25 var(--font-mono); color: var(--navy-900); margin-top: 3px; }
+
+  .chk-row { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px; line-height: 1.35; }
+  .chk-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .chk-box { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--stone-300); background: var(--white); display: grid; place-items: center; flex: none; margin-top: 1px; font-size: 10.5px; font-weight: 800; color: var(--white); }
+  .chk-box.is-done { background: var(--navy-900); border-color: var(--navy-900); }
+  .chk-box.is-done::after { content: "✓"; }
+  .chk-text b { display: block; font-size: 12px; color: var(--navy-950); }
+  .chk-text span { font: 500 10.5px/1.2 var(--font-mono); color: var(--ink-500); }
+
+  .badge--sm { height: 20px; padding-inline: 7px; font-size: 10px; }
+  .mono-xs { font: 600 10.5px/1.2 var(--font-mono); }
+  .lock-note { display: flex; align-items: center; gap: 5px; font: 600 10.5px/1 var(--font-mono); color: var(--ink-500); }
+  .ico-xs { width: 13px; height: 13px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="A4">
+<!-- PSYCH: P1, P3, P5, P10, P13 -->
+<div class="sample-tag"><b>A4</b> · Safety &amp; Incident Console · Sample content</div>
+
+<div class="admin">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="admin__side">
+    <div class="side-brand">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <div class="side-brand__meta">
+        <span>Admin v2 · Kathmandu</span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i class="dot dot--live"></i>LIVE</span>
+      </div>
+    </div>
+
+    <div class="grp">Operations</div>
+    <a href="A1-ops-command.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Ops Command</span></a>
+    <a class="is-active" href="A4-safety-console.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v4M12 16h.01"/></svg>Safety Console</span><span class="nav-pill nav-pill--err">1</span></a>
+    <a href="A2-guides-roster.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.2 3-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.2.4 4.1 1.9 5 4.8"/></svg>Guides &amp; Roster</span><span class="nav-pill">14</span></a>
+
+    <div class="grp">Trust &amp; Growth</div>
+    <a href="A3-reviews-moderation.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5L21 9.4l-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9z"/></svg>Reviews Moderation</span><span class="nav-pill">6</span></a>
+    <a href="A5-trust-cms.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="19" r="2"/></svg>Trust CMS</span><span class="nav-pill nav-pill--glacier">3</span></a>
+    <a href="A6-seo-content.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></svg>SEO &amp; Content</span></a>
+
+    <div class="grp">System</div>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit Log</span></a>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Roles &amp; Access</span></a>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span></a>
+
+    <div class="side-foot">
+      <div class="side-user">
+        <div class="side-user__av">SK</div>
+        <div style="min-width:0">
+          <div style="font:700 12.5px/1.2 var(--font-sans);color:#fff">Suman K. (sample)</div>
+          <div style="font:500 10.5px/1.2 var(--font-mono);color:rgb(255 255 255 / .56)">Thamel Desk · Shift B</div>
+        </div>
+      </div>
+      <span class="side-role">OPS_DIRECTOR</span>
+      <div style="font:500 10px/1.35 var(--font-mono);color:rgb(255 255 255 / .46)">NPT UTC+5:45 · Line <span class="placeholder-val" style="font-size:9px;padding:0 4px;background:rgb(79 195 224 / .12);color:var(--glacier-200);border-color:rgb(79 195 224 / .35)">[to supply]</span></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="admin__main">
+    <!-- Header -->
+    <header class="admin__top">
+      <div>
+        <div class="top-crumb">
+          <span>Operations</span><span>/</span><span>Active Field Safety</span><span>/</span><span>Case INC-2027-041</span>
+          <span class="proposed-flag" style="padding:3px 7px;font-size:9.5px">Proposed · Sat Auto-Alerts</span>
+        </div>
+        <h1 class="page-title">Safety &amp; Incident Console</h1>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill"><i class="dot dot--live"></i>18:24 NPT · Sync OK</span>
+        <button class="btn btn--outline btn--xs"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>AMS Protocol</button>
+        <button class="btn btn--primary btn--xs"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log Field Incident</button>
+      </div>
+    </header>
+
+    <!-- Critical Escalation Banner -->
+    <section class="crit-banner" aria-label="Critical active escalation">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0">
+        <span class="crit-beacon"></span>
+        <div style="min-width:0">
+          <div class="crit-title">
+            <span>1 active escalation · Group EBC-04 · Last ping 18:10 NPT via sat-messenger</span>
+            <span class="proposed-flag" style="background:rgb(194 65 107 / .28);border-color:var(--rhodo-400,#efb9cb);color:#fff;padding:3px 8px;font-size:9.5px">Proposed auto-alert</span>
+          </div>
+          <div class="crit-meta">
+            <span class="crit-chip crit-chip--ember">SpO₂ 81% · −7 pts</span>
+            <span class="crit-chip crit-chip--ember">Lake Louise 5 (Moderate AMS)</span>
+            <span class="crit-chip">Lobuche · 4,940 m</span>
+            <span class="crit-chip">27.9498° N, 86.8104° E</span>
+            <span>Lead guide Pemba S. acknowledged 18:10 NPT · Hold ascent active</span>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;flex:none">
+        <button class="btn btn--glass btn--xs"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>GPS Pin</button>
+        <button class="btn btn--primary btn--xs">Open Dispatch Brief</button>
+      </div>
+    </section>
+
+    <!-- Compact KPI strip -->
+    <section class="kpi-strip">
+      <div class="kpi-sm">
+        <div>
+          <div class="kpi-sm__lbl">Active Escalations</div>
+          <div class="kpi-sm__val" style="color:var(--err-fg)">1</div>
+          <div class="kpi-sm__sub">EBC-04 · Level 2 hold</div>
+        </div>
+        <div class="kpi-sm__ico kpi-sm__ico--err"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+      </div>
+      <div class="kpi-sm">
+        <div>
+          <div class="kpi-sm__lbl">Groups on Trail</div>
+          <div class="kpi-sm__val">6</div>
+          <div class="kpi-sm__sub">38 trekkers · 6 guides</div>
+        </div>
+        <div class="kpi-sm__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 3-4 5 9H3z"/></svg></div>
+      </div>
+      <div class="kpi-sm">
+        <div>
+          <div class="kpi-sm__lbl">Evening Check-ins</div>
+          <div class="kpi-sm__val">5<span style="color:var(--ink-400);font-size:17px">/6</span></div>
+          <div class="kpi-sm__sub" style="color:var(--ember-600);font-weight:600">LT-02 overdue 1h 19m</div>
+        </div>
+        <div class="kpi-sm__ico kpi-sm__ico--warn"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
+      </div>
+      <div class="kpi-sm">
+        <div>
+          <div class="kpi-sm__lbl">Khumbu Heli Ceiling</div>
+          <div class="kpi-sm__val">4,600<span style="font-size:13px;color:var(--ink-500)"> m</span></div>
+          <div class="kpi-sm__sub">Marginal · recheck 05:15</div>
+        </div>
+        <div class="kpi-sm__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></div>
+      </div>
+    </section>
+
+    <!-- ================= 3-COLUMN WORKSPACE ================= -->
+    <div class="ops-grid">
+      <!-- LEFT COLUMN: Escalation Queue + Fleet Snapshot -->
+      <div class="stack" style="gap:14px">
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Escalation Queue</span>
+            <span class="mono-xs muted">5 items</span>
+          </div>
+          <div class="q-tabs">
+            <span class="q-tab is-active">Open (4)</span>
+            <span class="q-tab">Alerts (2)</span>
+            <span class="q-tab">Closed (1)</span>
+          </div>
+          <div class="q-list">
+            <article class="q-item is-selected">
+              <div class="q-item__top">
+                <span class="badge badge--err badge--sm">LEVEL 2 · AMS</span>
+                <span class="mono-xs" style="color:var(--err-fg)">14m ago</span>
+              </div>
+              <div class="q-item__title">Moderate AMS Watch · David R.</div>
+              <div class="q-item__sub"><span>Group EBC-04 · Lobuche</span><span class="mono">4,940 m</span></div>
+              <div class="q-item__meta"><span>INC-2027-041</span><span>SpO₂ 81% · LLS 5</span></div>
+            </article>
+
+            <article class="q-item q-item--warn">
+              <div class="q-item__top">
+                <span class="badge badge--warn badge--sm">MISSED CHECK-IN</span>
+                <span class="mono-xs" style="color:var(--ember-600)">+1h 19m</span>
+              </div>
+              <div class="q-item__title">Evening ping overdue · LT-02</div>
+              <div class="q-item__sub"><span>Kyanjin Gompa</span><span class="mono">3,870 m</span></div>
+              <div class="q-item__meta"><span>INC-2027-040</span><span>Last 16:05 · SMS sent</span></div>
+            </article>
+
+            <article class="q-item q-item--pend">
+              <div class="q-item__top">
+                <span class="badge badge--pend badge--sm">FLIGHT REROUTE</span>
+                <span class="mono-xs muted">2h ago</span>
+              </div>
+              <div class="q-item__title">Lukla fog hold · Ramechhap alt.</div>
+              <div class="q-item__sub"><span>Group EBC-06 · 4 pax</span><span class="mono">2,860 m</span></div>
+              <div class="q-item__meta"><span>INC-2027-039</span><span>Hotel held · D+1</span></div>
+            </article>
+
+            <article class="q-item q-item--pend">
+              <div class="q-item__top">
+                <span class="badge badge--pend badge--sm">MILD AMS WATCH</span>
+                <span class="mono-xs muted">4h ago</span>
+              </div>
+              <div class="q-item__title">Headache logged · Maya K.</div>
+              <div class="q-item__sub"><span>Group ABC-03 · Deurali</span><span class="mono">3,230 m</span></div>
+              <div class="q-item__meta"><span>INC-2027-038</span><span>SpO₂ 89% · LLS 2</span></div>
+            </article>
+
+            <article class="q-item q-item--closed">
+              <div class="q-item__top">
+                <span class="badge badge--ok badge--sm">CLOSED</span>
+                <span class="mono-xs muted">Yesterday</span>
+              </div>
+              <div class="q-item__title">Minor ankle sprain · Tom H.</div>
+              <div class="q-item__sub"><span>Group AC-01 · Manang</span><span class="mono">3,519 m</span></div>
+              <div class="q-item__meta"><span>INC-2027-035</span><span>Cleared · walking</span></div>
+            </article>
+          </div>
+          <div style="padding:10px 14px;background:var(--snow);text-align:center">
+            <a href="#" class="mono-xs" style="color:var(--blue-600)">View archive (18 closed this season) →</a>
+          </div>
+        </section>
+
+        <!-- Fleet Snapshot -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title">Active Trail Fleet</span>
+            <span class="proposed-flag" style="padding:2px 6px;font-size:9px">Proposed</span>
+          </div>
+          <div class="panel__body" style="padding-top:10px;padding-bottom:10px">
+            <div class="fleet-row"><span class="fleet-id"><i class="dot dot--ember"></i>EBC-04</span><span class="mono-xs muted">4,940 m · 18:10</span></div>
+            <div class="fleet-row"><span class="fleet-id"><i class="dot" style="background:var(--ember-400)"></i>LT-02</span><span class="mono-xs" style="color:var(--ember-600)">3,870 m · 16:05</span></div>
+            <div class="fleet-row"><span class="fleet-id"><i class="dot"></i>EBC-06</span><span class="mono-xs muted">2,860 m · 17:58</span></div>
+            <div class="fleet-row"><span class="fleet-id"><i class="dot"></i>ABC-03</span><span class="mono-xs muted">3,230 m · 18:02</span></div>
+            <div class="fleet-row"><span class="fleet-id"><i class="dot"></i>AC-01</span><span class="mono-xs muted">3,519 m · 18:06</span></div>
+            <div class="fleet-row"><span class="fleet-id"><i class="dot"></i>GK-01</span><span class="mono-xs muted">4,790 m · 17:54</span></div>
+          </div>
+        </section>
+
+        <!-- AMS Triage Threshold Reference -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title">AMS Triage Matrix</span>
+            <span class="mono-xs muted">SOP v2.1</span>
+          </div>
+          <div class="panel__body" style="padding-top:9px;padding-bottom:9px">
+            <div class="ams-row"><span class="badge badge--ok badge--sm">LLS 0–2</span><span class="muted">Monitor · hydrate · normal pace</span></div>
+            <div class="ams-row"><span class="badge badge--pend badge--sm">LLS 3–4</span><span class="muted">Mild AMS · hold ascent · 2h recheck</span></div>
+            <div class="ams-row"><span class="badge badge--warn badge--sm">LLS 5+</span><span style="color:var(--ember-600);font-weight:700">Hold / descend · alert Ops</span></div>
+            <div class="ams-row"><span class="badge badge--err badge--sm">HACE/E</span><span style="color:var(--err-fg);font-weight:700">Immediate descent + O₂ + evac</span></div>
+          </div>
+        </section>
+
+        <!-- On-Duty Shift Coverage -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title">On-Duty Shift · NPT</span>
+            <span class="badge badge--ok badge--sm">24/7</span>
+          </div>
+          <div class="panel__body" style="padding-top:9px;padding-bottom:9px">
+            <div class="shift-row"><div><b style="color:var(--navy-950)">Suman K.</b><div class="mono-xs muted">Ops Director · Active</div></div><span class="mono-xs" style="color:var(--blue-600)">14–22h</span></div>
+            <div class="shift-row"><div><b style="color:var(--navy-950)">Ronen B.</b><div class="mono-xs muted">HE / Family Liaison</div></div><span class="mono-xs" style="color:var(--blue-600)">On call</span></div>
+            <div class="shift-row"><div><b style="color:var(--navy-950)">Deepak M.</b><div class="mono-xs muted">Night Desk · Shift C</div></div><span class="mono-xs muted">22–06h</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: Active Case Detail -->
+      <div class="stack" style="gap:14px;min-width:0">
+        <!-- Case Header + SpO2/LLS Charts -->
+        <section class="panel">
+          <div class="case-head">
+            <div style="display:flex;gap:12px;align-items:flex-start;min-width:0">
+              <div class="case-av">DR</div>
+              <div style="min-width:0">
+                <div class="row" style="gap:7px;flex-wrap:wrap;align-items:center">
+                  <h2 class="case-name" style="font-size:17px">David R., 54 · <span style="white-space:nowrap">Group EBC-04</span></h2>
+                  <span class="badge badge--err badge--sm">HOLD ASCENT</span>
+                </div>
+                <div class="case-facts">
+                  <span class="mono" style="color:var(--blue-600);font-weight:700">ST-2027-0188</span>
+                  <span>· Lobuche <b class="mono">4,940 m</b></span>
+                  <span>· Day 8/14</span>
+                  <span>· <b>Tel Aviv · EN/HE</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="row" style="gap:6px;flex:none">
+              <button class="btn btn--outline btn--tiny">Medical Card</button>
+              <button class="btn btn--navy btn--tiny">Message Guide</button>
+            </div>
+          </div>
+
+          <!-- Vital Trend Charts -->
+          <div class="panel__body">
+            <div class="row row--between" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+              <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Trekker Vital Trends · Day 1–8 (Manual Oximeter Log)</span>
+              <span class="mono-xs muted">Illustrative vital readings · Ox #OX-14</span>
+            </div>
+
+            <div class="charts-grid">
+              <!-- SpO2 Sparkline SVG -->
+              <div class="chart-box">
+                <div class="chart-box__head">
+                  <div>
+                    <div class="chart-box__title" style="white-space:nowrap">Evening SpO₂ Trend (%)</div>
+                    <div class="mono-xs muted" style="white-space:nowrap">Dip · Lobuche (4,940 m)</div>
+                  </div>
+                  <div class="chart-box__val" style="white-space:nowrap">81%</div>
+                </div>
+                <svg class="chart-svg" viewBox="0 0 320 132" role="img" aria-label="SpO2 trend chart Day 1 to Day 8 dipping to 81 percent at Lobuche">
+                  <defs>
+                    <linearGradient id="spo2Fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--glacier-500)" stop-opacity="0.28"/>
+                      <stop offset="72%" stop-color="var(--glacier-500)" stop-opacity="0.06"/>
+                      <stop offset="100%" stop-color="var(--ember-500)" stop-opacity="0.16"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Y-axis gridlines: 96% top (y=14), 84% hold (y=72), 78% urgent (y=101) -->
+                  <line x1="28" y1="14" x2="306" y2="14" stroke="var(--line)" stroke-width="1"/>
+                  <text x="23" y="17" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-400)">96</text>
+                  <line x1="28" y1="43" x2="306" y2="43" stroke="var(--line)" stroke-width="1"/>
+                  <text x="23" y="46" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-400)">90</text>
+                  <line x1="28" y1="72" x2="306" y2="72" stroke="var(--ember-400)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="23" y="75" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--ember-600)">84</text>
+                  <text x="31" y="68" text-anchor="start" font-family="JetBrains Mono" font-size="7.5" fill="var(--ember-600)">HOLD</text>
+                  <line x1="28" y1="101" x2="306" y2="101" stroke="var(--err-fg)" stroke-width="1" stroke-dasharray="2 3" stroke-opacity="0.6"/>
+                  <text x="23" y="104" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--err-fg)">78</text>
+                  <text x="31" y="97" text-anchor="start" font-family="JetBrains Mono" font-size="7.5" fill="var(--err-fg)">DESCEND</text>
+
+                  <!-- Area: y = 14 + (96 - v) * 4.833 -->
+                  <path d="M 38 23.7 L 75 18.8 L 112 38.2 L 149 28.5 L 186 47.8 L 223 62.3 L 260 52.7 L 297 86.5 L 297 108 L 38 108 Z" fill="url(#spo2Fill)"/>
+                  <path d="M 38 23.7 L 75 18.8 L 112 38.2 L 149 28.5 L 186 47.8 L 223 62.3 L 260 52.7" fill="none" stroke="var(--blue-600)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M 260 52.7 L 297 86.5" fill="none" stroke="var(--err-fg)" stroke-width="2.6" stroke-linecap="round"/>
+
+                  <!-- Data dots -->
+                  <circle cx="38" cy="23.7" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="75" cy="18.8" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="112" cy="38.2" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="149" cy="28.5" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="186" cy="47.8" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="223" cy="62.3" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="260" cy="52.7" r="3" fill="var(--white)" stroke="var(--blue-600)" stroke-width="2"/>
+                  <circle cx="297" cy="86.5" r="8" fill="var(--ember-500)" fill-opacity="0.22"/>
+                  <circle cx="297" cy="86.5" r="4.2" fill="var(--err-fg)" stroke="var(--white)" stroke-width="1.8"/>
+
+                  <!-- Callout -->
+                  <text x="284" y="88" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="var(--err-fg)">81% Lobuche</text>
+                  <text x="260" y="45" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="var(--ink-500)">88</text>
+                  <text x="149" y="21" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="var(--ink-500)">93</text>
+
+                  <!-- X-axis labels -->
+                  <g font-family="JetBrains Mono" font-size="8" fill="var(--ink-500)" text-anchor="middle">
+                    <text x="38" y="122">D1</text><text x="75" y="122">D2</text><text x="112" y="122">D3</text><text x="149" y="122">D4</text>
+                    <text x="186" y="122">D5</text><text x="223" y="122">D6</text><text x="260" y="122">D7</text><text x="297" y="122" font-weight="700" fill="var(--err-fg)">D8</text>
+                  </g>
+                </svg>
+                <div class="chart-legend">
+                  <span>D4/D7 rest days</span>
+                  <span>Δ −7 pts vs D7 · HR 92 bpm</span>
+                </div>
+              </div>
+
+              <!-- Lake Louise Score SVG -->
+              <div class="chart-box">
+                <div class="chart-box__head">
+                  <div>
+                    <div class="chart-box__title" style="white-space:nowrap">Lake Louise AMS Score</div>
+                    <div class="mono-xs muted" style="white-space:nowrap">Threshold crossed · D8</div>
+                  </div>
+                  <div class="chart-box__val chart-box__val--ember" style="white-space:nowrap">LLS 5</div>
+                </div>
+                <svg class="chart-svg" viewBox="0 0 320 132" role="img" aria-label="Lake Louise AMS score Day 1 to Day 8 rising to 5 at Lobuche">
+                  <!-- Y: 0 (y=108) to 6 (y=18), 15px per point -->
+                  <line x1="28" y1="108" x2="306" y2="108" stroke="var(--line)" stroke-width="1"/>
+                  <text x="23" y="111" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-400)">0</text>
+                  <line x1="28" y1="63" x2="306" y2="63" stroke="var(--blue-500)" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.7"/>
+                  <text x="23" y="66" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--blue-600)">3</text>
+                  <text x="28" y="58" text-anchor="start" font-family="JetBrains Mono" font-size="7.5" fill="var(--blue-600)">MILD AMS</text>
+                  <line x1="28" y1="33" x2="306" y2="33" stroke="var(--ember-500)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="23" y="36" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--ember-600)">5</text>
+                  <text x="28" y="28" text-anchor="start" font-family="JetBrains Mono" font-size="7.5" fill="var(--ember-600)">MODERATE · HOLD/DESCEND</text>
+
+                  <!-- Bars: D1:0, D2:0, D3:1, D4:0, D5:1, D6:2, D7:1, D8:5 -->
+                  <rect x="30" y="106" width="16" height="2" rx="1" fill="var(--glacier-200)"/>
+                  <rect x="67" y="106" width="16" height="2" rx="1" fill="var(--glacier-200)"/>
+                  <rect x="104" y="93" width="16" height="15" rx="3" fill="var(--glacier-400)"/>
+                  <rect x="141" y="106" width="16" height="2" rx="1" fill="var(--glacier-200)"/>
+                  <rect x="178" y="93" width="16" height="15" rx="3" fill="var(--glacier-400)"/>
+                  <rect x="215" y="78" width="16" height="30" rx="3" fill="var(--blue-500)"/>
+                  <rect x="252" y="93" width="16" height="15" rx="3" fill="var(--glacier-500)"/>
+                  <rect x="289" y="33" width="16" height="75" rx="3" fill="var(--ember-500)"/>
+
+                  <!-- Trend polyline connecting tops -->
+                  <path d="M 38 106 L 75 106 L 112 93 L 149 106 L 186 93 L 223 78 L 260 93 L 297 33" fill="none" stroke="var(--navy-900)" stroke-width="1.4" stroke-opacity="0.45" stroke-linejoin="round"/>
+                  <text x="297" y="25" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="var(--ember-600)">5</text>
+                  <text x="223" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--ink-500)">2</text>
+
+                  <g font-family="JetBrains Mono" font-size="8" fill="var(--ink-500)" text-anchor="middle">
+                    <text x="38" y="122">D1</text><text x="75" y="122">D2</text><text x="112" y="122">D3</text><text x="149" y="122">D4</text>
+                    <text x="186" y="122">D5</text><text x="223" y="122">D6</text><text x="260" y="122">D7</text><text x="297" y="122" font-weight="700" fill="var(--ember-600)">D8</text>
+                  </g>
+                </svg>
+                <div class="lls-pills">
+                  <span class="lls-pill">Headache: 2</span>
+                  <span class="lls-pill">Fatigue: 1</span>
+                  <span class="lls-pill">Dizziness: 1</span>
+                  <span class="lls-pill">GI: 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Escalation Chain -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Actionable Escalation Chain (Lead → Co-guide → Ops → Heli → Insurer → Family)</span>
+            <span class="mono-xs muted">Real faces · verified consent</span>
+          </div>
+          <div class="panel__body">
+            <div class="chain-grid">
+              <div class="chain-card chain-card--active">
+                <div class="chain-card__top">
+                  <span class="chain-step">1</span>
+                  <img class="chain-av" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt="Pemba S.">
+                  <div class="chain-info">
+                    <div class="chain-role">Lead Guide · Lobuche</div>
+                    <div class="chain-name">Pemba S. (sample)</div>
+                  </div>
+                  <span class="badge badge--ok badge--sm">ACK 18:10</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">Sat <span class="placeholder-val" style="font-size:9.5px;padding:0 4px">[to supply]</span></span>
+                  <span class="mono-xs" style="color:var(--blue-600)">Ping →</span>
+                </div>
+              </div>
+
+              <div class="chain-card chain-card--active">
+                <div class="chain-card__top">
+                  <span class="chain-step">2</span>
+                  <img class="chain-av" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=70" alt="Nima T.">
+                  <div class="chain-info">
+                    <div class="chain-role">Co-guide · O₂ Kit</div>
+                    <div class="chain-name">Nima T. (sample)</div>
+                  </div>
+                  <span class="badge badge--ok badge--sm">ON SITE</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">VHF Ch.4 · With trekker</span>
+                  <span class="mono-xs" style="color:var(--blue-600)">Relay →</span>
+                </div>
+              </div>
+
+              <div class="chain-card chain-card--active">
+                <div class="chain-card__top">
+                  <span class="chain-step">3</span>
+                  <span class="avatar-initials chain-av" style="width:30px;height:30px;font-size:11px">SK</span>
+                  <div class="chain-info">
+                    <div class="chain-role">Kathmandu Ops Director</div>
+                    <div class="chain-name">Suman K. (sample)</div>
+                  </div>
+                  <span class="badge badge--ok badge--sm">ON CASE</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">Thamel <span class="placeholder-val" style="font-size:9.5px;padding:0 4px">[to supply]</span></span>
+                  <span class="mono-xs muted">18:14 NPT</span>
+                </div>
+              </div>
+
+              <div class="chain-card">
+                <div class="chain-card__top">
+                  <span class="chain-step chain-step--warn">4</span>
+                  <span class="chain-av" style="background:var(--ice-100);color:var(--blue-600);display:grid;place-items:center"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+                  <div class="chain-info">
+                    <div class="chain-role">Helicopter Dispatch</div>
+                    <div class="chain-name"><span class="placeholder-val" style="font-size:10px;padding:1px 5px">[Partner]</span></div>
+                  </div>
+                  <span class="badge badge--warn badge--sm">STANDBY</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">Ops <span class="placeholder-val" style="font-size:9.5px;padding:0 4px">[to supply]</span></span>
+                  <span class="mono-xs muted">Win 06:00</span>
+                </div>
+              </div>
+
+              <div class="chain-card">
+                <div class="chain-card__top">
+                  <span class="chain-step">5</span>
+                  <span class="chain-av" style="background:var(--glacier-100);color:var(--blue-600);display:grid;place-items:center"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
+                  <div class="chain-info">
+                    <div class="chain-role">Insurer Hotline · 24/7</div>
+                    <div class="chain-name"><span class="placeholder-val" style="font-size:10px;padding:1px 5px">[Insurer]</span></div>
+                  </div>
+                  <span class="badge badge--pend badge--sm">AUTH PEND</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">GOP <span class="placeholder-val" style="font-size:9.5px;padding:0 4px">[to supply]</span></span>
+                  <span class="mono-xs muted">Draft ready</span>
+                </div>
+              </div>
+
+              <div class="chain-card chain-card--due">
+                <div class="chain-card__top">
+                  <span class="chain-step chain-step--warn">6</span>
+                  <span class="avatar-initials chain-av" style="width:30px;height:30px;font-size:11px;background:var(--grad-ember)">RR</span>
+                  <div class="chain-info">
+                    <div class="chain-role">Family · Tel Aviv (EN/HE)</div>
+                    <div class="chain-name">Ruth R. · Spouse</div>
+                  </div>
+                  <span class="badge badge--warn badge--sm">DUE 19:00</span>
+                </div>
+                <div class="chain-card__bot">
+                  <span class="chain-contact">WA <span class="placeholder-val" style="font-size:9.5px;padding:0 4px">[to supply]</span></span>
+                  <span class="proposed-flag" style="padding:2px 6px;font-size:8.5px">Proposed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Logged Incident Timeline -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Logged Incident Timeline (Immutable Append-Only)</span>
+            <span class="lock-note">5 entries · write-once</span>
+          </div>
+          <div class="panel__body">
+            <div class="log-list">
+              <div class="log-entry">
+                <span class="log-dot log-dot--ops"></span>
+                <div class="log-head"><span>18:22 NPT</span><b>Suman K. · OPS_DIRECTOR</b><span class="badge badge--ok badge--sm">INSURANCE</span></div>
+                <div class="log-body">Reviewed uploaded policy schedule: high-altitude rider covers emergency evac up to 6,000 m. GOP request packet staged; no helicopter dispatched pending 05:30 NPT reassessment.</div>
+              </div>
+              <div class="log-entry">
+                <span class="log-dot log-dot--ops"></span>
+                <div class="log-head"><span>18:16 NPT</span><b>Suman K. · OPS_DIRECTOR</b><span class="badge badge--pend badge--sm">DIRECTIVE</span></div>
+                <div class="log-body">Confirmed Level 2 Hold Ascent with Lead Guide Pemba S. Next mandatory SpO₂ + Lake Louise checks set for 21:00 NPT and 05:30 NPT.</div>
+              </div>
+              <div class="log-entry">
+                <span class="log-dot log-dot--sys"></span>
+                <div class="log-head"><span>18:12 NPT</span><b>SAT-BRIDGE · SYSTEM</b><span class="proposed-flag" style="padding:2px 6px;font-size:9px">Proposed</span></div>
+                <div class="log-body">Threshold alert triggered from manual guide entry: SpO₂ 81% (−7 pts vs D7) and LLS 5 at 4,940 m. Escalation queue priority raised to active.</div>
+              </div>
+              <div class="log-entry">
+                <span class="log-dot log-dot--err"></span>
+                <div class="log-head"><span>18:10 NPT</span><b>Pemba S. · LEAD GUIDE (SAT)</b><span class="badge badge--warn badge--sm">FIELD LOG</span></div>
+                <div class="log-body">David R. reporting throbbing headache &amp; mild nausea after approach from Dingboche. Awake, clear speech, normal tandem walk (no ataxia), lungs clear. Resting indoors with warm fluids.</div>
+              </div>
+              <div class="log-entry">
+                <span class="log-dot"></span>
+                <div class="log-head"><span>15:40 NPT</span><b>Pemba S. · LEAD GUIDE</b><span class="badge badge--pend badge--sm">CHECKPOINT</span></div>
+                <div class="log-body">Thukla Pass (4,830 m) lunch check: SpO₂ 84%, steady pace, mild fatigue logged. Extra water refill completed.</div>
+              </div>
+            </div>
+
+            <!-- Add ops log note -->
+            <div class="log-composer">
+              <div class="log-input">+ Add ops log note (record family call outcome, doctor consult, or updated SpO₂ reading…)</div>
+              <div class="log-composer__foot">
+                <div class="row" style="gap:6px;flex-wrap:wrap">
+                  <span class="tag-mini">Vital check</span>
+                  <span class="tag-mini">Insurer call</span>
+                  <span class="tag-mini">Family update</span>
+                  <span class="tag-mini">Attach PDF</span>
+                </div>
+                <div class="row" style="gap:8px">
+                  <span class="mono-xs muted">Append-only · immutable</span>
+                  <button class="btn btn--navy btn--tiny">Append Note</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Insurer, Weather/Heli, Protocol Checklist -->
+      <div class="stack" style="gap:14px">
+        <!-- Insurer Case Tracker -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Insurer Case Tracker</span>
+            <span class="badge badge--pend badge--sm">PRE-AUTH</span>
+          </div>
+          <div class="panel__body">
+            <div class="kv-row"><span>Carrier</span><b><span class="placeholder-val" style="font-size:10px;padding:1px 5px">[to supply]</span></b></div>
+            <div class="kv-row"><span>Case Ref</span><b>INS-<span class="placeholder-val" style="font-size:10px;padding:0 4px">[to supply]</span></b></div>
+            <div class="kv-row"><span>Altitude Rider</span><b style="color:var(--blue-600)">6,000 m PDF ✓</b></div>
+            <div class="kv-row"><span>GOP Status</span><b style="color:var(--ember-600)">Awaiting MD Summary</b></div>
+            <div class="kv-row"><span>Policyholder</span><b>David R. · ST-0188</b></div>
+
+            <div class="ins-steps">
+              <div class="ins-step"><div class="ins-bar is-done"></div><span>Policy</span></div>
+              <div class="ins-step"><div class="ins-bar is-curr"></div><span>Summary</span></div>
+              <div class="ins-step"><div class="ins-bar"></div><span>GOP</span></div>
+              <div class="ins-step"><div class="ins-bar"></div><span>Dispatch</span></div>
+            </div>
+            <p class="xs muted" style="font-size:11px;line-height:1.4;margin-bottom:10px">Per ops policy, heli partner requires written GOP before flight unless immediate life-threat evac.</p>
+            <div class="grid g-2" style="gap:6px">
+              <button class="btn btn--outline btn--tiny btn--block">Upload Note</button>
+              <button class="btn btn--navy btn--tiny btn--block">Request GOP</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weather & Heli Ceiling Status -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>Weather &amp; Heli Ceiling</span>
+            <span class="badge badge--warn badge--sm">MARGINAL</span>
+          </div>
+          <div class="panel__body">
+            <!-- Altitude ceiling gauge SVG -->
+            <div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;background:var(--snow)">
+              <div class="row row--between" style="margin-bottom:6px">
+                <span class="mono-xs" style="color:var(--navy-900)">Khumbu Ceiling vs Position</span>
+                <span class="mono-xs" style="color:var(--err-fg)">+340 m above</span>
+              </div>
+              <svg viewBox="0 0 240 68" style="width:100%;height:auto;display:block">
+                <rect x="0" y="20" width="240" height="12" rx="6" fill="var(--ice-100)"/>
+                <!-- Safe VFR ceiling up to 4600m (scale 3500..5500 -> 0..240) -->
+                <rect x="0" y="20" width="132" height="12" rx="6" fill="var(--glacier-500)"/>
+                <!-- Clouded above ceiling -->
+                <rect x="132" y="20" width="108" height="12" rx="0" fill="var(--ember-100)"/>
+                <!-- Pheriche LZ 4240m: x=89 -->
+                <line x1="89" y1="14" x2="89" y2="38" stroke="var(--blue-600)" stroke-width="2"/>
+                <text x="89" y="10" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="var(--blue-600)">LZ 4,240m</text>
+                <!-- Ceiling 4600m: x=132 -->
+                <line x1="132" y1="12" x2="132" y2="42" stroke="var(--navy-900)" stroke-width="1.8" stroke-dasharray="2 2"/>
+                <text x="132" y="54" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="var(--navy-900)">Ceiling 4,600m</text>
+                <!-- Lobuche 4940m: x=173 -->
+                <circle cx="173" cy="26" r="6" fill="var(--err-fg)" stroke="var(--white)" stroke-width="2"/>
+                <text x="192" y="10" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="var(--err-fg)">Lobuche 4,940m</text>
+                <text x="0" y="64" font-family="JetBrains Mono" font-size="7" fill="var(--ink-400)">3,500m</text>
+                <text x="240" y="64" text-anchor="end" font-family="JetBrains Mono" font-size="7" fill="var(--ink-400)">5,500m</text>
+              </svg>
+            </div>
+
+            <div class="wx-grid">
+              <div class="wx-tile"><span>Wind (5k m)</span><b>22 kt W</b></div>
+              <div class="wx-tile"><span>Visibility</span><b>6.5 km</b></div>
+              <div class="wx-tile"><span>Overnight Low</span><b>−9°C</b></div>
+              <div class="wx-tile"><span>Next Window</span><b>06:00 NPT</b></div>
+            </div>
+            <p class="xs muted" style="font-size:10.5px;margin-top:8px;line-height:1.35">Descent to Pheriche (4,240 m) clears cloud base for VFR evac if needed. Illustrative readout.</p>
+          </div>
+        </section>
+
+        <!-- Quick Protocol Checklist -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Quick Protocol Checklist</span>
+            <span class="mono-xs" style="color:var(--blue-600)">5 / 8</span>
+          </div>
+          <div class="panel__body">
+            <div class="progress" style="margin-bottom:10px;height:6px"><span style="width:62.5%"></span></div>
+
+            <div class="chk-row"><span class="chk-box is-done"></span><div class="chk-text"><b>AMS descent rule verified</b><span>No ascent if LLS ≥ 3 · Pemba ACK</span></div></div>
+            <div class="chk-row"><span class="chk-box is-done"></span><div class="chk-text"><b>Portable O₂ cylinder staged</b><span>Co-guide Nima · 2L/min standby</span></div></div>
+            <div class="chk-row"><span class="chk-box is-done"></span><div class="chk-text"><b>Ataxia &amp; HACE screen logged</b><span>Negative at 18:10 NPT</span></div></div>
+            <div class="chk-row"><span class="chk-box is-done"></span><div class="chk-text"><b>Policy altitude limit checked</b><span>6,000 m rider on file</span></div></div>
+            <div class="chk-row"><span class="chk-box is-done"></span><div class="chk-text"><b>Overnight checks scheduled</b><span>21:00 NPT &amp; 05:30 NPT alarms</span></div></div>
+            <div class="chk-row"><span class="chk-box"></span><div class="chk-text"><b>Family notified (Tel Aviv / EN-HE)</b><span>Due 19:00 NPT · draft ready</span></div></div>
+            <div class="chk-row"><span class="chk-box"></span><div class="chk-text"><b>Descent decision (Pheriche 4,240m)</b><span>Review 05:30 morning SpO₂</span></div></div>
+            <div class="chk-row"><span class="chk-box"></span><div class="chk-text"><b>Evac authorization signed</b><span>Only if LLS ≥ 6 or HAPE/HACE</span></div></div>
+          </div>
+        </section>
+
+        <!-- Comms & Gear Health -->
+        <section class="panel" style="background:var(--navy-900);color:#fff;border-color:transparent">
+          <div class="panel__body" style="padding:12px 14px">
+            <div class="row row--between" style="margin-bottom:8px">
+              <span class="mono-xs" style="color:var(--glacier-400);letter-spacing:.08em">FIELD HARDWARE · EBC-04</span>
+              <span class="badge badge--dark badge--sm" style="border-color:rgb(255 255 255 / .2)">NOMINAL</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+              <div style="padding:7px;border-radius:var(--r-xs);background:rgb(255 255 255 / .07)"><div style="font:700 14px/1 var(--font-mono);color:var(--glacier-400)">68%</div><div style="font-size:10px;color:rgb(255 255 255 / .62);margin-top:3px">Sat Batt</div></div>
+              <div style="padding:7px;border-radius:var(--r-xs);background:rgb(255 255 255 / .07)"><div style="font:700 14px/1 var(--font-mono);color:#fff">Ch.4</div><div style="font-size:10px;color:rgb(255 255 255 / .62);margin-top:3px">VHF Sync</div></div>
+              <div style="padding:7px;border-radius:var(--r-xs);background:rgb(255 255 255 / .07)"><div style="font:700 14px/1 var(--font-mono);color:#fff">OX-14</div><div style="font-size:10px;color:rgb(255 255 255 / .62);margin-top:3px">Oximeter</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Family Update Draft (Proxy Reassurance) -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title">Family Update Draft</span>
+            <span class="proposed-flag" style="padding:2px 6px;font-size:8.5px">Proposed</span>
+          </div>
+          <div class="panel__body">
+            <div class="row row--between">
+              <span class="mono-xs muted">To: Ruth R. (Tel Aviv)</span>
+              <span class="mono-xs" style="color:var(--blue-600)">EN · HE</span>
+            </div>
+            <div class="draft-box">“Hi Ruth, David is resting warmly at Lobuche lodge with Pemba. Mild altitude headache — no ascent tomorrow; next check-in by 06:00 NPT.”</div>
+            <button class="btn btn--outline btn--tiny btn--block" style="margin-top:9px">Approve &amp; Queue WhatsApp</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

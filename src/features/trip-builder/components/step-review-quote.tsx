@@ -4,11 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
+  Coffee,
   FileCheck2,
+  Lock,
   Pencil,
+  Plus,
   Send,
   ShieldAlert,
   ShieldCheck,
+  Video,
   X,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
@@ -85,6 +89,12 @@ export function StepReviewQuote({
 }: StepReviewQuoteProps) {
   const isHe = locale === "he";
 
+  function appendNoteSnippet(snippet: string) {
+    const trimmed = notes.trim();
+    if (trimmed.includes(snippet)) return;
+    onChangeNotes(trimmed ? `${trimmed}\n• ${snippet}` : `• ${snippet}`);
+  }
+
   if (quoteSnapshot) {
     const validUntilFormatted = new Intl.DateTimeFormat(
       isHe ? "he-IL" : "en-US",
@@ -98,56 +108,68 @@ export function StepReviewQuote({
     const canProceedToBooking = currentTrip?.bookingMode !== "ENQUIRY_ONLY";
 
     return (
-      <section className="surface-card p-6 sm:p-8">
-        <div className="py-4 text-center">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-[var(--navy)] text-[var(--glacier)] shadow-lg">
+      <section className="sd-card overflow-hidden">
+        <div
+          className="px-6 py-8 text-center text-white sm:px-8"
+          style={{ background: "var(--grad-dawn)" }}
+        >
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-[var(--glacier-400)] text-[var(--navy-950)] shadow-[var(--sh-glacier)]">
             <FileCheck2 className="size-8" />
           </div>
-          <h2 className="editorial-heading text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 text-white">
             {copy.step4.submittedTitle}
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[var(--secondary-text)]">
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-white/85">
             {copy.step4.submittedDesc}
           </p>
+        </div>
 
-          <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[var(--glacier)]/35 bg-[var(--cloud-white)] p-5 text-start shadow-xs">
-            <span className="block text-xs font-bold tracking-wider uppercase text-[var(--secondary-text)]">
-              {copy.step4.quoteReferenceLabel}
-            </span>
-            <span
-              dir="ltr"
-              className="mt-1 inline-block font-mono text-2xl font-black text-[var(--navy)]"
-            >
-              {quoteSnapshot.quoteReference}
-            </span>
-
-            <div className="mt-4 space-y-2 border-t border-[var(--border-color)] pt-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[var(--secondary-text)]">
-                  {copy.step4.lockedTotalConfirmLabel}:
+        <div className="p-6 sm:p-8">
+          <div className="sd-receipt mx-auto max-w-md">
+            <div className="sd-receipt__head">
+              <div>
+                <span className="block text-[11px] font-bold tracking-wider uppercase text-[var(--glacier-400)]">
+                  {copy.step4.quoteReferenceLabel}
                 </span>
-                <strong
+                <bdi
                   dir="ltr"
-                  className="font-mono text-base font-extrabold text-[var(--mountain-blue)] tabular-nums"
+                  className="sd-mono mt-1 inline-block text-2xl font-bold text-white"
                 >
-                  {formatMoney(quoteSnapshot.calculation.netTotal, locale)}
-                </strong>
+                  {quoteSnapshot.quoteReference}
+                </bdi>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[var(--secondary-text)]">
-                  {copy.step4.validUntilLabel}:
+              <span className="sd-badge sd-badge--verified">
+                <Lock className="size-3" />
+                {copy.summary.receiptLockedBadge}
+              </span>
+            </div>
+
+            <div className="sd-receipt__body">
+              <div className="sd-receipt__line">
+                <span className="text-[var(--ink-500)]">
+                  {copy.step4.validUntilLabel}
                 </span>
-                <span className="font-semibold text-[var(--navy)]">
+                <span className="sd-mono font-semibold text-[var(--navy-900)]">
                   {validUntilFormatted}
                 </span>
               </div>
             </div>
+
+            <div className="sd-receipt__total">
+              <span className="text-sm font-bold text-[var(--navy-900)]">
+                {copy.step4.lockedTotalConfirmLabel}
+              </span>
+              <bdi dir="ltr" className="sd-mono">
+                {formatMoney(quoteSnapshot.calculation.netTotal, locale)}
+              </bdi>
+            </div>
+            <div className="sd-receipt__edge" />
           </div>
 
           <div className="mx-auto mt-6 flex max-w-lg flex-col gap-3">
             <Link
               href={`/${locale}/quotes/${quoteSnapshot.quoteReference}`}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] px-6 text-sm font-bold text-white shadow-md transition hover:bg-[var(--mountain-blue)]"
+              className="sd-btn sd-btn--ember sd-btn--lg sd-btn--block"
             >
               <span>{copy.step4.openQuoteBtn}</span>
               <ArrowRight className="size-4 rtl:rotate-180" />
@@ -156,20 +178,20 @@ export function StepReviewQuote({
             {canProceedToBooking ? (
               <Link
                 href={`/${locale}/booking/${quoteSnapshot.quoteReference}`}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--glacier)] bg-[var(--glacier)]/15 px-6 text-sm font-bold text-[var(--navy)] transition hover:bg-[var(--glacier)]/28"
+                className="sd-btn sd-btn--navy sd-btn--lg sd-btn--block"
               >
-                <ShieldCheck className="size-4 text-[var(--mountain-blue)]" />
+                <ShieldCheck className="size-4 text-[var(--glacier-400)]" />
                 <span>{copy.step4.proceedBookingBtn}</span>
               </Link>
             ) : (
-              <p className="text-xs text-[var(--secondary-text)]">
+              <p className="text-center text-xs text-[var(--ink-500)]">
                 {copy.step4.customEnquiryNote}
               </p>
             )}
 
             <Link
               href={`/${locale}/portal`}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--cloud-white)] px-5 text-xs font-bold text-[var(--navy)] transition hover:border-[var(--mountain-blue)] hover:bg-[var(--ice-blue)]/60"
+              className="sd-btn sd-btn--outline sd-btn--block"
             >
               <span>{copy.step4.portalLinkBtn}</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -177,9 +199,9 @@ export function StepReviewQuote({
 
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={onResetQuote}
-              className="h-11 rounded-full border-[var(--border-color)] bg-white px-5 text-xs font-bold text-[var(--navy)]"
+              className="h-10 rounded-full text-xs font-bold text-[var(--blue-600)]"
             >
               {copy.step4.buildAnotherBtn}
             </Button>
@@ -190,16 +212,16 @@ export function StepReviewQuote({
   }
 
   return (
-    <section className="glass-light-card space-y-6 p-6 sm:p-8">
+    <section className="sd-card space-y-6 p-6 sm:p-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <span className="eyebrow">
+          <span className="sd-eyebrow">
             {copy.stepWord} 4 {copy.stepOfTotal}
           </span>
-          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 mt-2 text-[var(--navy-900)]">
             {copy.steps[4].title}
           </h2>
-          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--ink-500)] sm:text-sm">
             {copy.steps[4].description}
           </p>
         </div>
@@ -287,149 +309,204 @@ export function StepReviewQuote({
         </div>
       </div>
 
-      {/* Transparent Itemized Pricing Breakdown with Inline Deselection */}
-      <div className="rounded-2xl border border-[var(--border-color)] bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-[var(--navy)]">
-            {copy.step4.breakdownHeading}
-          </h3>
-          {onClearAddons &&
-            calculation.lineItems.some((i) => i.type === "ADDON") && (
-              <button
-                type="button"
-                onClick={onClearAddons}
-                className="text-xs font-bold text-rose-700 underline hover:text-rose-800"
-              >
-                {copy.step4.clearAddonsLink}
-              </button>
-            )}
+      {/* Summit Dawn Honest Price Receipt Breakdown */}
+      <div className="sd-receipt">
+        <div className="sd-receipt__head">
+          <div>
+            <h3 className="text-sm font-bold text-white">
+              {copy.step4.breakdownHeading}
+            </h3>
+            <span className="mt-0.5 block text-[11px] text-white/70">
+              {travelersCount} {copy.summary.travelersUnit} ·{" "}
+              {calculation.durationDays} {copy.summary.daysUnit}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {onClearAddons &&
+              calculation.lineItems.some((i) => i.type === "ADDON") && (
+                <button
+                  type="button"
+                  onClick={onClearAddons}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-white/20"
+                >
+                  {copy.step4.clearAddonsLink}
+                </button>
+              )}
+            <span className="sd-badge sd-badge--verified">
+              <Lock className="size-3" />
+              {copy.summary.receiptLockedBadge}
+            </span>
+          </div>
         </div>
 
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-start text-xs">
-            <thead className="border-b border-[var(--border-color)] text-[11px] font-bold uppercase text-[var(--secondary-text)]">
-              <tr>
-                <th className="py-2 pe-3 text-start">{copy.step4.colItem}</th>
-                <th className="px-2 py-2 text-center">{copy.step4.colQty}</th>
-                <th className="px-2 py-2 text-end">{copy.step4.colUnit}</th>
-                <th className="py-2 ps-3 text-end">
-                  {copy.step4.colSubtotal}
-                </th>
-                <th className="w-8 py-2" aria-label={copy.step4.removeItemAria} />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-color)]/60">
-              {calculation.lineItems.map((item) => {
-                const isAddon =
-                  item.type === "ADDON" && item.id.startsWith("addon-");
-                const addonSlug = isAddon
-                  ? item.id.replace(/^addon-/, "")
-                  : "";
-                return (
-                  <tr key={item.id}>
-                    <td className="py-2.5 pe-3 font-medium text-[var(--navy)]">
-                      <span className="inline-flex items-center gap-2">
-                        {(item.type === "BASE_TRIP" ||
-                          item.type === "EXTRA_DAYS") && (
-                          <span className="rounded bg-[var(--ice-blue)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--mountain-blue)]">
-                            {copy.step4.coreItemBadge}
-                          </span>
+        <div className="sd-receipt__body">
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-xs">
+              <thead className="border-b border-[var(--line)] text-[11px] font-bold uppercase text-[var(--ink-500)]">
+                <tr>
+                  <th className="py-2 pe-3 text-start">{copy.step4.colItem}</th>
+                  <th className="px-2 py-2 text-center">{copy.step4.colQty}</th>
+                  <th className="px-2 py-2 text-end">{copy.step4.colUnit}</th>
+                  <th className="py-2 ps-3 text-end">
+                    {copy.step4.colSubtotal}
+                  </th>
+                  <th className="w-8 py-2" aria-label={copy.step4.removeItemAria} />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line)]">
+                {calculation.lineItems.map((item) => {
+                  const isAddon =
+                    item.type === "ADDON" && item.id.startsWith("addon-");
+                  const addonSlug = isAddon
+                    ? item.id.replace(/^addon-/, "")
+                    : "";
+                  return (
+                    <tr key={item.id}>
+                      <td className="py-2.5 pe-3 font-medium text-[var(--navy-900)]">
+                        <span className="inline-flex items-center gap-2">
+                          {(item.type === "BASE_TRIP" ||
+                            item.type === "EXTRA_DAYS") && (
+                            <span className="sd-badge sd-badge--ok text-[10px]">
+                              {copy.step4.coreItemBadge}
+                            </span>
+                          )}
+                          <span>{item.label}</span>
+                        </span>
+                      </td>
+                      <td className="sd-mono px-2 py-2.5 text-center text-[var(--ink-500)]">
+                        {item.quantity}
+                      </td>
+                      <td
+                        dir="ltr"
+                        className="sd-mono px-2 py-2.5 text-end text-[var(--ink-500)]"
+                      >
+                        {formatMoney(item.unitPrice, locale)}
+                      </td>
+                      <td
+                        dir="ltr"
+                        className="sd-mono py-2.5 ps-3 text-end font-bold text-[var(--blue-600)]"
+                      >
+                        {formatMoney(item.totalPrice, locale)}
+                      </td>
+                      <td className="py-2.5 ps-2 text-end">
+                        {isAddon && onRemoveAddon && (
+                          <button
+                            type="button"
+                            aria-label={`${copy.step4.removeItemAria}: ${item.label}`}
+                            onClick={() => onRemoveAddon(addonSlug)}
+                            className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--snow)] text-[var(--navy-900)] transition hover:bg-[var(--err-bg)] hover:text-[var(--err-fg)]"
+                          >
+                            <X className="size-3.5" />
+                          </button>
                         )}
-                        <span>{item.label}</span>
-                      </span>
-                    </td>
-                    <td className="px-2 py-2.5 text-center font-mono text-[var(--secondary-text)]">
-                      {item.quantity}
-                    </td>
-                    <td
-                      dir="ltr"
-                      className="px-2 py-2.5 text-end font-mono text-[var(--secondary-text)]"
-                    >
-                      {formatMoney(item.unitPrice, locale)}
-                    </td>
-                    <td
-                      dir="ltr"
-                      className="py-2.5 ps-3 text-end font-mono font-bold text-[var(--navy)]"
-                    >
-                      {formatMoney(item.totalPrice, locale)}
-                    </td>
-                    <td className="py-2.5 ps-2 text-end">
-                      {isAddon && onRemoveAddon && (
-                        <button
-                          type="button"
-                          aria-label={`${copy.step4.removeItemAria}: ${item.label}`}
-                          onClick={() => onRemoveAddon(addonSlug)}
-                          className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--cloud-white)] text-[var(--navy)] transition hover:bg-rose-100 hover:text-rose-700"
-                        >
-                          <X className="size-3.5" />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="mt-4 space-y-1.5 border-t border-[var(--border-color)] pt-3 text-xs">
-          <div className="flex justify-between text-[var(--secondary-text)]">
-            <span>{copy.step4.baseSubtotalLabel}</span>
-            <span dir="ltr" className="font-mono font-semibold text-[var(--navy)]">
-              {formatMoney(calculation.baseSubtotal, locale)}
-            </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          {calculation.addonsSubtotal.amountCents > 0 && (
-            <div className="flex justify-between text-[var(--secondary-text)]">
-              <span>{copy.step4.addonsSubtotalLabel}</span>
-              <span dir="ltr" className="font-mono font-semibold text-[var(--navy)]">
-                {formatMoney(calculation.addonsSubtotal, locale)}
-              </span>
-            </div>
-          )}
-          {calculation.seasonalSurcharge.amountCents > 0 && (
-            <div className="flex justify-between text-[var(--mountain-blue)]">
-              <span>{copy.step4.seasonalSurchargeLabel}</span>
-              <span dir="ltr" className="font-mono font-semibold">
-                +{formatMoney(calculation.seasonalSurcharge, locale)}
-              </span>
-            </div>
-          )}
-          {calculation.totalDiscountAmount.amountCents > 0 && (
-            <div className="flex justify-between font-semibold text-[var(--mountain-blue)]">
-              <span>
-                {copy.step4.discountSavingsLabel}
-                {calculation.appliedRuleSummary
-                  ? ` (${calculation.appliedRuleSummary})`
-                  : ""}
-              </span>
-              <span dir="ltr" className="font-mono">
-                -{formatMoney(calculation.totalDiscountAmount, locale)}
-              </span>
-            </div>
-          )}
 
-          <div className="flex items-baseline justify-between border-t border-[var(--border-color)] pt-2.5">
-            <div>
-              <span className="block text-sm font-bold text-[var(--navy)]">
-                {copy.step4.lockedTotalLabel}
-              </span>
-              <span className="block text-[11px] text-[var(--secondary-text)]">
-                {copy.step4.perPersonRateLabel}:{" "}
-                <span dir="ltr" className="font-mono tabular-nums">
-                  {formatMoney(calculation.perPersonTotal, locale)}
+          <div className="mt-3 space-y-1.5 border-t border-[var(--line)] pt-3 text-xs">
+            <div className="flex justify-between text-[var(--ink-500)]">
+              <span>{copy.step4.baseSubtotalLabel}</span>
+              <bdi dir="ltr" className="sd-mono font-semibold text-[var(--navy-900)]">
+                {formatMoney(calculation.baseSubtotal, locale)}
+              </bdi>
+            </div>
+            {calculation.addonsSubtotal.amountCents > 0 && (
+              <div className="flex justify-between text-[var(--ink-500)]">
+                <span>{copy.step4.addonsSubtotalLabel}</span>
+                <bdi dir="ltr" className="sd-mono font-semibold text-[var(--navy-900)]">
+                  {formatMoney(calculation.addonsSubtotal, locale)}
+                </bdi>
+              </div>
+            )}
+            {calculation.seasonalSurcharge.amountCents > 0 && (
+              <div className="flex justify-between text-[var(--blue-600)]">
+                <span>{copy.step4.seasonalSurchargeLabel}</span>
+                <bdi dir="ltr" className="sd-mono font-semibold">
+                  +{formatMoney(calculation.seasonalSurcharge, locale)}
+                </bdi>
+              </div>
+            )}
+            {calculation.totalDiscountAmount.amountCents > 0 && (
+              <div className="flex justify-between font-semibold text-[var(--blue-600)]">
+                <span>
+                  {copy.step4.discountSavingsLabel}
+                  {calculation.appliedRuleSummary
+                    ? ` (${calculation.appliedRuleSummary})`
+                    : ""}
                 </span>
-              </span>
-            </div>
-            <span dir="ltr" className="font-mono text-xl font-black text-[var(--navy)]">
-              {formatMoney(calculation.netTotal, locale)}
-            </span>
+                <bdi dir="ltr" className="sd-mono">
+                  -{formatMoney(calculation.totalDiscountAmount, locale)}
+                </bdi>
+              </div>
+            )}
           </div>
         </div>
 
-        <p className="mt-3 rounded-xl bg-[var(--cloud-white)] px-3 py-2 text-[11px] leading-relaxed text-[var(--secondary-text)]">
-          {copy.step4.provisionalNote}
+        <div className="sd-receipt__total">
+          <div>
+            <span className="block text-sm font-bold text-[var(--navy-900)]">
+              {copy.step4.lockedTotalLabel}
+            </span>
+            <span className="block text-[11px] text-[var(--ink-500)]">
+              {copy.step4.perPersonRateLabel}:{" "}
+              <bdi dir="ltr" className="sd-mono">
+                {formatMoney(calculation.perPersonTotal, locale)}
+              </bdi>
+            </span>
+          </div>
+          <bdi dir="ltr" className="sd-mono">
+            {formatMoney(calculation.netTotal, locale)}
+          </bdi>
+        </div>
+        <div className="sd-receipt__edge" />
+      </div>
+
+      <p className="rounded-xl border border-[var(--line)] bg-[var(--snow)] px-3.5 py-2.5 text-[11px] leading-relaxed text-[var(--ink-700)]">
+        {copy.step4.provisionalNote}
+      </p>
+
+      {/* R-C1 Israeli Trekker Pre-Trek Briefing & Kosher/Shabbat Strip */}
+      <div className="sd-card--tint rounded-2xl border border-[var(--glacier-200)] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="sd-badge sd-badge--verified">
+            <Video className="size-3" />
+            {copy.step4.israeliZoomLabel}
+          </span>
+          <span className="sd-badge sd-badge--ok">
+            <Coffee className="size-3" />
+            {copy.step4.israeliThamelLabel}
+          </span>
+        </div>
+        <h3 className="mt-3 text-sm font-bold text-[var(--navy-900)]">
+          {copy.step4.israeliHubTitle}
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-[var(--ink-700)]">
+          {copy.step4.israeliHubDesc}
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-[var(--blue-600)]">
+            {copy.step4.israeliAddPromptPrefix}
+          </span>
+          {[
+            copy.step4.israeliKosherPrompt,
+            copy.step4.israeliShabbatPrompt,
+            copy.step4.israeliHebrewBriefingPrompt,
+          ].map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => appendNoteSnippet(prompt)}
+              className="sd-chip text-xs hover:border-[var(--navy-900)]"
+            >
+              <Plus className="size-3 text-[var(--ember-500)]" />
+              <span>{prompt}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Inline Official Quote Request Form */}
@@ -539,8 +616,9 @@ export function StepReviewQuote({
 
         <Button
           type="submit"
+          variant="ember"
           disabled={isPending || Boolean(pricingError)}
-          className="h-12 w-full rounded-full bg-[var(--navy)] text-sm font-bold text-white shadow-lg transition hover:bg-[var(--mountain-blue)]"
+          className="h-12 w-full rounded-full text-sm font-bold shadow-[var(--sh-ember)]"
         >
           <Send className="size-4" />
           <span>

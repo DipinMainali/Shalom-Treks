@@ -1,6 +1,7 @@
 /**
  * Edge- and serverless-safe HTTP client for the separate Shalom Treks Rust API
- * (`shalom-api`, documented in `docs/backend/03-api-contract-and-errors.md`).
+ * (`shalom-api`, documented in `docs/backend/03-api-contract-and-errors.md` and
+ * exercised by `shalom-treks-api.postman_collection.json`).
  *
  * Uses standard Web `fetch` only — zero Prisma, zero SQLite, zero native addons.
  */
@@ -13,6 +14,7 @@ export interface RustApiProblemDetails {
   status?: number;
   code?: string;
   detail?: string;
+  error?: string;
   request_id?: string;
   errors?: Array<{ field?: string; message?: string }>;
 }
@@ -44,6 +46,10 @@ export function getBackendApiBaseUrl(): string | null {
   return raw.replace(/\/+$/, "");
 }
 
+export function isBackendApiEnabled(): boolean {
+  return Boolean(getBackendApiBaseUrl());
+}
+
 /**
  * Explicit runtime data-source selection:
  * 1. `api`          — `BACKEND_API_URL` configured (Vercel / Cloudflare Workers target)
@@ -51,7 +57,7 @@ export function getBackendApiBaseUrl(): string | null {
  * 3. `unconfigured` — Neither configured (fails open cleanly with honest empty states)
  */
 export function getCatalogDataSource(): CatalogDataSource {
-  if (getBackendApiBaseUrl()) {
+  if (isBackendApiEnabled()) {
     return "api";
   }
   const dbUrl = process.env.DATABASE_URL?.trim();
@@ -68,12 +74,16 @@ export interface RustFetchOptions extends Omit<RequestInit, "headers"> {
   revalidate?: number | false;
   tags?: string[];
   serviceToken?: string;
+  accessToken?: string;
+  idempotencyKey?: string;
+  quoteToken?: string;
+  bookingToken?: string;
 }
 
-export async function rustApiFetch<T>(
+export async function rustApiFetchRaw(
   path: string,
   options: RustFetchOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const baseUrl = getBackendApiBaseUrl();
   if (!baseUrl) {
     throw new RustApiError(
@@ -90,14 +100,19 @@ export async function rustApiFetch<T>(
       ? crypto.randomUUID()
       : `req-${Date.now()}`;
 
+  const bearer = options.accessToken ?? options.serviceToken;
+
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-Id": requestId,
     ...(options.locale ? { "Accept-Language": options.locale } : {}),
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
-    ...(options.serviceToken
-      ? { Authorization: `Bearer ${options.serviceToken}` }
+    ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+    ...(options.idempotencyKey
+      ? { "Idempotency-Key": options.idempotencyKey }
       : {}),
+    ...(options.quoteToken ? { "X-Quote-Token": options.quoteToken } : {}),
+    ...(options.bookingToken ? { "X-Booking-Token": options.bookingToken } : {}),
     ...(options.headers ?? {}),
   };
 
@@ -120,8 +135,32 @@ export async function rustApiFetch<T>(
         }
       : {};
 
+  const {
+    locale: _locale,
+    timeoutMs: _timeoutMs,
+    revalidate: _revalidate,
+    tags: _tags,
+    serviceToken: _serviceToken,
+    accessToken: _accessToken,
+    idempotencyKey: _idempotencyKey,
+    quoteToken: _quoteToken,
+    bookingToken: _bookingToken,
+    headers: _headers,
+    ...fetchRest
+  } = options;
+  void _locale;
+  void _timeoutMs;
+  void _revalidate;
+  void _tags;
+  void _serviceToken;
+  void _accessToken;
+  void _idempotencyKey;
+  void _quoteToken;
+  void _bookingToken;
+  void _headers;
+
   const response = await fetch(url, {
-    ...options,
+    ...fetchRest,
     ...nextInit,
     headers,
     signal,
@@ -135,12 +174,24 @@ export async function rustApiFetch<T>(
       problem = undefined;
     }
     throw new RustApiError(
-      problem?.detail || problem?.title || `Backend request failed (${response.status})`,
+      problem?.detail ||
+        problem?.title ||
+        problem?.error ||
+        `Backend request failed (${response.status})`,
       response.status,
       problem?.code || "BACKEND_ERROR",
       problem,
     );
   }
+
+  return response;
+}
+
+export async function rustApiFetch<T>(
+  path: string,
+  options: RustFetchOptions = {},
+): Promise<T> {
+  const response = await rustApiFetchRaw(path, options);
 
   if (response.status === 204) {
     return undefined as T;

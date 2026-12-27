@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-D1 · Mobile Home v2 — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--paper); }
+  .artboard--mobile { width: 390px; background: var(--paper); }
+
+  /* Mobile annotation placed in flow above bottom chrome clearance */
+  .m-tag-wrap { padding: 14px 20px 104px; background: var(--navy-950); display: flex; justify-content: center; }
+  .m-tag-wrap .sample-tag { position: static; margin: 0; font-size: 9.5px; padding: 6px 10px; text-align: center; background: rgb(255 255 255 / .92); }
+
+  /* Status icons */
+  .m-status { position: relative; z-index: 30; color: var(--white); padding-inline: 22px; }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+  .m-status__icons svg { width: 15px; height: 15px; display: block; }
+
+  /* Mobile compact glass nav */
+  .m-nav {
+    position: relative; z-index: 30;
+    margin: 4px 16px 0;
+    height: 58px;
+    padding-inline: 8px 8px;
+    border-radius: var(--r-pill);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--glass-dark);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+    color: var(--white);
+    box-shadow: 0 14px 32px -18px rgb(0 0 0 / .55);
+  }
+  .m-nav__brand { display: flex; align-items: center; height: 42px; padding-inline: 8px 10px; border-radius: var(--r-pill); background: rgb(255 255 255 / .08); }
+  .m-nav__brand img { height: 28px; width: auto; }
+  .m-nav__right { display: flex; align-items: center; gap: 6px; }
+  .m-lang-pill {
+    display: inline-flex; align-items: center; height: 44px; padding: 4px;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .12); border: 1px solid var(--glass-border);
+    font: 700 11.5px/1 var(--font-sans);
+  }
+  .m-lang-pill span { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding-inline: 10px; border-radius: var(--r-pill); color: rgb(255 255 255 / .82); }
+  .m-lang-pill span.is-on { background: var(--white); color: var(--navy-900); }
+  .m-icon-glass {
+    width: 44px; height: 44px; border-radius: var(--r-pill);
+    display: inline-grid; place-items: center;
+    background: rgb(255 255 255 / .12); border: 1px solid var(--glass-border); color: var(--white);
+  }
+
+  /* Hero */
+  .m-hero { position: relative; min-height: 760px; color: var(--white); overflow: hidden; display: flex; flex-direction: column; }
+  .m-hero__media { position: absolute; inset: 0; }
+  .m-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 35%; }
+  .m-hero__scrim {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(7 15 29 / .68) 0%, rgb(7 15 29 / .38) 30%, rgb(7 15 29 / .78) 62%, rgb(7 15 29 / .95) 100%);
+  }
+  .m-hero__body { position: relative; z-index: 10; padding: 30px 20px 28px; margin-top: auto; display: flex; flex-direction: column; gap: 18px; }
+  .m-hero__title { font-family: var(--font-display); font-size: 42px; line-height: 1.02; font-weight: 700; letter-spacing: var(--tracking-display); }
+  .m-hero__title em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+  .m-hero__lead { font-size: 15px; line-height: 1.5; color: rgb(255 255 255 / .86); }
+  .m-fear-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-fear {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 10px; border-radius: 14px;
+    background: rgb(255 255 255 / .09); border: 1px solid rgb(255 255 255 / .18);
+  }
+  .m-fear__ico { width: 28px; height: 28px; border-radius: 9px; background: rgb(79 195 224 / .2); color: var(--glacier-400); display: grid; place-items: center; flex: none; }
+  .m-fear b { display: block; font-size: 11.5px; line-height: 1.25; }
+  .m-fear > div > span { display: block; font-size: 10.5px; line-height: 1.3; color: rgb(255 255 255 / .72); margin-top: 2px; }
+
+  /* Readiness teaser card */
+  .m-ready-card { padding: 18px; border-radius: var(--r-xl); display: flex; flex-direction: column; gap: 14px; margin-top: 2px; }
+  .m-ready-ring {
+    width: 84px; height: 84px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--glacier-500) 0 72%, rgb(255 255 255 / .14) 72% 100%);
+    display: grid; place-items: center; position: relative;
+  }
+  .m-ready-ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--navy-900); }
+  .m-ready-ring__in { position: relative; z-index: 2; text-align: center; line-height: 1; }
+  .m-ready-ring__in b { display: block; font: 700 24px/1 var(--font-display); color: var(--white); }
+  .m-ready-ring__in small { display: block; font: 700 9px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--glacier-400); margin-top: 2px; }
+
+  /* Mobile section rhythm */
+  .m-sec { padding: 38px 0; }
+  .m-sec--sunk { background: var(--surface-sunk); }
+  .m-sec--stone { background: linear-gradient(180deg, var(--paper), #f3efe8); }
+  .m-sec--dark { background: var(--grad-night); color: var(--white); }
+  .m-head { padding-inline: 20px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .m-h2 { font-family: var(--font-display); font-size: 29px; line-height: 1.09; font-weight: 600; letter-spacing: var(--tracking-display); }
+  .m-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--font-sans); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--blue-600); }
+  .m-eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--ember-500); border-radius: 2px; }
+  .m-sec--dark .m-eyebrow { color: var(--glacier-400); }
+  .m-lead { font-size: 14.5px; line-height: 1.52; color: var(--ink-700); }
+  .m-sec--dark .m-lead { color: rgb(255 255 255 / .76); }
+
+  /* Trust mini grid */
+  .m-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 20px 6px; }
+  .m-trust__item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px; border-radius: var(--r-md);
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1);
+  }
+  .m-trust__ico { width: 32px; height: 32px; border-radius: 10px; background: var(--glacier-100); color: var(--blue-600); display: grid; place-items: center; flex: none; }
+  .m-trust__item b { display: block; font-size: 12px; line-height: 1.25; color: var(--navy-900); }
+  .m-trust__item > div > span { display: block; font-size: 10.5px; line-height: 1.3; color: var(--ink-500); margin-top: 2px; }
+
+  /* Horizontal snap carousels */
+  .m-chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 4px; scrollbar-width: none; }
+  .m-chips-scroll .chip { flex: none; height: 38px; padding-inline: 14px; font-size: 12.5px; }
+  .m-snap { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 20px 8px; scrollbar-width: none; }
+  .m-snap__dots { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; }
+  .m-snap__dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--stone-300); display: block; }
+  .m-snap__dots i.is-on { width: 20px; background: var(--navy-900); }
+  .m-sec--dark .m-snap__dots i { background: rgb(255 255 255 / .24); }
+  .m-sec--dark .m-snap__dots i.is-on { background: var(--glacier-400); }
+
+  /* Snap trip card */
+  .m-trip {
+    width: 286px; flex: none; scroll-snap-align: start;
+    background: var(--white); border-radius: var(--r-xl);
+    border: 1px solid var(--line); box-shadow: var(--sh-2); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .m-trip__media { position: relative; height: 172px; }
+  .m-trip__media img { width: 100%; height: 100%; object-fit: cover; }
+  .m-trip__badges { position: absolute; inset-inline: 10px; inset-block-start: 10px; display: flex; justify-content: space-between; gap: 6px; }
+  .m-trip__badges .badge { height: 22px; font-size: 10px; padding-inline: 8px; }
+  .m-trip__body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .m-trip__title { font-family: var(--font-display); font-size: 21px; line-height: 1.15; font-weight: 600; color: var(--navy-900); }
+  .m-trip__meta { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1 var(--font-mono); color: var(--ink-500); }
+  .m-trip__foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); gap: 8px; }
+  .m-trip__foot .price { font-size: 20px; }
+  .m-trip__foot .btn { height: 44px; padding-inline: 15px; font-size: 13px; }
+
+  /* 3 honest paths stacked */
+  .m-paths { display: flex; flex-direction: column; gap: 12px; padding-inline: 20px; }
+  .m-path {
+    position: relative; border-radius: var(--r-xl); padding: 20px;
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-2);
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden; min-height: 168px;
+  }
+  .m-path--dark { background: var(--navy-900); color: var(--white); border-color: transparent; }
+  .m-path__copy { max-width: 212px; display: flex; flex-direction: column; gap: 7px; position: relative; z-index: 2; }
+  .m-path__num { font: 700 11px/1 var(--font-mono); color: var(--ember-500); letter-spacing: .06em; }
+  .m-path__title { font-family: var(--font-display); font-size: 22px; line-height: 1.12; font-weight: 600; }
+  .m-path p { font-size: 13px; line-height: 1.45; color: var(--ink-500); }
+  .m-path--dark p { color: rgb(255 255 255 / .74); }
+  .m-path .btn { align-self: flex-start; height: 44px; padding-inline: 16px; margin-top: 6px; font-size: 13px; position: relative; z-index: 2; }
+  .m-path img.iso { position: absolute; inset-inline-end: -14px; inset-block-end: -10px; width: 126px; opacity: .95; }
+
+  /* Receipt compact */
+  .m-receipt-wrap { padding-inline: 20px; }
+  .m-receipt-wrap .receipt__head { padding: 14px 16px; gap: 8px; }
+  .m-receipt-wrap .receipt__body { padding: 8px 16px 12px; }
+  .m-receipt-wrap .receipt__line { font-size: 13px; padding: 8px 0; gap: 10px; }
+  .m-receipt-wrap .receipt__line span:first-child { min-width: 0; }
+  .m-receipt-wrap .receipt__line .mono { flex: none; }
+  .m-receipt-wrap .receipt__total { padding: 14px 16px; gap: 10px; }
+  .m-receipt-wrap .receipt__total .mono { font-size: 24px; }
+
+  /* Guide snap cards */
+  .m-guide-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-inline: 20px; margin-bottom: 6px; }
+  .m-guide-stat { padding: 12px 10px; border-radius: 14px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); text-align: center; }
+  .m-guide-stat b { display: block; font: 700 26px/1 var(--font-display); color: var(--white); }
+  .m-guide-stat span { display: block; font-size: 10.5px; color: rgb(255 255 255 / .68); margin-top: 4px; }
+  .m-guide {
+    width: 238px; flex: none; scroll-snap-align: start;
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px; border-radius: 18px;
+    background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12);
+  }
+  .m-guide .avatar { width: 58px; height: 58px; object-position: center 20%; border-color: rgb(255 255 255 / .24); }
+  .m-guide b { display: block; font-size: 14.5px; color: var(--white); }
+  .m-guide .xs { color: rgb(255 255 255 / .7); line-height: 1.3; margin-top: 2px; }
+  .m-guide .badge { height: 20px; font-size: 9.5px; padding-inline: 7px; margin-top: 6px; }
+
+  /* Safety compact list */
+  .m-safety { padding-inline: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .m-step {
+    display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start;
+    padding: 14px; border-radius: var(--r-lg);
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1);
+  }
+  .m-step--tint { background: var(--glacier-100); border-color: var(--glacier-200); }
+  .m-step__num { width: 36px; height: 36px; border-radius: 12px; background: var(--navy-900); color: var(--white); display: grid; place-items: center; font: 700 12px/1 var(--font-mono); }
+  .m-step--tint .m-step__num { background: var(--blue-600); }
+  .m-step__k { font: 700 10px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ember-600); }
+  .m-step--tint .m-step__k { color: var(--blue-600); }
+  .m-step b { display: block; font-size: 14.5px; color: var(--navy-900); margin-top: 3px; }
+  .m-step p { font-size: 12.5px; line-height: 1.42; color: var(--ink-500); margin-top: 3px; }
+
+  /* Israeli hub RTL teaser card */
+  .m-il-card {
+    margin-inline: 20px; border-radius: var(--r-xl); overflow: hidden;
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-3);
+  }
+  .m-il-card__photo { background: linear-gradient(180deg, var(--glacier-100) 0%, var(--white) 100%); padding: 14px 10px 4px; }
+  .m-il-card__photo img { width: 100%; height: auto; display: block; object-fit: contain; mix-blend-mode: multiply; }
+  .m-il-card__body { padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; font-family: "Heebo", sans-serif; }
+  .m-il-card__body .eyebrow { font-family: "Heebo", sans-serif; letter-spacing: .04em; align-self: flex-start; }
+  .m-il-card__body h3 { font-family: "Frank Ruhl Libre", serif; font-size: 27px; line-height: 1.15; font-weight: 700; color: var(--navy-900); }
+  .m-il-card__body p { font-size: 14px; line-height: 1.55; color: var(--ink-700); }
+  .m-il-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .m-il-chips .chip { height: 34px; padding-inline: 10px; font-size: 12px; justify-content: center; }
+
+  /* Review swipe card */
+  .m-rev {
+    width: 304px; flex: none; scroll-snap-align: start;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl);
+    padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-2);
+  }
+  .star-row { display: inline-flex; align-items: center; gap: 2px; }
+  .star-svg { width: 14px; height: 14px; fill: var(--ember-500); stroke: none; }
+  .m-rev .quote { font-size: 16.5px; line-height: 1.42; color: var(--navy-900); }
+
+  /* Talk to human CTA */
+  .m-cta {
+    position: relative; margin-inline: 20px; border-radius: var(--r-xl); overflow: hidden;
+    min-height: 310px; display: flex; align-items: center; color: var(--white); box-shadow: var(--sh-3);
+  }
+  .m-cta > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .m-cta__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .78) 0%, rgb(7 15 29 / .92) 100%); }
+  .m-cta__in { position: relative; z-index: 2; padding: 26px 22px; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+  /* Compact mobile footer */
+  .m-footer { background: var(--navy-950); color: rgb(255 255 255 / .74); padding: 34px 20px 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 20px; }
+  .m-footer__links { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+  .m-footer h5 { margin: 0 0 8px; color: var(--white); font: 700 11px/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+  .m-footer a { display: block; padding: 4px 0; }
+
+  /* Bottom tabbar touch sizing */
+  .m-tabbar { background: rgb(255 255 255 / .92); }
+  .m-tabbar a { min-width: 56px; min-height: 44px; justify-content: center; }
+  .m-tabbar .ico { width: 20px; height: 20px; }
+</style>
+</head>
+<body class="artboard artboard--mobile" data-frame="M-D1">
+<!-- PSYCH: P1, P2, P3, P4, P5, P6, P8, P9, P10, P12, P15 -->
+
+<!-- ================= HERO + COMPACT GLASS TOP BAR ================= -->
+<header class="m-hero">
+  <div class="m-hero__media">
+    <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt="Everest prayer flags at dawn">
+  </div>
+  <div class="m-hero__scrim"></div>
+
+  <div class="m-status">
+    <span>9:41</span>
+    <span class="m-status__icons" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><rect x="1" y="2" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="24.5" y="5.5" width="2" height="5" rx="1" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <nav class="m-nav">
+    <a class="m-nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="m-nav__right">
+      <a class="m-lang-pill" aria-label="Language switch">
+        <span class="is-on">EN</span>
+        <span dir="rtl" lang="he">עב</span>
+      </a>
+      <button class="m-icon-glass" type="button" aria-label="Menu">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="m-hero__body">
+    <span class="chip chip--glass" style="align-self:flex-start; height:30px; font-size:11.5px; padding-inline:11px">
+      <span class="dot dot--live"></span> Kathmandu online · EN &amp; עברית
+    </span>
+
+    <h1 class="m-hero__title">Your Himalaya.<br><em>Without the guesswork.</em></h1>
+    <p class="m-hero__lead">Meet your licensed guide on video first, see an all-in price with zero hidden fees, and walk with daily altitude checks.</p>
+
+    <div class="stack" style="gap:10px">
+      <a class="btn btn--primary btn--block" style="height:50px">Can I do this trek? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn--glass btn--block" style="height:46px">Browse 24 treks</a>
+    </div>
+
+    <div class="m-fear-row">
+      <div class="m-fear">
+        <span class="m-fear__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
+        <div><b>Altitude plan daily</b><span>SpO₂ + rest days built in</span></div>
+      </div>
+      <div class="m-fear">
+        <span class="m-fear__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+        <div><b>All-in price shown</b><span>Permits, flights &amp; porter</span></div>
+      </div>
+    </div>
+
+    <!-- Readiness Score Teaser Card -->
+    <div class="card--glass m-ready-card">
+      <div class="row row--between">
+        <span class="m-eyebrow" style="color:var(--glacier-400)">Trek Readiness</span>
+        <span class="badge badge--dark" style="height:22px; font-size:10px">2 min quiz</span>
+      </div>
+      <div class="row" style="gap:14px">
+        <div class="m-ready-ring">
+          <div class="m-ready-ring__in"><b>72</b><small>ready</small></div>
+        </div>
+        <div class="stack" style="gap:6px; min-width:0">
+          <b style="font-size:15px; line-height:1.25">Strong match for <span class="text-glacier">Annapurna Base Camp</span></b>
+          <span class="xs" style="color:rgb(255 255 255 / .72); line-height:1.35">6 quick questions · no email needed.</span>
+          <div class="row" style="gap:6px; flex-wrap:wrap">
+            <span class="chip chip--glass" style="height:24px; font-size:10.5px; padding-inline:9px">+ 8-week plan</span>
+            <span class="chip chip--glass" style="height:24px; font-size:10.5px; padding-inline:9px">3 matches</span>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn--glacier btn--block" style="height:46px; font-size:14px">Take the readiness check</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= COMPACT TRUST GRID ================= -->
+<div class="m-trust">
+  <div class="m-trust__item">
+    <span class="m-trust__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+    <div><b>Govt. licensed</b><span style="white-space:nowrap">DoT <span class="placeholder-val" style="font-size:9px; padding:0 4px">[No.]</span></span></div>
+  </div>
+  <div class="m-trust__item">
+    <span class="m-trust__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+    <div><b>Meet your guide</b><span>Video before deposit</span></div>
+  </div>
+  <div class="m-trust__item">
+    <span class="m-trust__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+    <div><b>Daily SpO₂ checks</b><span>+ Lake Louise score</span></div>
+  </div>
+  <div class="m-trust__item">
+    <span class="m-trust__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+    <div><b>Thamel &amp; WhatsApp</b><span>7am–11pm NPT</span></div>
+  </div>
+</div>
+
+<!-- ================= FEATURED TREKS (HORIZONTAL SNAP) ================= -->
+<section class="m-sec m-sec--sunk" style="margin-top:26px">
+  <div class="m-head">
+    <span class="m-eyebrow">Most-loved routes</span>
+    <h2 class="m-h2">Treks people come back to talk about</h2>
+  </div>
+
+  <div class="m-chips-scroll">
+    <span class="chip chip--active">All</span>
+    <span class="chip">First trek</span>
+    <span class="chip">Under 10 days</span>
+    <span class="chip">High passes</span>
+    <span class="chip">Shabbat-friendly</span>
+  </div>
+
+  <div class="m-snap">
+    <article class="m-trip">
+      <div class="m-trip__media">
+        <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=800&q=75" alt="Everest Base Camp prayer flags">
+        <div class="m-trip__badges">
+          <span class="badge badge--verified">4.9 · 212</span>
+          <span class="badge badge--warn">4 of 12 left · 12 Oct</span>
+        </div>
+      </div>
+      <div class="m-trip__body">
+        <div class="row row--between">
+          <span class="xs" style="font-weight:700; color:var(--blue-600); text-transform:uppercase; letter-spacing:.08em">Everest</span>
+          <span class="diff" data-level="4" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Strenuous</span>
+        </div>
+        <h3 class="m-trip__title">Everest Base Camp Classic</h3>
+        <div class="m-trip__meta"><span>14 days</span><span>· 5,364 m</span><span>· 2 rest days</span></div>
+        <p class="xs muted">Lukla flights, both Khumbu permits, porter (1:2) and daily SpO₂ checks.</p>
+        <div class="m-trip__foot">
+          <div><small class="xs muted" style="display:block">All-in from</small><div class="price">$1,890</div></div>
+          <a class="btn btn--navy btn--sm">Day-by-day</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="m-trip">
+      <div class="m-trip__media">
+        <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=800&q=75" alt="Annapurna Base Camp prayer flags">
+        <div class="m-trip__badges">
+          <span class="badge badge--verified">4.8 · 168</span>
+          <span class="badge badge--ok">First-timers</span>
+        </div>
+      </div>
+      <div class="m-trip__body">
+        <div class="row row--between">
+          <span class="xs" style="font-weight:700; color:var(--blue-600); text-transform:uppercase; letter-spacing:.08em">Annapurna</span>
+          <span class="diff" data-level="2" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span>
+        </div>
+        <h3 class="m-trip__title">Annapurna Base Camp</h3>
+        <div class="m-trip__meta"><span>10 days</span><span>· 4,130 m</span><span>· no flights</span></div>
+        <p class="xs muted">ACAP permit, private jeep, porter and Jhinu hot springs on descent.</p>
+        <div class="m-trip__foot">
+          <div><small class="xs muted" style="display:block">All-in from</small><div class="price">$1,140</div></div>
+          <a class="btn btn--navy btn--sm">Day-by-day</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="m-trip">
+      <div class="m-trip__media">
+        <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=800&q=75" alt="Langtang cairn and prayer flags">
+        <div class="m-trip__badges">
+          <span class="badge badge--verified">4.9 · 94</span>
+          <span class="badge badge--pend">Quiet trail</span>
+        </div>
+      </div>
+      <div class="m-trip__body">
+        <div class="row row--between">
+          <span class="xs" style="font-weight:700; color:var(--blue-600); text-transform:uppercase; letter-spacing:.08em">Langtang</span>
+          <span class="diff" data-level="3" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span>
+        </div>
+        <h3 class="m-trip__title">Langtang &amp; Kyanjin Ri</h3>
+        <div class="m-trip__meta"><span>8 days</span><span>· 4,773 m</span><span>· overland</span></div>
+        <p class="xs muted">Langtang NP permit, e-TIMS, guide, porter and Tamang villages.</p>
+        <div class="m-trip__foot">
+          <div><small class="xs muted" style="display:block">All-in from</small><div class="price">$860</div></div>
+          <a class="btn btn--navy btn--sm">Day-by-day</a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="m-snap__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+</section>
+
+<!-- ================= 3 HONEST PATHS STACKED ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Start where you are</span>
+    <h2 class="m-h2">Three honest ways to begin. <span class="italic-accent">No spam.</span></h2>
+  </div>
+  <div class="m-paths">
+    <div class="m-path">
+      <div class="m-path__copy">
+        <span class="m-path__num">01 · 2 MIN</span>
+        <h3 class="m-path__title">"I'm not sure I can do it."</h3>
+        <p>Readiness check → matched treks → free 8-week plan.</p>
+        <a class="btn btn--outline btn--sm">Check readiness</a>
+      </div>
+      <img class="iso" src="../../assets/img/step-party-dates.png" alt="">
+    </div>
+
+    <div class="m-path m-path--dark">
+      <div class="m-path__copy">
+        <span class="m-path__num">02 · 4 MIN</span>
+        <h3 class="m-path__title">"I know roughly what I want."</h3>
+        <p>Quiz narrows 24 routes down to your best 3 matches.</p>
+        <a class="btn btn--glacier btn--sm">Find my trek</a>
+      </div>
+      <img class="iso" src="../../assets/img/step-route-select.png" alt="">
+    </div>
+
+    <div class="m-path">
+      <div class="m-path__copy">
+        <span class="m-path__num">03 · 6 MIN</span>
+        <h3 class="m-path__title">"I want it my way."</h3>
+        <p>Build day by day with live all-in pricing. Save for later.</p>
+        <a class="btn btn--outline btn--sm">Open builder</a>
+      </div>
+      <img class="iso" src="../../assets/img/step-addons-customize.png" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- ================= HONEST PRICE RECEIPT COMPACT ================= -->
+<section class="m-sec m-sec--sunk">
+  <div class="m-head">
+    <span class="m-eyebrow">Honest price promise</span>
+    <h2 class="m-h2">The number you see is <span class="italic-accent">what you pay.</span></h2>
+    <p class="m-lead">Permits, Lukla flights, porter wages and meals itemised before you ever share an email.</p>
+  </div>
+  <div class="m-receipt-wrap">
+    <div class="receipt">
+      <div class="receipt__head">
+        <div>
+          <b class="small">EBC Classic · 14d · /person</b>
+          <div class="xs" style="color:rgb(255 255 255 / .68); margin-top:2px">Sample itemised quote</div>
+        </div>
+        <span class="mono" style="font-size:10.5px; color:var(--glacier-400)">ST-2027-0412</span>
+      </div>
+      <div class="receipt__body">
+        <div class="receipt__group">Included</div>
+        <div class="receipt__line receipt__line--inc"><span>Licensed guide (14 days)</span><span class="mono">$420</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Porter 1:2 (wage + insurance)</span><span class="mono">$190</span></div>
+        <div class="receipt__line receipt__line--inc"><span>KTM ⇄ Lukla flights</span><span class="mono">$436</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Sagarmatha NP + Khumbu fees</span><span class="mono">$50</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Teahouses (12n) + 3 meals/day</span><span class="mono">$684</span></div>
+        <div class="receipt__line receipt__line--inc"><span>SpO₂ · first-aid · sat-messenger</span><span class="mono">$110</span></div>
+        <div class="receipt__group">Your choice</div>
+        <div class="receipt__line receipt__line--opt"><span>Private room upgrade</span><span class="mono">+$140</span></div>
+        <div class="receipt__line receipt__line--opt"><span>Suggested tips (guidance only)</span><span class="mono">~$150</span></div>
+      </div>
+      <div class="receipt__total">
+        <span><b class="small">All-in total</b><div class="xs muted">Locked 14 days · USD</div></span>
+        <span class="mono">$1,890</span>
+      </div>
+      <div class="receipt__edge"></div>
+    </div>
+    <a class="btn btn--outline btn--block" style="margin-top:14px; height:46px">Where your money goes <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<!-- ================= GUIDE FACES STRIP ================= -->
+<section class="m-sec m-sec--dark">
+  <div class="m-head">
+    <span class="m-eyebrow">Real faces, not logos</span>
+    <h2 class="m-h2">Your WhatsApp contact is <span class="italic-accent" style="color:var(--ember-400)">on the trail with you.</span></h2>
+  </div>
+
+  <div class="m-guide-stats">
+    <div class="m-guide-stat"><b>11</b><span>avg. yrs</span></div>
+    <div class="m-guide-stat"><b>100%</b><span>first-aid</span></div>
+    <div class="m-guide-stat"><b>4</b><span>HE guides</span></div>
+  </div>
+
+  <div class="m-snap">
+    <div class="m-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=70" alt="Pemba S.">
+      <div>
+        <b>Pemba S.</b>
+        <div class="xs">Everest · 14 yrs · EN/HE basics</div>
+        <span class="badge badge--ok">NMA · WFR</span>
+      </div>
+    </div>
+    <div class="m-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=70" alt="Sita G.">
+      <div>
+        <b>Sita G.</b>
+        <div class="xs">Annapurna · 9 yrs · female</div>
+        <span class="badge badge--ok">Licensed · FA</span>
+      </div>
+    </div>
+    <div class="m-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=70" alt="Ang D.">
+      <div>
+        <b>Ang D.</b>
+        <div class="xs">High passes · 17 yrs · HE</div>
+        <span class="badge badge--ok">NMA · Rescue</span>
+      </div>
+    </div>
+    <div class="m-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=70" alt="Ram T.">
+      <div>
+        <b>Ram T.</b>
+        <div class="xs">Langtang · 8 yrs · culture</div>
+        <span class="badge badge--ok">Licensed · FA</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-pad stack" style="gap:12px; margin-top:14px">
+    <div class="row row--between" style="gap:10px; padding:10px 12px; border-radius:14px; background:rgb(255 255 255 / .06); border:1px solid rgb(255 255 255 / .12)">
+      <span class="xs" style="color:rgb(255 255 255 / .78); line-height:1.35">Names &amp; photos are illustrative until verified staff profiles are supplied.</span>
+      <span class="proposed-flag" style="flex:none; font-size:9px; padding:4px 7px">Placeholder</span>
+    </div>
+    <a class="btn btn--glacier btn--block" style="height:46px">Meet all guides</a>
+  </div>
+</section>
+
+<!-- ================= SAFETY 4-STEP COMPACT LIST ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Your safety net</span>
+    <h2 class="m-h2">What if something goes wrong?</h2>
+    <p class="m-lead">Clear, pre-agreed rules — never improvised on the mountain.</p>
+  </div>
+  <div class="m-safety">
+    <div class="m-step">
+      <span class="m-step__num">01</span>
+      <div>
+        <span class="m-step__k">Every evening</span>
+        <b>SpO₂ &amp; symptom check</b>
+        <p>Guide logs oxygen level &amp; Lake Louise score above 3,000 m.</p>
+      </div>
+    </div>
+    <div class="m-step">
+      <span class="m-step__num">02</span>
+      <div>
+        <span class="m-step__k">If scores drop</span>
+        <b>Rest or descend rule</b>
+        <p>Zero ascent with AMS symptoms. Buffer day built into itineraries.</p>
+      </div>
+    </div>
+    <div class="m-step">
+      <span class="m-step__num">03</span>
+      <div>
+        <span class="m-step__k">Emergency</span>
+        <b>Sat-messenger to ops</b>
+        <p>Kathmandu ops coordinates rescue with your insurer <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[to supply]</span>.</p>
+      </div>
+    </div>
+    <div class="m-step m-step--tint">
+      <span class="m-step__num">04</span>
+      <div>
+        <div class="row row--between" style="gap:6px">
+          <span class="m-step__k">Family updates</span>
+          <span class="proposed-flag" style="font-size:9px; padding:3px 6px">Proposed</span>
+        </div>
+        <b>Your people are told</b>
+        <p>Opt-in check-in link in Hebrew or English within the hour.</p>
+      </div>
+    </div>
+    <a class="btn btn--outline btn--block" style="margin-top:6px; height:46px">Altitude &amp; Safety Center</a>
+  </div>
+</section>
+
+<!-- ================= ISRAELI HUB RTL TEASER ================= -->
+<section class="m-sec m-sec--stone">
+  <div class="m-il-card">
+    <div class="m-il-card__photo">
+      <img src="../../assets/img/israel-nepal-flag-panorama.png" alt="Israel and Nepal flags in the Himalaya">
+    </div>
+    <div class="m-il-card__body" dir="rtl" lang="he">
+      <span class="eyebrow">למטיילים מישראל</span>
+      <h3>מרגישים בבית, גם בגובה 5,000 מטר.</h3>
+      <p>תדריך בעברית, אוכל כשר בתיאום מראש, קצב מותאם לשבת וקשר ישיר לבית חב״ד בקטמנדו.</p>
+      <div class="m-il-chips">
+        <span class="chip">כשרות בתיאום</span>
+        <span class="chip">שבת על השביל</span>
+        <span class="chip">פסח וסוכות</span>
+        <span class="chip">אחרי צבא</span>
+      </div>
+      <a class="btn btn--navy btn--block" style="height:46px; font-family:'Heebo',sans-serif; margin-top:4px">
+        למרכז המטיילים הישראלי
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VERIFIED REVIEW SWIPE CARD ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Verified travellers</span>
+    <h2 class="m-h2">Hear from people like you</h2>
+  </div>
+  <div class="m-chips-scroll">
+    <span class="chip chip--active">First trek</span>
+    <span class="chip">50+</span>
+    <span class="chip">Solo women</span>
+    <span class="chip">Israeli</span>
+  </div>
+  <div class="m-snap">
+    <article class="m-rev">
+      <div class="row row--between">
+        <span class="star-row" aria-label="5 out of 5 stars">
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+        <span class="badge badge--verified" style="height:22px; font-size:10px">EBC · Oct '26</span>
+      </div>
+      <p class="quote">"I was terrified of the altitude. Pemba checked my oxygen every night and we added a rest day without any drama."</p>
+      <div class="row" style="margin-top:auto">
+        <span class="avatar avatar-initials">DL</span>
+        <div><b class="small">Dana L., 52</b><div class="xs muted">Haifa · first trek</div></div>
+      </div>
+    </article>
+
+    <article class="m-rev">
+      <div class="row row--between">
+        <span class="star-row" aria-label="5 out of 5 stars">
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+        <span class="badge badge--verified" style="height:22px; font-size:10px">ABC · Apr '26</span>
+      </div>
+      <p class="quote">"The price really was the price. I compared four agencies and only one showed the porter wage."</p>
+      <div class="row" style="margin-top:auto">
+        <span class="avatar avatar-initials" style="background:var(--blue-600)">MK</span>
+        <div><b class="small">Maya K., 31</b><div class="xs muted">London · solo</div></div>
+      </div>
+    </article>
+
+    <article class="m-rev">
+      <div class="row row--between">
+        <span class="star-row" aria-label="5 out of 5 stars">
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+        <span class="badge badge--verified" style="height:22px; font-size:10px">Langtang · Nov '26</span>
+      </div>
+      <p class="quote">"My parents could see our check-ins every evening. My mum finally slept."</p>
+      <div class="row" style="margin-top:auto">
+        <span class="avatar avatar-initials" style="background:var(--rhodo-600)">NB</span>
+        <div><b class="small">Noa B., 23</b><div class="xs muted">Tel Aviv · post-army</div></div>
+      </div>
+    </article>
+  </div>
+  <div class="m-snap__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+</section>
+
+<!-- ================= TALK TO A HUMAN CTA ================= -->
+<section class="m-sec" style="padding-top:10px; padding-bottom:42px">
+  <div class="m-cta">
+    <img src="../../assets/img/himalayan-trekking-panorama.png" alt="Himalayan trail panorama">
+    <div class="m-cta__scrim"></div>
+    <div class="m-cta__in on-dark">
+      <span class="m-eyebrow" style="color:var(--glacier-400)">Talk to a human</span>
+      <h2 class="m-h2" style="font-size:32px; color:var(--white)">Not ready to book? <span class="italic-accent" style="color:var(--ember-400)">Good.</span></h2>
+      <p class="small" style="color:rgb(255 255 255 / .82); line-height:1.5">Ask us the questions you're shy to ask. Real planner replies in ~2 working hrs — zero obligation.</p>
+      <div class="stack" style="gap:10px; margin-top:4px">
+        <a class="btn btn--primary btn--block" style="height:48px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg> WhatsApp a planner</a>
+        <a class="btn btn--glass btn--block" style="height:46px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Book 15-min video call</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPACT FOOTER ================= -->
+<footer class="m-footer">
+  <div class="stack" style="gap:10px">
+    <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:40px; width:auto; align-self:flex-start">
+    <p class="xs" style="color:rgb(255 255 255 / .72); line-height:1.45">Thamel, Kathmandu · DoT licence <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[No.]</span> · TAAN <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[No.]</span></p>
+  </div>
+  <div class="m-footer__links">
+    <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Trip builder</a></div>
+    <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Nepal rules</a></div>
+  </div>
+  <hr class="divider" style="background:rgb(255 255 255 / .12); margin:2px 0">
+  <div class="row row--between xs" style="color:rgb(255 255 255 / .62)"><span>© 2027 Shalom Treks</span><span>EN · עברית · USD</span></div>
+</footer>
+
+<div class="m-tag-wrap">
+  <div class="sample-tag"><b>M-D1</b> · Mobile Home v2 · Sample content</div>
+</div>
+
+<!-- ================= BOTTOM TABBAR ================= -->
+<nav class="m-tabbar" aria-label="Primary mobile navigation">
+  <a class="is-active" href="#">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="#">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>
+    <span>Treks</span>
+  </a>
+  <a href="#">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8z"/></svg>
+    <span>Quiz</span>
+  </a>
+  <a href="#">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+    <span>Safety</span>
+  </a>
+  <a href="#">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+    <span>Help</span>
+  </a>
+</nav>
+</body>
+</html>

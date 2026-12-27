@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { lookupPortalInRust } from "@/server/data/rust-public-adapter";
 import type { PortalLookupSummary } from "@/features/portal/types";
 
 export type { PortalLookupSummary };
@@ -161,6 +163,11 @@ export async function lookupPortalRecordByReferenceAndEmail(
 
   if (!normalizedRef || !normalizedEmail) {
     return null;
+  }
+
+  if (isBackendApiEnabled()) {
+    const res = await lookupPortalInRust(normalizedRef, normalizedEmail);
+    return res && res.mode === "DIRECT" ? res.summary : null;
   }
 
   if (normalizedRef.startsWith("BK-")) {

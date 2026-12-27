@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>R-B5 · אזור אישי — לוח הבקרה — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* R-B5 Hebrew RTL Traveler Portal Dashboard — logical properties, tokens only */
+  body.b5-body { background: var(--snow); }
+  .sample-tag { direction: ltr; unicode-bidi: isolate; }
+  .placeholder-val { direction: ltr; unicode-bidi: isolate; }
+  .eyebrow { font-size: 12px; }
+
+  .b5-topbar { background: var(--white); border-bottom: 1px solid var(--line); padding-top: 16px; }
+  .b5-topbar .nav--light { margin: 0 auto; width: var(--container); height: 68px; background: var(--snow); border-color: var(--line); box-shadow: none; padding-inline: 14px 12px; }
+  .b5-ref-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 13px; border-radius: var(--r-pill); background: var(--glacier-100); border: 1px solid var(--ok-bd); color: var(--navy-900); font: 700 12.5px/1 var(--font-mono); }
+  .b5-tabs { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .b5-tab-list { display: flex; gap: 4px; }
+  .b5-tab { display: inline-flex; align-items: center; gap: 8px; padding: 13px 16px; font: 600 14px/1 var(--font-sans); color: var(--ink-500); border-bottom: 2.5px solid transparent; }
+  .b5-tab.is-active { color: var(--navy-900); border-bottom-color: var(--ember-500); font-weight: 700; }
+  .b5-tab__count { font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill); background: var(--ice-100); color: var(--navy-700); }
+  .b5-tab__count--warn { background: var(--ember-100); color: var(--ember-600); }
+  .b5-tab.is-active .b5-tab__count { background: var(--navy-900); color: var(--white); }
+
+  .b5-hero-wrap { padding-top: 28px; padding-bottom: 24px; }
+  .b5-hero { position: relative; border-radius: var(--r-2xl); overflow: hidden; background: var(--grad-night); color: var(--white); box-shadow: var(--sh-3); padding: 36px 40px; }
+  .b5-hero__bg { position: absolute; inset: 0; opacity: .24; pointer-events: none; }
+  .b5-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+  .b5-hero__scrim { position: absolute; inset: 0; background: linear-gradient(264deg, rgb(7 15 29 / .92) 0%, rgb(11 22 40 / .74) 55%, rgb(20 38 64 / .58) 100%); pointer-events: none; }
+  .b5-hero__grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.18fr .82fr; gap: 40px; align-items: center; }
+  .b5-days { display: flex; align-items: baseline; gap: 12px; padding-block: 4px; }
+  .b5-days b { font: 700 66px/0.92 var(--font-display); color: var(--white); font-variant-numeric: tabular-nums; }
+  .b5-days span { font: 700 20px/1.2 var(--font-sans); color: var(--glacier-400); }
+  .b5-weather { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; padding: 12px; border-radius: var(--r-lg); background: rgb(7 15 29 / .52); border: 1px solid rgb(255 255 255 / .16); backdrop-filter: var(--blur); }
+  .b5-wx { display: flex; flex-direction: column; gap: 4px; padding-inline-end: 10px; border-inline-end: 1px solid rgb(255 255 255 / .12); }
+  .b5-wx:last-child { border-inline-end: 0; padding-inline-end: 0; }
+  .b5-wx span { font: 600 11px/1.15 var(--font-sans); color: rgb(255 255 255 / .72); }
+  .b5-wx b { font: 700 13.5px/1.1 var(--font-mono); color: var(--white); }
+  .b5-wx small { font: 500 10.5px/1.1 var(--font-sans); color: var(--glacier-400); }
+
+  .b5-readiness { padding: 24px 26px; border-radius: var(--r-xl); background: rgb(255 255 255 / .09); border: 1px solid rgb(255 255 255 / .22); backdrop-filter: var(--blur); display: flex; flex-direction: column; gap: 14px; }
+  .b5-r-row { display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 12px; font-size: 13px; }
+  .b5-r-bar { height: 6px; border-radius: 99px; background: rgb(255 255 255 / .14); overflow: hidden; }
+  .b5-r-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--grad-glacier); }
+  .b5-r-bar--ember > i { background: var(--grad-ember); }
+
+  .b5-main { padding-bottom: 64px; display: flex; flex-direction: column; gap: 24px; }
+  .b5-row-1 { display: grid; grid-template-columns: 1.38fr .62fr; gap: 24px; align-items: stretch; }
+  .b5-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+  .b5-row-3 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: stretch; }
+  .b5-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 26px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 18px; }
+  .b5-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .b5-card__title { display: flex; align-items: center; gap: 10px; font: 700 18px/1.2 var(--font-sans); color: var(--navy-900); }
+
+  .b5-check-list { display: flex; flex-direction: column; }
+  .b5-check-row { display: grid; grid-template-columns: 24px 1fr auto auto; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px dashed var(--line); }
+  .b5-check-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .b5-check-row--urgent { background: var(--ember-100); margin-inline: -14px; padding-inline: 14px; border-radius: var(--r-md); border-bottom: 0; border: 1px solid #f6c3b3; margin-block: 4px; }
+
+  .b5-pay-track { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--ice-100); gap: 3px; }
+  .b5-pay-track .paid { width: 20%; background: var(--grad-glacier); border-radius: 99px; }
+  .b5-pay-track .due { flex: 1; background: var(--navy-800); opacity: .16; border-radius: 99px; }
+  .b5-pay-box { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; border-radius: var(--r-md); background: var(--snow); border: 1px solid var(--line); }
+  .b5-pay-box--paid { background: var(--glacier-100); border-color: var(--ok-bd); }
+
+  .b5-chat-thread { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); flex: 1; }
+  .b5-chat-meta { font: 500 11px/1 var(--font-sans); color: var(--ink-400); margin-top: 4px; }
+  .b5-chat-input { display: flex; align-items: center; gap: 10px; height: 48px; padding-inline: 16px 8px; border-radius: var(--r-pill); border: 1px solid var(--stone-300); background: var(--white); font-size: 13.5px; color: var(--ink-400); }
+  .b5-send-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--navy-900); color: var(--white); display: grid; place-items: center; margin-inline-start: auto; flex: none; }
+
+  .b5-doc-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--snow); }
+  .b5-doc-item--upload { border: 1.5px dashed var(--ember-500); background: var(--ember-100); }
+  .b5-doc-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--white); border: 1px solid var(--line); color: var(--blue-600); flex: none; }
+  .b5-doc-item--upload .b5-doc-ico { border-color: #f6c3b3; color: var(--ember-600); }
+
+  .b5-elev-box { padding: 14px 18px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .b5-share-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--white); border: 1px dashed var(--blue-500); font: 600 12.5px/1 var(--font-mono); color: var(--blue-600); }
+  .b5-tip-item { display: flex; gap: 11px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  .b5-tip-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .b5-timeline::before { inset-block: 12px 30px; }
+  .avatar-he { font-family: var(--font-sans); font-size: 12.5px; letter-spacing: 0; }
+  .footer { padding-bottom: 56px; }
+  .footer .placeholder-val { background: rgb(79 195 224 / .14); color: var(--glacier-200); border-color: rgb(127 214 236 / .45); font-size: 11.5px; }
+  .footer-bottom { padding-inline-end: 340px; }
+</style>
+</head>
+<body class="artboard artboard--desktop b5-body" data-frame="R-B5">
+<!-- PSYCH: P7, P1, P3, P5, P13, P16, P12 -->
+<div class="sample-tag"><b>R-B5</b> · Traveler Portal Dashboard (RTL) · Sample content</div>
+
+<!-- ================= FOCUSED PORTAL HEADER ================= -->
+<header class="b5-topbar">
+  <nav class="nav nav--light">
+    <div class="row" style="gap:14px">
+      <a class="nav__brand" style="background:transparent; padding-inline:4px 8px" href="#">
+        <img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+      </a>
+      <span class="b5-ref-chip"><span class="dot dot--live"></span> <bdi dir="ltr">BK-2027-0891</bdi></span>
+      <span class="xs muted" style="font-weight:600"><bdi dir="ltr">EBC</bdi> קלאסי · <bdi dir="ltr">12 Oct 2027</bdi></span>
+    </div>
+    <div class="nav__actions" style="gap:10px">
+      <a class="btn btn--outline btn--sm" style="height:38px; padding-inline:14px" href="#">עב · <bdi dir="ltr">EN</bdi></a>
+      <a class="btn btn--ghost btn--sm" style="height:38px" href="#">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+        דלפק וואטסאפ
+      </a>
+      <div class="row" style="gap:9px; padding-inline-start:8px; border-inline-start:1px solid var(--line)">
+        <span class="avatar avatar-initials avatar-he" style="width:36px; height:36px">נועה</span>
+        <div style="line-height:1.15">
+          <b class="xs" style="display:block; color:var(--navy-900)">נועה ב.</b>
+          <span style="font-size:11px; color:var(--ink-500)">מטיילת ראשית</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container b5-tabs">
+    <div class="b5-tab-list" role="tablist">
+      <a class="b5-tab is-active" href="#">סקירה</a>
+      <a class="b5-tab" href="#">צ׳ק-ליסט <span class="b5-tab__count b5-tab__count--warn"><bdi dir="ltr">3</bdi></span></a>
+      <a class="b5-tab" href="#">תשלומים</a>
+      <a class="b5-tab" href="#">מסמכים <span class="b5-tab__count"><bdi dir="ltr">2/4</bdi></span></a>
+      <a class="b5-tab" href="#">מסלול</a>
+      <a class="b5-tab" href="#">ציוד <span class="b5-tab__count"><bdi dir="ltr">45%</bdi></span></a>
+    </div>
+    <span class="xs muted">מצב פורטל להמחשה · <bdi dir="ltr">16 Jun 2027</bdi></span>
+  </div>
+</header>
+
+<!-- ================= HERO BANNER ================= -->
+<section class="container b5-hero-wrap">
+  <div class="b5-hero">
+    <div class="b5-hero__bg"><img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=1600&q=75" alt=""></div>
+    <div class="b5-hero__scrim"></div>
+
+    <div class="b5-hero__grid">
+      <div class="stack" style="gap:14px">
+        <div class="row" style="gap:10px">
+          <span class="eyebrow" style="color:var(--glacier-400)">אוורסט בייס קמפ קלאסי · <bdi dir="ltr">14</bdi> ימים</span>
+          <span class="badge" style="background:rgb(255 255 255 / .12); color:var(--white); border-color:rgb(255 255 255 / .22)"><bdi dir="ltr">2</bdi> מטיילות · גל טיסה <bdi dir="ltr">A</bdi></span>
+        </div>
+
+        <div class="b5-days">
+          <b><bdi dir="ltr">118</bdi></b>
+          <span>ימים ליציאה</span>
+        </div>
+        <p class="small" style="color:rgb(255 255 255 / .82); max-width:520px">
+          תדריך בקטמנדו ב-<strong class="mono" style="color:var(--white)"><bdi dir="ltr">12 Oct 2027</bdi></strong> · טיסה ללוקלה (<bdi dir="ltr">2,860 m</bdi>) ב-<strong class="mono" style="color:var(--white)"><bdi dir="ltr">13 Oct</bdi></strong> · מדריך <strong style="color:var(--white)">פמבה ס.</strong> (להמחשה).
+        </p>
+
+        <div style="margin-top:6px">
+          <div class="row row--between" style="margin-bottom:6px; gap:12px">
+            <span class="xs" style="font-weight:700; color:rgb(255 255 255 / .72); white-space:nowrap">מזג אוויר ח׳ומבו · ממוצע עונתי לאוקטובר (להמחשה)</span>
+            <span class="xs" style="color:var(--glacier-400); white-space:nowrap">אחרי המונסון · בהיר</span>
+          </div>
+          <div class="b5-weather">
+            <div class="b5-wx">
+              <span>לוקלה · <bdi dir="ltr">2,860 m</bdi></span>
+              <b><bdi dir="ltr">6° / 16°C</bdi></b>
+              <small class="row" style="gap:4px"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg> בוקר בהיר</small>
+            </div>
+            <div class="b5-wx">
+              <span>נמצ׳ה · <bdi dir="ltr">3,440 m</bdi></span>
+              <b><bdi dir="ltr">2° / 12°C</bdi></b>
+              <small class="row" style="gap:4px"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> בריזה קרירה</small>
+            </div>
+            <div class="b5-wx">
+              <span>דינגבוצ׳ה · <bdi dir="ltr">4,410 m</bdi></span>
+              <b><bdi dir="ltr">-3° / 8°C</bdi></b>
+              <small class="row" style="gap:4px"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M9.6 4.6A2 2 0 1 1 11 8H2M17.6 11.6A2 2 0 1 1 19 15H2"/></svg> קרה קלה</small>
+            </div>
+            <div class="b5-wx">
+              <span>גורק שפ · <bdi dir="ltr">5,164 m</bdi></span>
+              <b><bdi dir="ltr">-8° / 4°C</bdi></b>
+              <small class="row" style="gap:4px"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m12 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg> לילות קפואים</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Readiness 62% -->
+      <div class="b5-readiness">
+        <div class="row row--between" style="align-items:baseline">
+          <div>
+            <span class="xs" style="color:var(--glacier-400); font-weight:700">מוכנות כוללת ליציאה</span>
+            <div style="font:700 34px/1.05 var(--font-display); margin-top:4px"><span class="mono"><bdi dir="ltr">62%</bdi></span> <span style="font:500 15px/1 var(--font-sans); color:rgb(255 255 255 / .76)">הושלמו</span></div>
+          </div>
+          <span class="badge" style="background:rgb(232 96 60 / .24); color:#fde8e1; border-color:rgb(240 133 102 / .45)">משימה דחופה אחת</span>
+        </div>
+        <div class="progress" style="height:10px; background:rgb(255 255 255 / .14)"><span style="width:62%"></span></div>
+
+        <div class="stack" style="gap:9px; margin-top:2px">
+          <div class="b5-r-row"><span style="color:rgb(255 255 255 / .88)">מסמכים</span><div class="b5-r-bar"><i style="width:50%"></i></div><span class="mono xs" style="color:var(--white)"><bdi dir="ltr">2/4</bdi></span></div>
+          <div class="b5-r-row"><span style="color:rgb(255 255 255 / .88)">ביטוח חילוץ</span><div class="b5-r-bar b5-r-bar--ember"><i style="width:12%"></i></div><span class="xs" style="color:var(--ember-400); font-weight:700">ממתין</span></div>
+          <div class="b5-r-row"><span style="color:rgb(255 255 255 / .88)">מקדמה</span><div class="b5-r-bar"><i style="width:100%"></i></div><span class="xs" style="color:var(--glacier-400); font-weight:700">שולמה</span></div>
+          <div class="b5-r-row"><span style="color:rgb(255 255 255 / .88)">אימונים</span><div class="b5-r-bar"><i style="width:37.5%"></i></div><span class="xs" style="color:var(--white)">שבוע <bdi dir="ltr">3/8</bdi></span></div>
+          <div class="b5-r-row"><span style="color:rgb(255 255 255 / .88)">אריזה</span><div class="b5-r-bar"><i style="width:45%"></i></div><span class="mono xs" style="color:var(--white)"><bdi dir="ltr">45%</bdi></span></div>
+        </div>
+
+        <a class="btn btn--primary btn--sm btn--block" style="height:42px; margin-top:2px" href="#">השלימו את השלב הבא: העלאת ביטוח ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD GRID ================= -->
+<main class="container b5-main">
+
+  <!-- ROW 1: Checklist + Payment Schedule -->
+  <div class="b5-row-1">
+    <section class="b5-card">
+      <div class="b5-card__head">
+        <h2 class="b5-card__title">
+          <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+          צ׳ק-ליסט מוכנות · פעולות מהירות
+        </h2>
+        <span class="badge badge--pend"><bdi dir="ltr">2</bdi> הושלמו · <bdi dir="ltr">4</bdi> נותרו</span>
+      </div>
+
+      <div class="b5-check-list">
+        <div class="b5-check-row">
+          <span class="checkbox is-on"></span>
+          <div>
+            <b class="small" style="text-decoration:line-through; color:var(--ink-500)">מקדמה של <bdi dir="ltr">20%</bdi> שולמה (<bdi dir="ltr">$756</bdi> להמחשה)</b>
+            <div class="xs muted">נרשם <bdi dir="ltr">16 Jun 2027</bdi> · קבלה זמינה בלשונית תשלומים</div>
+          </div>
+          <span class="badge badge--ok">בוצע</span>
+          <a class="btn btn--ghost btn--sm" style="height:32px; font-size:12.5px" href="#">קבלה</a>
+        </div>
+
+        <div class="b5-check-row">
+          <span class="checkbox is-on"></span>
+          <div>
+            <b class="small" style="text-decoration:line-through; color:var(--ink-500)">צילום דרכון הועלה (נועה ב.)</b>
+            <div class="xs muted">בתוקף עד <bdi dir="ltr">2033</bdi> · אומת יתרת תוקף של מעל <bdi dir="ltr">6</bdi> חודשים</div>
+          </div>
+          <span class="badge badge--ok">אומת</span>
+          <a class="btn btn--ghost btn--sm" style="height:32px; font-size:12.5px" href="#">צפייה</a>
+        </div>
+
+        <div class="b5-check-row b5-check-row--urgent">
+          <span class="checkbox" style="border-color:var(--ember-500)"></span>
+          <div>
+            <b class="small" style="color:var(--navy-900)">העלאת ביטוח נסיעות וחילוץ בגובה</b>
+            <div class="xs" style="color:var(--ember-600)">חייב לכסות פינוי מוסק מעל <bdi dir="ltr">6,000 m</bdi> · עד <bdi dir="ltr">12 Sep 2027</bdi></div>
+          </div>
+          <span class="badge badge--warn">נדרשת פעולה</span>
+          <a class="btn btn--primary btn--sm" style="height:34px; padding-inline:16px; font-size:12.5px; white-space:nowrap" href="#">העלאת <bdi dir="ltr">PDF</bdi></a>
+        </div>
+
+        <div class="b5-check-row">
+          <span class="checkbox"></span>
+          <div>
+            <b class="small">הזמנת שותפה לטיול (מקום <bdi dir="ltr">2</bdi> מתוך <bdi dir="ltr">2</bdi>)</b>
+            <div class="xs muted">נדרש לרשימת נוסעי הטיסה ללוקלה ולהנפקת אישורי ח׳ומבו</div>
+          </div>
+          <span class="xs muted">עד <bdi dir="ltr">1 Aug</bdi></span>
+          <a class="btn btn--outline btn--sm" style="height:34px; padding-inline:14px; font-size:12.5px" href="#">שליחת הזמנה</a>
+        </div>
+
+        <div class="b5-check-row">
+          <span class="checkbox"></span>
+          <div>
+            <b class="small">העדפות כשרות, תזונה וקצב שבת</b>
+            <div class="xs muted"><bdi dir="ltr">2</bdi> דקות · מועבר לפמבה לפני סגירת בתי התה</div>
+          </div>
+          <span class="xs muted"><bdi dir="ltr">2</bdi> דק׳</span>
+          <a class="btn btn--outline btn--sm" style="height:34px; padding-inline:14px; font-size:12.5px" href="#">הגדרה</a>
+        </div>
+
+        <div class="b5-check-row">
+          <span class="checkbox"></span>
+          <div>
+            <b class="small">אישור רשימת ציוד ומידות להשכרה בטאמל</b>
+            <div class="xs muted"><bdi dir="ltr">45%</bdi> ארוז · סונכרן לפני יומיים (תקרת דאפל <bdi dir="ltr">10.0 kg</bdi>)</div>
+          </div>
+          <span class="mono xs muted"><bdi dir="ltr">45%</bdi></span>
+          <a class="btn btn--navy btn--sm" style="height:34px; padding-inline:14px; font-size:12.5px" href="#">פתיחת ציוד</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="b5-card">
+      <div class="b5-card__head">
+        <h2 class="b5-card__title">
+          <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          לוח תשלומים
+        </h2>
+        <span class="badge badge--ok"><bdi dir="ltr">20%</bdi> שולמו</span>
+      </div>
+
+      <div>
+        <div class="row row--between xs" style="margin-bottom:8px; font-weight:700">
+          <span style="color:var(--blue-600)">מקדמה <bdi dir="ltr">20%</bdi> שולמה</span>
+          <span class="muted">יתרה <bdi dir="ltr">80%</bdi> · עד <bdi dir="ltr">12 Sep</bdi></span>
+        </div>
+        <div class="b5-pay-track">
+          <span class="paid"></span>
+          <span class="due"></span>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <div class="b5-pay-box b5-pay-box--paid">
+          <div>
+            <b class="small">מקדמה (<bdi dir="ltr">20%</bdi>) · שולמה</b>
+            <div class="xs muted"><bdi dir="ltr">16 Jun 2027</bdi> · דמה <bdi dir="ltr">•••• 4242</bdi></div>
+          </div>
+          <span class="mono" style="font-size:18px; font-weight:700; color:var(--blue-600)"><bdi dir="ltr">$756</bdi></span>
+        </div>
+        <div class="b5-pay-box">
+          <div>
+            <b class="small">יתרה (<bdi dir="ltr">80%</bdi>) · מתוזמנת</b>
+            <div class="xs muted">תזכורת <bdi dir="ltr">14</bdi> יום לפני · <bdi dir="ltr">12 Sep 2027</bdi></div>
+          </div>
+          <span class="mono" style="font-size:18px; font-weight:700; color:var(--navy-900)"><bdi dir="ltr">$3,024</bdi></span>
+        </div>
+      </div>
+
+      <div class="row row--between" style="padding-top:10px; border-top:1px dashed var(--line)">
+        <div>
+          <span class="xs muted" style="display:block">סה״כ הכל כלול · <bdi dir="ltr">2</bdi> מטיילות</span>
+          <span class="xs muted">חיוב ב-<bdi dir="ltr">USD</bdi> · טיפים <bdi dir="ltr">~$300</bdi> להכוונה בלבד</span>
+        </div>
+        <b class="mono" style="font-size:22px; color:var(--navy-900)"><bdi dir="ltr">$3,780</bdi></b>
+      </div>
+
+      <div class="row" style="gap:10px; margin-top:auto">
+        <a class="btn btn--outline btn--sm" style="flex:1; height:40px" href="#">צפייה בקבלה</a>
+        <a class="btn btn--navy btn--sm" style="flex:1; height:40px" href="#">תשלום יתרה מוקדם</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ROW 2: Guide Chat Preview + Documents Vault -->
+  <div class="b5-row-2">
+    <section class="b5-card">
+      <div class="b5-card__head">
+        <div class="row" style="gap:12px">
+          <img class="avatar" style="width:52px; height:52px; object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=75" alt="מדריך לדוגמה פמבה ס.">
+          <div>
+            <div class="row" style="gap:8px">
+              <b class="h4" style="font-size:17px">פמבה ס. (<bdi dir="ltr">Pemba S.</bdi>)</b>
+              <span class="badge badge--ok" style="height:21px; font-size:10.5px"><span class="dot"></span> זמין · טאמל</span>
+            </div>
+            <div class="xs muted">המדריך שלכם · <bdi dir="ltr">14</bdi> שנים · <bdi dir="ltr">NMA</bdi> <span class="placeholder-val" style="font-size:10px; padding:0 4px">[to supply]</span> · להמחשה</div>
+          </div>
+        </div>
+        <a class="btn btn--outline btn--sm" style="height:36px" href="#">תיאום שיחה</a>
+      </div>
+
+      <div class="b5-chat-thread">
+        <div>
+          <div class="bubble bubble--them">נמסטה נועה! ראיתי שסגרתם שבוע 3 של האימונים. איך נעלי הטרק מרגישות בעליות ומדרגות?</div>
+          <div class="b5-chat-meta">פמבה ס. · <bdi dir="ltr">09:14 NPT</bdi></div>
+        </div>
+        <div style="text-align:end">
+          <div class="bubble bubble--me" style="text-align:start">הרבה יותר נוח אחרי שכבר הלכתי איתן כמה פעמים! שווה להביא מעיל פוך מהארץ או פשוט לשכור בטאמל?</div>
+          <div class="b5-chat-meta">נועה ב. · <bdi dir="ltr">09:42 NPT</bdi></div>
+        </div>
+        <div>
+          <div class="bubble bubble--them">לגמרי לשכור בטאמל — חוסך מקום בתיק וכסף. שומר לך מעיל <bdi dir="ltr">−15°C</bdi> נקי למדידה ביום הראשון על כוס תה מסאלה.</div>
+          <div class="b5-chat-meta">פמבה ס. · <bdi dir="ltr">09:48 NPT</bdi> · מסונכרן לוואטסאפ</div>
+        </div>
+      </div>
+
+      <div class="b5-chat-input">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+        <span>שלחו הודעה לפמבה (מופיע גם בוואטסאפ)…</span>
+        <span class="b5-send-btn"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+      </div>
+    </section>
+
+    <section class="b5-card">
+      <div class="b5-card__head">
+        <h2 class="b5-card__title">
+          <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+          כספת מסמכים
+        </h2>
+        <span class="badge badge--pend"><bdi dir="ltr">2</bdi> מתוך <bdi dir="ltr">4</bdi> מוכנים</span>
+      </div>
+
+      <div class="stack" style="gap:11px; flex:1">
+        <div class="b5-doc-item">
+          <span class="b5-doc-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/></svg></span>
+          <div style="flex:1">
+            <b class="small">דרכון · נועה ב.</b>
+            <div class="xs muted"><bdi dir="ltr">PDF</bdi> הועלה · תוקף <bdi dir="ltr">2033</bdi> · אחסון מאובטח</div>
+          </div>
+          <span class="badge badge--ok">מוכן</span>
+        </div>
+
+        <div class="b5-doc-item">
+          <span class="b5-doc-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+          <div style="flex:1">
+            <b class="small">מדריך ויזה בנחיתה לנפאל</b>
+            <div class="xs muted"><bdi dir="ltr">PDF</bdi> · הביאו מזומן <bdi dir="ltr">USD</bdi> שטרות חדשים ותמונות פספורט</div>
+          </div>
+          <a class="btn btn--outline btn--sm" style="height:32px; padding-inline:12px; font-size:12px" href="#">פתיחה</a>
+        </div>
+
+        <div class="b5-doc-item">
+          <span class="b5-doc-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2L4 19l8-4 8 4z"/></svg></span>
+          <div style="flex:1">
+            <b class="small">אישורי כניסה (סגרמתה + ח׳ומבו)</b>
+            <div class="xs muted">מונפקים אחרי השלמת יתרה ודרכון שותפה</div>
+          </div>
+          <span class="badge badge--pend">בהמתנה</span>
+        </div>
+
+        <div class="b5-doc-item b5-doc-item--upload">
+          <span class="b5-doc-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <div style="flex:1">
+            <b class="small" style="color:var(--navy-900)">פוליסת ביטוח גובה (מקום להעלאה)</b>
+            <div class="xs" style="color:var(--ember-600)">גררו <bdi dir="ltr">PDF</bdi> · חייב לכלול חילוץ מוסק מעל <bdi dir="ltr">6,000 m</bdi></div>
+          </div>
+          <a class="btn btn--primary btn--sm" style="height:34px; padding-inline:14px; font-size:12px" href="#">העלאה</a>
+        </div>
+      </div>
+
+      <p class="xs muted">מידע על ביטוח ושותפי ברוקרים מאומתים: <span class="placeholder-val">[partner to supply]</span>.</p>
+    </section>
+  </div>
+
+  <!-- ROW 3: Itinerary Preview + Family Share (Proposed) & Prep Tips -->
+  <div class="b5-row-3">
+    <section class="b5-card">
+      <div class="b5-card__head">
+        <h2 class="b5-card__title">
+          <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+          תצוגת מסלול · ימים <bdi dir="ltr">1–3</bdi>
+        </h2>
+        <span class="xs muted"><bdi dir="ltr">14</bdi> ימים · <bdi dir="ltr">2</bdi> ימי התאקלמות + יום גיבוי</span>
+      </div>
+
+      <div class="timeline b5-timeline" style="gap:16px">
+        <div class="tl-item is-done">
+          <span class="tl-item__dot"></span>
+          <div class="row row--between" style="align-items:baseline">
+            <b class="small">יום <bdi dir="ltr">1</bdi> · <bdi dir="ltr">12 Oct</bdi> — נחיתה בקטמנדו ותדריך</b>
+            <span class="badge badge--pend mono" style="height:22px"><bdi dir="ltr">1,400 m</bdi></span>
+          </div>
+          <p class="xs muted" style="margin-top:4px">איסוף מהשדה · מלון בוטיק בטאמל · מדידת ציוד ותדריך ערב על תה מסאלה עם פמבה.</p>
+        </div>
+
+        <div class="tl-item is-now">
+          <span class="tl-item__dot"></span>
+          <div class="row row--between" style="align-items:baseline">
+            <b class="small">יום <bdi dir="ltr">2</bdi> · <bdi dir="ltr">13 Oct</bdi> — טיסה ללוקלה ← הליכה לפאקדינג</b>
+            <span class="badge badge--ok mono" style="height:22px"><bdi dir="ltr">2,610 m</bdi></span>
+          </div>
+          <p class="xs muted" style="margin-top:4px">טיסת בוקר (לוקלה <bdi dir="ltr">2,860 m</bdi>) · ירידה רגועה <bdi dir="ltr">3–4</bdi> שע׳ לאורך הנהר · לינה בבית תה.</p>
+        </div>
+
+        <div class="tl-item">
+          <span class="tl-item__dot"></span>
+          <div class="row row--between" style="align-items:baseline">
+            <b class="small">יום <bdi dir="ltr">3</bdi> · <bdi dir="ltr">14 Oct</bdi> — פאקדינג ← נמצ׳ה בזאר</b>
+            <span class="badge badge--pend mono" style="height:22px"><bdi dir="ltr">3,440 m</bdi></span>
+          </div>
+          <p class="xs muted" style="margin-top:4px"><bdi dir="ltr">5–6</bdi> שע׳ דרך גשר הילרי התלוי · הצצה ראשונה לאוורסט · יום המנוחה הראשון מחכה ביום <bdi dir="ltr">4</bdi>.</p>
+        </div>
+      </div>
+
+      <div class="b5-elev-box">
+        <div class="row row--between xs" style="margin-bottom:8px">
+          <b style="color:var(--navy-900)">פרופיל גובה ל-<bdi dir="ltr">14</bdi> ימים (גבהי שינה)</b>
+          <span class="mono" style="color:var(--ember-600)"><bdi dir="ltr">EBC 5,364m</bdi></span>
+        </div>
+        <div style="direction:ltr">
+          <svg viewBox="0 0 640 100" style="width:100%; height:100px; display:block" aria-label="תרשים גובה 14 ימים">
+            <defs>
+              <linearGradient id="elevFillRtl" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style="stop-color:var(--glacier-500); stop-opacity:0.32"/>
+                <stop offset="100%" style="stop-color:var(--glacier-500); stop-opacity:0.02"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="84" x2="640" y2="84" style="stroke:var(--ice-100); stroke-width:1"/>
+            <line x1="0" y1="54" x2="640" y2="54" style="stroke:var(--ice-100); stroke-width:1; stroke-dasharray:4 4"/>
+            <path d="M 10 78 L 58 66 L 106 56 L 154 56 L 202 48 L 250 40 L 298 40 L 346 32 L 394 24 L 442 40 L 490 56 L 538 66 L 586 78 L 630 78 L 630 84 L 10 84 Z" fill="url(#elevFillRtl)"/>
+            <polyline points="10,78 58,66 106,56 154,56 202,48 250,40 298,40 346,32 394,24 442,40 490,56 538,66 586,78 630,78" fill="none" style="stroke:var(--blue-600); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round"/>
+            <circle cx="106" cy="56" r="4" style="fill:var(--glacier-500); stroke:var(--navy-900); stroke-width:1.5"/>
+            <circle cx="154" cy="56" r="4" style="fill:var(--glacier-500); stroke:var(--navy-900); stroke-width:1.5"/>
+            <circle cx="394" cy="24" r="5" style="fill:var(--ember-500); stroke:var(--white); stroke-width:2"/>
+            <text x="10" y="96" style="fill:var(--ink-500); font-family:var(--font-mono); font-size:9.5px">D1 KTM</text>
+            <text x="130" y="31" text-anchor="middle" style="fill:var(--blue-600); font-family:var(--font-sans); font-size:9.5px; font-weight:700">נמצ׳ה · מנוחה</text>
+            <text x="130" y="43" text-anchor="middle" style="fill:var(--blue-600); font-family:var(--font-mono); font-size:9px; font-weight:700">3,440m</text>
+            <text x="394" y="13" text-anchor="middle" style="fill:var(--ember-600); font-family:var(--font-mono); font-size:9.5px; font-weight:700">EBC 5,364m</text>
+            <text x="582" y="96" style="fill:var(--ink-500); font-family:var(--font-mono); font-size:9.5px">D14 KTM</text>
+          </svg>
+        </div>
+      </div>
+
+      <a class="btn btn--outline btn--sm" style="align-self:flex-start; margin-top:auto" href="#">למסלול המלא וכללי הגובה ←</a>
+    </section>
+
+    <div class="stack-lg" style="gap:20px">
+      <!-- Family Share Settings (PROPOSED) -->
+      <section class="b5-card" style="border-color:#efb9cb; background:linear-gradient(180deg, var(--white) 0%, var(--rhodo-100) 100%)">
+        <div class="b5-card__head">
+          <div class="row" style="gap:8px; flex-wrap:wrap">
+            <h2 class="b5-card__title" style="font-size:17px">שיתוף למשפחה</h2>
+            <span class="proposed-flag">Proposed</span>
+          </div>
+          <span class="toggle is-on" aria-label="שיתוף משפחה פעיל בתצוגה"></span>
+        </div>
+        <p class="xs muted" style="line-height:1.55">
+          עדכון ערב שקט להורים שהגדרתם (שם התחנה, סטטוס ״הכל בסדר״ וטווח <bdi dir="ltr">SpO₂</bdi> — בלי מיקום <bdi dir="ltr">GPS</bdi> חי אלא אם בחרתם). אפשר לכבות בכל רגע.
+        </p>
+        <div class="b5-share-link">
+          <bdi dir="ltr">shalomtreks.example/f/noa-ebc-9k2</bdi>
+          <a style="display:inline-flex; align-items:center; gap:5px; color:var(--navy-900); font-family:var(--font-sans); font-size:11.5px; font-weight:700" href="#">
+            <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            העתקה
+          </a>
+        </div>
+        <div class="row row--between">
+          <span class="chip" style="height:28px; font-size:11.5px">אמא ואבא · וואטסאפ + מייל</span>
+          <a class="btn btn--ghost btn--sm" style="height:30px; font-size:12.5px" href="#">תצוגת הורים ←</a>
+        </div>
+      </section>
+
+      <!-- Prep Tips -->
+      <section class="b5-card" style="flex:1">
+        <div class="b5-card__head">
+          <h2 class="b5-card__title" style="font-size:17px">טיפים להכנה</h2>
+          <span class="xs muted">מיקוד שבוע <bdi dir="ltr">3</bdi></span>
+        </div>
+        <div>
+          <div class="b5-tip-item">
+            <svg class="ico ico-sm" style="color:var(--ember-500); margin-top:2px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <div><b class="small">ללכת בנעליים <bdi dir="ltr">30+</bdi> ק״מ לפני הטיסה</b><div class="xs muted">תרגלו בעליות עם גרבי המרינו המדויקות שלכם.</div></div>
+          </div>
+          <div class="b5-tip-item">
+            <svg class="ico ico-sm" style="color:var(--blue-500); margin-top:2px" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+            <div><b class="small">אימוני מדרגות רצופים</b><div class="xs muted">תרגלו <bdi dir="ltr">500–700 m</bdi> טיפוס מצטבר עם תיק יום <bdi dir="ltr">5 kg</bdi>.</div></div>
+          </div>
+          <div class="b5-tip-item">
+            <svg class="ico ico-sm" style="color:var(--blue-600); margin-top:2px" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+            <div><b class="small">שטרות קטנים ב-<bdi dir="ltr">NPR</bdi> ודולרים חדשים</b><div class="xs muted">נוח לוויי-פיי, טעינת טלפון ומים רתוחים בבתי התה.</div></div>
+          </div>
+        </div>
+        <a class="btn btn--ghost btn--sm" style="align-self:flex-start; margin-top:auto; padding-inline:0" href="#">פתיחת רשימת הציוד האינטראקטיבית ←</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ================= HEBREW FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack" style="gap:14px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start">
+        <p class="small">סוכנות טרקים מקומית בקטמנדו למטיילים שמחפשים ודאות, שקיפות וליווי אנושי לפני ואחרי ההרפתקה.</p>
+        <p class="xs" style="line-height:1.95">טאמל, קטמנדו<br>רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val">[No. to supply]</span><br>חברות <bdi dir="ltr">TAAN</bdi> <span class="placeholder-val">[No. to supply]</span></p>
+      </div>
+      <div><h5>תכנון</h5><a href="#">כל הטרקים</a><a href="#">התאמת מסלול</a><a href="#">בדיקת מוכנות</a><a href="#">מתכנן עונות</a><a href="#">בניית מסלול אישי</a></div>
+      <div><h5>אמון ושקיפות</h5><a href="#">רישיונות והסמכות</a><a href="#">מרכז בטיחות וגובה</a><a href="#">מחיר שקוף והוגן</a><a href="#">ביקורות מאומתות</a><a href="#">כללי טרקים בנפאל</a></div>
+      <div><h5>קהילה</h5><a href="#">מרכז המטיילים הישראלי</a><a href="#">יציאות קבוצתיות</a><a href="#">סיפורים וגלריה</a><a href="#">השפעה ורווחת סבלים</a></div>
+      <div><h5>עזרה</h5><a href="#">אזור אישי · הטרק שלי</a><a href="#">וואטסאפ בעברית</a><a href="#">יצירת קשר</a><a href="#">מדיניות וביטולים</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:44px">
+    <div class="row row--between xs footer-bottom"><span><bdi dir="ltr">© 2027 Shalom Treks</bdi> · כל הזכויות שמורות</span><span>עברית · <bdi dir="ltr">English · USD</bdi></span></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>C2 · Group Departures &amp; Solo Match — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  .hero { min-height: 780px; }
+  .hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: end; padding-top: 188px; padding-bottom: 120px; }
+  .hero h1.display { font-size: 78px; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+  .hero-stats { display: flex; gap: 36px; margin-top: 6px; }
+  .hero-stats .stat b { font-size: 34px; }
+  .hero-stats .stat span { color: rgb(255 255 255 / .66); }
+  .next-card { padding: 26px; }
+  .next-card .seat-row { margin-top: 14px; }
+
+  /* seats bar */
+  .seats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .seats i { height: 10px; border-radius: 3px; background: var(--ice-100); display: block; }
+  .seats i.b { background: var(--navy-900); }
+  .seats i.h { background: var(--blue-500); }
+  .card--glass .seats i { background: rgb(255 255 255 / .16); }
+  .card--glass .seats i.b { background: var(--glacier-400); }
+  .card--glass .seats i.h { background: rgb(127 214 236 / .45); }
+  .seats-legend { display: flex; justify-content: space-between; font-size: 12px; margin-top: 7px; color: var(--ink-500); }
+
+  .dock { margin-top: -56px; position: relative; z-index: 5; }
+  .dock .card { display: grid; grid-template-columns: repeat(4, 1fr) auto; padding: 10px; border-radius: 28px; }
+  .dock .seg { padding: 12px 20px; border-inline-end: 1px solid var(--line); }
+  .dock .seg:nth-child(4) { border: 0; }
+  .dock .seg .label { color: var(--ink-400); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; }
+  .dock .seg div { font-weight: 700; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+
+  /* calendar layout */
+  .cal-layout { display: grid; grid-template-columns: 276px 1fr; gap: 32px; align-items: start; }
+  .filters { position: relative; padding: 22px; display: flex; flex-direction: column; gap: 22px; }
+  .filters h4 { font: 800 11px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-400); margin: 0 0 12px; }
+  .f-opt { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; }
+  .f-opt .count { margin-inline-start: auto; font: 600 12px/1 var(--font-mono); color: var(--ink-400); }
+  .months { display: flex; gap: 6px; overflow: hidden; margin-bottom: 18px; }
+  .month { flex: 1; text-align: center; padding: 10px 0 9px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); }
+  .month b { display: block; font-size: 14px; }
+  .month span { font: 600 11px/1 var(--font-mono); color: var(--ink-400); }
+  .month.is-active { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .month.is-active span { color: var(--glacier-400); }
+  .month.is-quiet { background: var(--snow); color: var(--ink-400); }
+
+  .dep { display: grid; grid-template-columns: 84px 1.5fr 1fr 190px 150px; gap: 22px; align-items: center; padding: 18px 22px; background: var(--white); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--sh-1); }
+  .dep + .dep { margin-top: 12px; }
+  .dep__date { text-align: center; border-radius: 16px; background: var(--snow); padding: 10px 0; border: 1px solid var(--line); }
+  .dep__date small { display: block; font: 700 11px/1 var(--font-mono); letter-spacing: .1em; color: var(--ember-600); text-transform: uppercase; }
+  .dep__date b { display: block; font: 700 30px/1.1 var(--font-display); }
+  .dep__date span { font-size: 11.5px; color: var(--ink-500); }
+  .dep__title { display: flex; flex-direction: column; gap: 6px; }
+  .dep__title b { font-size: 17px; }
+  .dep__meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-500); }
+  .mini-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding-inline: 9px; border-radius: 99px; background: var(--snow); border: 1px solid var(--line); font: 600 11.5px/1 var(--font-sans); color: var(--ink-700); }
+  .mini-chip--rhodo { background: var(--rhodo-100); border-color: #efb9cb; color: var(--rhodo-600); }
+  .mini-chip--glacier { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .dep__mix { display: flex; flex-direction: column; gap: 8px; }
+  .dep__price { text-align: end; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .dep.is-selected { border: 1.5px solid var(--navy-900); box-shadow: 0 0 0 5px rgb(11 22 40 / .07), var(--sh-2); }
+  .dep.is-full { background: var(--snow); }
+  .dep.is-full .dep__title b, .dep.is-full .price { color: var(--ink-500); }
+  .dep.is-hover { box-shadow: var(--sh-3); transform: translateY(-2px); }
+  .annot { position: absolute; font: 700 10.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rhodo-600); background: var(--white); border: 1px dashed var(--rhodo-500); border-radius: 99px; padding: 6px 10px; white-space: nowrap; z-index: 3; }
+  .dep-wrap { position: relative; }
+  .empty { display: flex; gap: 18px; align-items: center; padding: 22px; border-radius: 20px; border: 1.5px dashed var(--stone-300); background: var(--paper); margin-top: 12px; }
+  .empty__ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--rhodo-100); color: var(--rhodo-600); flex: none; }
+
+  /* traveller mix */
+  .mix-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; align-items: start; }
+  .mix-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 26px; border-bottom: 1px solid var(--line); }
+  .mix-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .mix-cell { padding: 24px 26px; border-bottom: 1px solid var(--line); }
+  .mix-cell:nth-child(odd) { border-inline-end: 1px solid var(--line); }
+  .mix-cell h4 { font: 800 11px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-400); margin: 0 0 16px; }
+  .hist { display: flex; align-items: flex-end; gap: 10px; height: 120px; }
+  .hist div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .hist i { width: 100%; border-radius: 8px 8px 3px 3px; background: var(--grad-glacier); display: block; }
+  .hist i.hi { background: var(--navy-900); }
+  .hist span { font: 600 11px/1 var(--font-mono); color: var(--ink-500); }
+  .hbar { display: grid; grid-template-columns: 96px 1fr 28px; gap: 10px; align-items: center; font-size: 13px; padding: 5px 0; }
+  .hbar .progress { height: 8px; }
+  .hbar .mono { font-size: 12px; text-align: end; color: var(--ink-500); }
+  .donut { width: 118px; height: 118px; border-radius: 50%; background: conic-gradient(var(--navy-900) 0 50%, var(--glacier-500) 50% 75%, var(--rhodo-500) 75% 100%); position: relative; flex: none; }
+  .donut::after { content: ""; position: absolute; inset: 22px; background: var(--white); border-radius: 50%; }
+  .donut b { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; font: 700 22px/1 var(--font-display); }
+  .legend { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-inline-end: 8px; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; padding: 16px 26px; background: var(--glacier-100); font-size: 13px; color: var(--blue-600); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+
+  /* chat preview */
+  .chat { border-radius: 30px; overflow: hidden; background: #eef2f7; border: 1px solid var(--line); box-shadow: var(--sh-3); }
+  .chat__head { display: flex; gap: 12px; align-items: center; padding: 16px 18px; background: var(--navy-900); color: var(--white); }
+  .chat__body { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .chat__body .bubble { font-size: 13.5px; max-width: 280px; }
+  .chat__who { font: 700 11px/1 var(--font-sans); color: var(--rhodo-600); margin-bottom: 4px; display: block; }
+  .chat__sys { align-self: center; font: 600 11px/1 var(--font-mono); color: var(--ink-500); background: rgb(255 255 255 / .8); padding: 6px 10px; border-radius: 99px; }
+  .chat__lock { display: flex; gap: 10px; align-items: center; padding: 14px 18px; background: var(--white); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-500); }
+
+  /* solo match */
+  .solo { display: grid; grid-template-columns: .95fr 1.05fr; gap: 56px; align-items: center; }
+  .step-row { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+  .step-row .n { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--navy-900); color: var(--white); font: 700 14px/1 var(--font-mono); }
+  .match-ui { padding: 0; overflow: hidden; }
+  .match-ui__top { padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .match-card { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 26px; background: var(--snow); border-top: 1px solid var(--line); }
+  .match-pair { display: flex; align-items: center; }
+  .match-pair .avatar + .avatar { margin-inline-start: -14px; }
+  .match-link { width: 26px; height: 26px; border-radius: 50%; background: var(--ember-500); color: var(--white); display: grid; place-items: center; margin-inline: -8px; position: relative; z-index: 2; border: 2px solid var(--white); }
+
+  /* women-only */
+  .wo-band { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-2xl); overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-3); }
+  .wo-band__media { position: relative; min-height: 520px; }
+  .wo-band__media .guide-tag { position: absolute; inset-inline-start: 24px; inset-block-end: 24px; display: flex; gap: 12px; align-items: center; padding: 12px 16px 12px 12px; border-radius: 20px; }
+
+  /* guarantee */
+  .gtr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .gtr::before { content: ""; position: absolute; inset-inline: 40px; inset-block-start: 27px; height: 2px; background: linear-gradient(90deg, var(--glacier-500), var(--ember-500)); }
+  .gtr__step { padding-inline-end: 28px; position: relative; }
+  .gtr__dot { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-800); border: 2px solid var(--glacier-500); color: var(--glacier-400); margin-bottom: 18px; position: relative; z-index: 1; }
+  .gtr__step:last-child .gtr__dot { border-color: var(--ember-500); color: var(--ember-400); }
+  .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+  .outcome { padding: 22px; border-radius: 20px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); display: flex; flex-direction: column; gap: 10px; }
+
+  .faq { display: flex; flex-direction: column; gap: 12px; }
+  .faq__item { padding: 20px 24px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); }
+  .faq__item.is-open { box-shadow: var(--sh-2); }
+  .faq__q { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="C2">
+<!-- PSYCH: P9, P14, P4, P1, P3, P5 -->
+<div class="sample-tag"><b>C2</b> · Group Departures &amp; Solo Match · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero__media"><img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=2000&q=75" alt=""></div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a class="is-active">Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+  <div class="container hero__content hero__grid">
+    <div class="stack-lg">
+      <span class="chip chip--glass"><span class="dot dot--live"></span> 38 scheduled departures · Mar–Nov 2027</span>
+      <h1 class="display">Come alone.<br><em>Walk down as friends.</em></h1>
+      <p class="lead" style="max-width:560px">Small groups of 6–12, one licensed guide for every group, and a traveller mix you can see before you commit. Join a fixed date, or let us match you with a room-mate.</p>
+      <div class="row" style="gap:14px">
+        <a class="btn btn--primary btn--lg">See all departures <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--glass btn--lg">Join as a solo traveller</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>6–12</b><span>travellers per group</span></div>
+        <div class="stat"><b>4</b><span>to guarantee a date</span></div>
+        <div class="stat"><b>58%</b><span>of groupers come solo</span></div>
+      </div>
+    </div>
+    <div class="card--glass next-card">
+      <div class="row row--between" style="margin-bottom:16px"><span class="eyebrow">Filling now</span><span class="badge badge--dark">Live departure data</span></div>
+      <div class="row" style="gap:16px;align-items:flex-start">
+        <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=300&q=70" alt="" style="width:92px;height:92px;border-radius:18px;object-fit:cover">
+        <div class="stack" style="gap:6px">
+          <b class="h4" style="font-size:19px">Everest Base Camp Classic</b>
+          <span class="small muted">Tue 12 Oct 2027 · 14 days · max 5,364 m</span>
+          <div class="row" style="gap:6px"><span class="badge badge--ok">Guaranteed to run</span><span class="chip chip--glass" style="height:24px;font-size:11.5px">EN · עברית</span></div>
+        </div>
+      </div>
+      <div class="seat-row">
+        <div class="seats"><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="h"></i><i></i><i></i><i></i><i></i></div>
+        <div class="seats-legend" style="color:rgb(255 255 255 / .7)"><span>7 booked · 1 on hold</span><span class="mono">4 of 12 seats open</span></div>
+      </div>
+      <hr class="divider" style="background:rgb(255 255 255 / .12);margin:18px 0">
+      <div class="row row--between">
+        <div class="row" style="gap:12px">
+          <div class="avatar-stack">
+            <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px">NB</span>
+            <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px;background:var(--grad-ember)">JM</span>
+            <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px">AR</span>
+            <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px;background:var(--blue-600)">+4</span>
+          </div>
+          <span class="xs muted">Ages 24–41 · 4 solo · 2 couples</span>
+        </div>
+        <a class="btn btn--glacier btn--sm">View group</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FILTER DOCK ================= -->
+<div class="container dock">
+  <div class="card card--raised">
+    <div class="seg"><span class="label">Trek</span><div>All regions · 9 treks</div></div>
+    <div class="seg"><span class="label">When</span><div>Oct 2027 <span class="mini-chip">±14 days</span></div></div>
+    <div class="seg"><span class="label">Group style</span><div>Mixed · open to all</div></div>
+    <div class="seg"><span class="label">Guide language</span><div>English or עברית</div></div>
+    <a class="btn btn--navy btn--lg" style="height:64px;border-radius:22px"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg> Show 11 dates</a>
+  </div>
+</div>
+
+<!-- ================= DEPARTURE CALENDAR ================= -->
+<section class="section" style="padding-top:72px">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Departure calendar</span><h2 class="h2">Pick a date. <span class="italic-accent">See who's going.</span></h2></div>
+      <div class="row" style="gap:10px"><span class="small muted">Seats update from bookings, not marketing.</span><span class="chip"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Sort: soonest</span></div>
+    </div>
+    <div class="cal-layout">
+      <!-- filters -->
+      <aside class="card filters">
+        <div>
+          <h4>Group style</h4>
+          <div class="f-opt"><span class="checkbox is-on"></span>Mixed groups<span class="count">31</span></div>
+          <div class="f-opt"><span class="checkbox"></span>Hebrew-speaking guide<span class="count">9</span></div>
+          <div class="f-opt"><span class="checkbox"></span>Gentle pace · 50+<span class="count">5</span></div>
+          <div class="f-opt"><span class="checkbox"></span>Women-only<span class="count">0</span></div>
+          <span class="proposed-flag" style="margin-top:6px">Women-only · Proposed</span>
+        </div>
+        <div>
+          <h4>Status</h4>
+          <div class="f-opt"><span class="checkbox is-on"></span>Guaranteed to run<span class="count">14</span></div>
+          <div class="f-opt"><span class="checkbox is-on"></span>Needs 1–3 more<span class="count">17</span></div>
+          <div class="f-opt"><span class="checkbox"></span>Show full (waitlist)<span class="count">7</span></div>
+        </div>
+        <div>
+          <h4>Solo options</h4>
+          <div class="f-opt"><span class="toggle is-on"></span>Room-share available</div>
+          <div class="help" style="margin-top:6px">Same-gender twin share, matched by our team.</div>
+        </div>
+        <div>
+          <h4>Difficulty</h4>
+          <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip" style="height:30px">Moderate</span><span class="chip chip--active" style="height:30px">Challenging</span><span class="chip chip--active" style="height:30px">Strenuous</span></div>
+        </div>
+        <a class="btn btn--ghost btn--sm" style="align-self:flex-start">Reset filters</a>
+      </aside>
+
+      <!-- list -->
+      <div>
+        <div class="months">
+          <div class="month is-quiet"><b>Jun</b><span>monsoon</span></div>
+          <div class="month is-quiet"><b>Jul</b><span>monsoon</span></div>
+          <div class="month is-quiet"><b>Aug</b><span>monsoon</span></div>
+          <div class="month"><b>Sep</b><span>4 dates</span></div>
+          <div class="month is-active"><b>Oct</b><span>11 dates</span></div>
+          <div class="month"><b>Nov</b><span>8 dates</span></div>
+          <div class="month"><b>Dec</b><span>3 dates</span></div>
+        </div>
+
+        <!-- row: guaranteed, selected -->
+        <div class="dep-wrap">
+          <div class="dep is-selected">
+            <div class="dep__date"><small>Tue</small><b>12</b><span>Oct 2027</span></div>
+            <div class="dep__title">
+              <div class="row" style="gap:8px"><span class="eyebrow" style="font-size:10.5px">Everest · Khumbu</span><span class="badge badge--ok">Guaranteed</span></div>
+              <b>Everest Base Camp Classic</b>
+              <div class="dep__meta"><span>14 days</span><span>· max 5,364 m</span><span>· 3 rest days</span></div>
+              <div class="row" style="gap:8px;margin-top:4px"><img class="avatar" style="width:28px;height:28px" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt=""><span class="xs muted">Guide <b style="color:var(--ink-900)">Pemba S.</b> · EN / HE basics</span></div>
+            </div>
+            <div class="dep__mix">
+              <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip">Ages 24–41</span><span class="mini-chip">4 solo</span><span class="mini-chip">2 couples</span></div>
+              <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip mini-chip--glacier">IL · UK · DE · CA</span><span class="mini-chip mini-chip--rhodo">Room-share open</span></div>
+            </div>
+            <div>
+              <div class="seats"><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="h"></i><i></i><i></i><i></i><i></i></div>
+              <div class="seats-legend"><span>7 booked · 1 hold</span><b class="mono" style="color:var(--ember-600)">4 left</b></div>
+            </div>
+            <div class="dep__price"><div><small class="xs muted">All-in from</small><div class="price">$1,890</div></div><a class="btn btn--primary btn--sm">Join this group</a></div>
+          </div>
+          <span class="annot" style="inset-inline-end:16px;inset-block-start:-12px">Selected · details below</span>
+        </div>
+
+        <!-- row: needs more -->
+        <div class="dep-wrap">
+          <div class="dep is-hover">
+            <div class="dep__date"><small>Sat</small><b>16</b><span>Oct 2027</span></div>
+            <div class="dep__title">
+              <div class="row" style="gap:8px"><span class="eyebrow" style="font-size:10.5px">Annapurna</span><span class="badge badge--pend">Needs 1 more to run</span></div>
+              <b>Annapurna Base Camp · Sukkot group</b>
+              <div class="dep__meta"><span>10 days</span><span>· max 4,130 m</span><span>· Hebrew briefing</span></div>
+              <div class="row" style="gap:8px;margin-top:4px"><img class="avatar" style="width:28px;height:28px" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=70" alt=""><span class="xs muted">Guide <b style="color:var(--ink-900)">Ang D.</b> · fluent Hebrew</span></div>
+            </div>
+            <div class="dep__mix">
+              <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip">Ages 22–26</span><span class="mini-chip">3 friends</span></div>
+              <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip mini-chip--glacier">IL</span><span class="mini-chip mini-chip--glacier">עברית</span></div>
+            </div>
+            <div>
+              <div class="seats"><i class="b"></i><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="seats-legend"><span>3 booked</span><b class="mono">9 left</b></div>
+            </div>
+            <div class="dep__price"><div><small class="xs muted">All-in from</small><div class="price">$1,140</div></div><a class="btn btn--navy btn--sm">View group</a></div>
+          </div>
+          <span class="annot" style="inset-inline-start:120px;inset-block-end:-12px">Hover state · lift + shadow-3</span>
+        </div>
+
+        <div class="dep">
+          <div class="dep__date"><small>Mon</small><b>18</b><span>Oct 2027</span></div>
+          <div class="dep__title">
+            <div class="row" style="gap:8px"><span class="eyebrow" style="font-size:10.5px">Langtang</span><span class="badge badge--ok">Guaranteed</span></div>
+            <b>Langtang Valley &amp; Kyanjin Ri</b>
+            <div class="dep__meta"><span>8 days</span><span>· max 4,773 m</span><span>· no flights</span></div>
+            <div class="row" style="gap:8px;margin-top:4px"><img class="avatar" style="width:28px;height:28px" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=70" alt=""><span class="xs muted">Guide <b style="color:var(--ink-900)">Ram T.</b> · EN</span></div>
+          </div>
+          <div class="dep__mix">
+            <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip">Ages 48–63</span><span class="mini-chip">3 couples</span></div>
+            <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip mini-chip--glacier">UK · AU · US</span><span class="mini-chip">Gentle pace</span></div>
+          </div>
+          <div>
+            <div class="seats"><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="seats-legend"><span>6 booked</span><b class="mono">6 left</b></div>
+          </div>
+          <div class="dep__price"><div><small class="xs muted">All-in from</small><div class="price">$860</div></div><a class="btn btn--navy btn--sm">View group</a></div>
+        </div>
+
+        <div class="dep">
+          <div class="dep__date"><small>Thu</small><b>21</b><span>Oct 2027</span></div>
+          <div class="dep__title">
+            <div class="row" style="gap:8px"><span class="eyebrow" style="font-size:10.5px">Everest · Gokyo</span><span class="badge badge--pend">Needs 2 more</span></div>
+            <b>Gokyo Lakes &amp; Gokyo Ri</b>
+            <div class="dep__meta"><span>12 days</span><span>· max 5,357 m</span><span>· quieter valley</span></div>
+            <div class="row" style="gap:8px;margin-top:4px"><img class="avatar" style="width:28px;height:28px" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=70" alt=""><span class="xs muted">Guide <b style="color:var(--ink-900)">Sita G.</b> · EN</span></div>
+          </div>
+          <div class="dep__mix">
+            <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip">Ages 29–34</span><span class="mini-chip">2 solo</span></div>
+            <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip mini-chip--glacier">NL · IL</span><span class="mini-chip mini-chip--rhodo">Room-share open</span></div>
+          </div>
+          <div>
+            <div class="seats"><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="seats-legend"><span>2 booked</span><b class="mono">10 left</b></div>
+          </div>
+          <div class="dep__price"><div><small class="xs muted">All-in from</small><div class="price">$1,720</div></div><a class="btn btn--navy btn--sm">View group</a></div>
+        </div>
+
+        <div class="dep is-full">
+          <div class="dep__date"><small>Sun</small><b>24</b><span>Oct 2027</span></div>
+          <div class="dep__title">
+            <div class="row" style="gap:8px"><span class="eyebrow" style="font-size:10.5px">Annapurna</span><span class="badge badge--warn">Full · waitlist 3</span></div>
+            <b>Annapurna Circuit &amp; Thorong La</b>
+            <div class="dep__meta"><span>15 days</span><span>· max 5,416 m</span><span>· high pass</span></div>
+          </div>
+          <div class="dep__mix">
+            <div class="row" style="gap:5px;flex-wrap:wrap"><span class="mini-chip">Ages 26–52</span><span class="mini-chip">12 travellers</span></div>
+          </div>
+          <div>
+            <div class="seats"><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></div>
+            <div class="seats-legend"><span>12 booked</span><b class="mono">0 left</b></div>
+          </div>
+          <div class="dep__price"><div><small class="xs muted">All-in from</small><div class="price">$1,560</div></div><a class="btn btn--outline btn--sm">Join waitlist</a></div>
+        </div>
+
+        <!-- empty state for women-only filter -->
+        <div class="empty">
+          <span class="empty__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 15l4 0"/></svg></span>
+          <div style="flex:1">
+            <b>No women-only departures in October yet.</b>
+            <p class="small muted">This group style is <b>Proposed</b> and depends on confirmed female-guide availability. Leave your dates and we'll tell you honestly whether we can run one.</p>
+          </div>
+          <a class="btn btn--outline btn--sm">Notify me</a>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:22px"><a class="btn btn--ghost">Show 6 more October dates ↓</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRAVELLER MIX + CHAT ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Who's in this group</span><h2 class="h2">EBC · 12 Oct: meet the people <span class="italic-accent">before the trail.</span></h2><p class="lead">A real look at the group you'd join. Only travellers who opted in are counted, and nobody's surname, photo or contact is shared before both sides confirm.</p></div>
+    <div class="mix-grid">
+      <div class="card" style="overflow:hidden">
+        <div class="mix-head">
+          <div class="row" style="gap:12px"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M16 4a4 4 0 0 1 0 8M18 15c2 1 3.5 3 4 6"/></svg></span><div><b>Traveller mix</b><div class="xs muted">7 confirmed · 1 on hold · updated 2 h ago</div></div></div>
+          <span class="badge badge--verified">6 of 7 shared their profile</span>
+        </div>
+        <div class="mix-body">
+          <div class="mix-cell">
+            <h4>Ages</h4>
+            <div class="hist">
+              <div><i style="height:30%"></i><span>18–24</span></div>
+              <div><i class="hi" style="height:100%"></i><span>25–30</span></div>
+              <div><i style="height:62%"></i><span>31–40</span></div>
+              <div><i style="height:30%"></i><span>41–50</span></div>
+              <div><i style="height:6%;background:var(--ice-100)"></i><span>50+</span></div>
+            </div>
+          </div>
+          <div class="mix-cell">
+            <h4>Travelling as</h4>
+            <div class="row" style="gap:22px">
+              <div class="donut"><b>7</b></div>
+              <div class="legend">
+                <span><i style="background:var(--navy-900)"></i>Solo · 4 (2 W, 2 M)</span>
+                <span><i style="background:var(--glacier-500)"></i>Couple · 1 (2 people)</span>
+                <span><i style="background:var(--rhodo-500)"></i>Friends · 1 (on hold)</span>
+              </div>
+            </div>
+          </div>
+          <div class="mix-cell">
+            <h4>From</h4>
+            <div class="hbar"><span>Israel</span><div class="progress"><span style="width:43%"></span></div><span class="mono">3</span></div>
+            <div class="hbar"><span>United Kingdom</span><div class="progress"><span style="width:29%"></span></div><span class="mono">2</span></div>
+            <div class="hbar"><span>Germany</span><div class="progress"><span style="width:14%"></span></div><span class="mono">1</span></div>
+            <div class="hbar"><span>Canada</span><div class="progress"><span style="width:14%"></span></div><span class="mono">1</span></div>
+          </div>
+          <div class="mix-cell">
+            <h4>Languages on the trail</h4>
+            <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:14px"><span class="chip" style="height:30px">English · all 7</span><span class="chip" style="height:30px">עברית · 3</span><span class="chip" style="height:30px">Deutsch · 1</span><span class="chip" style="height:30px">Français · 1</span></div>
+            <h4 style="margin-top:6px">Trek experience</h4>
+            <div class="row" style="gap:6px;flex-wrap:wrap"><span class="mini-chip">First trek · 4</span><span class="mini-chip">Done 4,000 m+ · 3</span></div>
+          </div>
+        </div>
+        <div class="consent"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Consent note.</b> Travellers choose at booking whether to appear in the mix (age band, country, languages, solo/couple). Anyone can hide at any time from their portal. Gender is shown only for room-share matching.</span></div>
+      </div>
+
+      <!-- chat preview -->
+      <div class="stack-lg">
+        <div class="chat">
+          <div class="chat__head">
+            <span class="trust-item__icon" style="background:rgb(79 195 224 / .2);color:var(--glacier-400)"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+            <div style="flex:1"><b>EBC · 12 Oct crew</b><div class="xs" style="opacity:.7">8 members · Pemba (guide) · Kathmandu ops</div></div>
+            <span class="badge badge--dark" style="background:rgb(255 255 255 / .12);border-color:transparent">Preview</span>
+          </div>
+          <div class="chat__body">
+            <span class="chat__sys">Pemba S. joined · 30 days before departure</span>
+            <div class="bubble bubble--them"><span class="chat__who">Pemba · guide</span>Namaste everyone! Lukla flight is at 06:15 on day 2, so pack a small day bag the night before. Down jackets can be rented in Thamel for about $2/day.</div>
+            <div class="bubble bubble--them"><span class="chat__who" style="color:var(--blue-600)">Noa · Tel Aviv</span>Anyone want to split a taxi from the airport on the 11th? Landing 14:20.</div>
+            <div class="bubble bubble--me">Me! Landing 15:05 from London, happy to wait at arrivals.</div>
+            <div class="bubble bubble--them"><span class="chat__who" style="color:var(--blue-600)">Jonas · Berlin</span>Has anyone used Diamox before? Asking for a nervous friend (me).</div>
+            <div class="bubble bubble--them"><span class="chat__who">Pemba · guide</span>Talk to your doctor first. On the trail we go slow and check SpO₂ every evening, so you'll be fine.</div>
+          </div>
+          <div class="chat__lock"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Chat opens after your deposit. First names only; phone numbers stay hidden.</div>
+        </div>
+        <div class="card card--pad row" style="gap:14px;align-items:flex-start">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
+          <div><b class="small">Moderated by our Kathmandu team</b><p class="xs muted">Hosted inside the trip portal, not a public group. Anyone can mute, leave or report a message.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOLO MATCH ================= -->
+<section class="section">
+  <div class="container solo">
+    <div class="stack-lg">
+      <span class="eyebrow">Join as a solo traveller</span>
+      <h2 class="h2">Share a room, <span class="italic-accent">not a bill you didn't expect.</span></h2>
+      <p class="lead">More than half our group travellers arrive alone. Tell us how you like to sleep and we'll match you with a same-gender room-mate on the same departure, or quote a private room up front.</p>
+      <div class="stack" style="gap:18px">
+        <div class="step-row"><span class="n">01</span><div><b>Set your room preference</b><p class="small muted">Twin share, private room, or "decide later" until 45 days before departure.</p></div></div>
+        <div class="step-row"><span class="n">02</span><div><b>We suggest a match, you both say yes</b><p class="small muted">You see first name, age band, country and trek experience. Nothing changes until both of you confirm.</p></div></div>
+        <div class="step-row"><span class="n">03</span><div><b>Chat before you fly</b><p class="small muted">Room-mates get a private thread two weeks out. You can ask to re-match for any reason.</p></div></div>
+      </div>
+      <div class="card card--ember-tint card--pad row" style="gap:14px;align-items:flex-start">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--ember-600)"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <div class="small"><b>If no room-mate is found:</b> whether we waive the single supplement is an operating decision we haven't made yet. <span class="proposed-flag">Open decision</span></div>
+      </div>
+    </div>
+
+    <div class="card card--raised match-ui">
+      <div class="match-ui__top">
+        <div class="row row--between"><b class="h4">Your room on EBC · 12 Oct</b><span class="badge badge--pend">Step 2 of 3</span></div>
+        <div class="option-card is-selected">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 18V6M3 13h18v5M21 18v-3a4 4 0 0 0-4-4h-6v2"/><circle cx="7" cy="10" r="2"/></svg></span>
+          <div><b>Twin share, same gender</b><div class="small muted">Included in the all-in price · teahouse twin rooms</div></div>
+        </div>
+        <div class="option-card">
+          <span class="trust-item__icon" style="background:var(--snow)"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <div style="flex:1"><b>Private room all trek</b><div class="small muted">Above Dingboche, private rooms depend on teahouse availability</div></div>
+          <span class="mono" style="font-weight:700">+$290</span>
+        </div>
+        <div class="option-card">
+          <span class="trust-item__icon" style="background:var(--snow)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><b>Decide later</b><div class="small muted">Hold a twin bed; switch until 45 days before</div></div>
+        </div>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <span class="label" style="width:100%">Things that help us match you</span>
+          <span class="chip chip--active" style="height:30px">Early riser</span><span class="chip" style="height:30px">Night owl</span><span class="chip chip--active" style="height:30px">Light sleeper</span><span class="chip" style="height:30px">Snores (honest!)</span><span class="chip chip--active" style="height:30px">Hebrew OK</span>
+        </div>
+      </div>
+      <div class="match-card">
+        <div class="match-pair">
+          <span class="avatar avatar-initials avatar--lg" style="width:56px;height:56px">YOU</span>
+          <span class="match-link"><svg class="ico ico-sm" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+          <span class="avatar avatar-initials avatar--lg" style="width:56px;height:56px;background:var(--grad-ember)">LR</span>
+        </div>
+        <div><b>Suggested match: Lior, 25–30</b><div class="xs muted">Haifa · first trek · early riser · light sleeper · EN / HE</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok">Lior said yes</span><span class="badge badge--pend">Waiting for you</span></div></div>
+        <div class="stack" style="gap:8px"><a class="btn btn--primary btn--sm">Confirm match</a><a class="btn btn--ghost btn--sm">Ask to re-match</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WOMEN-ONLY (PROPOSED) ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="wo-band">
+      <div class="wo-band__media">
+        <img class="cover" src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1000&q=75" alt="" style="position:absolute;inset:0">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgb(7 15 29 / .6))"></div>
+        <div class="guide-tag card--glass">
+          <img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=70" alt="">
+          <div><b>Sita G. · illustrative</b><div class="xs muted">Annapurna &amp; Langtang · 9 yrs guiding</div></div>
+        </div>
+      </div>
+      <div class="stack-lg" style="padding:56px">
+        <div class="row" style="gap:10px"><span class="eyebrow">Women-only departures</span><span class="proposed-flag">Proposed</span></div>
+        <h2 class="h2">Groups led by women, <span class="italic-accent">for women.</span></h2>
+        <p class="lead">Solo women told us the same thing again and again: "I'd go tomorrow if I knew who I was walking with." We're exploring small women-only groups with a female licensed guide and female porters where possible.</p>
+        <div class="stack" style="gap:12px">
+          <div class="row" style="gap:12px"><span class="checkbox is-on"></span><span>Female lead guide on every women-only date</span></div>
+          <div class="row" style="gap:12px"><span class="checkbox is-on"></span><span>Private-room option at every teahouse below 4,000 m</span></div>
+          <div class="row" style="gap:12px"><span class="checkbox is-on"></span><span>Annapurna Base Camp and Langtang first, the gentler routes</span></div>
+        </div>
+        <div class="card card--pad" style="background:var(--snow)">
+          <div class="row row--between" style="margin-bottom:12px"><b class="small">Interest so far (sample)</b><span class="mono xs muted">target: 6 per date</span></div>
+          <div class="hbar" style="grid-template-columns:120px 1fr 40px"><span>ABC · Apr 2027</span><div class="progress progress--ember"><span style="width:66%"></span></div><span class="mono">4/6</span></div>
+          <div class="hbar" style="grid-template-columns:120px 1fr 40px"><span>Langtang · Oct</span><div class="progress progress--ember"><span style="width:33%"></span></div><span class="mono">2/6</span></div>
+        </div>
+        <div class="row" style="gap:12px"><a class="btn btn--navy">Register interest</a><span class="xs muted">No deposit. We only publish dates operations can staff.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUARANTEE TO RUN ================= -->
+<section class="section section--dark">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:52px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Guarantee-to-run rules</span><h2 class="h2">You'll know your trip is on, <span class="italic-accent" style="color:var(--ember-400)">45 days out.</span></h2></div>
+      <span class="proposed-flag">Thresholds &amp; refund terms: Proposed</span>
+    </div>
+    <div class="gtr">
+      <div class="gtr__step"><span class="gtr__dot"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mono xs" style="color:var(--glacier-400)">ANY TIME</span><b class="h4" style="display:block;margin:8px 0">Book with a deposit</b><p class="small muted">Your seat counts toward the group the moment your deposit clears. Bar updates live.</p></div>
+      <div class="gtr__step"><span class="gtr__dot"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M19 8v6M16 11h6"/></svg></span><span class="mono xs" style="color:var(--glacier-400)">4 TRAVELLERS</span><b class="h4" style="display:block;margin:8px 0">Date turns "Guaranteed"</b><p class="small muted">Once 4 paid travellers are in, it runs, even if nobody else books.</p></div>
+      <div class="gtr__step"><span class="gtr__dot"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="mono xs" style="color:var(--glacier-400)">DAY −45</span><b class="h4" style="display:block;margin:8px 0">Decision day</b><p class="small muted">If a date is still under 4, we tell you by message and email the same day, with no silence and no last-minute surprises.</p></div>
+      <div class="gtr__step"><span class="gtr__dot"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span><span class="mono xs" style="color:var(--ember-400)">YOUR CHOICE</span><b class="h4" style="display:block;margin:8px 0">You pick what happens</b><p class="small muted">Three options below. You choose, we don't choose for you.</p></div>
+    </div>
+    <div class="outcomes">
+      <div class="outcome"><span class="badge badge--dark" style="align-self:flex-start;background:rgb(79 195 224 / .16);border-color:transparent;color:var(--glacier-400)">Option A</span><b class="h4">Move to another date</b><p class="small muted">Any guaranteed departure of the same trek in the same season, with no change fee.</p></div>
+      <div class="outcome"><span class="badge badge--dark" style="align-self:flex-start;background:rgb(79 195 224 / .16);border-color:transparent;color:var(--glacier-400)">Option B</span><b class="h4">Go private</b><p class="small muted">Keep your dates as a private trip. We show the exact price difference before you decide.</p></div>
+      <div class="outcome"><span class="badge badge--dark" style="align-self:flex-start;background:rgb(232 96 60 / .18);border-color:transparent;color:var(--ember-400)">Option C</span><b class="h4">Full deposit refund</b><p class="small muted">Back to your original payment method. Refund timing depends on payment provider. <span class="placeholder-val">[terms to supply]</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS + FAQ ================= -->
+<section class="section">
+  <div class="container grid" style="grid-template-columns:1.1fr .9fr;gap:56px;align-items:start">
+    <div>
+      <div class="row row--between" style="align-items:end;margin-bottom:28px">
+        <div class="section-head" style="margin:0"><span class="eyebrow">From people who joined a group</span><h2 class="h2" style="font-size:38px">Strangers on day 1.</h2></div>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:20px"><span class="chip chip--active">Came solo</span><span class="chip">Room-share</span><span class="chip">50+</span><span class="chip">Israeli groups</span></div>
+      <div class="stack" style="gap:16px">
+        <div class="review-card"><div class="row row--between"><span class="stars">★★★★★</span><span class="badge badge--verified">✓ Verified · EBC group · Oct 2026</span></div><p class="quote">"I booked alone and almost cancelled twice. By Namche the six of us were sharing chocolate and blister plasters. My room-mate is coming to my wedding."</p><div class="row"><span class="avatar avatar-initials">MK</span><div><b class="small">Maya K., 31</b><div class="xs muted">London · solo · room-share</div></div></div></div>
+        <div class="review-card"><div class="row row--between"><span class="stars">★★★★★</span><span class="badge badge--verified">✓ Verified · Langtang · Nov 2026</span></div><p class="quote">"Being able to see the ages before booking mattered. We weren't going to be the slow old couple, and we weren't."</p><div class="row"><span class="avatar avatar-initials" style="background:var(--grad-ember)">DR</span><div><b class="small">David &amp; Ruth, 54</b><div class="xs muted">Tel Aviv · couple · gentle pace</div></div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head" style="margin-bottom:28px"><span class="eyebrow">Group questions</span><h3 class="h3">The things people ask before joining</h3></div>
+      <div class="faq">
+        <div class="faq__item is-open"><div class="faq__q">What if I'm the slowest in the group? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></div><p class="small muted" style="margin-top:10px">The group walks at the pace of its slowest member. That's how altitude safety works. On longer groups an assistant guide can split the pace on steep days.</p></div>
+        <div class="faq__item"><div class="faq__q">Can I bring a friend into a group? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>
+        <div class="faq__item"><div class="faq__q">Is the group price the same as private? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>
+        <div class="faq__item"><div class="faq__q">What if I need to turn back for altitude? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>
+        <div class="faq__item"><div class="faq__q">Who sees my details in the traveller mix? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div style="position:relative;border-radius:var(--r-2xl);overflow:hidden;min-height:400px;display:flex;align-items:center">
+      <img class="cover" src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1800&q=75" alt="" style="position:absolute;inset:0">
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgb(7 15 29 / .9),rgb(7 15 29 / .3))"></div>
+      <div class="on-dark stack-lg" style="position:relative;padding:64px;max-width:660px;color:#fff">
+        <span class="eyebrow">Not sure which date?</span>
+        <h2 class="h1">Tell us your window. <span class="italic-accent" style="color:var(--ember-400)">We'll find your people.</span></h2>
+        <p class="lead">A planner looks at every open group in your dates and suggests the one whose pace, ages and language fit you best, usually within 2 working hours.</p>
+        <div class="row" style="gap:12px"><a class="btn btn--primary btn--lg">Match me to a group</a><a class="btn btn--glass btn--lg">WhatsApp a planner</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="" style="height:52px;width:auto;align-self:flex-start"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

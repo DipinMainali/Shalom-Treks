@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>O1 · Live Trek Tracker (Traveler View) — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- O1 Live Trek Tracker (page-specific styles using tokens only) ---- */
+  .tracker-hero {
+    position: relative;
+    background: var(--grad-night);
+    color: var(--white);
+    padding-top: 126px;
+    padding-bottom: var(--s12);
+    overflow: hidden;
+  }
+  .tracker-hero__glow {
+    position: absolute;
+    inset-block-start: -120px;
+    inset-inline-end: -80px;
+    width: 620px;
+    height: 460px;
+    background: radial-gradient(circle, rgb(79 195 224 / .18) 0%, rgb(232 96 60 / .10) 45%, transparent 72%);
+    pointer-events: none;
+  }
+  .tracker-hero__glow-2 {
+    position: absolute;
+    inset-block-end: -140px;
+    inset-inline-start: -120px;
+    width: 520px;
+    height: 380px;
+    background: radial-gradient(circle, rgb(194 65 107 / .16) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .tracker-hero .nav__brand-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline-end: 8px;
+  }
+  .proposed-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: 12px 18px;
+    border-radius: var(--r-pill);
+    background: rgb(194 65 107 / .16);
+    border: 1px solid rgb(249 225 233 / .34);
+    backdrop-filter: var(--blur);
+    margin-bottom: var(--s6);
+  }
+  .proposed-banner p {
+    font-size: var(--fs-sm);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .proposed-banner strong { color: var(--rhodo-100); }
+  .hero-bar {
+    display: grid;
+    grid-template-columns: 1.05fr 1.12fr;
+    gap: var(--s8);
+    align-items: end;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-bar h1.h1 {
+    font-size: 46px;
+    line-height: 1.08;
+  }
+  .hero-bar .lead { color: rgb(255 255 255 / .84); }
+  .route-arrow {
+    color: var(--ember-400);
+    font-style: normal;
+    padding-inline: 6px;
+  }
+  .day-progress-box {
+    background: rgb(255 255 255 / .06);
+    border: 1px solid rgb(255 255 255 / .12);
+    border-radius: var(--r-xl);
+    padding: var(--s5) var(--s6);
+    backdrop-filter: var(--blur);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+  .metric-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.92fr 1.32fr;
+    gap: var(--s3);
+  }
+  .hero-metric {
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: rgb(7 15 29 / .44);
+    border: 1px solid rgb(255 255 255 / .10);
+  }
+  .hero-metric__lbl {
+    font: 700 10.5px/1 var(--font-sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / .58);
+    margin-bottom: 6px;
+  }
+  .hero-metric__val {
+    font: 700 18px/1.15 var(--font-mono);
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hero-metric__sub {
+    font-size: 11.5px;
+    color: var(--glacier-400);
+    margin-top: 4px;
+  }
+  .progress--dark {
+    background: rgb(255 255 255 / .14);
+    height: 10px;
+  }
+
+  /* ---- Split workspace layout ---- */
+  .tracker-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: var(--s8);
+    align-items: start;
+  }
+  .tracker-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+  }
+  .tracker-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s5);
+  }
+
+  /* ---- Trail map card ---- */
+  .map-card {
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: var(--sh-2);
+  }
+  .map-card__head {
+    padding: var(--s5) var(--s6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    border-bottom: 1px solid var(--line);
+  }
+  .map-card__head .chip { white-space: nowrap; flex: none; }
+  .tl-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s5);
+  }
+  .tl-day-card {
+    padding: var(--s6);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: var(--sh-1);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  .tl-day-card--now {
+    border-color: var(--ember-400);
+    box-shadow: 0 0 0 4px rgb(232 96 60 / .08), var(--sh-2);
+  }
+  .tl-day-card .guide-note { margin-top: auto; }
+  .map-canvas {
+    position: relative;
+    background: linear-gradient(180deg, var(--ice-100) 0%, var(--snow) 55%, var(--paper) 100%);
+    padding: 0;
+  }
+  .map-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .map-legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: 11px 24px;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-700);
+  }
+  .map-legend-bar .legend-items {
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+  }
+  .map-scale-inline {
+    font: 700 11px/1 var(--font-mono);
+    color: var(--navy-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .legend-line {
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .legend-line--done { background: var(--glacier-500); }
+  .legend-line--today { background: var(--ember-500); }
+  .legend-line--rem { background: transparent; border-top: 2.5px dashed var(--navy-700); height: 0; }
+  .map-scale {
+    position: absolute;
+    inset-block-end: 16px;
+    inset-inline-end: 16px;
+    padding: 7px 12px;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .92);
+    border: 1px solid var(--line);
+    font: 700 11px/1 var(--font-mono);
+    color: var(--navy-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map-scale__bar {
+    width: 44px;
+    height: 4px;
+    border-inline: 1.5px solid var(--navy-900);
+    border-bottom: 1.5px solid var(--navy-900);
+  }
+  .elev-strip {
+    padding: var(--s4) var(--s6) var(--s5);
+    border-top: 1px solid var(--line);
+    background: var(--snow);
+  }
+  .elev-strip svg { display: block; width: 100%; height: auto; }
+
+  /* ---- Today's Leg & Next Teahouse ---- */
+  .leg-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s3);
+  }
+  .leg-fact {
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--snow);
+    border: 1px solid var(--line);
+  }
+  .leg-fact__lbl {
+    font: 700 11px/1 var(--font-sans);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    margin-bottom: 5px;
+  }
+  .leg-fact__val {
+    font: 700 16px/1.2 var(--font-mono);
+    color: var(--navy-900);
+  }
+  .signal-warn {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--ember-100);
+    border: 1px solid var(--warn-bd);
+    color: var(--ink-900);
+  }
+  .signal-warn .ico { color: var(--ember-600); margin-top: 2px; }
+  .teahouse-media {
+    position: relative;
+    height: 158px;
+    overflow: hidden;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .teahouse-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .teahouse-media__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .15) 0%, rgb(7 15 29 / .78) 100%);
+  }
+  .teahouse-media__caption {
+    position: absolute;
+    inset-inline: var(--s5);
+    inset-block-end: var(--s4);
+    color: var(--white);
+  }
+  .honesty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .honesty-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .honesty-row__ico {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-xs);
+    background: var(--ice-100);
+    color: var(--blue-600);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  /* ---- Daily Check-in Timeline ---- */
+  .checkin-card {
+    padding: var(--s5);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: var(--sh-1);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .checkin-card--now {
+    border-color: var(--ember-400);
+    box-shadow: 0 0 0 4px rgb(232 96 60 / .08), var(--sh-2);
+  }
+  .vitals-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .vital-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-700);
+  }
+  .vital-pill b { font-family: var(--font-mono); color: var(--navy-900); }
+  .guide-note {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    border: 1px solid var(--stone-200);
+  }
+  .guide-note p {
+    font-size: 13.5px;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+
+  /* ---- Right sidebar cards ---- */
+  .sync-banner {
+    background: var(--navy-900);
+    color: var(--white);
+    border-radius: var(--r-lg);
+    padding: var(--s5);
+    border: 1px solid var(--navy-700);
+    box-shadow: var(--sh-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .sync-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+    padding-top: var(--s3);
+    border-top: 1px solid rgb(255 255 255 / .12);
+    font-size: 12px;
+    color: rgb(255 255 255 / .72);
+  }
+  .sync-meta b {
+    display: block;
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .weather-card {
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: var(--sh-1);
+  }
+  .weather-card__top {
+    background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+    color: var(--white);
+    padding: var(--s5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .weather-temp {
+    font: 700 38px/1 var(--font-mono);
+    letter-spacing: -0.03em;
+  }
+  .weather-tonight {
+    padding: var(--s4) var(--s5);
+    background: var(--glacier-100);
+    border-bottom: 1px solid var(--glacier-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+  }
+  .weather-days {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: var(--s4) var(--s5);
+    gap: var(--s2);
+    text-align: center;
+  }
+  .weather-day {
+    padding: 8px 6px;
+    border-radius: var(--r-sm);
+    background: var(--snow);
+    border: 1px solid var(--line);
+  }
+  .sos-box {
+    border-radius: var(--r-lg);
+    border: 1px solid var(--glacier-200);
+    background: var(--paper);
+    padding: var(--s5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+  .sos-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .sos-step__num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    font: 700 12px/1 var(--font-mono);
+    flex: none;
+    margin-top: 2px;
+  }
+  .sos-step p {
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.45;
+  }
+  .sos-disclaimer {
+    padding: 11px 13px;
+    border-radius: var(--r-sm);
+    background: var(--white);
+    border: 1px dashed var(--blue-500);
+    font-size: 12px;
+    color: var(--ink-500);
+    line-height: 1.45;
+  }
+  .footer--safe { padding-bottom: 58px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="O1">
+<!-- PSYCH: P1 (Anxiety Reducer — battery, signal, weather honesty), P3 (Real Faces — Pemba S. daily notes), P5 (Safety Net — SpO2 logs & calm SOS explainer), P7 (Progress Commitment — Day 4 of 14 completion), P13 (Proxy Reassurance — Family Share link) -->
+<div class="sample-tag"><b>O1</b> · Live Trek Tracker (Traveler View) · Sample content</div>
+
+<!-- ================= HERO BAR ================= -->
+<header class="tracker-hero on-dark">
+  <div class="tracker-hero__glow"></div>
+  <div class="tracker-hero__glow-2"></div>
+
+  <nav class="nav">
+    <a class="nav__brand" href="#">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    </a>
+    <div class="nav__links">
+      <a>Treks</a><a>Safety</a><a>Guides</a><a class="is-active">My trip</a><a>Family share</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <span class="proposed-flag">Proposed</span>
+      <a class="btn btn--glass btn--sm">Offline pack</a>
+      <a class="btn btn--primary btn--sm">Share with family</a>
+    </div>
+  </nav>
+
+  <div class="container" style="position:relative; z-index:2;">
+    <!-- Mandatory Proposed Banner -->
+    <div class="proposed-banner">
+      <p>
+        <span class="proposed-flag">Proposed</span>
+        <span><strong>Operational feasibility pending confirmation</strong> — live satellite check-ins require field ops approval before launch. Data below is illustrative.</span>
+      </p>
+      <span class="mono xs" style="color:var(--rhodo-100); white-space:nowrap;">CONCEPT PREVIEW · v2</span>
+    </div>
+
+    <div class="hero-bar">
+      <div class="stack" style="gap:14px;">
+        <div class="row" style="gap:10px; flex-wrap:wrap;">
+          <span class="chip chip--glass" style="height:30px; font-size:12px;">
+            <span class="dot dot--live"></span> All checked in · 6 / 6 trekkers
+          </span>
+          <span class="mono xs" style="color:rgb(255 255 255 / .68);">EVEREST BASE CAMP · BOOKING ST-2027-0412</span>
+        </div>
+        <h1 class="h1">
+          Day 4 of 14: Namche Bazaar<span class="route-arrow">→</span><em class="italic-accent" style="color:var(--glacier-400);">Tengboche</em>
+        </h1>
+        <p class="lead" style="max-width:620px; font-size:16.5px;">
+          Leaving the Sherpa capital along a contoured cliff trail above the Dudh Koshi, descending to Phunki Tenga bridge for lunch, then climbing steadily through pine forest to Tengboche Monastery.
+        </p>
+      </div>
+
+      <div class="day-progress-box">
+        <div class="row row--between">
+          <span class="eyebrow" style="font-size:11px; color:var(--glacier-400);">Active Trek Telemetry</span>
+          <span class="mono xs" style="color:rgb(255 255 255 / .7);">14 OCT 2027 · 09:42 NPT</span>
+        </div>
+        <div class="metric-strip">
+          <div class="hero-metric">
+            <div class="hero-metric__lbl">Distance</div>
+            <div class="hero-metric__val">9.2 km</div>
+            <div class="hero-metric__sub">3.4 km done</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric__lbl">Ascent</div>
+            <div class="hero-metric__val">+420 m</div>
+            <div class="hero-metric__sub">sleep 3,860 m</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric__lbl">Est. ETA</div>
+            <div class="hero-metric__val">15:30</div>
+            <div class="hero-metric__sub">NPT · clear</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric__lbl">Status</div>
+            <div class="hero-metric__val" style="color:var(--glacier-400); font-family:var(--font-sans); font-size:15.5px; letter-spacing:-0.01em;">All checked in</div>
+            <div class="hero-metric__sub">6 of 6 active</div>
+          </div>
+        </div>
+        <div>
+          <div class="row row--between xs" style="margin-bottom:7px; color:rgb(255 255 255 / .72);">
+            <span>Route completion · <strong style="color:var(--white);">37.1 km of 130 km</strong></span>
+            <span class="mono">28.6%</span>
+          </div>
+          <div class="progress progress--dark"><span style="width:28.6%;"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN SPLIT WORKSPACE ================= -->
+<section class="section" style="padding-top:var(--s10); padding-bottom:var(--s16);">
+  <div class="container">
+    <div class="tracker-split">
+
+      <!-- ============ LEFT MAIN COLUMN ============ -->
+      <div class="tracker-main">
+
+        <!-- ---- Styled SVG Khumbu Trail Map ---- -->
+        <div class="map-card">
+          <div class="map-card__head">
+            <div>
+              <div class="row" style="gap:10px;">
+                <h2 class="h4">Khumbu Valley Route Map</h2>
+                <span class="badge badge--ok"><span class="dot"></span> En route · km 3.4</span>
+              </div>
+              <p class="xs muted" style="margin-top:4px;">Schematic Khumbu route · Lukla (2,860 m) to Kala Patthar (5,644 m)</p>
+            </div>
+            <div class="row" style="gap:8px;">
+              <span class="chip chip--active" style="height:30px; font-size:12px;">Today</span>
+              <span class="chip" style="height:30px; font-size:12px;">Full route</span>
+              <span class="chip" style="height:30px; font-size:12px;">No-signal zones</span>
+            </div>
+          </div>
+
+          <div class="map-canvas">
+            <svg viewBox="0 0 840 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Styled Khumbu Valley trail map from Lukla to Everest Base Camp showing Day 4 from Namche Bazaar to Tengboche">
+              <defs>
+                <linearGradient id="bgWash" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#dce5ef"/>
+                  <stop offset="55%" stop-color="#f7f8fa"/>
+                  <stop offset="100%" stop-color="#e7e2da"/>
+                </linearGradient>
+                <linearGradient id="peakShade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b1628" stop-opacity=".14"/>
+                  <stop offset="100%" stop-color="#0b1628" stop-opacity=".02"/>
+                </linearGradient>
+                <filter id="labelShadow" x="-10%" y="-20%" width="120%" height="150%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1628" flood-opacity=".14"/>
+                </filter>
+              </defs>
+
+              <!-- Relief background -->
+              <rect width="840" height="430" fill="url(#bgWash)"/>
+
+              <!-- Subtle topographic coordinate grid -->
+              <g stroke="#24476b" stroke-opacity=".07" stroke-width="1">
+                <line x1="0" y1="86" x2="840" y2="86"/>
+                <line x1="0" y1="172" x2="840" y2="172"/>
+                <line x1="0" y1="258" x2="840" y2="258"/>
+                <line x1="0" y1="344" x2="840" y2="344"/>
+                <line x1="168" y1="0" x2="168" y2="430"/>
+                <line x1="336" y1="0" x2="336" y2="430"/>
+                <line x1="504" y1="0" x2="504" y2="430"/>
+                <line x1="672" y1="0" x2="672" y2="430"/>
+              </g>
+
+              <!-- Topographic contour bands (high ridges in north-east & east) -->
+              <g fill="none" stroke="#3a6690" stroke-opacity=".14" stroke-width="1.2">
+                <path d="M-20,90 Q120,40 240,115 T490,70 T730,130 T860,90"/>
+                <path d="M-20,132 Q110,82 230,152 T475,112 T720,175 T860,138"/>
+                <path d="M-20,320 Q150,260 310,335 T600,295 T860,350"/>
+                <path d="M-20,365 Q165,305 335,380 T635,342 T860,390"/>
+              </g>
+
+              <!-- Soft massif contour rings around Ama Dablam & Everest massif -->
+              <g fill="url(#peakShade)" stroke="#24476b" stroke-opacity=".15" stroke-width="1">
+                <ellipse cx="645" cy="272" rx="95" ry="52" transform="rotate(-14 645 272)"/>
+                <ellipse cx="645" cy="272" rx="58" ry="30" transform="rotate(-14 645 272)"/>
+                <ellipse cx="755" cy="95" rx="110" ry="60" transform="rotate(10 755 95)"/>
+                <ellipse cx="755" cy="95" rx="68" ry="34" transform="rotate(10 755 95)"/>
+                <ellipse cx="255" cy="68" rx="90" ry="44" transform="rotate(-6 255 68)"/>
+              </g>
+
+              <!-- Dudh Koshi & Imja Khola rivers -->
+              <path d="M24,420 C68,382 112,350 156,308 C196,270 218,225 268,214 C312,204 358,250 402,228 C446,205 478,162 522,160 C582,158 632,124 686,78" fill="none" stroke="#7fd6ec" stroke-width="8" stroke-linecap="round" stroke-opacity=".42"/>
+              <path d="M24,420 C68,382 112,350 156,308 C196,270 218,225 268,214 C312,204 358,250 402,228 C446,205 478,162 522,160 C582,158 632,124 686,78" fill="none" stroke="#4fc3e0" stroke-width="2" stroke-linecap="round" stroke-opacity=".75"/>
+              <path d="M498,176 C548,200 595,212 652,208 C712,204 762,190 818,178" fill="none" stroke="#7fd6ec" stroke-width="4" stroke-linecap="round" stroke-opacity=".4"/>
+
+              <!-- River caption -->
+              <text x="108" y="395" fill="#24476b" fill-opacity=".62" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="600" font-style="italic" transform="rotate(-38 108 395)">Dudh Koshi River</text>
+
+              <!-- Peak markers (triangles) -->
+              <g>
+                <polygon points="645,256 635,274 655,274" fill="#1c3352"/>
+                <polygon points="645,256 641,264 649,264" fill="#ffffff"/>
+                <text x="645" y="290" text-anchor="middle" fill="#1c3352" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Ama Dablam</text>
+                <text x="645" y="303" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="10">6,812 m</text>
+
+                <polygon points="752,70 740,91 764,91" fill="#0b1628"/>
+                <polygon points="752,70 747,79 757,79" fill="#ffffff"/>
+                <text x="752" y="106" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Mt. Everest</text>
+                <text x="752" y="119" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="10">8,849 m</text>
+
+                <polygon points="116,130 107,146 125,146" fill="#3a6690"/>
+                <text x="116" y="161" text-anchor="middle" fill="#34404f" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">Kongde Ri</text>
+                <text x="116" y="173" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="9.5">6,187 m</text>
+              </g>
+
+              <!-- Patchy cell signal zone shading between Tengboche & Dingboche -->
+              <rect x="405" y="138" width="145" height="90" rx="22" fill="#e8603c" fill-opacity=".06" stroke="#e8603c" stroke-opacity=".28" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="477" y="242" text-anchor="middle" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" letter-spacing=".4">PATCHY CELL ZONE</text>
+
+              <!-- 1. COMPLETED TRAIL (Glacier #4fc3e0): Lukla -> Phakding -> Monjo -> Namche -->
+              <path d="M84,344 C118,322 142,298 164,274 C188,248 198,236 226,226 C248,218 258,210 278,210" fill="none" stroke="#4fc3e0" stroke-width="11" stroke-linecap="round" stroke-opacity=".22"/>
+              <path d="M84,344 C118,322 142,298 164,274 C188,248 198,236 226,226 C248,218 258,210 278,210" fill="none" stroke="#4fc3e0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- 2. TODAY'S LEG (Ember #e8603c): Namche -> Phunki Tenga -> Tengboche -->
+              <path d="M278,210 C318,194 342,232 370,224 C394,218 408,186 434,174" fill="none" stroke="#e8603c" stroke-width="12" stroke-linecap="round" stroke-opacity=".18"/>
+              <path d="M278,210 C318,194 342,232 370,224 C394,218 408,186 434,174" fill="none" stroke="#e8603c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- 3. REMAINING DASHED TRAIL (Navy #1c3352): Tengboche -> Dingboche -> Lobuche -> Gorak Shep -> EBC + Kala Patthar -->
+              <path d="M434,174 C468,162 498,176 544,172 C584,168 592,130 612,110 C630,92 648,88 666,80 C680,74 688,68 706,62" fill="none" stroke="#1c3352" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
+              <path d="M666,80 L656,52" fill="none" stroke="#c2416b" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+
+              <!-- Compass rose top-left -->
+              <g transform="translate(52,54)">
+                <circle r="24" fill="#ffffff" fill-opacity=".88" stroke="#c3cfdd" stroke-width="1"/>
+                <polygon points="0,-16 4,-2 0,-5 -4,-2" fill="#0b1628"/>
+                <polygon points="0,16 4,2 0,5 -4,2" fill="#8590a0"/>
+                <text x="0" y="-19" text-anchor="middle" fill="#0b1628" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">N</text>
+              </g>
+
+              <!-- VILLAGE MARKERS (completed = Glacier, today = Ember, remaining = white/navy) -->
+              <!-- Lukla -->
+              <circle cx="84" cy="344" r="7" fill="#4fc3e0" stroke="#0b1628" stroke-width="2"/>
+              <g filter="url(#labelShadow)">
+                <rect x="38" y="356" width="112" height="32" rx="10" fill="#ffffff"/>
+              </g>
+              <text x="94" y="370" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Lukla</text>
+              <text x="94" y="382" text-anchor="middle" fill="#24476b" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">2,860 m · D1</text>
+
+              <!-- Phakding -->
+              <circle cx="164" cy="274" r="6" fill="#4fc3e0" stroke="#0b1628" stroke-width="2"/>
+              <g filter="url(#labelShadow)">
+                <rect x="44" y="258" width="108" height="32" rx="10" fill="#ffffff"/>
+              </g>
+              <text x="98" y="272" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Phakding</text>
+              <text x="98" y="284" text-anchor="middle" fill="#24476b" font-family="JetBrains Mono, monospace" font-size="9.5">2,610 m · D1</text>
+
+              <!-- Monjo -->
+              <circle cx="226" cy="226" r="5" fill="#4fc3e0" stroke="#0b1628" stroke-width="1.8"/>
+              <rect x="152" y="213" width="64" height="30" rx="8" fill="#ffffff" fill-opacity=".92"/>
+              <text x="184" y="226" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">Monjo</text>
+              <text x="184" y="238" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="9">2,835 m</text>
+
+              <!-- Namche Bazaar (completed sleep base for D2-D3, start of D4) -->
+              <circle cx="278" cy="210" r="9" fill="#0b1628" stroke="#4fc3e0" stroke-width="3"/>
+              <g filter="url(#labelShadow)">
+                <rect x="206" y="156" width="144" height="36" rx="12" fill="#0b1628"/>
+              </g>
+              <text x="278" y="172" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Namche Bazaar</text>
+              <text x="278" y="185" text-anchor="middle" fill="#7fd6ec" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">3,440 m · D2–D3</text>
+
+              <!-- Phunki Tenga (lunch stop on today's leg) -->
+              <circle cx="370" cy="224" r="5.5" fill="#ffffff" stroke="#e8603c" stroke-width="2.5"/>
+              <g filter="url(#labelShadow)">
+                <rect x="314" y="238" width="118" height="30" rx="10" fill="#fde8e1" stroke="#f6c3b3" stroke-width="1"/>
+              </g>
+              <text x="373" y="251" text-anchor="middle" fill="#c94a2a" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">Phunki Tenga</text>
+              <text x="373" y="263" text-anchor="middle" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="9">3,250 m · Lunch</text>
+
+              <!-- PULSING EMBER DOT: Current group position along Day 4 leg -->
+              <g transform="translate(329,212)">
+                <circle r="22" fill="#e8603c" fill-opacity=".16"/>
+                <circle r="13" fill="#e8603c" fill-opacity=".32"/>
+                <circle r="7.5" fill="#e8603c" stroke="#ffffff" stroke-width="2.5"/>
+              </g>
+              <g filter="url(#labelShadow)">
+                <rect x="218" y="290" width="132" height="24" rx="12" fill="#e8603c"/>
+              </g>
+              <line x1="322" y1="224" x2="292" y2="290" stroke="#e8603c" stroke-width="1.3" stroke-dasharray="3 2" stroke-opacity=".65"/>
+              <text x="284" y="306" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">GROUP NOW · KM 3.4</text>
+
+              <!-- Tengboche (Tonight D4 target) -->
+              <circle cx="434" cy="174" r="9" fill="#e8603c" stroke="#ffffff" stroke-width="3"/>
+              <g filter="url(#labelShadow)">
+                <rect x="374" y="120" width="124" height="36" rx="12" fill="#ffffff" stroke="#e8603c" stroke-width="1.5"/>
+              </g>
+              <text x="436" y="136" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">Tengboche</text>
+              <text x="436" y="149" text-anchor="middle" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">3,860 m · TONIGHT</text>
+
+              <!-- Dingboche -->
+              <circle cx="544" cy="172" r="6.5" fill="#ffffff" stroke="#1c3352" stroke-width="2.5"/>
+              <g filter="url(#labelShadow)">
+                <rect x="498" y="185" width="104" height="30" rx="10" fill="#ffffff"/>
+              </g>
+              <text x="550" y="198" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Dingboche</text>
+              <text x="550" y="210" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="9.5">4,410 m · D5–6</text>
+
+              <!-- Lobuche -->
+              <circle cx="612" cy="110" r="6.5" fill="#ffffff" stroke="#1c3352" stroke-width="2.5"/>
+              <g filter="url(#labelShadow)">
+                <rect x="520" y="88" width="84" height="30" rx="10" fill="#ffffff"/>
+              </g>
+              <text x="562" y="101" text-anchor="middle" fill="#0b1628" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Lobuche</text>
+              <text x="562" y="113" text-anchor="middle" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="9.5">4,940 m</text>
+
+              <!-- Kala Patthar -->
+              <circle cx="656" cy="52" r="6" fill="#c2416b" stroke="#ffffff" stroke-width="2"/>
+              <g filter="url(#labelShadow)">
+                <rect x="554" y="20" width="128" height="28" rx="9" fill="#f9e1e9" stroke="#efb9cb" stroke-width="1"/>
+              </g>
+              <text x="618" y="33" text-anchor="middle" fill="#a3304f" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700">Kala Patthar</text>
+              <text x="618" y="43" text-anchor="middle" fill="#a3304f" font-family="JetBrains Mono, monospace" font-size="9">5,644 m · D9</text>
+
+              <!-- EBC -->
+              <circle cx="706" cy="62" r="8" fill="#0b1628" stroke="#ffffff" stroke-width="2.5"/>
+              <g filter="url(#labelShadow)">
+                <rect x="698" y="18" width="122" height="32" rx="10" fill="#0b1628"/>
+              </g>
+              <text x="759" y="33" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Everest Base Camp</text>
+              <text x="759" y="44" text-anchor="middle" fill="#7fd6ec" font-family="JetBrains Mono, monospace" font-size="9.5">5,364 m · D8</text>
+            </svg>
+          </div>
+
+          <!-- Clean unobstructed legend & scale bar -->
+          <div class="map-legend-bar">
+            <div class="legend-items">
+              <span class="legend-item"><span class="legend-line legend-line--done"></span>Completed</span>
+              <span class="legend-item"><span class="legend-line legend-line--today"></span>Today's leg</span>
+              <span class="legend-item"><span class="legend-line legend-line--rem"></span>Remaining</span>
+              <span class="legend-item"><span class="dot dot--ember"></span>Group position</span>
+            </div>
+            <div class="map-scale-inline"><span class="map-scale__bar"></span>5 km · illustrative</div>
+          </div>
+
+          <!-- Elevation Profile Strip -->
+          <div class="elev-strip">
+            <div class="row row--between" style="margin-bottom:8px;">
+              <span class="xs" style="font-weight:700; color:var(--navy-900);">14-Day Altitude Profile (sleeping elevation)</span>
+              <span class="mono xs muted">Peak climb Day 9: 5,644 m · Kala Patthar</span>
+            </div>
+            <svg viewBox="0 0 780 98" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4fc3e0" stop-opacity=".30"/>
+                  <stop offset="100%" stop-color="#4fc3e0" stop-opacity=".02"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="74" x2="780" y2="74" stroke="#e3e7ee" stroke-width="1"/>
+              <path d="M12,68 L70,70 L128,59 L186,59 L244,53 L302,46 L360,46 L418,38 L476,32 L534,39 L592,51 L650,59 L708,68 L768,70 L768,74 L12,74 Z" fill="url(#elevFill)"/>
+              <!-- Completed -->
+              <polyline points="12,68 70,70 128,59 186,59" fill="none" stroke="#4fc3e0" stroke-width="3" stroke-linecap="round"/>
+              <!-- Today's leg -->
+              <polyline points="186,59 244,53" fill="none" stroke="#e8603c" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Remaining -->
+              <polyline points="244,53 302,46 360,46 418,38 476,32 534,39 592,51 650,59 708,68 768,70" fill="none" stroke="#1c3352" stroke-width="2" stroke-dasharray="4 4"/>
+              <circle cx="186" cy="59" r="4.5" fill="#4fc3e0" stroke="#0b1628" stroke-width="1.5"/>
+              <circle cx="244" cy="53" r="6" fill="#e8603c" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="476" cy="32" r="4.5" fill="#c2416b" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="12" y="90" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="10">D1 · 2,610m</text>
+              <text x="244" y="38" text-anchor="middle" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">D4 · 3,860m</text>
+              <text x="476" y="18" text-anchor="middle" fill="#a3304f" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">D9 · 5,644m</text>
+              <text x="768" y="90" text-anchor="end" fill="#5d6878" font-family="JetBrains Mono, monospace" font-size="10">D14 · Lukla</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- ---- Two-up: Today's Leg + Next Teahouse ---- -->
+        <div class="grid g-2" style="gap:var(--s5);">
+          <!-- Today's Leg Card -->
+          <div class="card card--pad stack" style="gap:16px;">
+            <div class="row row--between">
+              <div>
+                <span class="eyebrow" style="font-size:11px;">Today's leg · Day 4</span>
+                <h3 class="h3" style="font-size:22px; margin-top:6px;">Namche → Tengboche</h3>
+              </div>
+              <span class="badge badge--warn">In progress</span>
+            </div>
+
+            <div class="leg-facts">
+              <div class="leg-fact">
+                <div class="leg-fact__lbl">Expected arrival</div>
+                <div class="leg-fact__val">15:30 NPT</div>
+              </div>
+              <div class="leg-fact">
+                <div class="leg-fact__lbl">Lunch stop</div>
+                <div class="leg-fact__val" style="font-size:15px; font-family:var(--font-sans);">Phunki Tenga</div>
+                <div class="xs mono muted" style="margin-top:2px;">3,250 m</div>
+              </div>
+              <div class="leg-fact">
+                <div class="leg-fact__lbl">Walking window</div>
+                <div class="leg-fact__val">5–6 hrs</div>
+              </div>
+              <div class="leg-fact">
+                <div class="leg-fact__lbl">Weather window</div>
+                <div class="leg-fact__val" style="font-size:14px; font-family:var(--font-sans);">Clear until 15:00</div>
+              </div>
+            </div>
+
+            <p class="small muted">Steady ridge walk with first views of Ama Dablam, then a 300 m descent to the river bridge before the final 600 m pine-forest climb to the monastery plateau.</p>
+
+            <div class="signal-warn">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              <div>
+                <b class="small" style="color:var(--ember-600);">Battery &amp; signal warning</b>
+                <p class="xs" style="color:var(--ink-700); margin-top:3px;">Keep phones inside an inner jacket layer near Phunki Tenga bridge. Cell coverage drops between km 5–8; satellite tracker pings resume automatically every 2 hrs <span class="proposed-flag" style="padding:2px 6px; font-size:9px;">Proposed</span>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Teahouse Preview Card -->
+          <div class="card" style="overflow:hidden; display:flex; flex-direction:column;">
+            <div class="teahouse-media">
+              <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=75" alt="Mountain lodge evening view">
+              <div class="teahouse-media__scrim"></div>
+              <div class="photo-card__top">
+                <span class="badge badge--dark">Tonight · 3,860 m</span>
+                <span class="badge badge--verified">Twin room</span>
+              </div>
+              <div class="teahouse-media__caption">
+                <b class="h4" style="color:var(--white); font-size:19px;">Tengboche Monastery Lodge</b>
+                <div class="xs" style="color:rgb(255 255 255 / .8);">Illustrative teahouse stop · Honesty notes below</div>
+              </div>
+            </div>
+            <div class="card--pad stack" style="gap:14px; flex:1;">
+              <div class="honesty-list">
+                <div class="honesty-row">
+                  <span class="honesty-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 4 5.2 4 9.2a4 4 0 0 1-8 0C8 9.6 9.8 7.5 11 6c0 1.4.8 2.2 1.8 2.2.2-1.8-.4-3.7-.8-5.2z"/></svg></span>
+                  <div><b>Heater:</b> Dining hall yak-dung stove 18:00–21:00. Bedrooms unheated (expect <span class="mono">~2°C</span> indoor).</div>
+                </div>
+                <div class="honesty-row">
+                  <span class="honesty-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg></span>
+                  <div><b>Charging:</b> Solar power outlet in dining room · <span class="mono">NPR 500</span> per full charge. Bring a power bank.</div>
+                </div>
+                <div class="honesty-row">
+                  <span class="honesty-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M7 16c0 2.5 2.2 4.5 5 4.5s5-2 5-4.5c0-3.2-5-8.5-5-8.5S7 12.8 7 16z"/></svg></span>
+                  <div><b>Hot shower:</b> Gas/bucket shower · <span class="mono">NPR 600</span>. Hot water is limited after 17:00.</div>
+                </div>
+                <div class="honesty-row">
+                  <span class="honesty-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg></span>
+                  <div><b>Wi-Fi:</b> Prepaid Everest Link card; patchy bandwidth for voice notes.</div>
+                </div>
+              </div>
+              <div class="xs muted" style="padding-top:8px; border-top:1px dashed var(--line); margin-top:auto;">
+                Extra charges (charging, showers, Wi-Fi) are paid directly to the lodge in NPR.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============ RIGHT SIDEBAR ============ -->
+      <aside class="tracker-side">
+
+        <!-- Offline-Sync Status Banner -->
+        <div class="sync-banner">
+          <div class="row row--between">
+            <span class="row xs" style="gap:8px; color:var(--glacier-400); font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
+              <span class="dot dot--live"></span> Offline-Sync Active
+            </span>
+            <span class="proposed-flag" style="padding:3px 7px; font-size:9.5px;">Proposed</span>
+          </div>
+          <div>
+            <b style="font-size:18px; display:block;">Synced 18 min ago via satellite</b>
+            <p class="xs" style="color:rgb(255 255 255 / .7); margin-top:4px;">Cached Khumbu map &amp; check-in queue remain accessible even with zero cellular signal.</p>
+          </div>
+          <div class="sync-meta">
+            <div>Next auto-ping<b>11:30 NPT</b></div>
+            <div>Cached map pack<b>v2.4 · 48 MB</b></div>
+          </div>
+        </div>
+
+        <!-- Mountain Weather Strip -->
+        <div class="weather-card">
+          <div class="weather-card__top">
+            <div>
+              <div class="xs" style="color:var(--glacier-400); font-weight:700; text-transform:uppercase; letter-spacing:.1em;">Tengboche Ridge</div>
+              <div class="weather-temp" style="margin-top:6px;">8°C</div>
+              <div class="xs" style="color:rgb(255 255 255 / .78); margin-top:4px;">Clear sky · Wind 14 km/h WNW</div>
+            </div>
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--glacier-400)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </div>
+          <div class="weather-tonight">
+            <div class="row" style="gap:8px;">
+              <svg class="ico ico-sm" style="color:var(--blue-600);" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+              <span><b>Clear / -3°C tonight</b> <span class="muted xs">· frost expected</span></span>
+            </div>
+            <span class="mono xs" style="color:var(--blue-600); font-weight:700;">UV 9</span>
+          </div>
+          <div class="weather-days">
+            <div class="weather-day">
+              <div class="xs muted">Day 5</div>
+              <div class="mono small" style="font-weight:700; color:var(--navy-900); margin-top:3px;">6° / -6°</div>
+              <div class="xs muted" style="font-size:10.5px;">Dingboche</div>
+            </div>
+            <div class="weather-day">
+              <div class="xs muted">Day 6</div>
+              <div class="mono small" style="font-weight:700; color:var(--navy-900); margin-top:3px;">4° / -7°</div>
+              <div class="xs muted" style="font-size:10.5px;">Acclim.</div>
+            </div>
+            <div class="weather-day">
+              <div class="xs muted">Day 7</div>
+              <div class="mono small" style="font-weight:700; color:var(--navy-900); margin-top:3px;">1° / -11°</div>
+              <div class="xs muted" style="font-size:10.5px;">Lobuche</div>
+            </div>
+          </div>
+          <div class="xs muted" style="padding:0 var(--s5) var(--s4); text-align:center;">
+            Forecast provider: <span class="placeholder-val">[to supply]</span>
+          </div>
+        </div>
+
+        <!-- Group & Guide Mini Card -->
+        <div class="card card--pad stack" style="gap:14px;">
+          <div class="row row--between">
+            <b class="small" style="color:var(--navy-900);">Your Trail Group</b>
+            <span class="badge badge--ok">6 / 6 checked in</span>
+          </div>
+          <div class="row row--between">
+            <div class="avatar-stack">
+              <span class="avatar avatar-initials" style="font-size:12px;">NB</span>
+              <span class="avatar avatar-initials" style="font-size:12px;">DL</span>
+              <span class="avatar avatar-initials" style="font-size:12px;">MK</span>
+              <span class="avatar avatar-initials" style="font-size:12px;">YT</span>
+              <span class="avatar avatar-initials" style="font-size:12px;">RS</span>
+              <span class="avatar avatar-initials" style="font-size:12px;">AL</span>
+            </div>
+            <span class="xs muted">0 alerts today</span>
+          </div>
+          <hr class="divider" style="margin:2px 0;">
+          <div class="row" style="gap:12px;">
+            <img class="avatar" style="width:48px; height:48px;" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+            <div>
+              <b class="small">Pemba S. · Lead Guide</b>
+              <div class="xs muted">14 yrs Khumbu · EN / HE basics</div>
+              <div class="xs muted">Licence: <span class="placeholder-val">[to supply]</span></div>
+            </div>
+          </div>
+          <a class="btn btn--outline btn--sm btn--block" href="#">Open Family Share link (read-only)</a>
+        </div>
+
+        <!-- Calm Emergency SOS Protocol Explainer Box (NOT a fake live SOS button) -->
+        <div class="sos-box">
+          <div class="row row--between" style="align-items:flex-start;">
+            <div class="row" style="gap:10px;">
+              <span class="trust-item__icon" style="width:38px; height:38px; border-radius:12px; background:var(--navy-900); color:var(--glacier-400);">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+              </span>
+              <div>
+                <b class="h4" style="font-size:16px;">Emergency SOS Protocol</b>
+                <div class="xs muted">Calm reference · not a live button</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:12px;">
+            <div class="sos-step">
+              <span class="sos-step__num">1</span>
+              <p><strong>Stay with your guide.</strong> If you feel dizzy, breathless at rest, or injured, stop walking and alert Pemba S. immediately.</p>
+            </div>
+            <div class="sos-step">
+              <span class="sos-step__num">2</span>
+              <p><strong>Descend if safe.</strong> For worsening altitude symptoms (Lake Louise check), descending beats waiting for weather-dependent flights.</p>
+            </div>
+            <div class="sos-step">
+              <span class="sos-step__num">3</span>
+              <p><strong>Satellite relay by guide.</strong> Your guide triggers Kathmandu 24/7 Ops (<span class="placeholder-val">[ops phone to supply]</span>) with your GPS point.</p>
+            </div>
+            <div class="sos-step">
+              <span class="sos-step__num">4</span>
+              <p><strong>Insurer &amp; family notice.</strong> Ops coordinates evacuation with your insurer (<span class="placeholder-val">[partner to supply]</span>) and updates your emergency contact.</p>
+            </div>
+          </div>
+
+          <div class="sos-disclaimer">
+            This screen does not transmit emergency signals. In an active emergency, rely on your guide's dedicated satellite messenger and whistle.
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FULL-WIDTH DAILY CHECK-IN TIMELINE (DAYS 1–4) ================= -->
+<section class="section section--sunk section--tight">
+  <div class="container">
+    <div class="row row--between" style="align-items:end; margin-bottom:28px;">
+      <div>
+        <span class="eyebrow" style="font-size:11px;">Health &amp; location log</span>
+        <h2 class="h2" style="font-size:36px; margin-top:6px;">Daily Check-in Timeline (Days 1–4)</h2>
+      </div>
+      <div class="row" style="gap:8px;">
+        <span class="badge badge--ok">SpO₂ logged nightly</span>
+        <span class="badge badge--pend">6 / 6 trekkers active</span>
+        <span class="proposed-flag">Proposed</span>
+      </div>
+    </div>
+
+    <div class="tl-grid-2">
+      <!-- Day 4 -->
+      <article class="tl-day-card tl-day-card--now">
+        <div class="row row--between">
+          <div class="row" style="gap:10px;">
+            <span class="badge badge--warn">Day 4 · Today</span>
+            <b class="h4" style="font-size:17px;">Namche Bazaar → Tengboche</b>
+          </div>
+          <span class="mono xs muted">14 OCT · 07:20 NPT</span>
+        </div>
+        <div class="vitals-row">
+          <span class="vital-pill">Alt <b class="mono">3,440 m</b></span>
+          <span class="vital-pill">SpO₂ <b class="mono">92%</b></span>
+          <span class="vital-pill">Lake Louise <b class="mono">1 / 12</b></span>
+          <span class="badge badge--ok">Mood: Steady</span>
+        </div>
+        <div class="guide-note">
+          <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+          <div>
+            <b class="xs" style="color:var(--navy-900);">Pemba S. · Lead Guide (illustrative)</b>
+            <p>"Crisp morning air and bright skies over Kangtega. Everyone slept well and ate breakfast. One mild morning headache resolved after tea and water — keeping a gentle pace up to Tengboche today."</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 3 -->
+      <article class="tl-day-card">
+        <div class="row row--between">
+          <div class="row" style="gap:10px;">
+            <span class="badge badge--ok">Day 3 · Rest day</span>
+            <b class="h4" style="font-size:17px;">Acclimatisation · Everest View Loop</b>
+          </div>
+          <span class="mono xs muted">13 OCT · 17:45 NPT</span>
+        </div>
+        <div class="vitals-row">
+          <span class="vital-pill">Sleep <b class="mono">3,440 m</b></span>
+          <span class="vital-pill">High <b class="mono">3,880 m</b></span>
+          <span class="vital-pill">SpO₂ <b class="mono">94%</b></span>
+          <span class="vital-pill">LLS <b class="mono">0 / 12</b></span>
+          <span class="badge badge--ok">Acclimatising well</span>
+        </div>
+        <div class="guide-note">
+          <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+          <div>
+            <b class="xs" style="color:var(--navy-900);">Pemba S. · Lead Guide</b>
+            <p>"Slow climb to 3,880 m and back down to sleep in Namche. Afternoon bakery visit and gear check — everyone has warm layers sorted for Tengboche frost tonight."</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 2 -->
+      <article class="tl-day-card">
+        <div class="row row--between">
+          <div class="row" style="gap:10px;">
+            <span class="badge badge--pend">Day 2 · Complete</span>
+            <b class="h4" style="font-size:17px;">Phakding → Namche Bazaar</b>
+          </div>
+          <span class="mono xs muted">12 OCT · 18:10 NPT</span>
+        </div>
+        <div class="vitals-row">
+          <span class="vital-pill">Sleep <b class="mono">3,440 m</b></span>
+          <span class="vital-pill">SpO₂ <b class="mono">95%</b></span>
+          <span class="vital-pill">Lake Louise <b class="mono">0 / 12</b></span>
+          <span class="badge badge--ok">Mood: Strong</span>
+        </div>
+        <div class="guide-note">
+          <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+          <div>
+            <b class="xs" style="color:var(--navy-900);">Pemba S. · Lead Guide</b>
+            <p>"Crossed the Hillary Suspension Bridge at midday. Permits checked cleanly at Monjo entry gate. Long uphill finish — group paced patiently and reached Namche with smiles."</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Day 1 -->
+      <article class="tl-day-card">
+        <div class="row row--between">
+          <div class="row" style="gap:10px;">
+            <span class="badge badge--pend">Day 1 · Complete</span>
+            <b class="h4" style="font-size:17px;">Lukla Flight → Phakding</b>
+          </div>
+          <span class="mono xs muted">11 OCT · 16:30 NPT</span>
+        </div>
+        <div class="vitals-row">
+          <span class="vital-pill">Sleep <b class="mono">2,610 m</b></span>
+          <span class="vital-pill">SpO₂ <b class="mono">97%</b></span>
+          <span class="vital-pill">Lake Louise <b class="mono">0 / 12</b></span>
+          <span class="badge badge--ok">Mood: Excited</span>
+        </div>
+        <div class="guide-note">
+          <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+          <div>
+            <b class="xs" style="color:var(--navy-900);">Pemba S. · Lead Guide</b>
+            <p>"Smooth early morning flight into Lukla (2,860 m). Easy warm-up descent beside the river to Phakding. Reminder shared about hydrating early above 2,500 m."</p>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="xs muted" style="margin-top:18px;">SpO₂ readings, Lake Louise scores (LLS), and notes shown above are illustrative samples. Pulse oximeter values vary per individual and are reviewed alongside symptoms by a trained guide.</p>
+  </div>
+</section>
+
+<!-- ================= TONIGHT PREP STRIP ================= -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="row row--between" style="margin-bottom:24px;">
+      <div>
+        <span class="eyebrow" style="font-size:11px;">Ahead of tonight</span>
+        <h2 class="h3" style="margin-top:6px;">Small habits for an easier tomorrow</h2>
+      </div>
+      <span class="mono xs muted">NEXT: DAY 5 · TENGBOCHE → DINGBOCHE (4,410 M)</span>
+    </div>
+    <div class="grid g-3">
+      <div class="card card--pad stack" style="gap:10px;">
+        <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M7 16c0 2.5 2.2 4.5 5 4.5s5-2 5-4.5c0-3.2-5-8.5-5-8.5S7 12.8 7 16z"/></svg></span>
+        <b class="h4" style="font-size:17px;">Hydrate before 18:00</b>
+        <p class="small muted">Aim for 3–4 L water or warm ginger tea today. Steep trail steps up to Tengboche reward steady drinking before bed.</p>
+      </div>
+      <div class="card card--pad stack" style="gap:10px;">
+        <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+        <b class="h4" style="font-size:17px;">Warm sleep prep</b>
+        <p class="small muted">Sleeping rooms at 3,860 m stay unheated. Slide phone batteries and water filter inside your sleeping bag tonight.</p>
+      </div>
+      <div class="card card--pad stack card--tint" style="gap:10px;">
+        <div class="row row--between" style="width:100%;">
+          <span class="trust-item__icon" style="background:var(--white);"><svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="proposed-flag">Proposed</span>
+        </div>
+        <div class="row row--between" style="width:100%;">
+          <b class="h4" style="font-size:17px;">Family Share Link</b>
+          <span class="toggle is-on" aria-label="Sharing enabled"></span>
+        </div>
+        <p class="small muted">Paused or editable anytime. Shares village-level check-ins only — never exact GPS coordinates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER (matching D1) ================= -->
+<footer class="footer footer--safe">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto">
+        <p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p>
+        <p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No. to supply]</span> · TAAN <span class="placeholder-val">[No. to supply]</span></p>
+      </div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

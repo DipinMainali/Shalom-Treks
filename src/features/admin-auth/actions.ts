@@ -25,6 +25,11 @@ import {
 import { setAdminAuthCookies } from "@/server/auth/admin-cookies";
 import { getSafeAdminReturnPath } from "@/server/auth/admin-redirect";
 import { isAdminRole } from "@/server/auth/rbac";
+import {
+  RustApiError,
+  isBackendApiEnabled,
+} from "@/lib/api/rust-backend-client";
+import { loginAdminInRust } from "@/server/data/rust-admin-adapter";
 
 const signInSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
@@ -55,6 +60,30 @@ export async function signInAdminAction(
 
   const { email, password } = parsedCredentials.data;
   const now = new Date();
+
+  if (isBackendApiEnabled()) {
+    try {
+      const tokens = await loginAdminInRust(email, password);
+      const cookieStore = await cookies();
+      setAdminAuthCookies(
+        cookieStore,
+        tokens.access_token,
+        tokens.refresh_token,
+      );
+    } catch (error) {
+      if (error instanceof RustApiError) {
+        if (error.status === 401 || error.status === 403) {
+          return { error: "invalid" };
+        }
+        if (error.status === 429) {
+          return { error: "rate-limited" };
+        }
+      }
+      console.error("Remote admin sign-in failed.", error);
+      return { error: "system" };
+    }
+    redirect(getSafeAdminReturnPath(requestedPath, parsedLocale.data));
+  }
 
   try {
     await cleanupOldAdminLoginAttempts(now);

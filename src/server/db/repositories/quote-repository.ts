@@ -1,5 +1,10 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { getGuestQuoteToken } from "@/server/auth/guest-tokens";
+import { fetchQuoteFromRust } from "@/server/data/rust-public-adapter";
+import { fetchAdminQuotesFromRust } from "@/server/data/rust-admin-adapter";
 import { PriceCalculationResult } from "@/features/pricing/pricing-engine";
 
 export interface CreateQuoteInput {
@@ -154,7 +159,17 @@ export async function createQuoteSnapshot(input: CreateQuoteInput) {
   });
 }
 
-export async function getQuoteByReference(reference: string) {
+export async function getQuoteByReference(
+  reference: string,
+  tokenOverride?: string,
+) {
+  if (isBackendApiEnabled()) {
+    const [quoteToken, adminAccessToken] = await Promise.all([
+      tokenOverride ? Promise.resolve(tokenOverride) : getGuestQuoteToken(reference),
+      getAdminAccessTokenFromCookies(),
+    ]);
+    return fetchQuoteFromRust(reference, { quoteToken, adminAccessToken });
+  }
   return prisma.quote.findUnique({
     where: { reference },
     include: {
@@ -173,6 +188,12 @@ export async function getQuoteByReference(reference: string) {
 }
 
 export async function getAllQuotes(statusFilter?: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    const list = await fetchAdminQuotesFromRust(token);
+    return statusFilter ? list.filter((q) => q.status === statusFilter) : list;
+  }
   return prisma.quote.findMany({
     where: {
       ...(statusFilter ? { status: statusFilter } : {}),

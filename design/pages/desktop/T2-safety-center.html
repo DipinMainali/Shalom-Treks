@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>T2 · Altitude &amp; Safety Center — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Hero ---- */
+  .t2-hero { min-height: 760px; }
+  .t2-hero .hero__scrim {
+    background:
+      linear-gradient(95deg, rgb(7 15 29 / .92) 0%, rgb(11 22 40 / .74) 54%, rgb(11 22 40 / .42) 100%),
+      linear-gradient(180deg, rgb(7 15 29 / .48) 0%, transparent 32%, rgb(7 15 29 / .88) 100%);
+  }
+  .t2-hero__grid {
+    display: grid;
+    grid-template-columns: 1.18fr .82fr;
+    gap: 56px;
+    align-items: end;
+    padding-top: 176px;
+    padding-bottom: 92px;
+  }
+  .t2-hero h1.display { font-size: 72px; }
+  .t2-hero h1 em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+  .t2-proto-card { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .t2-proto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .t2-proto-stat {
+    padding: 16px;
+    border-radius: var(--r-md);
+    background: rgb(255 255 255 / .07);
+    border: 1px solid rgb(255 255 255 / .12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .t2-proto-stat b { font: 700 24px/1.1 var(--font-mono); color: var(--glacier-400); }
+  .t2-proto-stat span { font-size: 12.5px; color: rgb(255 255 255 / .74); line-height: 1.35; }
+
+  /* ---- Quick Jump Bar ---- */
+  .jump-dock { margin-top: -42px; position: relative; z-index: 6; }
+  .jump-dock .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r-pill);
+  }
+  .jump-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 16px;
+    border-radius: var(--r-pill);
+    font: 700 13px/1 var(--font-sans);
+    color: var(--ink-700);
+    white-space: nowrap;
+  }
+  .jump-link.is-active { background: var(--navy-900); color: var(--white); }
+  .jump-link .mono { font-size: 11px; opacity: .68; }
+
+  /* ---- AMS Ladder ---- */
+  .ams-stack { display: flex; flex-direction: column; gap: 18px; }
+  .ams-band {
+    border-radius: var(--r-xl);
+    border: 1px solid;
+    border-inline-start-width: 8px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 230px 1.15fr 1fr;
+    gap: 32px;
+    align-items: start;
+    box-shadow: var(--sh-1);
+  }
+  .ams-band--mild {
+    background: var(--glacier-100);
+    border-color: var(--ok-bd);
+    border-inline-start-color: var(--glacier-500);
+  }
+  .ams-band--mod {
+    background: var(--ember-100);
+    border-color: var(--warn-bd);
+    border-inline-start-color: var(--ember-500);
+  }
+  .ams-band--sev {
+    background: var(--err-bg);
+    border-color: var(--err-bd);
+    border-inline-start-color: var(--err-fg);
+  }
+  .ams-level { display: flex; flex-direction: column; gap: 10px; }
+  .ams-level__num { font: 700 11.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .ams-band--mild .ams-level__num, .ams-band--mild .ams-col-head { color: var(--blue-600); }
+  .ams-band--mod .ams-level__num, .ams-band--mod .ams-col-head { color: var(--ember-600); }
+  .ams-band--sev .ams-level__num, .ams-band--sev .ams-col-head { color: var(--err-fg); }
+  .ams-col-head {
+    font: 800 11px/1 var(--font-sans);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .ams-list {
+    margin: 0;
+    padding-inline-start: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14.5px;
+    color: var(--ink-900);
+  }
+  .ams-subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ams-subbox {
+    background: rgb(255 255 255 / .68);
+    border: 1px solid var(--err-bd);
+    border-radius: var(--r-md);
+    padding: 14px;
+  }
+  .ams-action-box {
+    background: var(--white);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ams-action-box .h4 { font-size: 17px; }
+  .ams-band--mild .ams-action-box { border-color: var(--ok-bd); }
+  .ams-band--mod .ams-action-box { border-color: var(--warn-bd); }
+  .ams-band--sev .ams-action-box { border-color: var(--err-bd); }
+  .ams-rule-line {
+    font: 700 12px/1.3 var(--font-mono);
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .ams-band--mild .ams-rule-line { color: var(--blue-600); }
+  .ams-band--mod .ams-rule-line { color: var(--ember-600); }
+  .ams-band--sev .ams-rule-line { color: var(--err-fg); }
+
+  /* ---- Golden Rule Chart ---- */
+  .golden-grid { display: grid; grid-template-columns: 1.52fr .88fr; gap: 28px; align-items: start; }
+  .chart-card { padding: 28px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-2); }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: var(--ink-500); margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .legend-item { display: inline-flex; align-items: center; gap: 8px; }
+  .legend-swatch { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+  .legend-swatch--dash { background: none; border-top: 2px dashed var(--ember-500); height: 0; }
+  .legend-swatch--band { width: 14px; height: 12px; border-radius: 3px; background: var(--glacier-100); border: 1px solid var(--glacier-400); }
+  .rule-card { display: flex; gap: 16px; align-items: flex-start; padding: 20px 22px; }
+  .rule-card__num {
+    width: 44px; height: 44px; border-radius: 14px; flex: none;
+    display: grid; place-items: center;
+    background: var(--glacier-100); color: var(--blue-600);
+    font: 700 13px/1 var(--font-mono);
+  }
+  .rule-card__num--ember { background: var(--ember-100); color: var(--ember-600); }
+
+  /* ---- SpO2 Routine ---- */
+  .spo2-grid { display: grid; grid-template-columns: .94fr 1.06fr; gap: 36px; align-items: start; }
+  .routine-step { display: flex; gap: 16px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .routine-step__idx {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: var(--navy-900); color: var(--white);
+    display: grid; place-items: center; font: 700 13px/1 var(--font-mono);
+  }
+  .log-card { overflow: hidden; border-radius: var(--r-xl); border: 1px solid var(--line); box-shadow: var(--sh-2); background: var(--white); }
+  .log-card__head { padding: 20px 24px; background: var(--navy-900); color: var(--white); display: flex; justify-content: space-between; align-items: center; }
+  .log-card__foot { padding: 14px 20px; background: var(--snow); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-500); }
+
+  /* ---- 7-Step Rescue Chain ---- */
+  .rescue-wrap { position: relative; display: flex; flex-direction: column; gap: 28px; }
+  .rescue-row-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+  .rescue-row-bot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; width: 78%; margin-inline-start: auto; }
+  .rescue-node {
+    position: relative;
+    padding: 22px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .06);
+    border: 1px solid rgb(255 255 255 / .14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 196px;
+  }
+  .rescue-node--final {
+    background: rgb(79 195 224 / .14);
+    border-color: rgb(127 214 236 / .48);
+  }
+  .rescue-node__top { display: flex; justify-content: space-between; align-items: center; }
+  .rescue-node__ico {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgb(79 195 224 / .18); color: var(--glacier-400);
+    display: grid; place-items: center;
+  }
+  .rescue-node--final .rescue-node__ico { background: var(--glacier-500); color: var(--navy-900); }
+  .rescue-node__step { font: 700 11.5px/1 var(--font-mono); color: var(--ember-400); letter-spacing: .1em; }
+  .rescue-node p { font-size: 13.5px; color: rgb(255 255 255 / .74); line-height: 1.48; }
+  .rescue-node__backup {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed rgb(255 255 255 / .16);
+    font-size: 12px;
+    color: var(--glacier-400);
+  }
+  .rescue-arrow-h {
+    position: absolute;
+    inset-inline-end: -16px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    color: var(--glacier-400);
+    z-index: 3;
+  }
+  .rescue-turn-rail {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-inline-end: 64px;
+    color: var(--glacier-400);
+    font: 700 11px/1 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .rescue-turn-line { flex: 1; height: 2px; border-top: 2px dashed rgb(127 214 236 / .4); max-width: 720px; }
+  .rescue-note-bar {
+    margin-top: 28px;
+    padding: 18px 24px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .07);
+    border: 1px solid rgb(255 255 255 / .15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  /* ---- Kit & Insurance ---- */
+  .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+  .equip-list { display: flex; flex-direction: column; gap: 10px; }
+  .equip-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--snow);
+    border: 1px solid var(--line);
+  }
+  .equip-row__left { display: flex; gap: 12px; align-items: flex-start; }
+  .equip-row__ico {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: var(--glacier-100); color: var(--blue-600);
+    display: grid; place-items: center;
+  }
+  .ins-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .disclaimer-box {
+    margin-top: auto;
+    padding: 16px 18px;
+    border-radius: var(--r-md);
+    background: var(--ember-100);
+    border: 1px solid var(--warn-bd);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--ink-900);
+  }
+
+  /* ---- Solo & Lukla ---- */
+  .std-row {
+    display: flex;
+    gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px dashed var(--line);
+    align-items: flex-start;
+  }
+  .std-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .std-ico {
+    width: 36px; height: 36px; border-radius: 11px; flex: none;
+    background: var(--rhodo-100); color: var(--rhodo-600);
+    display: grid; place-items: center;
+  }
+  .lukla-tip {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--glacier-100);
+    border: 1px solid var(--ok-bd);
+    font-size: 13.5px;
+    color: var(--navy-900);
+  }
+
+  /* ---- FAQ ---- */
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .faq-card { padding: 24px 26px; display: flex; flex-direction: column; gap: 10px; }
+  .faq-card h3 { font-family: var(--font-display); font-size: 20px; line-height: 1.28; font-weight: 600; color: var(--navy-900); }
+  .faq-card p { font-size: 14.5px; color: var(--ink-700); line-height: 1.58; }
+
+  /* ---- Notice strip dark placeholder ---- */
+  .placeholder-val--dark {
+    color: var(--glacier-400);
+    background: rgb(79 195 224 / .14);
+    border-color: var(--glacier-400);
+  }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="T2">
+<!-- PSYCH: P1 (Anxiety Reducer), P5 (Safety Net), P10 (Authority Proof), P12 (Reciprocity), P13 (Proxy Reassurance) -->
+<div class="sample-tag"><b>T2</b> · Altitude &amp; Safety Center · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero t2-hero">
+  <div class="hero__media">
+    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=75" alt="High Himalayan ridges under calm blue-grey sky">
+  </div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a class="is-active">Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container hero__content t2-hero__grid">
+    <div class="stack-lg">
+      <span class="chip chip--glass"><span class="dot dot--live"></span> Open safety resource · no email wall · ops review <span class="placeholder-val placeholder-val--dark">[date to supply]</span></span>
+      <h1 class="display">Altitude is predictable.<br><em>Panic isn't a plan.</em></h1>
+      <p class="lead" style="max-width:590px">Exact acclimatisation rules, our 3-tier AMS escalation ladder, daily oximeter checks, rescue coordination, and Lukla flight backups—published openly before you ever message us.</p>
+      <div class="row" style="gap:14px">
+        <a class="btn btn--glacier btn--lg" href="#ams-ladder">Read the AMS ladder <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <a class="btn btn--glass btn--lg" href="#insurance">Verify your insurance</a>
+      </div>
+    </div>
+
+    <div class="card--glass t2-proto-card">
+      <div class="row row--between">
+        <span class="eyebrow">Standard Operating Rules</span>
+        <span class="badge badge--dark">All treks &gt; 3,000 m</span>
+      </div>
+      <div class="t2-proto-grid">
+        <div class="t2-proto-stat">
+          <b>300–500 m</b>
+          <span>Max daily sleeping gain above 3,000 m</span>
+        </div>
+        <div class="t2-proto-stat">
+          <b>1,000 m</b>
+          <span>Rest &amp; acclimatisation day interval</span>
+        </div>
+        <div class="t2-proto-stat">
+          <b>2× daily</b>
+          <span>SpO₂ &amp; Lake Louise check-in</span>
+        </div>
+        <div class="t2-proto-stat">
+          <b>6,000 m</b>
+          <span>Required insurance altitude ceiling</span>
+        </div>
+      </div>
+      <div class="row row--between xs muted" style="padding-top:10px;border-top:1px solid rgb(255 255 255 / .14)">
+        <span>24/7 Duty Ops Line</span>
+        <span class="placeholder-val placeholder-val--dark">[No. to supply]</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= QUICK JUMP ANCHORS ================= -->
+<div class="container jump-dock">
+  <div class="card card--raised">
+    <a class="jump-link is-active" href="#ams-ladder"><span class="mono">01</span> AMS Ladder</a>
+    <a class="jump-link" href="#golden-rule"><span class="mono">02</span> Golden Rule Chart</a>
+    <a class="jump-link" href="#spo2-routine"><span class="mono">03</span> SpO₂ Routine</a>
+    <a class="jump-link" href="#rescue-chain"><span class="mono">04</span> Rescue Chain</a>
+    <a class="jump-link" href="#insurance"><span class="mono">05</span> Kit &amp; Insurance</a>
+    <a class="jump-link" href="#lukla-solo"><span class="mono">06</span> Lukla &amp; Solo Safety</a>
+    <a class="jump-link" href="#safety-faq"><span class="mono">07</span> FAQ</a>
+  </div>
+</div>
+
+<!-- ================= 01 · AMS SYMPTOMS LADDER ================= -->
+<section class="section" id="ams-ladder" style="padding-top:64px">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0;max-width:740px">
+        <span class="eyebrow">01 · Acute Mountain Sickness (AMS)</span>
+        <h2 class="h2">The AMS Symptoms Ladder.<br><span class="italic-accent">No guessing when it counts.</span></h2>
+        <p class="lead">Naming symptoms early removes fear and keeps decisions calm. Every guide carries a laminated copy of this exact three-tier escalation card.</p>
+      </div>
+      <span class="badge badge--pend" style="height:auto;padding:9px 14px;font-size:12px;line-height:1.35;text-align:start">Awareness reference only —<br>not a medical diagnosis</span>
+    </div>
+
+    <div class="ams-stack">
+      <!-- Tier 1: Mild -->
+      <article class="ams-band ams-band--mild">
+        <div class="ams-level">
+          <span class="ams-level__num">Tier 1 · Mild AMS</span>
+          <h3 class="h3">Mild discomfort</h3>
+          <span class="badge badge--ok" style="align-self:flex-start">Lake Louise 3–5</span>
+          <span class="xs muted">Common on night 1–2 above 3,000 m while the body adapts.</span>
+        </div>
+        <div>
+          <div class="ams-col-head">Observed symptoms (with headache)</div>
+          <ul class="ams-list">
+            <li>Mild headache easing with rest &amp; hydration</li>
+            <li>Reduced appetite or mild queasiness</li>
+            <li>Light dizziness or fatigue after the climb</li>
+            <li>Fragmented sleep or vivid dreams</li>
+          </ul>
+        </div>
+        <div class="ams-action-box">
+          <div class="row" style="gap:8px">
+            <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <b class="h4">Guide action: Rest &amp; hold</b>
+          </div>
+          <p class="small muted">Pause ascent. Push fluids (3–4 L/day), serve warm carbohydrate meals, ban alcohol and sleeping sedatives. Re-check SpO₂ and symptoms in 2 hours and again next morning.</p>
+          <div class="ams-rule-line">RULE: DO NOT ASCEND UNTIL SYMPTOMS CLEAR</div>
+        </div>
+      </article>
+
+      <!-- Tier 2: Moderate -->
+      <article class="ams-band ams-band--mod">
+        <div class="ams-level">
+          <span class="ams-level__num">Tier 2 · Moderate AMS</span>
+          <h3 class="h3">Escalating warning</h3>
+          <span class="badge badge--warn" style="align-self:flex-start">Lake Louise 6–9</span>
+          <span class="xs" style="color:var(--ink-700)">Symptoms persisting or worsening despite rest at the same camp.</span>
+        </div>
+        <div>
+          <div class="ams-col-head">Warning symptoms</div>
+          <ul class="ams-list">
+            <li>Throbbing headache not relieved by rest or mild analgesics</li>
+            <li>Repeated nausea or vomiting; unable to eat</li>
+            <li>Marked weakness, heavy legs, or inability to keep pace</li>
+            <li>Shortness of breath at rest or mild unsteadiness</li>
+          </ul>
+        </div>
+        <div class="ams-action-box">
+          <div class="row" style="gap:8px">
+            <svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="m12 3 9 16H3Z"/><path d="M12 9v4M12 16h.01"/></svg>
+            <b class="h4">Guide action: Do not ascend / descend</b>
+          </div>
+          <p class="small muted">Stop forward movement immediately. Escorted descent of 300–500 m (or to last symptom-free sleeping camp). Guide updates Kathmandu Ops via check-in and monitors hourly.</p>
+          <div class="ams-rule-line">RULE: MANDATORY DESCENT · SPARE DAY USED</div>
+        </div>
+      </article>
+
+      <!-- Tier 3: Severe HACE / HAPE -->
+      <article class="ams-band ams-band--sev">
+        <div class="ams-level">
+          <span class="ams-level__num">Tier 3 · Severe · Red Flag</span>
+          <h3 class="h3">HACE / HAPE</h3>
+          <span class="badge badge--err" style="align-self:flex-start">Emergency · LLS 10+</span>
+          <span class="xs" style="color:var(--ink-700)">Life-threatening emergencies. Any single sign below triggers immediate action.</span>
+        </div>
+        <div>
+          <div class="ams-col-head">Critical signs — either condition</div>
+          <div class="ams-subgrid">
+            <div class="ams-subbox">
+              <b class="small" style="color:var(--err-fg);display:block;margin-bottom:6px">HACE (brain swelling)</b>
+              <ul class="ams-list" style="font-size:13px;padding-inline-start:15px">
+                <li>Ataxia (fails heel-to-toe walk)</li>
+                <li>Confusion or slurred speech</li>
+                <li>Extreme drowsiness / irrational behaviour</li>
+              </ul>
+            </div>
+            <div class="ams-subbox">
+              <b class="small" style="color:var(--err-fg);display:block;margin-bottom:6px">HAPE (fluid in lungs)</b>
+              <ul class="ams-list" style="font-size:13px;padding-inline-start:15px">
+                <li>Severe breathlessness at rest</li>
+                <li>Wet/gurgling cough or pink sputum</li>
+                <li>Blue-tinted lips/nails, tight chest</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ams-action-box">
+          <div class="row" style="gap:8px">
+            <svg class="ico" style="color:var(--err-fg)" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+            <b class="h4">Immediate descent + emergency evac</b>
+          </div>
+          <p class="small muted">Begin urgent escorted descent (500–1,000 m where safe), deploy supplemental oxygen or portable hyperbaric bag if carried, trigger satellite SOS to Kathmandu Ops &amp; helicopter dispatch.</p>
+          <div class="ams-rule-line">RULE: EVACUATE IMMEDIATELY · ZERO ITINERARY PRESSURE</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 · ACCLIMATISATION GOLDEN RULE CHART ================= -->
+<section class="section section--sunk" id="golden-rule">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">02 · The Acclimatisation Golden Rule</span>
+      <h2 class="h2">Every sleeping step above 3,000 m stays inside the limit.</h2>
+      <p class="lead">Sample 14-day Everest Base Camp profile built to honour the 300–500 m sleeping gain guideline, with climb-high-sleep-low spikes and built-in rest days.</p>
+    </div>
+
+    <div class="golden-grid">
+      <div class="chart-card">
+        <div class="row row--between" style="margin-bottom:16px">
+          <div>
+            <b class="h4">Sample EBC Sleeping Profile (metres)</b>
+            <div class="xs muted">Sleeping elevation vs. daytime acclimatisation high points · illustrative itinerary</div>
+          </div>
+          <span class="badge badge--ok">All steps &gt; 3,000 m ≤ 500 m</span>
+        </div>
+
+        <!-- Inline SVG Altitude Chart — strictly token colors, zero banned hues -->
+        <svg viewBox="0 0 760 390" width="100%" style="display:block;overflow:visible" role="img" aria-label="14-day Everest Base Camp sleeping altitude profile illustrating the 300 to 500 m daily gain rule above 3,000 m">
+          <defs>
+            <linearGradient id="altFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--glacier-500)" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="var(--glacier-100)" stop-opacity="0.04"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Plot area: x=58..734 (width=676, 13 intervals = 52px/day), y=32..326 (5,800m top -> 2,400m bottom; 3400m range => 0.08647 px/m) -->
+          <!-- Rest day highlight bands -->
+          <rect x="148" y="32" width="52" height="294" rx="6" fill="var(--glacier-100)"/>
+          <rect x="356" y="32" width="52" height="294" rx="6" fill="var(--glacier-100)"/>
+          <rect x="668" y="32" width="52" height="294" rx="6" fill="var(--ember-100)" fill-opacity="0.55" stroke="var(--ember-400)" stroke-dasharray="4 4"/>
+
+          <text x="174" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--blue-600)">REST DAY</text>
+          <text x="382" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--blue-600)">REST DAY</text>
+          <text x="694" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--ember-600)">BUFFER</text>
+
+          <!-- Horizontal gridlines -->
+          <!-- 5,500m -> y=58; 5,000m -> y=101; 4,500m -> y=144; 4,000m -> y=188; 3,500m -> y=231; 3,000m -> y=274; 2,500m -> y=317 -->
+          <g stroke="var(--line)" stroke-width="1">
+            <line x1="58" y1="58" x2="734" y2="58"/>
+            <line x1="58" y1="101" x2="734" y2="101"/>
+            <line x1="58" y1="144" x2="734" y2="144"/>
+            <line x1="58" y1="188" x2="734" y2="188"/>
+            <line x1="58" y1="231" x2="734" y2="231"/>
+            <line x1="58" y1="317" x2="734" y2="317"/>
+          </g>
+
+          <!-- Golden Rule 3,000 m threshold line -->
+          <line x1="58" y1="274" x2="734" y2="274" stroke="var(--ember-500)" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <rect x="260" y="254" width="212" height="17" rx="4" fill="var(--ember-100)"/>
+          <text x="366" y="266" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--ember-600)">3,000 m · GOLDEN RULE STARTS</text>
+
+          <!-- Y-axis labels -->
+          <g font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-500)" text-anchor="end">
+            <text x="50" y="61">5,500</text>
+            <text x="50" y="104">5,000</text>
+            <text x="50" y="147">4,500</text>
+            <text x="50" y="191">4,000</text>
+            <text x="50" y="234">3,500</text>
+            <text x="50" y="277" fill="var(--ember-600)" font-weight="700">3,000</text>
+            <text x="50" y="320">2,500</text>
+          </g>
+
+          <!-- Area under sleeping altitude curve
+               D1 Lukla->Phakding 2610 (58,308)
+               D2 Namche 3440 (110,236)
+               D3 Namche rest 3440 (162,236) [hike high 3880 -> y=198]
+               D4 Tengboche 3860 (214,200) [+420m]
+               D5 Pangboche 3930 (266,194) [+70m]
+               D6 Dingboche 4410 (318,152) [+480m]
+               D7 Dingboche rest 4410 (370,152) [hike high 5083 -> y=94]
+               D8 Lobuche 4910 (422,109) [+500m]
+               D9 Gorak Shep 5164 (474,87) [+254m; EBC 5364 -> y=70]
+               D10 Pheriche 4240 (526,167) [Kala Patthar 5644 -> y=46]
+               D11 Namche 3440 (578,236)
+               D12 Lukla 2860 (630,286)
+               D13 Buffer 2860 (682,286)
+               D14 Fly KTM (734,326) -->
+          <path d="M58,308 L110,236 L162,236 L214,200 L266,194 L318,152 L370,152 L422,109 L474,87 L526,167 L578,236 L630,286 L682,286 L734,326 L58,326 Z" fill="url(#altFill)"/>
+
+          <!-- Daytime climb-high spikes (dashed Ember) -->
+          <polyline points="162,236 174,198 186,236" fill="none" stroke="var(--ember-500)" stroke-width="2" stroke-dasharray="4 3"/>
+          <polyline points="370,152 382,94 394,152" fill="none" stroke="var(--ember-500)" stroke-width="2" stroke-dasharray="4 3"/>
+          <polyline points="474,87 492,70 500,87 510,46 526,167" fill="none" stroke="var(--ember-500)" stroke-width="2" stroke-dasharray="4 3"/>
+
+          <!-- Peak spike dots & labels -->
+          <circle cx="174" cy="198" r="3.5" fill="var(--ember-500)"/>
+          <text x="174" y="189" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ember-600)">3,880 m</text>
+          <circle cx="382" cy="94" r="3.5" fill="var(--ember-500)"/>
+          <text x="382" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ember-600)">5,083 m</text>
+          <circle cx="510" cy="46" r="4" fill="var(--ember-500)"/>
+          <text x="530" y="44" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--ember-600)">Kala Patthar 5,644 m</text>
+          <circle cx="492" cy="70" r="3.2" fill="var(--rhodo-500)"/>
+          <text x="454" y="65" text-anchor="end" font-family="var(--font-mono)" font-size="9" fill="var(--rhodo-600)">EBC 5,364 m</text>
+
+          <!-- Main sleeping altitude line -->
+          <polyline points="58,308 110,236 162,236 214,200 266,194 318,152 370,152 422,109 474,87 526,167 578,236 630,286 682,286" fill="none" stroke="var(--navy-900)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+          <!-- Safe step delta callout (+480m Pangboche -> Dingboche) -->
+          <rect x="266" y="128" width="66" height="19" rx="5" fill="var(--navy-900)"/>
+          <text x="299" y="141" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--glacier-400)">+480 m ✓</text>
+
+          <!-- Sleeping dots -->
+          <g fill="var(--white)" stroke="var(--navy-900)" stroke-width="2.5">
+            <circle cx="58" cy="308" r="4.5"/>
+            <circle cx="110" cy="236" r="4.5"/>
+            <circle cx="162" cy="236" r="4.5" fill="var(--glacier-500)"/>
+            <circle cx="214" cy="200" r="4.5"/>
+            <circle cx="266" cy="194" r="4.5"/>
+            <circle cx="318" cy="152" r="4.5"/>
+            <circle cx="370" cy="152" r="4.5" fill="var(--glacier-500)"/>
+            <circle cx="422" cy="109" r="4.5"/>
+            <circle cx="474" cy="87" r="4.5"/>
+            <circle cx="526" cy="167" r="4.5"/>
+            <circle cx="578" cy="236" r="4.5"/>
+            <circle cx="630" cy="286" r="4.5"/>
+            <circle cx="682" cy="286" r="4.5" fill="var(--ember-500)" stroke="var(--ember-600)"/>
+          </g>
+
+          <!-- Camp labels -->
+          <g font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--ink-700)" text-anchor="middle">
+            <text x="136" y="254">Namche</text>
+            <text x="214" y="218">Teng.</text>
+            <text x="268" y="213">Pang.</text>
+            <text x="344" y="170">Dingboche</text>
+            <text x="432" y="119" text-anchor="start">Lobuche</text>
+            <text x="540" y="172" text-anchor="start">Pheriche</text>
+            <text x="630" y="308">Lukla</text>
+          </g>
+
+          <!-- X-axis day ticks -->
+          <line x1="58" y1="326" x2="734" y2="326" stroke="var(--stone-300)" stroke-width="1.2"/>
+          <g font-family="var(--font-mono)" font-size="10" fill="var(--ink-500)" text-anchor="middle">
+            <text x="58" y="346">D1</text><text x="110" y="346">D2</text><text x="162" y="346">D3</text>
+            <text x="214" y="346">D4</text><text x="266" y="346">D5</text><text x="318" y="346">D6</text>
+            <text x="370" y="346">D7</text><text x="422" y="346">D8</text><text x="474" y="346">D9</text>
+            <text x="526" y="346">D10</text><text x="578" y="346">D11</text><text x="630" y="346">D12</text>
+            <text x="682" y="346">D13</text><text x="728" y="346">D14</text>
+          </g>
+          <text x="396" y="370" text-anchor="middle" font-family="var(--font-sans)" font-size="11" fill="var(--ink-500)">Note: Adding Pangboche (D5) keeps the Dingboche step at +480 m rather than rushing straight up +550 m.</text>
+        </svg>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--navy-900)"></span> Sleeping altitude</span>
+          <span class="legend-item"><span class="legend-swatch legend-swatch--dash"></span> Daytime acclimatisation spike</span>
+          <span class="legend-item"><span class="legend-swatch legend-swatch--band"></span> Active rest day</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ember-400)"></span> Weather / AMS buffer day</span>
+        </div>
+      </div>
+
+      <div class="stack-lg" style="gap:16px">
+        <div class="card rule-card">
+          <span class="rule-card__num">01</span>
+          <div class="stack" style="gap:5px">
+            <b class="h4" style="font-size:17px">300–500 m sleeping gain cap</b>
+            <p class="small muted">Above 3,000 m, your sleeping altitude matters far more than the highest pass crossed at lunch. Steps over 500 m are split with an intermediate camp.</p>
+          </div>
+        </div>
+        <div class="card rule-card">
+          <span class="rule-card__num">02</span>
+          <div class="stack" style="gap:5px">
+            <b class="h4" style="font-size:17px">Rest day every ~1,000 m</b>
+            <p class="small muted">Two nights in Namche (3,440 m) and two in Dingboche (4,410 m) give red blood cells time to adapt before the final push above 4,900 m.</p>
+          </div>
+        </div>
+        <div class="card rule-card">
+          <span class="rule-card__num rule-card__num--ember">03</span>
+          <div class="stack" style="gap:5px">
+            <b class="h4" style="font-size:17px">“Climb high, sleep low”</b>
+            <p class="small muted">Short morning hikes (+300–600 m above camp) stimulate acclimatisation without straining overnight recovery.</p>
+          </div>
+        </div>
+        <div class="card card--tint card--pad stack" style="gap:8px">
+          <span class="mono xs" style="color:var(--blue-600);font-weight:700">KEY ROUTE HIGH POINTS</span>
+          <div class="row row--between small"><span>Everest Base Camp</span><b class="mono">5,364 m</b></div>
+          <div class="row row--between small"><span>Kala Patthar (hike)</span><b class="mono">5,644 m</b></div>
+          <div class="row row--between small"><span>Thorong La Pass</span><b class="mono">5,416 m</b></div>
+          <div class="row row--between small"><span>Annapurna Base Camp</span><b class="mono">4,130 m</b></div>
+          <div class="row row--between small"><span>Kyanjin Ri (Langtang)</span><b class="mono">4,773 m</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 · DAILY SpO2 & LAKE LOUISE ROUTINE ================= -->
+<section class="section" id="spo2-routine">
+  <div class="container">
+    <div class="spo2-grid">
+      <div class="stack-lg">
+        <div class="section-head" style="margin:0">
+          <span class="eyebrow">03 · Daily Monitoring Routine</span>
+          <h2 class="h2">Five calm minutes every evening before tea.</h2>
+          <p class="lead">Instead of asking “do you feel fine?” in front of a group, guides run a quiet, consistent check with every trekker individually.</p>
+        </div>
+
+        <div class="stack" style="gap:12px">
+          <div class="routine-step">
+            <span class="routine-step__idx">1</span>
+            <div><b class="small">Warm finger SpO₂ + resting pulse</b><p class="xs muted" style="margin-top:4px">Taken after 5 minutes sitting warmly inside the teahouse dining room to avoid cold-finger false lows.</p></div>
+          </div>
+          <div class="routine-step">
+            <span class="routine-step__idx">2</span>
+            <div><b class="small">4-item Lake Louise symptom score</b><p class="xs muted" style="margin-top:4px">Headache, GI upset, fatigue/weakness, and dizziness/light-headedness—each scored 0 (none) to 3 (severe).</p></div>
+          </div>
+          <div class="routine-step">
+            <span class="routine-step__idx">3</span>
+            <div><b class="small">Personal trend check</b><p class="xs muted" style="margin-top:4px">Guides track <em>your</em> baseline drop day-over-day, never relying on one arbitrary oxygen number alone.</p></div>
+          </div>
+          <div class="routine-step" style="background:var(--glacier-100);border-color:var(--ok-bd)">
+            <span class="routine-step__idx" style="background:var(--blue-600)">4</span>
+            <div>
+              <div class="row" style="gap:8px"><b class="small">Ops &amp; family check-in sync</b><span class="proposed-flag">Proposed</span></div>
+              <p class="xs muted" style="margin-top:4px">Digital portal summary and family-share link (O1 / O2) require operating approval before launch; offline paper log always remains primary.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-card">
+        <div class="log-card__head">
+          <div>
+            <b style="font-size:15.5px">Sample Evening Check-In Log</b>
+            <div class="xs" style="color:rgb(255 255 255 / .68)">Trekker #04 · Route: EBC Classic · Illustrative data</div>
+          </div>
+          <span class="badge badge--dark" style="border-color:rgb(255 255 255 / .22)">Oximeter #OX-2</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Day / Camp</th>
+              <th>Alt</th>
+              <th>SpO₂</th>
+              <th>Pulse</th>
+              <th>LLS</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>D2</b> · Namche</td>
+              <td class="mono xs">3,440 m</td>
+              <td class="mono"><b>91%</b></td>
+              <td class="mono xs">74 bpm</td>
+              <td class="mono">0</td>
+              <td><span class="badge badge--ok">Clear</span></td>
+            </tr>
+            <tr>
+              <td><b>D3</b> · Namche (Rest)</td>
+              <td class="mono xs">3,440 m</td>
+              <td class="mono"><b>93%</b></td>
+              <td class="mono xs">68 bpm</td>
+              <td class="mono">0</td>
+              <td><span class="badge badge--ok">Clear</span></td>
+            </tr>
+            <tr>
+              <td><b>D4</b> · Tengboche</td>
+              <td class="mono xs">3,860 m</td>
+              <td class="mono"><b>88%</b></td>
+              <td class="mono xs">79 bpm</td>
+              <td class="mono">1</td>
+              <td><span class="badge badge--pend">Monitor</span></td>
+            </tr>
+            <tr>
+              <td><b>D5</b> · Pangboche</td>
+              <td class="mono xs">3,930 m</td>
+              <td class="mono"><b>89%</b></td>
+              <td class="mono xs">76 bpm</td>
+              <td class="mono">0</td>
+              <td><span class="badge badge--ok">Clear</span></td>
+            </tr>
+            <tr>
+              <td><b>D6</b> · Dingboche</td>
+              <td class="mono xs">4,410 m</td>
+              <td class="mono"><b>84%</b></td>
+              <td class="mono xs">86 bpm</td>
+              <td class="mono">2</td>
+              <td><span class="badge badge--warn">Hydrate · Re-check</span></td>
+            </tr>
+            <tr>
+              <td><b>D7</b> · Dingboche (Rest)</td>
+              <td class="mono xs">4,410 m</td>
+              <td class="mono"><b>87%</b></td>
+              <td class="mono xs">78 bpm</td>
+              <td class="mono">0</td>
+              <td><span class="badge badge--ok">Cleared for D8</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="log-card__foot">
+          <b>Important:</b> Synthetic readings for illustration only. Pulse oximetry never diagnoses AMS on its own—guides pair numbers with symptoms, hydration, appetite, and walking coordination.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 · 7-STEP RESCUE CHAIN DIAGRAM ================= -->
+<section class="section section--dark" id="rescue-chain">
+  <div class="container">
+    <div class="section-head" style="max-width:760px">
+      <span class="eyebrow">04 · Emergency Rescue Chain</span>
+      <h2 class="h2">Seven clear links from trailhead to family update.</h2>
+      <p class="lead">If an emergency happens, nobody improvising a phone tree. Each link holds a named duty and a backup when cell signal or weather fails.</p>
+    </div>
+
+    <div class="rescue-wrap">
+      <!-- Top row: Steps 1 -> 4 -->
+      <div class="rescue-row-top">
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+            <span class="rescue-node__step">01 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Guide on Trail</b>
+          <p>Runs clinical red-flag check, initiates descent or O₂ protocol, records SpO₂ &amp; exact GPS coordinates.</p>
+          <span class="rescue-node__backup">Backup: Assistant guide escorts group</span>
+          <svg class="rescue-arrow-h" viewBox="0 0 12 12"><path d="M2 2l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 10a10 10 0 0 1 10 10"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg></span>
+            <span class="rescue-node__step">02 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Satellite Messenger</b>
+          <p>Two-way text &amp; SOS beacon fired from dead zones with battery-backed location ping.</p>
+          <span class="rescue-node__backup">Backup: Lodge radio / downhill runner</span>
+          <svg class="rescue-arrow-h" viewBox="0 0 12 12"><path d="M2 2l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+            <span class="rescue-node__step">03 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Kathmandu Ops</b>
+          <p>Duty officer logs incident, pulls uploaded policy PDF, checks live ceiling &amp; valley weather.</p>
+          <span class="rescue-node__backup">Duty line: <span class="placeholder-val placeholder-val--dark">[to supply]</span></span>
+          <svg class="rescue-arrow-h" viewBox="0 0 12 12"><path d="M2 2l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18M12 7v5M6 12h12l2 4H4l2-4Z"/><path d="M8 19h8"/></svg></span>
+            <span class="rescue-node__step">04 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Helicopter Dispatch</b>
+          <p>CAA-cleared charter operator tasked when visibility allows safe mountain landing.</p>
+          <span class="rescue-node__backup">Backup: Assisted ground / horse descent</span>
+        </div>
+      </div>
+
+      <!-- Connector line turning row 1 -> row 2 -->
+      <div class="rescue-turn-rail">
+        <span class="rescue-turn-line"></span>
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        <span>Flight clears → valley handover</span>
+      </div>
+
+      <!-- Bottom row: Steps 5 -> 7 -->
+      <div class="rescue-row-bot">
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+            <span class="rescue-node__step">05 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Hospital Handover</b>
+          <p>Ops meets helicopter/ambulance for transfer to altitude-experienced emergency facility in Kathmandu.</p>
+          <span class="rescue-node__backup">Facility: <span class="placeholder-val placeholder-val--dark">[to supply]</span></span>
+          <svg class="rescue-arrow-h" viewBox="0 0 12 12"><path d="M2 2l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="rescue-node">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 14l2 2 4-4"/></svg></span>
+            <span class="rescue-node__step">06 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Insurer Coordination</b>
+          <p>Submits incident log, guide SpO₂ record, and GPS track to support direct-billing or reimbursement.</p>
+          <span class="rescue-node__backup">Insurer decides final policy approval</span>
+          <svg class="rescue-arrow-h" viewBox="0 0 12 12"><path d="M2 2l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="rescue-node rescue-node--final">
+          <div class="rescue-node__top">
+            <span class="rescue-node__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span>
+            <span class="rescue-node__step" style="color:var(--glacier-400)">07 / 07</span>
+          </div>
+          <b class="h4" style="font-size:16.5px">Family Notified</b>
+          <p>Nominated emergency contact briefed in English or Hebrew with verified status, hospital name &amp; next call time.</p>
+          <div class="rescue-node__backup"><span class="proposed-flag" style="font-size:9.5px;padding:4px 8px">Proposed</span> Live family link (O2)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rescue-note-bar">
+      <div class="row" style="gap:14px">
+        <svg class="ico ico-lg" style="color:var(--ember-400)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <p class="small" style="color:rgb(255 255 255 / .86);max-width:820px"><b>Honest weather rule:</b> Helicopters never fly into unsafe cloud or whiteout. Every Shalom Treks evacuation plan starts with ground descent capability—not blind faith in aircraft.</p>
+      </div>
+      <span class="badge badge--dark" style="white-space:nowrap">No fake SLA guarantees</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 · FIRST-AID KIT & INSURANCE CHECKLIST ================= -->
+<section class="section" id="insurance">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">05 · Equipment &amp; Insurance</span>
+      <h2 class="h2">What rides in our pack — and what rides on your policy.</h2>
+      <p class="lead">Clear separation of responsibility so you know what Shalom Treks brings up the mountain and what you must verify before flying to Kathmandu.</p>
+    </div>
+
+    <div class="dual-grid">
+      <!-- Kit Card -->
+      <div class="card card--pad-lg stack-lg">
+        <div class="row row--between">
+          <div>
+            <h3 class="h3" style="font-size:24px">First-Aid Kit &amp; Safety Gear</h3>
+            <span class="xs muted">Carried by lead guide · checked before departure</span>
+          </div>
+          <span class="badge badge--ok">Standardised</span>
+        </div>
+
+        <div class="equip-list">
+          <div class="equip-row">
+            <div class="equip-row__left">
+              <span class="equip-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+              <div><b class="small">Dual pulse oximeters</b><div class="xs muted">Main + cold-weather spare battery pack</div></div>
+            </div>
+            <span class="badge badge--ok" style="white-space:nowrap;flex:none">Every trek</span>
+          </div>
+          <div class="equip-row">
+            <div class="equip-row__left">
+              <span class="equip-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 10a10 10 0 0 1 10 10"/><circle cx="5" cy="19" r="1.5"/></svg></span>
+              <div><b class="small">Satellite messenger &amp; SOS</b><div class="xs muted">Active subscription paired to Kathmandu Ops</div></div>
+            </div>
+            <span class="badge badge--ok" style="white-space:nowrap;flex:none">Every trek</span>
+          </div>
+          <div class="equip-row">
+            <div class="equip-row__left">
+              <span class="equip-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 16h10"/></svg></span>
+              <div><b class="small">Portable oxygen / Gamow bag</b><div class="xs muted">Pre-positioned for high passes &amp; expeditions; confirm per route</div></div>
+            </div>
+            <span class="badge badge--pend" style="white-space:nowrap;flex:none">Route-dependent</span>
+          </div>
+          <div class="equip-row">
+            <div class="equip-row__left">
+              <span class="equip-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/></svg></span>
+              <div><b class="small">Wound, blister &amp; trauma kit</b><div class="xs muted">Sterile dressings, elastic wraps, tape, shears, ORS packets</div></div>
+            </div>
+            <span class="badge badge--ok" style="white-space:nowrap;flex:none">Every trek</span>
+          </div>
+          <div class="equip-row">
+            <div class="equip-row__left">
+              <span class="equip-row__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3 4 20h16Z"/></svg></span>
+              <div><b class="small">Emergency warmth &amp; shelter</b><div class="xs muted">Foil bivvy sacks, spare gloves, backup headlamp</div></div>
+            </div>
+            <span class="badge badge--ok" style="white-space:nowrap;flex:none">Every trek</span>
+          </div>
+        </div>
+
+        <div class="disclaimer-box">
+          <svg class="ico" style="color:var(--ember-600);margin-top:2px" viewBox="0 0 24 24"><path d="m12 3 9 16H3Z"/><path d="M12 9v4M12 16h.01"/></svg>
+          <div><b>Medication disclaimer:</b> Guides are not doctors and do <b>not</b> prescribe, distribute, or adjust prescription altitude drugs (e.g. acetazolamide / dexamethasone). Consult a travel-medicine physician pre-trip and carry your own labelled prescription.</div>
+        </div>
+      </div>
+
+      <!-- Insurance Card -->
+      <div class="card card--pad-lg stack-lg" style="border-top:4px solid var(--navy-900)">
+        <div class="row row--between">
+          <div>
+            <h3 class="h3" style="font-size:24px">Travel Insurance Checklist</h3>
+            <span class="xs muted">Recommended partner: <span class="placeholder-val">[to supply]</span></span>
+          </div>
+          <span class="badge badge--warn">Mandatory</span>
+        </div>
+
+        <div class="stack" style="gap:10px">
+          <div class="ins-row">
+            <span class="checkbox is-on"></span>
+            <div><b class="small">Trekking cover explicitly up to 6,000 m</b><div class="xs muted">Standard policies often cap at 3,000–4,000 m—too low for EBC (5,364 m), Kala Patthar (5,644 m), or Thorong La (5,416 m).</div></div>
+          </div>
+          <div class="ins-row">
+            <span class="checkbox is-on"></span>
+            <div><b class="small">Emergency helicopter search &amp; rescue</b><div class="xs muted">Confirm written cover with no restrictive USD 5,000 sub-limit on mountain air-evac.</div></div>
+          </div>
+          <div class="ins-row">
+            <span class="checkbox is-on"></span>
+            <div><b class="small">Medical evacuation &amp; repatriation</b><div class="xs muted">Covers hospitalisation in Kathmandu and medically escorted flight back to your home country.</div></div>
+          </div>
+          <div class="ins-row">
+            <span class="checkbox is-on"></span>
+            <div><b class="small">Direct billing vs. pay-and-claim clarified</b><div class="xs muted">Ask your insurer if they issue direct payment guarantees to Kathmandu hospitals &amp; charter operators.</div></div>
+          </div>
+          <div class="ins-row">
+            <span class="checkbox is-on"></span>
+            <div><b class="small">Acute Mountain Sickness not excluded</b><div class="xs muted">Verify AMS, HACE, and HAPE are covered as acute medical emergencies.</div></div>
+          </div>
+          <div class="ins-row">
+            <span class="checkbox"></span>
+            <div><b class="small">PDF policy + 24/7 phone uploaded before Lukla</b><div class="xs muted">Completed during checkout step B2 or inside your My Trip portal so Ops can act without delay.</div></div>
+          </div>
+        </div>
+
+        <div class="row row--between xs muted" style="margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)">
+          <span>Shalom Treks verifies policy exists — insurer governs claim decisions.</span>
+          <a class="btn btn--outline btn--sm" style="flex:none">Download PDF list</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 · LUKLA PROTOCOL & SOLO / WOMEN'S SAFETY ================= -->
+<section class="section section--sunk" id="lukla-solo">
+  <div class="container">
+    <div class="dual-grid">
+      <!-- Lukla Protocol -->
+      <div class="card card--pad-lg stack-lg">
+        <div class="stack" style="gap:8px">
+          <span class="eyebrow">06A · Khumbu Weather Reality</span>
+          <h3 class="h3">Lukla Flight &amp; Weather Delay Protocol</h3>
+          <p class="small muted">Tenzing-Hillary Airport (2,860 m) runs purely on visual flight rules. Mountain cloud holds are normal—here is our pre-agreed plan before you buy plane tickets.</p>
+        </div>
+
+        <div class="timeline" style="gap:18px">
+          <div class="tl-item is-done">
+            <span class="tl-item__dot"></span>
+            <b class="small">Peak-season Ramechhap diversion</b>
+            <p class="xs muted" style="margin-top:4px">Mar–May &amp; Oct–Nov flights often depart Manthali (4–5 hr pre-dawn drive). Shuttle logistics are briefed in advance.</p>
+          </div>
+          <div class="tl-item is-now">
+            <span class="tl-item__dot"></span>
+            <b class="small">24–48 hr weather hold buffer</b>
+            <p class="xs muted" style="margin-top:4px">Built-in spare day protects your return. Extra Kathmandu/Lukla nights are billed transparently at cost—zero hidden markup.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-item__dot"></span>
+            <b class="small">Optional helicopter seat-share</b>
+            <p class="xs muted" style="margin-top:4px">When fixed-wing holds clear only for choppers, we quote live seat-share cost upfront. Always optional, never pressured.</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-item__dot"></span>
+            <b class="small">Multi-day closure → route swap</b>
+            <p class="xs muted" style="margin-top:4px">If Lukla stays closed 3+ days, we can pivot smoothly to road-access Langtang or Annapurna treks so your holiday isn't lost.</p>
+          </div>
+        </div>
+
+        <div class="lukla-tip">
+          <b>Flight booking rule of thumb:</b> Leave <b>at least 2 full buffer days</b> in Kathmandu before your international flight home—more during late monsoon or early spring.
+        </div>
+      </div>
+
+      <!-- Solo & Women's Safety -->
+      <div class="card card--pad-lg stack-lg">
+        <div class="stack" style="gap:8px">
+          <span class="eyebrow">06B · Solo &amp; Women's Safety</span>
+          <h3 class="h3">Respect, privacy &amp; an independent line home.</h3>
+          <p class="small muted">Built around real concerns from solo trekkers and women walking Nepal for the first time—not vague slogans.</p>
+        </div>
+
+        <div>
+          <div class="std-row">
+            <span class="std-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <div><b class="small">Private lockable room option</b><p class="xs muted" style="margin-top:3px">Available on standard teahouse nights (pre-briefed if peak-season high camps require shared dorms).</p></div>
+          </div>
+          <div class="std-row">
+            <span class="std-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+            <div><b class="small">Named guide, video-met first</b><p class="xs muted" style="margin-top:3px">No unvetted freelancer pairings. Meet your guide on a 15-min call before final balance.</p></div>
+          </div>
+          <div class="std-row">
+            <span class="std-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <div>
+              <div class="row" style="gap:8px"><b class="small">Female guide request matching</b><span class="proposed-flag">Proposed</span></div>
+              <p class="xs muted" style="margin-top:3px">Subject to verified staff roster availability; priority matching on request when booking early.</p>
+            </div>
+          </div>
+          <div class="std-row">
+            <span class="std-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span>
+            <div>
+              <div class="row" style="gap:8px"><b class="small">Women-only group departures</b><span class="proposed-flag">Proposed</span></div>
+              <p class="xs muted" style="margin-top:3px">Planned seasonal departures — minimum group size and dates remain an open operating decision.</p>
+            </div>
+          </div>
+          <div class="std-row">
+            <span class="std-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+            <div><b class="small">Direct confidential ops escalation</b><p class="xs muted" style="margin-top:3px">Zero-tolerance conduct policy. Reach Kathmandu Ops directly at any hour—bypassing the trail team if ever needed.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 · SAFETY FAQ (NO EMAIL WALL — P12) ================= -->
+<section class="section section--stone" id="safety-faq">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0;max-width:680px">
+        <span class="eyebrow">07 · Straight Answers · No Email Wall</span>
+        <h2 class="h2">The questions people hesitate to ask out loud.</h2>
+        <p class="lead">Everything here is open without signup—because safety information should never be locked behind a lead form.</p>
+      </div>
+      <span class="badge badge--verified" style="padding:10px 14px;height:auto">Free public guide · P12</span>
+    </div>
+
+    <div class="faq-grid">
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--blue-600)">PACING</span>
+        <h3>“What if I'm the slowest hiker in the group?”</h3>
+        <p>The group moves at a conversation-friendly pace set by the slowest trekker. On departures of 5+ travellers, an assistant guide sweeps the rear so nobody ever walks alone trying to catch up.</p>
+      </article>
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--ember-600)">MEDICATION</span>
+        <h3>“Should I take Diamox (acetazolamide)?”</h3>
+        <p>Only your physician or travel clinic can advise that. We never prescribe or hand out pills. If you do carry prescribed medication, tell your guide upfront so morning checks account for it accurately.</p>
+      </article>
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--blue-600)">INSURANCE</span>
+        <h3>“Does travel insurance automatically pay for a helicopter?”</h3>
+        <p>No. Standard policies exclude altitudes over 3,000–4,000 m or treat AMS differently. Only confirmed medical emergencies within your policy ceiling qualify—never non-medical convenience flights.</p>
+      </article>
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--ember-600)">TURNING BACK</span>
+        <h3>“What happens if I have to descend before Base Camp?”</h3>
+        <p>Turning back is a smart decision, not a failure. Either your guide or assistant escorts you down to a safe camp while Kathmandu Ops coordinates lodge and flight changes calmly with you.</p>
+      </article>
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--rhodo-600)">FAMILY UPDATES</span>
+        <h3>“How will my parents know I'm safe without cell signal?”</h3>
+        <p>Guides send scheduled status updates via lodge Wi-Fi or satellite check-in. An automated Family Share Link <span class="proposed-flag" style="font-size:9.5px;padding:3px 7px">Proposed</span> (O2) is under review so contacts can read evening logs privately.</p>
+      </article>
+      <article class="card faq-card">
+        <span class="mono xs" style="color:var(--blue-600)">CREDENTIALS</span>
+        <h3>“How do I verify my guide's licence before paying?”</h3>
+        <p>Every confirmed booking displays your guide's name, photo, and licence reference inside the portal prior to final balance. In this design prototype, licence IDs appear as <span class="placeholder-val">[to supply]</span>.</p>
+      </article>
+    </div>
+
+    <div class="card card--raised card--pad" style="margin-top:32px;background:var(--navy-900);color:var(--white);border:0;display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <div class="stack" style="gap:6px">
+        <b class="h3" style="font-size:24px">Still have a specific medical or route question?</b>
+        <span class="small" style="color:rgb(255 255 255 / .74)">Talk directly to our Kathmandu planning desk in English or Hebrew—no obligation, no mailing list.</span>
+      </div>
+      <div class="row" style="gap:12px">
+        <a class="btn btn--primary">WhatsApp safety desk</a>
+        <a class="btn btn--glass">Meet the guides →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:58px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

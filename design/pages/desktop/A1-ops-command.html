@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>A1 · Operations Command Center — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Shared Admin Shell Refinements ---------- */
+  .admin { min-height: 1120px; background: var(--snow); }
+  .admin__side {
+    padding: 22px 16px 20px;
+    gap: 2px;
+    border-inline-end: 1px solid rgb(255 255 255 / .06);
+  }
+  .admin__brand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px 18px; margin-bottom: 6px;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+  }
+  .admin__brand img { height: 34px; width: auto; }
+  .admin__env {
+    font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--glacier-400); background: rgb(79 195 224 / .14);
+    border: 1px solid rgb(79 195 224 / .3); border-radius: var(--r-pill); padding: 4px 8px;
+  }
+  .admin__side a {
+    justify-content: space-between; padding: 10px 12px; border-radius: 10px;
+    color: rgb(255 255 255 / .74); font-size: 13.5px;
+  }
+  .admin__side a .nav-l { display: flex; align-items: center; gap: 11px; }
+  .admin__side a.is-active { background: rgb(79 195 224 / .14); color: var(--white); box-shadow: inset 3px 0 0 var(--glacier-500); }
+  .side-pill {
+    font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .86);
+  }
+  .side-pill--ember { background: var(--ember-500); color: var(--white); }
+  .side-pill--glacier { background: rgb(79 195 224 / .2); color: var(--glacier-400); }
+  .side-pill--rhodo { background: rgb(194 65 107 / .28); color: var(--rhodo-100); }
+  .admin__sidefoot {
+    margin-top: auto; padding: 14px 12px; border-radius: var(--r-md);
+    background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin__sidefoot .avatar { width: 36px; height: 36px; border-color: rgb(255 255 255 / .25); }
+  .admin__main { padding: 24px 28px 68px; gap: 18px; background: #eef1f6; }
+
+  /* ---------- Top Header ---------- */
+  .ops-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .ops-title { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--navy-900); white-space: nowrap; }
+  .ops-meta { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex: none; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px; height: 34px; padding-inline: 12px;
+    border-radius: var(--r-pill); background: var(--white); border: 1px solid var(--line);
+    font: 600 11.5px/1 var(--font-sans); color: var(--ink-700); box-shadow: var(--sh-1); white-space: nowrap;
+  }
+  .status-pill--ember { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); font-weight: 700; }
+  .status-pill--glacier { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .ops-user {
+    display: flex; align-items: center; gap: 8px; padding: 3px 11px 3px 3px; white-space: nowrap;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--sh-1);
+  }
+  .ops-user .avatar { width: 30px; height: 30px; border: 0; }
+
+  /* ---------- 5-Card KPI Strip ---------- */
+  .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .kpi-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: var(--sh-1); position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 3px;
+    background: var(--glacier-500);
+  }
+  .kpi-card--navy::before { background: var(--navy-800); }
+  .kpi-card--blue::before { background: var(--blue-500); }
+  .kpi-card--ember {
+    background: linear-gradient(180deg, var(--ember-100) 0%, var(--white) 68%);
+    border-color: var(--warn-bd);
+  }
+  .kpi-card--ember::before { background: var(--ember-500); height: 4px; }
+  .kpi-card--rhodo::before { background: var(--rhodo-500); }
+  .kpi-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-card__label { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); }
+  .kpi-card--ember .kpi-card__label { color: var(--ember-600); }
+  .kpi-card__ico {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--snow); color: var(--blue-600); flex: none;
+  }
+  .kpi-card--ember .kpi-card__ico { background: var(--ember-500); color: var(--white); }
+  .kpi-card--rhodo .kpi-card__ico { background: var(--rhodo-100); color: var(--rhodo-600); }
+  .kpi-card__val { font: 700 32px/1.05 var(--font-mono); color: var(--navy-900); font-variant-numeric: tabular-nums; }
+  .kpi-card--ember .kpi-card__val { color: var(--ember-600); }
+  .kpi-card__val small { font-size: 16px; font-weight: 600; color: var(--ink-500); }
+  .kpi-card__sub { font: 600 12px/1.3 var(--font-sans); color: var(--ink-500); }
+  .kpi-card__sub b { color: var(--blue-600); }
+  .kpi-card--ember .kpi-card__sub b { color: var(--ember-600); }
+
+  /* ---------- Main 2-Column Command Grid ---------- */
+  .ops-grid { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .ops-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panel {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    box-shadow: var(--sh-1); overflow: hidden;
+  }
+  .panel__head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+  }
+  .panel__title { font: 700 15.5px/1.2 var(--font-sans); color: var(--navy-900); display: flex; align-items: center; gap: 9px; }
+  .panel__body { padding: 18px 20px; }
+
+  /* ---------- SVG Map ---------- */
+  .map-wrap {
+    position: relative; background: linear-gradient(180deg, #e8f1f8 0%, #f1f5f9 100%);
+    border-radius: var(--r-md); border: 1px solid var(--ice-100); overflow: hidden;
+  }
+  .map-svg { display: block; width: 100%; height: 318px; }
+  .map-callout {
+    position: absolute; inset-inline-start: 12px; inset-block-end: 48px;
+    width: 200px; padding: 10px 11px; border-radius: 12px;
+    background: rgb(255 255 255 / .96); border: 1px solid var(--warn-bd);
+    box-shadow: var(--sh-2);
+  }
+  .log-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .log-item {
+    padding: 10px 12px; border-radius: 10px; background: var(--snow); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .log-item .mono { font-size: 10px; color: var(--blue-600); font-weight: 700; }
+  .log-item b { font-size: 12px; color: var(--navy-900); line-height: 1.25; }
+  .log-item span { font-size: 11px; color: var(--ink-500); line-height: 1.25; }
+  .map-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 14px; background: var(--snow); border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-500);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-700); }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .leg-dot--ok { background: var(--glacier-500); box-shadow: 0 0 0 3px rgb(79 195 224 / .25); }
+  .leg-dot--hold { background: var(--blue-600); box-shadow: 0 0 0 3px rgb(36 71 107 / .2); }
+  .leg-dot--warn { background: var(--ember-500); box-shadow: 0 0 0 3px rgb(232 96 60 / .28); }
+
+  /* ---------- Departures Table ---------- */
+  .dep-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+  .dep-table th {
+    text-align: start; font: 700 10px/1 var(--font-sans); letter-spacing: .07em;
+    text-transform: uppercase; color: var(--ink-500); padding: 10px 10px;
+    background: var(--snow); border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  .dep-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+  .dep-table tr:last-child td { border-bottom: 0; }
+  .dep-table tr.is-alert td { background: rgb(253 232 225 / .36); }
+  .dep-table tr.is-unassigned td { background: rgb(230 247 252 / .42); }
+  .dep-code { font: 700 11px/1 var(--font-mono); color: var(--navy-900); }
+  .dep-name { font-weight: 700; color: var(--ink-900); font-size: 12.5px; margin-top: 3px; }
+  .seat-cell { min-width: 96px; }
+  .seat-bar { height: 6px; border-radius: 99px; background: var(--ice-100); overflow: hidden; margin-top: 5px; }
+  .seat-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--glacier-500); }
+  .seat-bar--full > span { background: var(--navy-800); }
+  .seat-bar--low > span { background: var(--ember-500); }
+  .tbl-btn {
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; padding-inline: 10px;
+    border-radius: var(--r-pill); font: 700 11.5px/1 var(--font-sans);
+    border: 1px solid var(--line); background: var(--white); color: var(--navy-900); white-space: nowrap;
+  }
+  .tbl-btn--ember { background: var(--ember-500); border-color: var(--ember-500); color: var(--white); }
+  .tbl-btn--navy { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+
+  /* ---------- Right Rail Alert Card ---------- */
+  .alert-rail {
+    background: var(--white); border: 1px solid var(--warn-bd);
+    border-inline-start: 4px solid var(--ember-500); border-radius: var(--r-lg);
+    box-shadow: var(--sh-2); overflow: hidden;
+  }
+  .alert-rail__head {
+    padding: 14px 18px; background: var(--ember-100);
+    border-bottom: 1px solid var(--warn-bd);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .alert-rail__body { padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
+  .overdue-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    border-radius: var(--r-pill); background: var(--ember-500); color: var(--white);
+    font: 700 11.5px/1 var(--font-mono);
+  }
+  .tele-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .tele-box {
+    padding: 9px 10px; border-radius: 10px; background: var(--snow); border: 1px solid var(--line);
+  }
+  .tele-box span { display: block; font: 700 9.5px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); }
+  .tele-box b { display: block; font: 700 14.5px/1.2 var(--font-mono); color: var(--navy-900); margin-top: 4px; }
+  .tele-box--warn { background: rgb(253 232 225 / .55); border-color: var(--warn-bd); }
+  .tele-box--warn b { color: var(--ember-600); }
+  .esc-steps { display: flex; flex-direction: column; gap: 8px; }
+  .esc-step {
+    display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; color: var(--ink-700);
+  }
+  .esc-dot {
+    width: 18px; height: 18px; border-radius: 50%; flex: none; margin-top: 1px;
+    display: grid; place-items: center; font: 800 10px/1 var(--font-mono);
+    background: var(--glacier-100); color: var(--blue-600); border: 1px solid var(--glacier-200);
+  }
+  .esc-dot--now { background: var(--ember-500); color: var(--white); border-color: var(--ember-500); }
+  .esc-dot--next { background: var(--snow); color: var(--ink-400); border-color: var(--stone-300); }
+  .esc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .esc-btn {
+    height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--white);
+    color: var(--navy-900); font: 700 12px/1 var(--font-sans);
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .esc-btn--primary { background: var(--ember-500); border-color: var(--ember-500); color: var(--white); box-shadow: 0 8px 18px -10px rgb(232 96 60 / .6); }
+  .esc-btn--glacier { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); grid-column: span 2; }
+
+  /* ---------- Arrivals List ---------- */
+  .arrival-row {
+    display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center;
+    padding: 11px 0; border-bottom: 1px dashed var(--line);
+  }
+  .arrival-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .arrival-row:first-child { padding-top: 2px; }
+  .arrival-time {
+    padding: 7px 6px; border-radius: 10px; background: var(--snow); border: 1px solid var(--line);
+    text-align: center; font: 700 12px/1.15 var(--font-mono); color: var(--navy-900);
+  }
+  .arrival-time small { display: block; font: 600 9.5px/1 var(--font-sans); color: var(--ink-400); margin-top: 3px; }
+
+  /* ---------- Weather / Lukla Card ---------- */
+  .wx-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wx-metric { padding: 9px 10px; border-radius: 10px; background: var(--snow); border: 1px solid var(--line); }
+  .wx-metric span { display: block; font: 700 9.5px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); }
+  .wx-metric b { display: block; font: 700 13.5px/1.2 var(--font-mono); color: var(--navy-900); margin-top: 4px; }
+  .wx-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 54px; padding-top: 6px; }
+  .wx-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wx-bar { width: 100%; border-radius: 4px 4px 2px 2px; background: var(--glacier-400); }
+  .wx-bar--hold { background: var(--ember-500); }
+  .wx-bar--marg { background: var(--blue-500); }
+  .wx-col span { font: 600 9.5px/1 var(--font-mono); color: var(--ink-500); }
+  .pass-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px;
+  }
+  .pass-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  /* ---------- Ops Footer Strip ---------- */
+  .ops-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 18px; border-radius: var(--r-md); background: var(--white);
+    border: 1px solid var(--line); font-size: 12px; color: var(--ink-500);
+  }
+  .tiny-chip {
+    display: inline-flex; align-items: center; gap: 5px; height: 22px; padding-inline: 8px;
+    border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line);
+    font: 600 11px/1 var(--font-sans); color: var(--ink-700);
+  }
+  .tiny-chip--glacier { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .tiny-chip--rhodo { background: var(--rhodo-100); border-color: #efb9cb; color: var(--rhodo-600); }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="A1">
+<!-- PSYCH: P5, P10, P13, P14 -->
+<div class="sample-tag"><b>A1</b> · Operations Command Center · Sample content</div>
+
+<div class="admin">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="admin__side">
+    <div class="admin__brand">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <span class="admin__env">OPS v2</span>
+    </div>
+
+    <div class="grp">Operations</div>
+    <a class="is-active" href="A1-ops-command.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Ops Command</span>
+      <span class="side-pill side-pill--ember">1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Departures</span>
+      <span class="side-pill">9</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Live Check-ins</span>
+      <span class="side-pill side-pill--rhodo">O1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.3.8 5.2 2.9-2.8 2.8-2.2-.4-.6.6 2.8 1.5 1.5 2.8.6-.6-.4-2.2 2.8-2.8 2.9 5.2.8-.3c.5-.2.8-.6.7-1.1z"/></svg>Lukla &amp; Weather</span>
+    </a>
+
+    <div class="grp">Team &amp; Fleet</div>
+    <a href="A2-guides-roster.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>Guides &amp; Roster</span>
+      <span class="side-pill side-pill--ember">2</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Porters &amp; Welfare</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Permits &amp; Insurance</span>
+    </a>
+
+    <div class="grp">Travellers</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Bookings &amp; Quotes</span>
+    </a>
+    <a href="A3-reviews-moderation.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Reviews &amp; UGC</span>
+      <span class="side-pill side-pill--glacier">5</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>WhatsApp Desk</span>
+    </a>
+
+    <div class="grp">System</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing &amp; Rules</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span>
+    </a>
+
+    <div class="admin__sidefoot">
+      <img class="avatar" src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=120&q=70" alt="Bikram R.">
+      <div style="min-width:0">
+        <div style="font:700 12.5px/1.2 var(--font-sans); color:var(--white)">Bikram R.</div>
+        <div style="font:500 11px/1.2 var(--font-mono); color:rgb(255 255 255 / .52); margin-top:2px">Thamel HQ · UTC+5:45</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="admin__main">
+    <!-- Header -->
+    <header class="ops-top">
+      <div>
+        <div class="row" style="gap:10px">
+          <h1 class="ops-title">Operations Command</h1>
+          <span class="proposed-flag">Proposed · O1/O2</span>
+        </div>
+        <p class="xs muted" style="margin-top:4px;white-space:nowrap">Autumn peak · Khumbu, Annapurna &amp; Langtang dispatch</p>
+      </div>
+      <div class="ops-meta">
+        <span class="status-pill mono">Tue, 12 Oct 2027 · 14:20 NPT</span>
+        <span class="status-pill status-pill--glacier"><span class="dot dot--live" style="width:7px;height:7px"></span> Synced 18s ago</span>
+        <span class="status-pill status-pill--ember">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          1 Missed Check-in
+        </span>
+        <div class="ops-user">
+          <img class="avatar" src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=100&q=70" alt="Bikram R.">
+          <div>
+            <div style="font:700 12px/1.1 var(--font-sans); color:var(--navy-900)">Bikram R.</div>
+            <div style="font:600 10px/1 var(--font-sans); color:var(--ink-500); margin-top:2px">Ops Lead</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5 KPI Cards -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-card__top">
+          <span class="kpi-card__label">Active Treks on Trail</span>
+          <span class="kpi-card__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>
+        </div>
+        <div class="kpi-card__val">6 <small>groups</small></div>
+        <div class="kpi-card__sub"><b>48 trekkers</b> · 6 lead guides</div>
+      </div>
+
+      <div class="kpi-card kpi-card--navy">
+        <div class="kpi-card__top">
+          <span class="kpi-card__label">Above 3,000 m Now</span>
+          <span class="kpi-card__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+        </div>
+        <div class="kpi-card__val">42 <small>pax</small></div>
+        <div class="kpi-card__sub">Avg SpO₂ <b>89.4%</b> · 0 red AMS</div>
+      </div>
+
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-card__top">
+          <span class="kpi-card__label">Open Seats · Oct</span>
+          <span class="kpi-card__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+        </div>
+        <div class="kpi-card__val">19 <small>left</small></div>
+        <div class="kpi-card__sub">Live inventory · <b>9 departures</b></div>
+      </div>
+
+      <div class="kpi-card kpi-card--ember">
+        <div class="kpi-card__top">
+          <span class="kpi-card__label">Missed Check-ins</span>
+          <span class="kpi-card__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg></span>
+        </div>
+        <div class="kpi-card__val">1 <small>alert</small></div>
+        <div class="kpi-card__sub"><b>Dingboche · 3h 14m overdue</b></div>
+      </div>
+
+      <div class="kpi-card kpi-card--rhodo">
+        <div class="kpi-card__top">
+          <span class="kpi-card__label">Lukla Flight Status</span>
+          <span class="kpi-card__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.3.8 5.2 2.9-2.8 2.8-2.2-.4-.6.6 2.8 1.5 1.5 2.8.6-.6-.4-2.2 2.8-2.8 2.9 5.2.8-.3c.5-.2.8-.6.7-1.1z"/></svg></span>
+        </div>
+        <div class="kpi-card__val" style="font-size:25px; padding-top:4px">Delayed <small>2h</small></div>
+        <div class="kpi-card__sub">Cloud ceiling <b>3,100 m</b> · 1 group</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Command Grid -->
+    <div class="ops-grid">
+      <!-- LEFT COLUMN -->
+      <div class="ops-col">
+        <!-- Live Treks & Map Overview -->
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title" style="white-space:nowrap">
+              <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+              Live Treks Map
+              <span class="proposed-flag">Proposed</span>
+            </div>
+            <div class="row" style="gap:5px;flex:none">
+              <span class="chip chip--active" style="height:26px;font-size:11px;padding-inline:10px;white-space:nowrap">All 6</span>
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px;white-space:nowrap">Khumbu 3</span>
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px;white-space:nowrap">Annapurna 2</span>
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px;white-space:nowrap">Langtang 1</span>
+            </div>
+          </div>
+
+          <div class="panel__body" style="padding:14px 16px 16px">
+            <div class="map-wrap">
+              <svg class="map-svg" viewBox="0 0 720 318" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Operational Nepal trekking map showing 6 active groups">
+                <!-- Coordinate Grid -->
+                <g stroke="var(--ice-100)" stroke-width="1">
+                  <line x1="0" y1="64" x2="720" y2="64"/>
+                  <line x1="0" y1="128" x2="720" y2="128"/>
+                  <line x1="0" y1="192" x2="720" y2="192"/>
+                  <line x1="0" y1="256" x2="720" y2="256"/>
+                  <line x1="120" y1="0" x2="120" y2="318"/>
+                  <line x1="240" y1="0" x2="240" y2="318"/>
+                  <line x1="360" y1="0" x2="360" y2="318"/>
+                  <line x1="480" y1="0" x2="480" y2="318"/>
+                  <line x1="600" y1="0" x2="600" y2="318"/>
+                </g>
+
+                <!-- Simplified Nepal Silhouette -->
+                <path d="M52 108 L108 82 L182 94 L256 124 L334 118 L422 146 L496 150 L578 164 L646 186 L666 238 L612 262 L512 254 L424 236 L332 222 L238 198 L142 178 L66 152 Z"
+                      fill="var(--white)" fill-opacity="0.88" stroke="var(--blue-500)" stroke-opacity="0.35" stroke-width="1.5"/>
+
+                <!-- Topographic Northern Ridge Contours -->
+                <path d="M128 96 Q218 112 318 134 T516 164 T640 198" stroke="var(--glacier-400)" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <path d="M162 114 Q260 132 362 152 T548 182 T638 214" stroke="var(--blue-500)" stroke-opacity="0.2" stroke-width="1.2"/>
+                <path d="M196 134 Q300 150 404 170 T566 202" stroke="var(--blue-500)" stroke-opacity="0.16" stroke-width="1"/>
+
+                <!-- High Himalaya Elevation Band Shading -->
+                <path d="M236 124 C290 112 356 126 420 144 C484 148 548 158 612 178 C584 198 524 194 468 186 C400 176 320 164 252 150 Z"
+                      fill="var(--glacier-100)" fill-opacity="0.72"/>
+
+                <!-- Region Labels -->
+                <text x="272" y="102" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="var(--blue-500)" fill-opacity="0.72">ANNAPURNA REGION</text>
+                <text x="412" y="114" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" letter-spacing="1.4" fill="var(--blue-500)" fill-opacity="0.72">LANGTANG</text>
+                <text x="518" y="102" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="var(--blue-500)" fill-opacity="0.72">KHUMBU / EVEREST</text>
+
+                <!-- Trek Corridors (dashed route lines) -->
+                <path d="M276 204 L298 166 L326 144" stroke="var(--navy-700)" stroke-width="1.6" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+                <path d="M402 212 L428 176 L442 152" stroke="var(--navy-700)" stroke-width="1.6" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+                <path d="M402 212 L526 202 L548 176 L576 154" stroke="var(--navy-700)" stroke-width="1.6" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+
+                <!-- Hub Markers: PKR & KTM -->
+                <g>
+                  <circle cx="276" cy="204" r="4" fill="var(--navy-900)"/>
+                  <text x="242" y="220" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="var(--ink-700)">PKR 822m</text>
+                  <circle cx="402" cy="212" r="5" fill="var(--navy-900)" stroke="var(--white)" stroke-width="1.5"/>
+                  <text x="372" y="230" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="var(--navy-900)">KTM 1,400m · HQ</text>
+                </g>
+
+                <!-- Latitude/Longitude Corner Stamp -->
+                <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="var(--ink-400)">27°59′N · 86°55′E · SAT RELAY SIMULATION</text>
+
+                <!-- Active Group 1: ACT-04OCT (Manang) -->
+                <g>
+                  <circle cx="326" cy="144" r="14" fill="var(--glacier-500)" fill-opacity="0.22"/>
+                  <circle cx="326" cy="144" r="6" fill="var(--glacier-500)" stroke="var(--white)" stroke-width="2"/>
+                  <rect x="254" y="122" width="66" height="17" rx="8.5" fill="var(--white)" stroke="var(--glacier-200)"/>
+                  <text x="287" y="133.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--blue-600)">ACT-04OCT</text>
+                </g>
+
+                <!-- Active Group 2: ABC-09OCT (Deurali) -->
+                <g>
+                  <circle cx="298" cy="166" r="13" fill="var(--glacier-500)" fill-opacity="0.22"/>
+                  <circle cx="298" cy="166" r="6" fill="var(--glacier-500)" stroke="var(--white)" stroke-width="2"/>
+                  <rect x="206" y="159" width="82" height="17" rx="8.5" fill="var(--white)" stroke="var(--glacier-200)"/>
+                  <text x="247" y="170.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--blue-600)">ABC-09 · 3.2k</text>
+                </g>
+
+                <!-- Active Group 3: LNG-10OCT (Lama Hotel) -->
+                <g>
+                  <circle cx="435" cy="164" r="13" fill="var(--glacier-500)" fill-opacity="0.22"/>
+                  <circle cx="435" cy="164" r="6" fill="var(--glacier-500)" stroke="var(--white)" stroke-width="2"/>
+                  <rect x="448" y="146" width="66" height="17" rx="8.5" fill="var(--white)" stroke="var(--glacier-200)"/>
+                  <text x="481" y="157.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--blue-600)">LNG-10OCT</text>
+                </g>
+
+                <!-- Active Group 4: GKY-11OCT (Lukla Flight Hold) -->
+                <g>
+                  <circle cx="526" cy="202" r="14" fill="var(--blue-600)" fill-opacity="0.18"/>
+                  <circle cx="526" cy="202" r="6" fill="var(--blue-600)" stroke="var(--white)" stroke-width="2"/>
+                  <rect x="478" y="216" width="96" height="18" rx="9" fill="var(--navy-900)"/>
+                  <text x="526" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--white)">GKY-11 · LUA HOLD</text>
+                </g>
+
+                <!-- Active Group 5: EBC-08OCT (Namche) -->
+                <g>
+                  <circle cx="548" cy="176" r="13" fill="var(--glacier-500)" fill-opacity="0.24"/>
+                  <circle cx="548" cy="176" r="6" fill="var(--glacier-500)" stroke="var(--white)" stroke-width="2"/>
+                  <rect x="560" y="176" width="84" height="17" rx="8.5" fill="var(--white)" stroke="var(--glacier-200)"/>
+                  <text x="602" y="187.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--blue-600)">EBC-08 · 3.4k</text>
+                </g>
+
+                <!-- Active Group 6: EBC-05OCT (Dingboche - MISSED CHECK-IN) -->
+                <g>
+                  <circle cx="576" cy="154" r="22" fill="var(--ember-500)" fill-opacity="0.16"/>
+                  <circle cx="576" cy="154" r="13" fill="var(--ember-500)" fill-opacity="0.28"/>
+                  <circle cx="576" cy="154" r="7" fill="var(--ember-500)" stroke="var(--white)" stroke-width="2.2"/>
+                  <rect x="526" y="114" width="108" height="19" rx="9.5" fill="var(--white)" stroke="var(--warn-bd)" stroke-width="1"/>
+                  <text x="580" y="127" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" fill="var(--ember-600)">DINGBOCHE 4,410m</text>
+                </g>
+              </svg>
+
+              <!-- Floating Focus Callout on Map -->
+              <div class="map-callout">
+                <div class="row row--between" style="gap:6px">
+                  <span class="mono" style="font-size:10.5px;font-weight:700;color:var(--ember-600)">EBC-05OCT</span>
+                  <span class="badge badge--warn" style="height:20px;font-size:10px;padding-inline:7px">3h 14m late</span>
+                </div>
+                <div style="font:700 12.5px/1.25 var(--font-sans);color:var(--navy-900);margin-top:6px">Dingboche · 4,410 m</div>
+                <div class="xs muted" style="font-size:11px;margin-top:2px">Guide: Pemba S. · 8 trekkers</div>
+                <div class="mono" style="font-size:9.8px;color:var(--ink-700);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);white-space:nowrap">SpO₂ 88% (low 83%) · Bat 64%</div>
+              </div>
+
+              <div class="map-legend">
+                <div class="row" style="gap:16px">
+                  <span class="leg-item"><i class="leg-dot leg-dot--ok"></i> On-time ping (4)</span>
+                  <span class="leg-item"><i class="leg-dot leg-dot--hold"></i> Flight hold (1)</span>
+                  <span class="leg-item"><i class="leg-dot leg-dot--warn"></i> Missed check-in (1)</span>
+                </div>
+                <span class="mono" style="font-size:10.5px">Illustrative trail positions</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Departures Board Table -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <div class="panel__title">Departures Board · Oct 2027</div>
+              <div class="xs muted" style="margin-top:2px">6 active on trail · 2 departing within 72 hours · live seat fill</div>
+            </div>
+            <div class="row" style="gap:8px">
+              <button class="tbl-btn">Export CSV</button>
+              <button class="tbl-btn tbl-btn--navy">+ New departure</button>
+            </div>
+          </div>
+          <div style="overflow:hidden">
+            <table class="dep-table">
+              <thead>
+                <tr>
+                  <th>Route / Code</th>
+                  <th>Dates</th>
+                  <th>Lead Guide</th>
+                  <th>Seats Fill</th>
+                  <th>Status</th>
+                  <th style="text-align:end">Ops Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-alert">
+                  <td>
+                    <div class="dep-code">EBC-05OCT</div>
+                    <div class="dep-name">Everest Base Camp</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">05–18 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Pemba S.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>8/12</span><span class="muted">67%</span></div>
+                    <div class="seat-bar seat-bar--low"><span style="width:67%"></span></div>
+                  </td>
+                  <td><span class="badge badge--warn" style="height:22px;font-size:10.5px">Overdue 3h</span></td>
+                  <td style="text-align:end"><a class="tbl-btn tbl-btn--ember" href="#">Escalate</a></td>
+                </tr>
+                <tr>
+                  <td class="dep-name-col">
+                    <div class="dep-code">EBC-08OCT</div>
+                    <div class="dep-name">EBC Classic · HE</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">08–21 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Tashi N.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>10/10</span><span class="muted">Full</span></div>
+                    <div class="seat-bar seat-bar--full"><span style="width:100%"></span></div>
+                  </td>
+                  <td><span class="badge badge--ok" style="height:22px;font-size:10.5px;white-space:nowrap">On trail</span></td>
+                  <td style="text-align:end"><a class="tbl-btn" href="#">Inspect</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dep-code">ABC-09OCT</div>
+                    <div class="dep-name">Annapurna Base Camp</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">09–18 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Sita G.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>8/10</span><span class="muted">2 left</span></div>
+                    <div class="seat-bar"><span style="width:80%"></span></div>
+                  </td>
+                  <td><span class="badge badge--ok" style="height:22px;font-size:10.5px;white-space:nowrap">On trail</span></td>
+                  <td style="text-align:end"><a class="tbl-btn" href="#">Inspect</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dep-code">ACT-04OCT</div>
+                    <div class="dep-name">Annapurna Circuit</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">04–19 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Dawa L.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>6/8</span><span class="muted">75%</span></div>
+                    <div class="seat-bar"><span style="width:75%"></span></div>
+                  </td>
+                  <td><span class="badge badge--ok" style="height:22px;font-size:10.5px;white-space:nowrap">On trail</span></td>
+                  <td style="text-align:end"><a class="tbl-btn" href="#">Inspect</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dep-code">LNG-10OCT</div>
+                    <div class="dep-name">Langtang Valley</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">10–17 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Ram T.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>8/10</span><span class="muted">80%</span></div>
+                    <div class="seat-bar"><span style="width:80%"></span></div>
+                  </td>
+                  <td><span class="badge badge--ok" style="height:22px;font-size:10.5px;white-space:nowrap">On trail</span></td>
+                  <td style="text-align:end"><a class="tbl-btn" href="#">Inspect</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="dep-code">GKY-11OCT</div>
+                    <div class="dep-name">Gokyo Lakes &amp; Ri</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">11–22 Oct</td>
+                  <td>
+                    <div class="row" style="gap:7px">
+                      <img class="avatar" style="width:24px;height:24px;border:0" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=80&q=70" alt="">
+                      <span style="font-weight:600">Lakpa T.</span>
+                    </div>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>8/8</span><span class="muted">Full</span></div>
+                    <div class="seat-bar seat-bar--full"><span style="width:100%"></span></div>
+                  </td>
+                  <td><span class="badge badge--pend" style="height:22px;font-size:10.5px">Flight hold</span></td>
+                  <td style="text-align:end"><a class="tbl-btn" href="#">Rebook</a></td>
+                </tr>
+                <tr class="is-unassigned">
+                  <td>
+                    <div class="dep-code">EBC-12OCT</div>
+                    <div class="dep-name">EBC Classic · Open</div>
+                  </td>
+                  <td class="mono" style="font-size:11.5px;color:var(--ink-700);white-space:nowrap">12–25 Oct</td>
+                  <td>
+                    <span class="badge badge--err" style="height:21px;font-size:10.5px">Unassigned</span>
+                  </td>
+                  <td class="seat-cell">
+                    <div class="row row--between mono" style="font-size:11px"><span>10/12</span><span style="color:var(--ember-600);font-weight:700">2 left</span></div>
+                    <div class="seat-bar seat-bar--low"><span style="width:83%"></span></div>
+                  </td>
+                  <td><span class="badge badge--verified" style="height:22px;font-size:10.5px">Guaranteed</span></td>
+                  <td style="text-align:end"><a class="tbl-btn tbl-btn--navy" href="A2-guides-roster.html">Assign →</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Recent Dispatch & Check-in Log (balances column height) -->
+        <section class="panel">
+          <div class="panel__head" style="padding:12px 18px">
+            <div class="panel__title" style="font-size:14px">
+              <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Latest Trail Check-in Log
+            </div>
+            <span class="xs muted mono">Today · NPT</span>
+          </div>
+          <div class="panel__body" style="padding:12px 16px">
+            <div class="log-strip">
+              <div class="log-item">
+                <span class="mono">13:48 · EBC-08OCT</span>
+                <b>Namche Bazaar (3,440m)</b>
+                <span>Tashi N. · All 10 OK · SpO₂ 91%</span>
+              </div>
+              <div class="log-item">
+                <span class="mono">13:12 · ACT-04OCT</span>
+                <b>Manang Rest Day (3,519m)</b>
+                <span>Dawa L. · All 6 OK · Lake Louise 0</span>
+              </div>
+              <div class="log-item">
+                <span class="mono">12:55 · LNG-10OCT</span>
+                <b>Lama Hotel (2,380m)</b>
+                <span>Ram T. · All 8 OK · Clear trail</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="ops-col">
+        <!-- Missed Check-in Alert Rail -->
+        <section class="alert-rail">
+          <div class="alert-rail__head">
+            <div class="row" style="gap:8px">
+              <svg class="ico ico-sm" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <b style="font-size:13.5px;color:var(--navy-900)">Missed Check-in Alert</b>
+            </div>
+            <span class="overdue-chip">3h 14m overdue</span>
+          </div>
+          <div class="alert-rail__body">
+            <div class="row row--between" style="align-items:flex-start">
+              <div>
+                <div class="mono xs" style="color:var(--ember-600);font-weight:700">EBC-05OCT · KHUMBU</div>
+                <div style="font:700 16px/1.25 var(--font-sans);color:var(--navy-900);margin-top:3px">Dingboche Group (4,410 m)</div>
+                <div class="xs muted" style="margin-top:2px">8 trekkers · Guide: <b>Pemba S.</b> · Scheduled 11:00 NPT</div>
+              </div>
+              <span class="proposed-flag">Proposed</span>
+            </div>
+
+            <div class="tele-grid">
+              <div class="tele-box">
+                <span>Last ping</span>
+                <b>07:45</b>
+              </div>
+              <div class="tele-box tele-box--warn">
+                <span>Lowest SpO₂</span>
+                <b>83%</b>
+              </div>
+              <div class="tele-box">
+                <span>inReach Bat</span>
+                <b>64%</b>
+              </div>
+            </div>
+
+            <div class="esc-steps">
+              <div class="esc-step">
+                <span class="esc-dot">✓</span>
+                <div><b>11:30 NPT</b> · Automated satellite &amp; SMS retry ping sent <span class="muted">(no ack)</span></div>
+              </div>
+              <div class="esc-step">
+                <span class="esc-dot esc-dot--now">2</span>
+                <div><b>Now</b> · Contact Dingboche teahouse landline &amp; Ncell relay</div>
+              </div>
+              <div class="esc-step">
+                <span class="esc-dot esc-dot--next">3</span>
+                <div><b>If unresolved 15:00</b> · Hold-update to family share &amp; rescue insurer <span class="placeholder-val">[to supply]</span></div>
+              </div>
+            </div>
+
+            <div class="esc-actions">
+              <button class="esc-btn esc-btn--primary">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                Call lodge landline
+              </button>
+              <button class="esc-btn">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                Ping inReach
+              </button>
+              <button class="esc-btn esc-btn--glacier">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Draft Family Hold Notice (O2 · HE/EN)
+              </button>
+            </div>
+            <div class="xs muted" style="font-size:11px;line-height:1.35">Escalation protocol requires ops policy approval before live rollout.</div>
+          </div>
+        </section>
+
+        <!-- Today's Arrivals & Airport Pickups -->
+        <section class="panel">
+          <div class="panel__head" style="padding:13px 18px">
+            <div class="panel__title" style="font-size:14.5px">
+              <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M2 16l20-8M2 16l7 2 4 4 2-6"/></svg>
+              Today's Arrivals &amp; Pickups
+            </div>
+            <span class="mono xs muted">4 flights</span>
+          </div>
+          <div class="panel__body" style="padding:12px 18px">
+            <div class="arrival-row">
+              <div class="arrival-time">09:40<small>KTM TIA</small></div>
+              <div>
+                <div style="font:700 13px/1.2 var(--font-sans);color:var(--navy-900)">LY 812 · 4 pax <span class="tiny-chip tiny-chip--glacier">HE</span></div>
+                <div class="xs muted" style="font-size:11.5px;margin-top:3px">EBC-12OCT · Driver: Hari M. (Van #2)</div>
+              </div>
+              <span class="badge badge--ok" style="height:22px;font-size:10.5px">At hotel</span>
+            </div>
+            <div class="arrival-row">
+              <div class="arrival-time">13:15<small>KTM TIA</small></div>
+              <div>
+                <div style="font:700 13px/1.2 var(--font-sans);color:var(--navy-900)">QR 648 · 2 pax <span class="tiny-chip">EN</span></div>
+                <div class="xs muted" style="font-size:11.5px;margin-top:3px">EBC-12OCT · Driver: Suresh K. (Sedan)</div>
+              </div>
+              <span class="badge badge--pend" style="height:22px;font-size:10.5px">En route</span>
+            </div>
+            <div class="arrival-row">
+              <div class="arrival-time">16:05<small>KTM TIA</small></div>
+              <div>
+                <div style="font:700 13px/1.2 var(--font-sans);color:var(--navy-900)">FZ 573 · 3 pax <span class="tiny-chip tiny-chip--rhodo">Shabbat req</span></div>
+                <div class="xs muted" style="font-size:11.5px;margin-top:3px">ABC-15OCT · Chabad area drop-off</div>
+              </div>
+              <span class="badge badge--verified" style="height:22px;font-size:10.5px">Confirmed</span>
+            </div>
+            <div class="arrival-row">
+              <div class="arrival-time">19:30<small>KTM TIA</small></div>
+              <div>
+                <div style="font:700 13px/1.2 var(--font-sans);color:var(--navy-900)">TK 726 · 1 pax <span class="tiny-chip">EN</span></div>
+                <div class="xs muted" style="font-size:11.5px;margin-top:3px">EBC-12OCT · Late tea briefing AM</div>
+              </div>
+              <span class="badge badge--verified" style="height:22px;font-size:10.5px">Assigned</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weather & Lukla Flight Advisory -->
+        <section class="panel">
+          <div class="panel__head" style="padding:13px 18px">
+            <div class="panel__title" style="font-size:14.5px">
+              <svg class="ico ico-sm" style="color:var(--rhodo-600)" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              Lukla (LUA) Flight Advisory
+            </div>
+            <span class="badge badge--warn" style="height:22px;font-size:10.5px">Hold +2h</span>
+          </div>
+          <div class="panel__body" style="padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+            <div class="wx-metrics">
+              <div class="wx-metric"><span>Ceiling</span><b>3,100 m</b></div>
+              <div class="wx-metric"><span>Wind</span><b>14 kt SW</b></div>
+              <div class="wx-metric"><span>Visibility</span><b>3.2 km</b></div>
+            </div>
+
+            <div>
+              <div class="row row--between xs" style="margin-bottom:4px">
+                <b style="color:var(--navy-900);font-size:11.5px">Flight window · Tue 12 Oct (NPT)</b>
+                <span class="muted" style="font-size:10.5px">Glacier open · Ember hold</span>
+              </div>
+              <div class="wx-bars">
+                <div class="wx-col"><div class="wx-bar" style="height:36px"></div><span>06h</span></div>
+                <div class="wx-col"><div class="wx-bar" style="height:32px"></div><span>07h</span></div>
+                <div class="wx-col"><div class="wx-bar wx-bar--marg" style="height:24px"></div><span>08h</span></div>
+                <div class="wx-col"><div class="wx-bar wx-bar--hold" style="height:14px"></div><span>09h</span></div>
+                <div class="wx-col"><div class="wx-bar wx-bar--hold" style="height:12px"></div><span>10h</span></div>
+                <div class="wx-col"><div class="wx-bar wx-bar--marg" style="height:22px"></div><span>11h</span></div>
+                <div class="wx-col"><div class="wx-bar" style="height:30px"></div><span>12h</span></div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--line);padding-top:10px">
+              <div class="pass-row"><span><b>Thorong La</b> <span class="mono xs muted">5,416 m</span></span><span class="badge badge--ok" style="height:20px;font-size:10px">Open · crisp</span></div>
+              <div class="pass-row"><span><b>Cho La Pass</b> <span class="mono xs muted">5,420 m</span></span><span class="badge badge--warn" style="height:20px;font-size:10px">Wind caution</span></div>
+              <div class="pass-row"><span><b>Kala Patthar</b> <span class="mono xs muted">5,644 m</span></span><span class="badge badge--ok" style="height:20px;font-size:10px">Clear AM</span></div>
+            </div>
+
+            <div class="xs muted" style="font-size:11px;line-height:1.35">Weather windows simulated; confirm via live CAA Nepal / airline dispatch before issuing holds.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Compliance Bar -->
+    <div class="ops-foot">
+      <div>DoT Agency Licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span> · Helicopter Rescue Partner <span class="placeholder-val">[to supply]</span></div>
+      <div class="mono" style="font-size:11px">All telemetry, names &amp; flight holds illustrative</div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

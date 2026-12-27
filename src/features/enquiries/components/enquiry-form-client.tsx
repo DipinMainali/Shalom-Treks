@@ -16,6 +16,9 @@ import {
   ShieldAlert,
   ArrowRight,
   Sparkles,
+  Plus,
+  Video,
+  Coffee,
 } from "lucide-react";
 
 export interface TripBrief {
@@ -120,39 +123,76 @@ export function EnquiryFormClient({
     });
   };
 
+  const appendMessageSnippet = (snippet: string) => {
+    const trimmed = message.trim();
+    if (trimmed.includes(snippet)) return;
+    setMessage(trimmed ? `${trimmed}\n• ${snippet}` : `• ${snippet}`);
+  };
+
+  const quickPrompts = isHe
+    ? [
+        "בקשה לתדריך זום בעברית מהארץ + קפה בטאמל עם ההגעה",
+        "עצירת שבת במקום על השביל (ללא הליכה)",
+        "ארוחות צמחוניות / סגנון כשר בבתי התה (ללא השגחת כשרות)",
+      ]
+    : [
+        "Request Hebrew Zoom pre-trek briefing + Thamel coffee on arrival",
+        "Shabbat stationary rest stop on the trail (no walking)",
+        "Kosher-style / vegetarian teahouse meals (no rabbinical certification)",
+      ];
+
   if (submittedResult) {
     const waText = `Shalom Shalom Treks! I just submitted enquiry ${submittedResult.reference} for ${submittedResult.tripTitle} (${submittedResult.customerName}).`;
     const waUrl = buildWhatsAppUrl(waText);
 
     return (
-      <div className="surface-card p-8 sm:p-12">
-        <div className="mx-auto max-w-xl text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-[var(--navy)] text-[var(--glacier)] shadow-md">
+      <div className="sd-card overflow-hidden">
+        <div
+          className="px-8 py-10 text-center text-white"
+          style={{ background: "var(--grad-dawn)" }}
+        >
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--glacier-400)] text-[var(--navy-950)] shadow-[var(--sh-glacier)]">
             <CheckCircle2 className="size-9" />
           </div>
 
-          <h2 className="editorial-heading mt-6 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 mt-6 text-white">
             {messages.enquirySuccessTitle}
           </h2>
 
-          <p className="text-foreground/75 mt-3 text-sm leading-relaxed sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
             {messages.enquirySuccessDesc}
           </p>
+        </div>
 
-          <div className="border-border/80 bg-[var(--cloud-white)] my-8 rounded-2xl border p-5">
-            <span className="text-foreground/60 block text-xs font-semibold tracking-wider uppercase">
-              {messages.enquirySuccessRef}
-            </span>
-            <span
-              dir="ltr"
-              className="mt-1 inline-block font-mono text-2xl font-black text-[var(--navy)]"
-            >
-              {submittedResult.reference}
-            </span>
-            <div className="text-foreground/70 mt-2 text-xs">
-              <span>{submittedResult.tripTitle}</span> •{" "}
-              <span>{travelersCount} Trekkers</span>
+        <div className="p-8 text-center sm:p-10">
+          <div className="sd-receipt mx-auto mb-8 max-w-md text-start">
+            <div className="sd-receipt__head">
+              <div>
+                <span className="block text-xs font-semibold tracking-wider uppercase text-[var(--glacier-400)]">
+                  {messages.enquirySuccessRef}
+                </span>
+                <bdi
+                  dir="ltr"
+                  className="sd-mono mt-1 inline-block text-2xl font-bold text-white"
+                >
+                  {submittedResult.reference}
+                </bdi>
+              </div>
+              <span className="sd-badge sd-badge--verified">
+                {submittedResult.tripTitle}
+              </span>
             </div>
+            <div className="sd-receipt__body">
+              <div className="sd-receipt__line border-b-0">
+                <span className="text-[var(--ink-500)]">
+                  {isHe ? "הרכב קבוצה" : "Party size"}
+                </span>
+                <span className="sd-mono font-bold text-[var(--navy-900)]">
+                  {travelersCount} {isHe ? "מטיילים" : "Trekkers"}
+                </span>
+              </div>
+            </div>
+            <div className="sd-receipt__edge" />
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -160,18 +200,18 @@ export function EnquiryFormClient({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-6 font-bold text-white shadow-md transition-all hover:bg-[var(--mountain-blue)]"
+              className="sd-btn sd-btn--ember sd-btn--lg"
             >
-              <MessageCircle className="me-2 size-5" />
-              {isHe ? "חיבור מיידי בוואטסאפ" : "Direct WhatsApp Connect"}
+              <MessageCircle className="size-5" />
+              <span>{isHe ? "חיבור מיידי בוואטסאפ" : "Direct WhatsApp Connect"}</span>
             </a>
 
             <Link
               href={`/${locale}/trips`}
-              className="border-border/80 text-foreground hover:bg-muted inline-flex h-12 items-center justify-center rounded-full border px-6 text-sm font-semibold transition-all"
+              className="sd-btn sd-btn--outline sd-btn--lg"
             >
-              {messages.enquiryBackHome}
-              <ArrowRight className="ms-2 size-4 rtl:rotate-180" />
+              <span>{messages.enquiryBackHome}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -180,7 +220,7 @@ export function EnquiryFormClient({
   }
 
   return (
-    <div className="surface-card p-6 sm:p-10">
+    <div className="sd-card p-6 sm:p-10">
       {formError && (
         <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-800">
           <ShieldAlert className="size-5 shrink-0 text-rose-600" />
@@ -356,25 +396,59 @@ export function EnquiryFormClient({
           </div>
         </div>
 
-        {/* Message / Special Needs */}
-        <div className="border-border/60 border-t pt-6">
-          <label className="text-foreground mb-1.5 block text-xs font-bold tracking-wider uppercase">
-            {isHe ? "בקשות והעדפות מיוחדות" : "Special Requests & Preferences"}
-          </label>
-          <textarea
-            rows={4}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={messages.enquiryMessagePlaceholder}
-            className="border-border bg-muted/30 text-foreground w-full rounded-xl border px-3.5 py-3 text-sm focus:border-[var(--mountain-blue)] focus:ring-2 focus:ring-[var(--glacier)]/25 focus:outline-hidden"
-          />
+        {/* Message / Special Needs + R-C1 Quick Prompts */}
+        <div className="border-t border-[var(--line)] pt-6 space-y-3">
+          <div className="sd-card--tint rounded-2xl border border-[var(--glacier-200)] p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="sd-badge sd-badge--verified">
+                <Video className="size-3" />
+                {isHe ? "תדריך זום בעברית" : "Hebrew Zoom briefing"}
+              </span>
+              <span className="sd-badge sd-badge--ok">
+                <Coffee className="size-3" />
+                {isHe ? "פגישת קפה בטאמל" : "Thamel coffee briefing"}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--ink-700)]">
+              {isHe
+                ? "כשרות ושבת בשטח: בבתי התה המטבחים משותפים ללא השגחת כשרות, אין עירוב והחשמל סולארי מוגבל (ללא פלטה או שעון שבת). סמנו למטה אם תרצו שנתכנן עצירת שבת או מארזים יבשים."
+                : "Honest kosher & Shabbat note: teahouses have shared kitchens without rabbinical certification, no eruv, and limited solar power (no Shabbat hotplates/timers). Quick-add your preferences below:"}
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => appendMessageSnippet(prompt)}
+                  className="sd-chip text-xs hover:border-[var(--navy-900)]"
+                >
+                  <Plus className="size-3 text-[var(--ember-500)]" />
+                  <span>{prompt}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold tracking-wider uppercase text-[var(--navy-900)]">
+              {isHe ? "בקשות והעדפות מיוחדות" : "Special Requests & Preferences"}
+            </label>
+            <textarea
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={messages.enquiryMessagePlaceholder}
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--snow)] px-3.5 py-3 text-sm text-[var(--ink-900)] focus:border-[var(--blue-600)] focus:outline-hidden"
+            />
+          </div>
         </div>
 
         <div className="pt-2">
           <Button
             type="submit"
+            variant="ember"
             disabled={isPending}
-            className="h-12 w-full rounded-full bg-[var(--navy)] text-sm font-bold text-white shadow-lg transition hover:bg-[var(--mountain-blue)] sm:w-auto sm:px-10"
+            className="h-12 w-full rounded-full text-sm font-bold shadow-[var(--sh-ember)] sm:w-auto sm:px-10"
           >
             <Send className="me-2 size-4 rtl:rotate-180" />
             {isPending ? messages.enquirySubmitting : messages.enquirySubmitBtn}

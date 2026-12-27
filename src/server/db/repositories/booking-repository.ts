@@ -1,5 +1,10 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { getGuestBookingToken } from "@/server/auth/guest-tokens";
+import { fetchBookingFromRust } from "@/server/data/rust-public-adapter";
+import { fetchAdminBookingsFromRust } from "@/server/data/rust-admin-adapter";
 
 export interface CreateBookingFromQuoteInput {
   quoteReference: string;
@@ -186,7 +191,17 @@ export async function createBookingFromQuote(
   });
 }
 
-export async function getBookingByReference(reference: string) {
+export async function getBookingByReference(
+  reference: string,
+  tokenOverride?: string,
+) {
+  if (isBackendApiEnabled()) {
+    const [bookingToken, adminAccessToken] = await Promise.all([
+      tokenOverride ? Promise.resolve(tokenOverride) : getGuestBookingToken(reference),
+      getAdminAccessTokenFromCookies(),
+    ]);
+    return fetchBookingFromRust(reference, { bookingToken, adminAccessToken });
+  }
   return prisma.booking.findUnique({
     where: { reference },
     include: {
@@ -209,6 +224,12 @@ export async function getBookingByReference(reference: string) {
 }
 
 export async function getAllBookings(statusFilter?: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    const list = await fetchAdminBookingsFromRust(token);
+    return statusFilter ? list.filter((b) => b.status === statusFilter) : list;
+  }
   return prisma.booking.findMany({
     where: {
       ...(statusFilter ? { status: statusFilter } : {}),

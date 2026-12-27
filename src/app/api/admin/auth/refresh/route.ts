@@ -14,6 +14,8 @@ import {
 } from "@/server/auth/admin-cookies";
 import { isSameOriginRequest } from "@/server/auth/admin-origin";
 import { isAdminRole } from "@/server/auth/rbac";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { refreshAdminInRust } from "@/server/data/rust-admin-adapter";
 import {
   getAdminSessionByRefreshHash,
   rotateAdminSession,
@@ -37,6 +39,22 @@ export async function POST(request: Request) {
   const refreshToken = cookieStore.get(ADMIN_REFRESH_COOKIE)?.value;
   if (!refreshToken) {
     return unauthorizedResponse();
+  }
+
+  if (isBackendApiEnabled()) {
+    try {
+      const rotated = await refreshAdminInRust(refreshToken);
+      const response = NextResponse.json({ success: true });
+      setAdminAuthCookies(
+        response.cookies,
+        rotated.access_token,
+        rotated.refresh_token,
+      );
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    } catch {
+      return unauthorizedResponse();
+    }
   }
 
   try {

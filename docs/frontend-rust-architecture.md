@@ -56,27 +56,33 @@ Set these on **Vercel** or **Cloudflare Workers** — **do NOT set `DATABASE_URL
 
 ---
 
-## 4. Repository Migration Matrix (15 Server Repos → Rust `/v1/*`)
+## 4. Repository Migration Matrix (15 Server Repos + Public/Admin BFF → Postman REST API)
+
+All endpoints from `shalom-treks-api.postman_collection.json` (Folders 01–07 and 09–12) are wired in dual-mode (`BACKEND_API_URL` set → REST API; unset → local SQLite Prisma or honest `unconfigured` empty state). Webhook endpoints in Folder 08 (`/v1/webhooks/payments/sandbox`, `/v1/webhooks/whatsapp`) remain strictly server-to-server on the backend.
 
 See full request/response contracts in [docs/backend/03-api-contract-and-errors.md](file:///c:/Users/Asus/Desktop/Shalom_Treks/docs/backend/03-api-contract-and-errors.md).
 
-| Frontend Repository | Status Today | Target Rust `/v1/*` Endpoint |
+| Frontend Module / Repository | Status Today | Connected REST Endpoint(s) |
 |---|---|---|
-| `trip-repository.ts` | **Wired (`api` + `unconfigured` + `prisma`)** | `GET /v1/trips`, `GET /v1/trips/{slug}`, `GET /v1/addons` |
-| `destination-repository.ts` | **Wired (`api` + `unconfigured` + `prisma`)** | `GET /v1/destinations`, `GET /v1/destinations/{slug}` |
-| `departure-repository.ts` | **Wired (`api` + `unconfigured` + `prisma`)** | `GET /v1/departures` (`no-store`) |
-| `pricing-rule-repository.ts` | **Safe (`[]` outside `prisma`)** | Server-authoritative inside `POST /v1/pricing/estimate` |
-| `seo-repository.ts` | **Safe fail-open outside `prisma`** | `GET /v1/seo/{route_key}`, `PUT /v1/admin/seo/{route_key}` *(next phase)* |
-| `enquiry-repository.ts` | Local SQLite only | `POST /v1/enquiries` |
-| `quote-repository.ts` | Local SQLite only | `POST /v1/quotes`, `GET /v1/quotes/{ref}`, `POST /v1/quotes/{ref}/*` |
-| `booking-repository.ts` | Local SQLite only | `POST /v1/bookings`, `GET /v1/bookings/{ref}`, `POST /v1/bookings/{ref}/checkout-session` |
-| `portal-repository.ts` | Local SQLite only | `POST /v1/portal/lookup` |
-| `newsletter-repository.ts` | Local SQLite only | `POST /v1/newsletter/subscriptions` |
-| `analytics-repository.ts` | Local SQLite only | `POST /v1/analytics/events`, `GET /v1/admin/reports` |
-| `admin-auth-repository.ts` | Local SQLite + `@node-rs/argon2` | `POST /v1/admin/auth/login`, `/refresh`, `/logout`, `/me` |
-| `admin-overview-repository.ts` | Local SQLite only | `GET /v1/admin/overview` |
-| `customer-repository.ts` | Local SQLite only | `GET /v1/admin/customers` |
-| `audit-repository.ts` | Local SQLite only | `GET /v1/admin/audit-logs` |
+| `src/app/api/health/route.ts` | **Wired (`api` + fallback)** | `GET /healthz`, `GET /readyz` |
+| `trip-repository.ts` | **Wired (dual-mode)** | `GET /v1/trips`, `GET /v1/trips/{slug}`, `GET /v1/addons`, admin CRUD + `PUT /v1/admin/trips/{id}/itinerary` |
+| `destination-repository.ts` | **Wired (dual-mode)** | `GET /v1/destinations`, `GET /v1/destinations/{slug}`, admin CRUD |
+| `departure-repository.ts` | **Wired (dual-mode)** | `GET /v1/departures`, admin CRUD |
+| `src/app/[locale]/guides/page.tsx` | **Wired (dual-mode)** | `GET /v1/public/guides?locale=en|he`, admin `GET/PATCH /v1/admin/guides` |
+| `pricing-rule-repository.ts` & `trip-builder/actions.ts` | **Wired (dual-mode)** | `POST /v1/pricing/estimate`, admin `/v1/admin/pricing-rules` CRUD |
+| `enquiry-repository.ts` & `enquiries/actions.ts` | **Wired (dual-mode)** | `POST /v1/enquiries`, admin `GET/PATCH /v1/admin/enquiries`, `POST .../quote` |
+| `newsletter-repository.ts` | **Wired (dual-mode)** | `POST /v1/newsletter/subscribe` |
+| `quote-repository.ts`, `quotes/actions.ts`, `/api/quotes/[ref]/pdf` | **Wired (dual-mode)** | `POST /v1/quotes`, `GET /v1/quotes/{ref}`, `/pdf`, `/accept`, `/reject`, `/request-changes`, admin `/revise` |
+| `booking-repository.ts`, `bookings/actions.ts`, `/api/bookings/[ref]/receipt` | **Wired (dual-mode)** | `POST /v1/bookings`, `/checkout-session`, `GET /v1/bookings/{ref}`, `/receipt`, admin `/payments`, `/refunds`, `/cancel` |
+| `portal-repository.ts` & `portal/actions.ts` | **Wired (dual-mode)** | `POST /v1/portal/lookup` (`200`/`202`/`404`), `POST /v1/portal/verify` |
+| `chat/actions.ts` & `chat-widget.tsx` | **Wired (dual-mode)** | `POST /v1/chat/messages` (with conversation `history`) |
+| `analytics-repository.ts` & `/api/admin/reports/[report]` | **Wired (dual-mode)** | `POST /v1/analytics/events`, `GET /v1/admin/reports/{funnel,financials,trips,addons}` (JSON + CSV) |
+| `admin-session.ts`, `admin-auth/actions.ts`, refresh/logout routes | **Wired (dual-mode)** | `POST /v1/admin/auth/login`, `GET /me`, `POST /refresh`, `POST /logout` |
+| `admin-overview-repository.ts` | **Wired (dual-mode)** | `GET /v1/admin/overview` |
+| `customer-repository.ts` | **Wired (dual-mode)** | `GET /v1/admin/customers`, `GET /v1/admin/customers/{id}` |
+| `whatsapp-service.ts` (`getPersistedWhatsAppLogs`) | **Wired (dual-mode)** | `GET /v1/admin/messages/whatsapp` |
+| `audit-repository.ts` | **Wired (dual-mode)** | `GET /v1/admin/audit-logs` |
+| `seo-repository.ts` | **Safe fail-open outside `prisma`** | `GET /v1/seo/{route_key}`, `PUT /v1/admin/seo/{route_key}` *(not in current Postman collection)* |
 
 ---
 

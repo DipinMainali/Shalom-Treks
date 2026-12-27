@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>C4 · Impact &amp; Porter Welfare — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* C4 Impact & Porter Welfare — Glacier + Navy + Ember + Rhodo palette only */
+  .hero--impact {
+    min-height: 670px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hero--impact__content {
+    position: relative;
+    z-index: 2;
+    padding-top: 175px;
+    padding-bottom: 72px;
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 52px;
+    align-items: end;
+  }
+  .hero--impact h1.display { font-size: 68px; line-height: 1.03; }
+  .charter-glance {
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .charter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 10px;
+    border-bottom: 1px solid rgb(255 255 255 / .12);
+    font-size: 14px;
+  }
+  .charter-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  /* Porter welfare cards */
+  .standard-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--sh-2);
+  }
+  .standard-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .standard-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .standard-ico--ember {
+    background: var(--ember-100);
+    color: var(--ember-600);
+  }
+  .standard-num {
+    font: 700 12px/1 var(--font-mono);
+    color: var(--ink-400);
+    letter-spacing: .08em;
+  }
+
+  /* Weight cap mini diagram */
+  .weight-meter {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .weight-bar {
+    height: 12px;
+    border-radius: 99px;
+    background: var(--ice-100);
+    overflow: hidden;
+    display: flex;
+  }
+  .weight-bar__a { width: 28.5%; background: var(--glacier-500); }
+  .weight-bar__b { width: 28.5%; background: var(--navy-900); border-inline-start: 2px solid var(--white); }
+  .weight-bar__bad { width: 92%; background: var(--ember-500); }
+  .weight-legend {
+    display: flex;
+    justify-content: space-between;
+    font: 600 11.5px/1.2 var(--font-mono);
+    color: var(--ink-500);
+  }
+
+  /* Accountability dark card inside grid */
+  .audit-card {
+    background: var(--navy-900);
+    color: var(--white);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--sh-3);
+  }
+  .audit-card .placeholder-val {
+    background: rgb(79 195 224 / .16);
+    color: var(--glacier-200);
+    border-color: rgb(127 214 236 / .45);
+  }
+
+  /* Illustrative Metrics */
+  .illustrative-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 24px;
+    border-radius: var(--r-lg);
+    background: var(--ember-100);
+    border: 1.5px dashed var(--ember-500);
+    color: var(--navy-900);
+    margin-bottom: 28px;
+  }
+  .kpi--illustrative {
+    border: 1.5px dashed var(--glacier-500);
+    background: var(--white);
+    box-shadow: var(--sh-1);
+    gap: 10px;
+  }
+  .kpi--illustrative .kpi__value { font-size: 36px; }
+  .report-scope {
+    margin-top: 24px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Leave No Trace split */
+  .lnt-grid {
+    display: grid;
+    grid-template-columns: .94fr 1.06fr;
+    gap: 48px;
+    align-items: stretch;
+  }
+  .lnt-photo {
+    position: relative;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    min-height: 500px;
+    box-shadow: var(--sh-3);
+  }
+  .lnt-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .lnt-photo__badge {
+    position: absolute;
+    inset-inline: 24px;
+    inset-block-end: 24px;
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: var(--glass-dark);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+    color: var(--white);
+  }
+  .pledge-row {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--line);
+    align-items: flex-start;
+  }
+  .pledge-row:last-child { border-bottom: 0; }
+  .swap-strip {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .swap-step {
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Proposed community projects */
+  .project-card {
+    background: var(--white);
+    border: 1.5px dashed #efb9cb;
+    border-radius: var(--r-xl);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--sh-1);
+  }
+  .project-card__foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  /* Sister transparency link cards */
+  .sister-card {
+    background: rgb(255 255 255 / .05);
+    border: 1px solid rgb(255 255 255 / .12);
+    border-radius: var(--r-2xl);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .sister-card .placeholder-val {
+    background: rgb(79 195 224 / .15);
+    color: var(--glacier-200);
+    border-color: rgb(127 214 236 / .45);
+  }
+
+  .footer { padding-bottom: 58px; }
+  .footer .placeholder-val {
+    background: rgb(79 195 224 / .14);
+    color: var(--glacier-200);
+    border-color: rgb(127 214 236 / .45);
+    font-size: 11.5px;
+  }
+  .nav__links a { white-space: nowrap; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="C4">
+<!-- PSYCH: P2, P5, P9, P10, P12, P15 -->
+<div class="sample-tag"><b>C4</b> · Impact &amp; Porter Welfare · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero hero--impact">
+  <div class="hero__media">
+    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2000&q=75" alt="Expansive mountain ridges and valleys at dawn">
+  </div>
+  <div class="hero__scrim"></div>
+
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a href="#">Treks</a>
+      <a href="#">Find my trek</a>
+      <a href="#">Safety</a>
+      <a href="#">Guides</a>
+      <a href="#">Group departures</a>
+      <a href="#">Stories</a>
+      <a href="#">עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm" href="#">My trip</a>
+      <a class="btn btn--primary btn--sm" href="#">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container hero--impact__content">
+    <div class="stack-lg">
+      <span class="eyebrow">Impact &amp; Porter Welfare Charter</span>
+      <h1 class="display">Leave footprints only.<br><span class="italic-accent" style="color:var(--glacier-400)">Lift the people who carry the trail.</span></h1>
+      <p class="lead" style="max-width:600px">Every trekking site claims to be "ethical". Here are the measurable load caps, wage benchmarks, gear rules, and trail waste pledges we commit to enforcing — plus clear flags wherever data is illustrative or a project is still proposed.</p>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <span class="chip chip--glass" style="padding-inline:12px;font-size:12.5px;white-space:nowrap">Max load: 20 kg / porter</span>
+        <span class="chip chip--glass" style="padding-inline:12px;font-size:12.5px;white-space:nowrap">10 kg duffel / trekker</span>
+        <span class="chip chip--glass" style="padding-inline:12px;font-size:12.5px;white-space:nowrap">Equal lodge meals</span>
+        <span class="chip chip--glass" style="padding-inline:12px;font-size:12.5px;white-space:nowrap">Audit: pending</span>
+      </div>
+    </div>
+
+    <div class="card--glass charter-glance">
+      <div class="row row--between">
+        <span class="eyebrow">Status of this charter</span>
+        <span class="badge badge--dark">v1 · Transparent</span>
+      </div>
+      <div class="charter-row">
+        <span class="muted">Operating standard</span>
+        <b class="mono" style="color:var(--glacier-400)">20 kg cap · 1:2</b>
+      </div>
+      <div class="charter-row">
+        <span class="muted">Annual audited metrics</span>
+        <span class="badge badge--warn">Illustrative</span>
+      </div>
+      <div class="charter-row">
+        <span class="muted">Community projects</span>
+        <span class="proposed-flag" style="font-size:10px;padding:3px 7px">Proposed</span>
+      </div>
+      <div class="charter-row">
+        <span class="muted">Wage &amp; insurer docs</span>
+        <span class="placeholder-val" style="background:rgb(79 195 224 / .16);color:var(--glacier-200);border-color:rgb(127 214 236 / .45)">[to supply]</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PORTER WELFARE STANDARDS ================= -->
+<section class="section">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Porter welfare standards</span>
+        <h2 class="h2">Five rules enforced at the trailhead, <span class="italic-accent">not just in brochures.</span></h2>
+        <p class="lead">Porters make high-altitude trekking possible. Treating them fairly is part of the price — never a surprise add-on in Kathmandu.</p>
+      </div>
+      <span class="badge badge--ok" style="height:32px;padding-inline:14px;white-space:nowrap;flex:none">Shown inside every price receipt</span>
+    </div>
+
+    <div class="grid g-3">
+      <!-- 1. Max Load Cap -->
+      <article class="standard-card">
+        <div class="standard-card__head">
+          <span class="standard-ico standard-ico--ember"><svg class="ico" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
+          <span class="standard-num">STANDARD 01</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">Max load cap: <span class="mono" style="font-size:.9em">20&nbsp;kg</span> total</h3>
+        <p class="small muted">One porter carries for at most two trekkers (<span class="mono">10 kg</span> per duffel). Bags are paired and weighed on a hanging scale before stepping out of Lukla, Syabrubesi, or Nayapul. Extra luggage stays locked in Kathmandu for free.</p>
+        <div class="weight-meter">
+          <div class="weight-legend"><span>Shalom Treks cap (10 + 10 kg)</span><span style="color:var(--blue-600)">20 kg MAX</span></div>
+          <div class="weight-bar"><span class="weight-bar__a"></span><span class="weight-bar__b"></span></div>
+          <div class="weight-legend"><span>Overload practice seen elsewhere</span><span style="color:var(--ember-600)">30–35 kg ✕</span></div>
+          <div class="weight-bar"><span class="weight-bar__bad"></span></div>
+        </div>
+      </article>
+
+      <!-- 2. Fair Daily Wage -->
+      <article class="standard-card">
+        <div class="standard-card__head">
+          <span class="standard-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="standard-num">STANDARD 02</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">Fair daily wage benchmark</h3>
+        <p class="small muted">Wages are set above published Nepal trekking union minimums and paid directly — never reduced by expected tips. Trekker tip guidelines are listed separately as optional appreciation, never salary replacement.</p>
+        <div class="weight-meter">
+          <div class="receipt__line" style="font-size:13px;padding-block:6px"><span>Daily base rate (NPR)</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="receipt__line" style="font-size:13px;padding-block:6px;border:0"><span>Pay transparency</span><span class="mono" style="color:var(--blue-600)">Shown on quote</span></div>
+        </div>
+      </article>
+
+      <!-- 3. Medical & Altitude Insurance -->
+      <article class="standard-card">
+        <div class="standard-card__head">
+          <span class="standard-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span class="standard-num">STANDARD 03</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">Medical &amp; altitude insurance</h3>
+        <p class="small muted">Every porter on a trek must hold active injury, medical, and high-altitude evacuation insurance covering the highest elevation of the assigned route — not just lower-valley accident cover.</p>
+        <div class="weight-meter">
+          <div class="receipt__line" style="font-size:13px;padding-block:6px"><span>Insurance partner</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="receipt__line" style="font-size:13px;padding-block:6px;border:0"><span>Policy number prefix</span><span class="placeholder-val">[to supply]</span></div>
+        </div>
+      </article>
+
+      <!-- 4. Proper Boots, Jacket & Shelter Gear -->
+      <article class="standard-card">
+        <div class="standard-card__head">
+          <span class="standard-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2 12 5 8 2 3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+          <span class="standard-num">STANDARD 04</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">Proper boots, jacket &amp; shelter gear</h3>
+        <p class="small muted">No porter crosses a snow pass or monsoon ridge in canvas shoes or a thin fleece. Pre-trip gear inspection verifies insulated jacket, shell layer, sturdy boots, UV sunglasses, gloves, wool hat, and sleeping bag rated for the season.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:auto">
+          <span class="badge badge--ok">Wind &amp; snow shell</span>
+          <span class="badge badge--ok">UV eye protection</span>
+          <span class="badge badge--ok">Boots checked</span>
+        </div>
+      </article>
+
+      <!-- 5. Equal Teahouse Dining -->
+      <article class="standard-card">
+        <div class="standard-card__head">
+          <span class="standard-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11h16a7 7 0 0 1-14 0H4z"/><path d="M6 19h12M9 7V5M12 7V4M15 7V5"/></svg></span>
+          <span class="standard-num">STANDARD 05</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">Equal teahouse dining &amp; warm beds</h3>
+        <p class="small muted">Porters get three full hot meals per day (their choice on the dining menu, never leftover scraps) and sleep inside heated teahouse lodge rooms — never unheated hallways, kitchen floors, or damp sheds.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:auto">
+          <span class="badge badge--ok">3 hot meals daily</span>
+          <span class="badge badge--ok">Proper lodge bed</span>
+          <span class="badge badge--ok">Included in quote</span>
+        </div>
+      </article>
+
+      <!-- 6. Accountability box -->
+      <aside class="audit-card">
+        <span class="eyebrow">How we verify it</span>
+        <h3 class="h3" style="font-size:24px">Say something if it ever slips.</h3>
+        <p class="small" style="color:rgb(255 255 255 / .76)">Every trekker receives a plain checklist in the pre-trip portal: watch the scale check at the trailhead, ask our guide if anything feels off, and flag concerns confidentially to Kathmandu ops.</p>
+        <div class="stack" style="gap:10px;margin-top:auto;font-size:13px">
+          <div class="row row--between"><span class="muted">Trailhead scale photo</span><span class="mono" style="color:var(--glacier-400)">Ops log</span></div>
+          <div class="row row--between"><span class="muted">End-of-season porter review</span><span class="mono" style="color:var(--glacier-400)">Anonymous</span></div>
+          <div class="row row--between"><span class="muted">Escalation contact</span><span class="placeholder-val">[Email to supply]</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ILLUSTRATIVE IMPACT METRICS ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:22px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Annual reporting framework</span>
+        <h2 class="h2">Illustrative impact metrics</h2>
+      </div>
+      <span class="badge badge--warn" style="height:32px;padding-inline:14px">Unaudited placeholders</span>
+    </div>
+
+    <div class="illustrative-banner">
+      <div class="row" style="gap:14px">
+        <svg class="ico" style="color:var(--ember-600);flex:none" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <div class="small"><b>Strictly illustrative until audited report is published.</b> These figures preview the metric format we plan to release after our first completed, audited trekking year — they must not be quoted as verified totals today.</div>
+      </div>
+      <span class="placeholder-val">[Report pending]</span>
+    </div>
+
+    <div class="grid g-4">
+      <div class="kpi kpi--illustrative">
+        <span class="kpi__label">Hard load cap</span>
+        <span class="kpi__value">20 kg</span>
+        <span class="xs muted">Operational rule (max 10 kg per trekker)</span>
+      </div>
+      <div class="kpi kpi--illustrative">
+        <span class="kpi__label">Porter ratio target</span>
+        <span class="kpi__value">1 : 2</span>
+        <span class="xs muted">One porter shared by two trekkers</span>
+      </div>
+      <div class="kpi kpi--illustrative">
+        <span class="kpi__label">PET bottles avoided / yr</span>
+        <span class="kpi__value">~4,200</span>
+        <span class="row" style="gap:6px"><span class="badge badge--warn">Illustrative</span><span class="xs muted">Not audited</span></span>
+      </div>
+      <div class="kpi kpi--illustrative">
+        <span class="kpi__label">Insured porter target</span>
+        <span class="kpi__value">100%</span>
+        <span class="row" style="gap:6px"><span class="placeholder-val">[Audit pending]</span></span>
+      </div>
+    </div>
+
+    <div class="report-scope">
+      <div class="stack" style="gap:4px">
+        <b class="small">What our first published annual report will disclose</b>
+        <span class="xs muted">Wage ledger range (anonymous), gear replacement spend, trailhead weight-check exceptions, evacuation log count, and bottle-reduction calculation method.</span>
+      </div>
+      <div class="row" style="gap:10px;white-space:nowrap">
+        <span class="xs muted">Independent reviewer:</span>
+        <span class="placeholder-val">[Auditor to supply]</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEAVE NO TRACE & PLASTIC REDUCTION ================= -->
+<section class="section">
+  <div class="container">
+    <div class="lnt-grid">
+      <div class="lnt-photo">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1000&q=75" alt="Trekker walking along clean high-altitude Himalayan ridge">
+        <div class="lnt-photo__badge stack" style="gap:6px">
+          <span class="eyebrow" style="color:var(--glacier-400)">Trail pledge · No empty slogans</span>
+          <b class="h4" style="font-size:19px">Refill over single-use plastic in Khumbu, Annapurna &amp; Langtang.</b>
+          <span class="xs" style="color:rgb(255 255 255 / .74)">We state carbon limits plainly too — domestic Lukla flights carry emissions we do not mask with vague offset badges.</span>
+        </div>
+      </div>
+
+      <div class="stack-lg">
+        <span class="eyebrow">Leave No Trace &amp; plastic reduction</span>
+        <h2 class="h2">Pack it in. Filter the water. <span class="italic-accent">Pack it out.</span></h2>
+        <p class="lead">High valleys have limited recycling and no municipal landfill trucks. The simplest, highest-impact habit on any Nepal trek is cutting disposable plastic bottles before you reach the first ridge.</p>
+
+        <div class="stack" style="gap:0">
+          <div class="pledge-row">
+            <span class="standard-ico" style="width:42px;height:42px;border-radius:12px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+            <div>
+              <b class="h4" style="font-size:17px">Reusable filter bottles &amp; safe refills</b>
+              <p class="small muted">Every pre-trip checklist pairs a 1 L wide-mouth bottle with filter gear (e.g. Sawyer / Katadyn) or chlorine tablets plus boiled lodge refills — cutting dozens of 1 L PET bottles per trekker.</p>
+            </div>
+          </div>
+
+          <div class="pledge-row">
+            <span class="standard-ico" style="width:42px;height:42px;border-radius:12px"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></span>
+            <div>
+              <b class="h4" style="font-size:17px">Pack-in, pack-out dry waste pouch</b>
+              <p class="small muted">Snack wrappers, blister foils, wet wipes, and dead batteries leave the mountain with you — carried back down to Kathmandu or verified collection points.</p>
+            </div>
+          </div>
+
+          <div class="pledge-row">
+            <span class="standard-ico" style="width:42px;height:42px;border-radius:12px"><svg class="ico" viewBox="0 0 24 24"><path d="m3 20 7-12 4 6 3-4 4 10H3z"/></svg></span>
+            <div>
+              <b class="h4" style="font-size:17px">Stay on trail &amp; respect local energy</b>
+              <p class="small muted">Keep to stone switchbacks to stop erosion, favor family-run teahouses along the route, and keep hot showers brief above tree line where gas and solar are scarce.</p>
+            </div>
+          </div>
+
+          <div class="pledge-row">
+            <span class="standard-ico standard-ico--ember" style="width:42px;height:42px;border-radius:12px"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg></span>
+            <div>
+              <b class="h4" style="font-size:17px">Honest about flights &amp; footprint</b>
+              <p class="small muted">We never claim "carbon neutral trekking". Flying into Kathmandu and Lukla creates real emissions — Langtang offers a road-access option with no domestic flights.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="swap-strip">
+      <div class="swap-step">
+        <span class="mono xs" style="color:var(--ember-600)">STEP 01 · SKIP</span>
+        <b>Single-use PET bottles</b>
+        <span class="xs muted">Avoid buying 1 L plastic water bottles at high-altitude villages.</span>
+      </div>
+      <div class="swap-step">
+        <span class="mono xs" style="color:var(--blue-600)">STEP 02 · PACK</span>
+        <b>1 L bottle + filter / tabs</b>
+        <span class="xs muted">Plus one ziplock dry pouch for wrappers and batteries.</span>
+      </div>
+      <div class="swap-step">
+        <span class="mono xs" style="color:var(--blue-600)">STEP 03 · REFILL</span>
+        <b>Safe stations &amp; boiled tea</b>
+        <span class="xs muted">Use lodge boiled water or safe community refill taps along main valleys.</span>
+      </div>
+      <div class="swap-step">
+        <span class="mono xs" style="color:var(--blue-600)">STEP 04 · RETURN</span>
+        <b>Waste down to Kathmandu</b>
+        <span class="xs muted">Bring batteries, foil packets, and non-burnables back to the valley.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMMUNITY PROJECTS (PROPOSED) ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0">
+        <div class="row" style="gap:10px">
+          <span class="eyebrow">Community projects</span>
+          <span class="proposed-flag">Proposed</span>
+        </div>
+        <h2 class="h2">What we want to co-fund — <span class="italic-accent">once partners are confirmed.</span></h2>
+        <p class="lead">No funds are collected or promised under these concepts until signed partner agreements, governance rules, and receipts are ready to publish.</p>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <article class="project-card">
+        <div class="row row--between">
+          <span class="proposed-flag">Proposed</span>
+          <span class="mono xs muted">CONCEPT 01</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Off-season porter training &amp; WFR grants</h3>
+        <p class="small muted">Proposed monsoon/winter scholarships helping experienced porters progress into licensed assistant guides through Wilderness First Aid and language classes.</p>
+        <div class="project-card__foot">
+          <div class="row row--between"><span class="muted">Local partner</span><span class="placeholder-val">[Partner to confirm]</span></div>
+          <div class="row row--between"><span class="muted">Funding status</span><span class="badge badge--pend">Not yet open</span></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="row row--between">
+          <span class="proposed-flag">Proposed</span>
+          <span class="mono xs muted">CONCEPT 02</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Safe water refill &amp; battery bins</h3>
+        <p class="small muted">Proposed co-funding for filtered drinking-water refill taps and marked battery return boxes at quieter trailhead lodges outside the main tourist hubs.</p>
+        <div class="project-card__foot">
+          <div class="row row--between"><span class="muted">Local partner</span><span class="placeholder-val">[Partner to confirm]</span></div>
+          <div class="row row--between"><span class="muted">Funding status</span><span class="badge badge--pend">Not yet open</span></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="row row--between">
+          <span class="proposed-flag">Proposed</span>
+          <span class="mono xs muted">CONCEPT 03</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Valley school books &amp; winter coats</h3>
+        <p class="small muted">Proposed optional post-trip contribution paired with public annual receipts — strictly separated from core trek pricing so nothing feels coerced.</p>
+        <div class="project-card__foot">
+          <div class="row row--between"><span class="muted">Local partner</span><span class="placeholder-val">[Partner to confirm]</span></div>
+          <div class="row row--between"><span class="muted">Funding status</span><span class="badge badge--pend">Not yet open</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRANSPARENCY LINKS TO T5 & T1 ================= -->
+<section class="section section--dark">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Go deeper into the proof</span>
+      <h2 class="h2">Verify the money. Verify the paperwork.</h2>
+      <p class="lead">Impact means nothing without open pricing and real registration behind it.</p>
+    </div>
+
+    <div class="grid g-2">
+      <article class="sister-card">
+        <div class="row row--between">
+          <span class="badge badge--ok">T5 · Honest Pricing</span>
+          <span class="mono xs muted">PRICE RECEIPT</span>
+        </div>
+        <h3 class="h3" style="font-size:30px">Where your money actually goes</h3>
+        <p class="small" style="color:rgb(255 255 255 / .76)">Inspect line-by-line receipts for guide wages, porter wages, Sagarmatha/ACAP permits, flights, teahouse nights, and suggested tip guidance before sending an email.</p>
+        <div class="receipt__line" style="border-color:rgb(255 255 255 / .12);font-size:13.5px">
+          <span class="muted">Sample porter line (EBC 14 days, 1:2)</span>
+          <span class="mono" style="color:var(--glacier-400)">$190 / trekker</span>
+        </div>
+        <a class="btn btn--glacier" style="align-self:flex-start;margin-top:auto" href="#">Explore T5 Honest Pricing →</a>
+      </article>
+
+      <article class="sister-card">
+        <div class="row row--between">
+          <span class="badge badge--warn">T1 · Credentials</span>
+          <span class="mono xs muted">LEGAL &amp; OFFICE</span>
+        </div>
+        <h3 class="h3" style="font-size:30px">Licences, associations &amp; Kathmandu office</h3>
+        <p class="small" style="color:rgb(255 255 255 / .76)">Review our government registration placeholders, TAAN status, Thamel office walk-in details, and verification documents — no copied badge wall.</p>
+        <div class="row" style="gap:12px 16px;flex-wrap:wrap">
+          <span class="row" style="gap:6px;white-space:nowrap"><span class="xs muted">DoT:</span><span class="placeholder-val">[No. to supply]</span></span>
+          <span class="row" style="gap:6px;white-space:nowrap"><span class="xs muted">PAN:</span><span class="placeholder-val">[No. to supply]</span></span>
+          <span class="row" style="gap:6px;white-space:nowrap"><span class="xs muted">TAAN:</span><span class="placeholder-val">[No. to supply]</span></span>
+        </div>
+        <a class="btn btn--glass" style="align-self:flex-start;margin-top:auto" href="#">Explore T1 Credentials Hub →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack" style="gap:14px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start">
+        <p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p>
+        <p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p>
+      </div>
+      <div><h5>Plan</h5><a href="#">All treks</a><a href="#">Find my trek</a><a href="#">Readiness check</a><a href="#">Season planner</a><a href="#">Trip builder</a></div>
+      <div><h5>Trust</h5><a href="#">Credentials</a><a href="#">Safety center</a><a href="#">Honest pricing</a><a href="#">Verified reviews</a><a href="#">Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a href="#">Israeli hub</a><a href="#">Group departures</a><a href="#">Stories</a><a href="#">Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a href="#">My trip portal</a><a href="#">WhatsApp</a><a href="#">Contact</a><a href="#">Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

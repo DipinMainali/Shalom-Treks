@@ -1,5 +1,8 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { fetchAdminWhatsAppLogsFromRust } from "@/server/data/rust-admin-adapter";
 
 export type WhatsAppTriggerType =
   | "ENQUIRY_ACK"
@@ -310,6 +313,11 @@ export class MetaCloudWhatsAppAdapter implements WhatsAppService {
 export async function getPersistedWhatsAppLogs(
   limit = 100,
 ): Promise<WhatsAppMessageAuditRecord[]> {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) return [];
+    return fetchAdminWhatsAppLogsFromRust(token, limit, 0);
+  }
   try {
     const rows = await prisma.whatsAppMessageLog.findMany({
       orderBy: { createdAt: "desc" },

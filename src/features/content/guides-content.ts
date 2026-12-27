@@ -59,6 +59,52 @@ export interface GuidesContent {
       title: string;
       text: string;
     }>;
+    israeliHub: {
+      eyebrow: string;
+      headline: string;
+      subheadline: string;
+      briefingStrip: Array<{
+        stepCode: string;
+        title: string;
+        detail: string;
+      }>;
+      honestyTitle: string;
+      honestyText: string;
+      tiers: Array<{
+        title: string;
+        badge: string;
+        subtitle: string;
+        items: string[];
+      }>;
+      shabbatTitle: string;
+      shabbatSubtitle: string;
+      shabbatDays: Array<{
+        tag: string;
+        title: string;
+        summary: string;
+        isRest?: boolean;
+        steps: Array<{
+          time: string;
+          text: string;
+        }>;
+      }>;
+      shabbatLimitsNote: string;
+      chabadTitle: string;
+      chabadSubtitle: string;
+      chabadDisclaimer: string;
+      chabadCards: Array<{
+        area: string;
+        title: string;
+        summary: string;
+        rows: Array<{ label: string; value: string; isPlaceholder?: boolean }>;
+      }>;
+      postArmyTitle: string;
+      postArmySubtitle: string;
+      postArmyCards: Array<{
+        title: string;
+        text: string;
+      }>;
+    };
   };
   faq: {
     eyebrow: string;
@@ -233,6 +279,160 @@ const en: GuidesContent = {
         text: "Plan your itinerary in Hebrew or English online and coordinate route briefings and airport pickup directly with our Kathmandu team via WhatsApp.",
       },
     ],
+    israeliHub: {
+      eyebrow: "Israeli Trekker Field Guide",
+      headline: "Kosher, Shabbat & Hebrew Logistics — Without False Promises",
+      subheadline:
+        "Clear pre-trek Zoom briefing from Israel, realistic 3-tier kosher options in shared teahouse kitchens, Shabbat pacing aligned with acclimatization, and factual Chabad proximity.",
+      briefingStrip: [
+        {
+          stepCode: "01 · ZOOM",
+          title: "Pre-trek Hebrew/EN Zoom",
+          detail: "30 min on route, fitness, gear & rescue cover",
+        },
+        {
+          stepCode: "02 · THAMEL",
+          title: "Kathmandu desk coffee",
+          detail: "Meet your guide & pack 10 kg duffel bags",
+        },
+        {
+          stepCode: "03 · SAFETY",
+          title: "Gear & insurance check",
+          detail: "Verify 5,000 m+ rescue cover & rentals",
+        },
+        {
+          stepCode: "04 · SHABBAT",
+          title: "Shabbat & kosher prep",
+          detail: "Sealed staples & Friday early-arrival plan",
+        },
+      ],
+      honestyTitle: "Full Transparency on Teahouse Kosher",
+      honestyText:
+        "Mountain teahouses do NOT have rabbinical supervision, kosher certificates, or separate kitchens. Kitchens along trekking routes are shared by all guests. We help you choose fresh vegetarian staples, shop sealed supplies in Kathmandu, and brief local cooks clearly.",
+      tiers: [
+        {
+          title: "1. Standard Teahouse Vegetarian",
+          badge: "Available everywhere",
+          subtitle: "Freshly cooked simple dishes without meat or unknown dairy.",
+          items: [
+            "Dal bhat (lentils, white rice, seasonal vegetables)",
+            "Steamed or boiled potatoes & plain rice",
+            "Porridge, simple pancakes & jam",
+            "Plain boiled eggs & vegetable soup",
+            "Boiled water, ginger tea & mint tea",
+            "Fresh apples in lower valleys",
+          ],
+        },
+        {
+          title: "2. Sealed Provisions From Home / Kathmandu",
+          badge: "Packed in 10 kg duffel",
+          subtitle: "Carried inside your 10 kg porter allowance alongside personal gear.",
+          items: [
+            "Canned tuna, sardines & vegetables",
+            "Crispbreads, crackers & instant hot cups",
+            "Energy bars, nuts & dried fruit",
+            "Disposable plates or personal small pot",
+          ],
+        },
+        {
+          title: "3. Strict Kosher / Passover Prep",
+          badge: "Advance coordination",
+          subtitle: "Pre-agreed backup menu, personal camping stove where permitted by park rules, and centralized Passover supply planning in Kathmandu with clear honesty on what must be brought from Israel.",
+          items: [
+            "Custom dry-food checklist before departure",
+            "Confirm park stove regulations in advance",
+          ],
+        },
+      ],
+      shabbatTitle: "Shabbat Pacing on the Trail",
+      shabbatSubtitle:
+        "High-altitude routes like Everest and Annapurna already require acclimatization rest days. Aligning your natural rest day with Shabbat in Namche Bazaar (3,440 m), Manang (3,540 m), or Kyanjin Gompa (3,870 m) supports both safety and rest.",
+      shabbatDays: [
+        {
+          tag: "Friday · Early Arrival",
+          title: "Arrive early, settle before sunset",
+          summary: "Shorter walking stage so the group settles into the lodge calmly ahead of candle-lighting.",
+          steps: [
+            { time: "13:30", text: "Reach teahouse in Namche or Manang and assign rooms." },
+            { time: "15:00", text: "Hot shower, gear sort, and fill insulated thermoses." },
+            { time: "16:30", text: "Simple warm dinner coordinated before local sunset." },
+          ],
+        },
+        {
+          tag: "Shabbat · Acclimatization Rest",
+          title: "Stay put at altitude — let your body adapt",
+          summary: "Zero pack-carrying and no pass push. Shabbat serves your physiology and the group's calm.",
+          isRest: true,
+          steps: [
+            { time: "09:30", text: "Unhurried morning with pre-arranged cold staples, crackers, tuna, or coordinated pot." },
+            { time: "12:00", text: "Short unladen village stroll or quiet reading in the teahouse courtyard." },
+            { time: "18:00", text: "Havdalah and calm evening — no unrealistic hotplate or timer expectations." },
+          ],
+        },
+        {
+          tag: "Motzei Shabbat & Sunday",
+          title: "Evening SpO₂ check & strong morning start",
+          summary: "After two nights at the same altitude, hikers continue stronger and better acclimatized.",
+          steps: [
+            { time: "19:00", text: "Evening SpO₂ & Lake Louise check plus next-day weather briefing." },
+            { time: "07:00", text: "Warm breakfast and fresh early start along the trail." },
+            { time: "Note", text: "Private or closed-group bookings allow every Shabbat stop to be mapped in advance." },
+          ],
+        },
+      ],
+      shabbatLimitsNote:
+        "Realistic teahouse limits: Mountain villages have NO eruv, NO Shabbat hotplates or timers, and electricity is mostly limited solar power (especially in winter). We review these limits candidly before booking.",
+      chabadTitle: "Chabad Proximity in Kathmandu & Pokhara",
+      chabadSubtitle:
+        "Factual location context for travelers planning Shabbat meals or holiday seders before or after their trek.",
+      chabadDisclaimer:
+        "Important clarification: Shalom Treks has NO official partnership, sponsorship, or affiliation with Chabad House. All meal sign-ups and holiday bookings are made directly with Chabad. Current addresses and hours: [to verify].",
+      chabadCards: [
+        {
+          area: "Kathmandu · Thamel",
+          title: "Chabad Kathmandu (Thamel Area)",
+          summary:
+            "Located in central Thamel near our pre-trek briefing desk, convenient for Friday night dinners or last-minute provisions before flying to Lukla.",
+          rows: [
+            { label: "Walk from Thamel desk", value: "[to supply]", isPlaceholder: true },
+            { label: "Nearby hotels", value: "Available across Thamel" },
+            { label: "Address & hours", value: "[Check directly]", isPlaceholder: true },
+          ],
+        },
+        {
+          area: "Pokhara · Lakeside",
+          title: "Chabad Pokhara (Lakeside)",
+          summary:
+            "Relevant after Annapurna Base Camp, Poon Hill, or Annapurna Circuit — a calm lakeside stop after descending from the mountains.",
+          rows: [
+            { label: "Recommended stay area", value: "Around Lakeside" },
+            { label: "Luggage storage", value: "Via hotel or Chabad directly" },
+            { label: "Holiday & meal times", value: "[Check directly]", isPlaceholder: true },
+          ],
+        },
+      ],
+      postArmyTitle: "Post-Army Big Trip — Smart Budget, Zero Safety Shortcuts",
+      postArmySubtitle:
+        "You don't need to gamble on an unvetted street broker to keep costs fair. Four practical ways groups and backpackers plan smartly:",
+      postArmyCards: [
+        {
+          title: "Flexible date policy upfront",
+          text: "Flight delayed or friend joining late? Understand permit and date-change terms before park permits are issued.",
+        },
+        {
+          title: "Shared teahouse rooms",
+          text: "Twin or triple lodge sharing lowers per-person costs meaningfully — itemized clearly on your quote.",
+        },
+        {
+          title: "Rent heavy gear in Thamel",
+          text: "Skip hauling bulky down jackets and -10°C sleeping bags from home; pack broken-in boots and rent cold layers locally.",
+        },
+        {
+          title: "Clear group cost splitting",
+          text: "Each friend sees the exact per-person total and deposit split upfront in USD without guesswork.",
+        },
+      ],
+    },
   },
   faq: {
     eyebrow: "Expanded FAQ",
@@ -430,6 +630,160 @@ const he: GuidesContent = {
         text: "תכננו את המסלול בעברית או באנגלית באתר ותאמו תדריך ואיסוף משדה התעופה ישירות מול הצוות שלנו בקטמנדו.",
       },
     ],
+    israeliHub: {
+      eyebrow: "מדריך למטייל הישראלי",
+      headline: "אוכל כשר, שבת ולוגיסטיקה בעברית — בלי הבטחות שווא",
+      subheadline:
+        "תדריך זום בעברית מהארץ, מודל כשרות מציאותי ב-3 רמות, הצמדת שבת לימי ההתאקלמות, ומידע מיקומי עובדתי על בתי חב״ד.",
+      briefingStrip: [
+        {
+          stepCode: "01 · זום מהארץ",
+          title: "תדריך בעברית מהארץ",
+          detail: "30 דקות על מסלול, כושר, ציוד וביטוח",
+        },
+        {
+          stepCode: "02 · קטמנדו",
+          title: "קפה והיכרות בטאמל",
+          detail: "פגישה עם המדריך וחלוקת תיקי 10 ק״ג",
+        },
+        {
+          stepCode: "03 · ציוד ובטיחות",
+          title: "בדיקת ציוד וכיסוי חילוץ",
+          detail: "אימות פוליסה מעל 5,000 מ׳ והשכרות",
+        },
+        {
+          stepCode: "04 · שבת וכשרות",
+          title: "התאמת שבת ואוכל כשר",
+          detail: "מצרכים סגורים וכניסה מוקדמת בשישי",
+        },
+      ],
+      honestyTitle: "שקיפות מלאה לגבי כשרות בבתי התה",
+      honestyText:
+        "אנו איננו מספקים השגחה רבנית או תעודת כשרות בבתי התה (טי-האוס). המטבחים לאורך השבילים משותפים לכלל המטיילים. אנו מסייעים בבחירת מנות צמחוניות פשוטות, ברכישת מצרכים ארוזים בקטמנדו ובתיאום ברור מול המטבח המקומי.",
+      tiers: [
+        {
+          title: "1. מה אוכלים בפועל בבתי התה?",
+          badge: "זמין בכל מסלול",
+          subtitle: "מנות פשוטות, טריות ומבושלות לפי הזמנה — ללא בשר או מוצרי חלב לא מזוהים.",
+          items: [
+            "דאל באט (עדשים, אורז וירקות)",
+            "תפוחי אדמה מאודים / צלויים",
+            "שיבולת שועל, פנקייק פשוט וריבה",
+            "ביצים קשות, אורז לבן ומרק ירקות",
+            "מים רתוחים, תה ג׳ינג׳ר ונענע",
+            "פירות טריים בכפרים הנמוכים",
+          ],
+        },
+        {
+          title: "2. מצרכים משלימים מהארץ או מקטמנדו",
+          badge: "בתיק הסבל (עד 10 ק״ג)",
+          subtitle: "נארז בתיק הדאפל שנושא הסבל יחד עם הציוד האישי.",
+          items: [
+            "טונה, סרדינים ושימורי ירקות",
+            "פריכיות, קרקרים ומנות חמות",
+            "חטיפי אנרגיה, אגוזים ופירות יבשים",
+            "כלים חד-פעמיים / סיר אישי קטן",
+          ],
+        },
+        {
+          title: "3. רמת הקפדה גבוהה / פסח",
+          badge: "תיאום מוקדם",
+          subtitle: "תכנון תפריט חלופי מראש, גזייה אישית היכן שמותר בתקנות הפארק ורכישות פסח מרוכזות בקטמנדו — עם הבהרה מה זמין ומה כדאי להביא מהארץ.",
+          items: [
+            "רשימת הצטיידות יבשה לפני הטיסה",
+            "בדיקת כללי הפארק לשימוש בגזייה",
+          ],
+        },
+      ],
+      shabbatTitle: "שבת על השביל — בלי לרוץ בשישי",
+      shabbatSubtitle:
+        "במסלולים כמו אוורסט או אנאפורנה ממילא נדרשים ימי התאקלמות. הצמדת יום המנוחה הטבעי לשבת בנמצ׳ה בזאר (3,440 מ׳), מאנאנג (3,540 מ׳) או קיאנג׳ין גומפה (3,870 מ׳) משרתת גם את הגוף וגם את השבת.",
+      shabbatDays: [
+        {
+          tag: "שישי · כניסה מוקדמת",
+          title: "מגיעים מוקדם, מתמקמים לפני שקיעה",
+          summary: "יום הליכה קצר יותר כדי להגיע בנחת לפני כניסת שבת.",
+          steps: [
+            { time: "13:30", text: "הגעה לבית התה בנמצ׳ה או במאנאנג וקבלת החדרים." },
+            { time: "15:00", text: "מקלחת חמה, התארגנות ומילוי תרמוסים מראש." },
+            { time: "16:30", text: "תיאום ארוחת ערב פשוטה וחמה לפני השקיעה המקומית." },
+          ],
+        },
+        {
+          tag: "שבת · יום מנוחה והתאקלמות",
+          title: "עוצרים בגובה ונותנים לגוף להתרגל",
+          summary: "אין הליכת מעבר עם תיקים ואין העפלה — השבת עובדת לטובת ההתאקלמות והרוגע.",
+          isRest: true,
+          steps: [
+            { time: "09:30", text: "בוקר רגוע ואוכל שהוכן מראש (מנות קרות, קרקרים, טונה או סיר מתואם)." },
+            { time: "12:00", text: "שיטוט רגלי קצר בכפר ללא ציוד או מנוחה בחצר מול הפסגות." },
+            { time: "18:00", text: "הבדלה וערב שקט — ללא ציפיות לא מציאותיות לחימום שבת בגובה." },
+          ],
+        },
+        {
+          tag: "מוצ״ש וראשון",
+          title: "מדדים בערב והמשך חזק בבוקר",
+          summary: "אחרי לילה שני באותו גובה, הקבוצה ממשיכה רעננה ומאוקלמת יותר.",
+          steps: [
+            { time: "19:00", text: "בדיקת SpO₂ ומדד Lake Louise ותדריך מזג אוויר למחר." },
+            { time: "07:00", text: "ארוחת בוקר חמה ויציאה מוקדמת בשביל." },
+            { time: "הערה", text: "בקבוצה פרטית או סגורה ניתן לתכנן כל עצירת שבת מראש." },
+          ],
+        },
+      ],
+      shabbatLimitsNote:
+        "תיאום ציפיות ריאלי: ברוב בתי התה אין עירוב, אין פלטות או שעוני שבת, ותאורת החשמל מבוססת סולאר ומוגבלת בחורף. עוברים איתכם על כל הפרטים לפני סגירת המסלול.",
+      chabadTitle: "מיקום ביחס לבית חב״ד בקטמנדו ובפוקרה",
+      chabadSubtitle:
+        "מידע גיאוגרפי עובדתי בלבד למטיילים המתכננים ארוחות שבת או חגים לפני ואחרי הטרק.",
+      chabadDisclaimer:
+        "הבהרה חשובה: ל-Shalom Treks אין שותפות רשמית, ייצוג או חסות מטעם בית חב״ד. כל הרשמה לארוחות שבת או סדר פסח מתבצעת ישירות מולם. כתובות ושעות עדכניות: [to verify].",
+      chabadCards: [
+        {
+          area: "קטמנדו · טאמל",
+          title: "בית חב״ד קטמנדו (אזור טאמל)",
+          summary:
+            "ממוקם במרכז טאמל בקרבת משרד התדריכים שלנו — נוח במיוחד להליכה בערב שבת או להצטיידות לפני הטיסה ללוקלה.",
+          rows: [
+            { label: "מרחק מהמשרד בטאמל", value: "[to supply]", isPlaceholder: true },
+            { label: "מלונות קרובים", value: "זמינים באזור טאמל" },
+            { label: "כתובת ושעות פתיחה", value: "[Check directly]", isPlaceholder: true },
+          ],
+        },
+        {
+          area: "פוקרה · לייקסייד",
+          title: "בית חב״ד פוקרה (לייקסייד)",
+          summary:
+            "רלוונטי למטיילי אנאפורנה בייס קמפ, פון היל ומעגל אנאפורנה — נקודת עצירה רגועה ליד האגם אחרי הירידה מההר.",
+          rows: [
+            { label: "אזור מלונות מומלץ", value: "סביב לייקסייד" },
+            { label: "אחסון מזוודות", value: "במלון או ישירות מול חב״ד" },
+            { label: "זמני חגים וסעודות", value: "[Check directly]", isPlaceholder: true },
+          ],
+        },
+      ],
+      postArmyTitle: "הטיול הגדול אחרי צבא — חכם בתקציב, בלי להתפשר על בטיחות",
+      postArmySubtitle:
+        "לא צריך להמר על סוכן לא מוכר כדי לשמור על תקציב הוגן. ארבע נקודות מעשיות לתכנון חכם:",
+      postArmyCards: [
+        {
+          title: "תאריכים גמישים מראש",
+          text: "טיסה התעכבה או חבר מצטרף באיחור? מסבירים מראש את מדיניות השינוי לפני הנפקת אישורי הפארק.",
+        },
+        {
+          title: "חדרים משותפים עם חברים",
+          text: "לינה בחדרי זוגות או שלישיות בבתי התה מוזילה משמעותית את המחיר לאדם — ובשקיפות מלאה.",
+        },
+        {
+          title: "השכרת ציוד בטאמל",
+          text: "לא חייבים לסחוב מעיל פוך ושק שינה ענק מהארץ; מביאים נעלי הליכה מהבית ושוכרים שכבות חורף מקומיות.",
+        },
+        {
+          title: "פיצול עלויות ברור לקבוצה",
+          text: "כל משתתף רואה מראש את העלות לאדם ואת חלוקת המקדמה בדולר ארה״ב בלי ניחושים.",
+        },
+      ],
+    },
   },
   faq: {
     eyebrow: "שאלות נפוצות מורחבות",

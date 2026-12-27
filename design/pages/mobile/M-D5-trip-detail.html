@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-D5 · Mobile Trip Detail EBC Classic — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--paper); }
+  .artboard--mobile { width: 390px; background: var(--paper); }
+
+  /* Mobile annotation placed above sticky CTA clearance */
+  .m-tag-wrap { padding: 14px 20px 104px; background: var(--navy-950); display: flex; justify-content: center; }
+  .m-tag-wrap .sample-tag { position: static; margin: 0; font-size: 9.5px; padding: 6px 10px; text-align: center; background: rgb(255 255 255 / .92); }
+
+  /* Full-bleed hero gallery */
+  .md5-hero { position: relative; height: 472px; color: var(--white); overflow: hidden; display: flex; flex-direction: column; }
+  .md5-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .md5-hero__scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .62) 0%, rgb(7 15 29 / .08) 32%, rgb(7 15 29 / .22) 50%, rgb(7 15 29 / .92) 100%);
+  }
+  .m-status { position: relative; z-index: 20; color: var(--white); padding-inline: 22px; }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+  .m-status__icons svg { width: 15px; height: 15px; display: block; }
+  .md5-actions { position: relative; z-index: 20; padding: 6px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+  .md5-circle {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    background: rgb(7 15 29 / .52); border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur); color: var(--white);
+  }
+  .md5-price-pill {
+    position: absolute; inset-inline-end: 16px; inset-block-start: 112px; z-index: 20;
+    padding: 7px 13px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .95); color: var(--navy-900);
+    box-shadow: var(--sh-3);
+    font: 700 13px/1 var(--font-mono);
+    display: inline-flex; align-items: baseline; gap: 4px;
+  }
+  .md5-price-pill small { font-family: var(--font-sans); font-size: 10.5px; color: var(--ink-500); font-weight: 600; }
+  .md5-hero__bot { position: relative; z-index: 15; margin-top: auto; padding: 0 20px 34px; display: flex; flex-direction: column; gap: 10px; }
+  .md5-swipe-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .md5-dots { display: inline-flex; align-items: center; gap: 5px; }
+  .md5-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .45); display: block; }
+  .md5-dots i.is-on { width: 18px; background: var(--white); }
+  .md5-count { padding: 4px 9px; border-radius: var(--r-pill); background: rgb(7 15 29 / .65); border: 1px solid rgb(255 255 255 / .22); font: 700 10.5px/1 var(--font-mono); color: var(--white); }
+  .md5-title { font-family: var(--font-display); font-size: 38px; line-height: 1.03; font-weight: 700; letter-spacing: var(--tracking-display); }
+  .md5-title em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+
+  /* Quick stats 2x2 grid */
+  .md5-stats-wrap { margin-top: -18px; position: relative; z-index: 25; padding-inline: 20px; }
+  .md5-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl);
+    box-shadow: var(--sh-2); overflow: hidden;
+  }
+  .md5-stat { padding: 14px 14px 13px; border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .md5-stat:nth-child(2n) { border-inline-end: 0; }
+  .md5-stat:nth-child(n+3) { border-bottom: 0; }
+  .md5-stat__k { display: inline-flex; align-items: center; gap: 5px; font: 700 10px/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-400); }
+  .md5-stat__k .ico { width: 13px; height: 13px; color: var(--glacier-500); }
+  .md5-stat b { font: 700 18px/1.1 var(--font-mono); color: var(--navy-900); }
+  .md5-stat > span:last-child { font-size: 11px; color: var(--ink-500); }
+
+  /* Section helpers */
+  .m-sec { padding: 32px 0; }
+  .m-sec--sunk { background: var(--surface-sunk); }
+  .m-head { padding-inline: 20px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; }
+  .m-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--font-sans); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--blue-600); }
+  .m-eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--ember-500); border-radius: 2px; }
+  .m-h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: var(--tracking-display); color: var(--navy-900); }
+
+  /* Self-check cards */
+  .m-fit-wrap { padding-inline: 20px; display: flex; flex-direction: column; gap: 11px; }
+  .m-fit { border-radius: var(--r-xl); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .m-fit--yes { background: var(--glacier-100); border: 1px solid var(--glacier-200); }
+  .m-fit--alt { background: var(--ember-100); border: 1px solid var(--warn-bd); }
+  .m-fit ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.42; color: var(--ink-900); }
+  .m-fit li { display: flex; align-items: flex-start; gap: 8px; }
+  .m-fit li .ico { width: 15px; height: 15px; margin-top: 2px; flex: none; }
+
+  /* Altitude profile card */
+  .m-alt-card {
+    margin-inline: 20px; background: var(--grad-night); color: var(--white);
+    border-radius: var(--r-xl); padding: 18px 16px 16px; box-shadow: var(--sh-3);
+  }
+  .m-alt-legend { display: flex; flex-wrap: wrap; gap: 10px; font: 600 10.5px/1 var(--font-sans); color: rgb(255 255 255 / .78); margin-top: 8px; margin-bottom: 10px; }
+  .m-alt-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .m-alt-sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block; background: var(--glacier-400); }
+  .m-alt-sw--dash { height: 0; background: transparent; border-top: 2px dashed var(--ember-400); }
+  .m-alt-sw--dot { width: 8px; height: 8px; border-radius: 50%; background: var(--white); border: 2px solid var(--glacier-400); }
+  .m-alt-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .12); font-size: 11.5px; line-height: 1.42; color: rgb(255 255 255 / .86); }
+
+  /* Expandable Day-by-Day itinerary */
+  .m-chips-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 0 20px 10px; scrollbar-width: none; }
+  .m-chips-scroll .chip { flex: none; height: 36px; font-size: 12px; }
+  .m-itin { padding-inline: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .mi-row {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    min-height: 56px; padding: 10px 13px;
+    display: grid; grid-template-columns: 50px minmax(0, 1fr) auto 16px; align-items: center; gap: 10px;
+  }
+  .mi-num { font: 700 9px/1 var(--font-mono); text-transform: uppercase; color: var(--ink-500); background: var(--snow); border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px; text-align: center; }
+  .mi-num b { display: block; font-size: 11.5px; color: var(--navy-900); margin-top: 2px; white-space: nowrap; }
+  .mi-alt { font: 700 11px/1 var(--font-mono); color: var(--ink-500); white-space: nowrap; }
+  .mi-exp { background: var(--white); border: 1.5px solid var(--navy-900); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); }
+  .mi-exp--peak { border-color: var(--ember-500); }
+  .mi-exp__head { padding: 11px 14px; background: var(--glacier-100); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mi-exp--peak .mi-exp__head { background: var(--ember-100); }
+  .mi-exp__body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mi-exp__img { position: relative; height: 120px; border-radius: 12px; overflow: hidden; }
+  .mi-exp__img img { width: 100%; height: 100%; object-fit: cover; }
+  .mi-exp__tag { position: absolute; inset-inline-start: 8px; inset-block-end: 8px; padding: 4px 8px; border-radius: var(--r-pill); background: rgb(7 15 29 / .78); color: var(--white); font: 700 10px/1 var(--font-mono); }
+  .mi-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mi-pill { font: 600 10.5px/1 var(--font-mono); padding: 5px 8px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line); color: var(--navy-900); }
+  .mi-pill--ok { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .mi-note { padding: 8px 10px; border-radius: 8px; background: var(--paper); border-inline-start: 3px solid var(--glacier-500); font-size: 11.5px; line-height: 1.42; color: var(--ink-700); }
+  .mi-exp--peak .mi-note { background: var(--ember-100); border-inline-start-color: var(--ember-500); color: var(--navy-900); }
+
+  /* Live departures mini picker */
+  .m-deps { padding-inline: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .m-dep { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .m-dep.is-on { border-color: var(--navy-900); background: var(--snow); box-shadow: 0 0 0 3px rgb(11 22 40 / .06); }
+  .m-dep__bar { height: 5px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .m-dep__bar span { display: block; height: 100%; background: var(--glacier-500); }
+  .m-dep__bar--tight span { background: var(--ember-500); }
+
+  /* Receipt + allocation */
+  .m-receipt-wrap { padding-inline: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .m-receipt-wrap .receipt__head { padding: 14px 16px; gap: 8px; }
+  .m-receipt-wrap .receipt__body { padding: 8px 16px 12px; }
+  .m-receipt-wrap .receipt__line { font-size: 12.5px; padding: 8px 0; gap: 10px; }
+  .m-receipt-wrap .receipt__total { padding: 14px 16px; }
+  .m-receipt-wrap .receipt__total .mono { font-size: 24px; }
+  .m-alloc-bar { height: 12px; border-radius: 99px; overflow: hidden; display: flex; gap: 2px; margin: 10px 0 12px; }
+  .m-alloc-bar span { display: block; height: 100%; }
+  .m-alloc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 11.5px; }
+  .m-alloc-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
+
+  /* Permit note */
+  .m-permit { margin: 14px 20px 0; padding: 13px 14px; border-radius: var(--r-lg); background: var(--glacier-100); border: 1px solid var(--glacier-200); display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--ink-700); }
+  .m-permit .ico { color: var(--blue-600); flex: none; margin-top: 2px; }
+
+  /* Guide mini card */
+  .m-guide-card {
+    margin-inline: 20px; background: var(--white); border: 1px solid var(--line);
+    border-radius: var(--r-xl); padding: 18px; box-shadow: var(--sh-2);
+    display: flex; flex-direction: column; gap: 13px;
+  }
+  .m-guide-card .avatar--lg { width: 68px; height: 68px; object-position: center top; }
+  .m-gstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .m-gstat { background: var(--snow); border: 1px solid var(--line); border-radius: 10px; padding: 9px 8px; text-align: center; }
+  .m-gstat b { display: block; font: 700 14.5px/1.1 var(--font-mono); color: var(--navy-900); }
+  .m-gstat span { font-size: 10px; color: var(--ink-500); }
+
+  /* FAQ Accordion */
+  .m-faqs { padding-inline: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .m-faq { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-1); }
+  .m-faq--open { border-color: var(--navy-900); }
+  .m-faq__q { min-height: 52px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 700 13.5px/1.3 var(--font-sans); color: var(--navy-900); }
+  .m-faq__a { padding: 0 14px 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-700); }
+
+  /* Rating + review swipe card */
+  .m-rating-box { margin: 0 20px 14px; padding: 16px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .star-row { display: inline-flex; align-items: center; gap: 2px; }
+  .star-svg { width: 14px; height: 14px; fill: var(--ember-500); stroke: none; }
+  .m-rbar { display: grid; grid-template-columns: 112px 1fr 28px; align-items: center; gap: 8px; font-size: 11.5px; }
+  .m-rbar__t { height: 6px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .m-rbar__t span { display: block; height: 100%; background: var(--glacier-500); }
+  .m-snap { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px 6px; scrollbar-width: none; }
+  .m-rev { width: 304px; flex: none; scroll-snap-align: start; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-2); }
+  .m-rev .quote { font-size: 16px; line-height: 1.44; color: var(--navy-900); }
+
+  /* Footer */
+  .m-footer { background: var(--navy-950); color: rgb(255 255 255 / .72); padding: 28px 20px 8px; font-size: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* Sticky CTA */
+  .m-sticky-cta { padding: 12px 18px 24px; gap: 12px; }
+  .m-sticky-cta .btn { height: 48px; padding-inline: 20px; }
+</style>
+</head>
+<body class="artboard artboard--mobile" data-frame="M-D5">
+<!-- PSYCH: P1, P2, P3, P4, P5, P6, P10, P12, P14, P16 -->
+
+<!-- ================= FULL-BLEED HERO GALLERY ================= -->
+<header class="md5-hero">
+  <img class="md5-hero__img" src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt="Prayer flags above the Everest Base Camp trail">
+  <div class="md5-hero__scrim"></div>
+
+  <div class="m-status">
+    <span>9:41</span>
+    <span class="m-status__icons" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><rect x="1" y="2" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="24.5" y="5.5" width="2" height="5" rx="1" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <div class="md5-actions">
+    <a class="md5-circle" href="#" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+    <div class="row" style="gap:8px">
+      <a class="md5-circle" href="#" aria-label="Share"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></a>
+      <a class="md5-circle" href="#" aria-label="Save trek"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></a>
+    </div>
+  </div>
+
+  <div class="md5-price-pill">$1,890 <small>all-in</small></div>
+
+  <div class="md5-hero__bot">
+    <div class="md5-swipe-row">
+      <span class="md5-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+      <span class="md5-count">1 / 42 photos</span>
+    </div>
+    <div class="row" style="gap:6px; flex-wrap:wrap">
+      <span class="badge badge--verified" style="height:22px; font-size:10px">4.9 · 212 verified</span>
+      <span class="badge badge--dark" style="height:22px; font-size:10px">Strenuous</span>
+      <span class="chip chip--glass" style="height:22px; font-size:10px; padding-inline:8px">Everest · Khumbu</span>
+    </div>
+    <h1 class="md5-title">Everest Base Camp.<br><em>14 days, unhurried.</em></h1>
+  </div>
+</header>
+
+<!-- ================= QUICK STATS 2×2 GRID ================= -->
+<div class="md5-stats-wrap">
+  <div class="md5-stats">
+    <div class="md5-stat">
+      <span class="md5-stat__k"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Duration</span>
+      <b>14 days</b>
+      <span>13 nights · incl. buffer</span>
+    </div>
+    <div class="md5-stat">
+      <span class="md5-stat__k"><svg class="ico" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Max Altitude</span>
+      <b>5,644 m</b>
+      <span>EBC 5,364 · slp 5,164</span>
+    </div>
+    <div class="md5-stat">
+      <span class="md5-stat__k"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Daily Pace</span>
+      <b>4–7 hrs</b>
+      <span>~130 km · Lukla ⇄ KTM</span>
+    </div>
+    <div class="md5-stat">
+      <span class="md5-stat__k"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Safety &amp; Porter</span>
+      <b>1 : 2</b>
+      <span>Daily SpO₂ · 2 rest days</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= "IS THIS TREK FOR ME?" ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Honest self-check</span>
+    <h2 class="m-h2">Is this trek for me?</h2>
+  </div>
+  <div class="m-fit-wrap">
+    <div class="m-fit m-fit--yes">
+      <div class="row row--between">
+        <b class="small" style="color:var(--navy-900)">Good fit if you…</b>
+        <span class="badge badge--ok" style="height:21px; font-size:10px">EBC matches</span>
+      </div>
+      <ul>
+        <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Walk <strong>5–6 hrs uphill</strong> with a 6–8 kg daypack (porter carries the rest).</span></li>
+        <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Accept slow pacing and <strong>both rest days</strong> without rushing.</span></li>
+        <li><svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Can train 3–4×/week for 8 weeks before flying.</span></li>
+      </ul>
+    </div>
+
+    <div class="m-fit m-fit--alt">
+      <div class="row row--between">
+        <b class="small" style="color:var(--navy-900)">Consider ABC instead if…</b>
+        <span class="badge badge--warn" style="height:21px; font-size:10px">10d · $1,140</span>
+      </div>
+      <ul>
+        <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>You prefer sleeping <strong>below 4,200 m</strong> on a first trek.</span></li>
+        <li><svg class="ico" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><strong>Lukla flights</strong> or weather buffers feel stressful.</span></li>
+      </ul>
+      <a class="xs" style="color:var(--ember-600); font-weight:700; display:inline-flex; align-items:center; gap:5px; margin-top:2px">Compare EBC vs ABC <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPACT INLINE SVG ALTITUDE PROFILE ================= -->
+<section class="m-sec m-sec--sunk">
+  <div class="m-head">
+    <span class="m-eyebrow">Acclimatisation blueprint</span>
+    <h2 class="m-h2">14-day altitude profile</h2>
+  </div>
+  <div class="m-alt-card">
+    <div class="row row--between">
+      <b class="small" style="color:var(--white)">Climb high, sleep low</b>
+      <span class="mono" style="font-size:10px; color:var(--glacier-400)">≤ +500 m / night</span>
+    </div>
+    <div class="m-alt-legend">
+      <span><i class="m-alt-sw"></i>Sleep alt</span>
+      <span><i class="m-alt-sw m-alt-sw--dash"></i>Day hike</span>
+      <span><i class="m-alt-sw m-alt-sw--dot"></i>Rest day</span>
+    </div>
+
+    <svg viewBox="0 0 320 176" width="100%" style="display:block; overflow:visible" role="img" aria-label="Everest Base Camp compact 14-day altitude profile with Namche and Dingboche rest days">
+      <defs>
+        <linearGradient id="mAltFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4fc3e0" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#4fc3e0" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <!-- Grid lines -->
+      <g stroke="rgb(255 255 255 / .12)" stroke-width="1">
+        <line x1="34" y1="22" x2="314" y2="22"/>
+        <line x1="34" y1="49" x2="314" y2="49"/>
+        <line x1="34" y1="76" x2="314" y2="76"/>
+        <line x1="34" y1="103" x2="314" y2="103" stroke="rgb(127 214 236 / .36)" stroke-dasharray="3 3"/>
+        <line x1="34" y1="130" x2="314" y2="130"/>
+      </g>
+      <g fill="rgb(255 255 255 / .6)" font-family="JetBrains Mono, monospace" font-size="8.5" text-anchor="end">
+        <text x="30" y="25">6k</text>
+        <text x="30" y="52">5k</text>
+        <text x="30" y="79">4k</text>
+        <text x="30" y="106" fill="#7fd6ec">3k</text>
+        <text x="30" y="133">2k</text>
+      </g>
+      <!-- Rest day vertical bands: D4 (x=101), D7 (x=164) -->
+      <rect x="93" y="20" width="16" height="122" rx="4" fill="rgb(79 195 224 / .14)"/>
+      <rect x="156" y="20" width="16" height="122" rx="4" fill="rgb(79 195 224 / .14)"/>
+      <!-- Sleep area -->
+      <path d="M38,144 L59,113 L80,91 L101,91 L122,80 L143,65 L164,65 L185,51 L206,45 L227,70 L248,91 L269,107 L290,144 L311,144 L311,148 L38,148 Z" fill="url(#mAltFill)"/>
+      <!-- Dashed excursions -->
+      <g stroke="#f08566" stroke-width="1.6" stroke-dasharray="3 2">
+        <line x1="101" y1="91" x2="101" y2="79"/>
+        <line x1="164" y1="65" x2="164" y2="48"/>
+        <line x1="206" y1="45" x2="206" y2="39"/>
+        <line x1="227" y1="70" x2="227" y2="32"/>
+      </g>
+      <!-- Sleep polyline -->
+      <polyline points="38,144 59,113 80,91 101,91 122,80 143,65 164,65 185,51 206,45 227,70 248,91 269,107 290,144 311,144"
+                fill="none" stroke="#7fd6ec" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Dots -->
+      <g fill="#0b1628" stroke="#7fd6ec" stroke-width="2">
+        <circle cx="38" cy="144" r="2.8"/>
+        <circle cx="59" cy="113" r="3"/>
+        <circle cx="80" cy="91" r="3"/>
+        <circle cx="101" cy="91" r="4" fill="#ffffff"/>
+        <circle cx="122" cy="80" r="3"/>
+        <circle cx="143" cy="65" r="3"/>
+        <circle cx="164" cy="65" r="4" fill="#ffffff"/>
+        <circle cx="185" cy="51" r="3"/>
+        <circle cx="206" cy="45" r="3"/>
+        <circle cx="227" cy="70" r="3"/>
+        <circle cx="248" cy="91" r="2.8"/>
+        <circle cx="269" cy="107" r="2.8"/>
+        <circle cx="290" cy="144" r="2.8"/>
+        <circle cx="311" cy="144" r="2.8"/>
+      </g>
+      <circle cx="206" cy="39" r="3.5" fill="#e8603c" stroke="#ffffff" stroke-width="1.3"/>
+      <circle cx="227" cy="32" r="4" fill="#c2416b" stroke="#ffffff" stroke-width="1.4"/>
+      <!-- Spaced pill labels -->
+      <rect x="85" y="61" width="32" height="13" rx="6.5" fill="#4fc3e0"/>
+      <text x="101" y="70.5" fill="#070f1d" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" text-anchor="middle">REST</text>
+
+      <rect x="148" y="30" width="32" height="13" rx="6.5" fill="#4fc3e0"/>
+      <text x="164" y="39.5" fill="#070f1d" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" text-anchor="middle">REST</text>
+
+      <rect x="180" y="12" width="44" height="14" rx="7" fill="#e8603c"/>
+      <text x="202" y="21.5" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" text-anchor="middle">EBC 5,364</text>
+
+      <rect x="228" y="6" width="43" height="14" rx="7" fill="#c2416b"/>
+      <text x="249.5" y="15.5" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" text-anchor="middle">KP 5,644</text>
+
+      <!-- Day ticks -->
+      <g fill="rgb(255 255 255 / .62)" font-family="JetBrains Mono, monospace" font-size="7.5" text-anchor="middle">
+        <text x="38" y="162">D1</text>
+        <text x="80" y="162">D3</text>
+        <text x="101" y="162" fill="#7fd6ec" font-weight="700">D4</text>
+        <text x="143" y="162">D6</text>
+        <text x="164" y="162" fill="#7fd6ec" font-weight="700">D7</text>
+        <text x="206" y="162" fill="#f08566" font-weight="700">D9</text>
+        <text x="227" y="162" fill="#f08566" font-weight="700">D10</text>
+        <text x="269" y="162">D12</text>
+        <text x="311" y="162">D14</text>
+      </g>
+    </svg>
+    <div class="m-alt-note"><b>Stop-rule:</b> Evening SpO₂ &amp; Lake Louise score above 3,000 m. Worsening symptoms mean rest or descend — avg sleep gain +395 m.</div>
+  </div>
+</section>
+
+<!-- ================= EXPANDABLE DAY-BY-DAY ITINERARY ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Step by step</span>
+    <h2 class="m-h2">Day-by-day itinerary</h2>
+  </div>
+  <div class="m-chips-scroll">
+    <span class="chip chip--active">All 14 days</span>
+    <span class="chip">Key days open</span>
+    <span class="chip">Shabbat note</span>
+  </div>
+  <div class="m-itin">
+    <div class="mi-row">
+      <div class="mi-num">Day<b>01</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Arrive Kathmandu · briefing</b><span class="xs muted" style="font-size:11px">Thamel hotel · duffel check</span></div>
+      <span class="mi-alt">1,400 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>02</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Fly Lukla → Phakding</b><span class="xs muted" style="font-size:11px">35 min flight · 3–4 hrs walk</span></div>
+      <span class="mi-alt">2,610 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>03</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Phakding → Namche Bazaar</b><span class="xs muted" style="font-size:11px">Hillary Bridge · 5–6 hrs</span></div>
+      <span class="mi-alt">3,440 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+
+    <!-- Day 04 Expanded (Rest day) -->
+    <div class="mi-exp">
+      <div class="mi-exp__head">
+        <div class="row" style="gap:8px; min-width:0">
+          <span class="badge badge--ok mono" style="height:22px; font-size:9.5px; flex:none">D04 · REST</span>
+          <b class="xs" style="color:var(--navy-900)">Namche Acclimatisation</b>
+        </div>
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </div>
+      <div class="mi-exp__body">
+        <div class="mi-exp__img">
+          <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=700&q=75" alt="Namche stupa and prayer flags">
+          <span class="mi-exp__tag">Namche · 3,440 m</span>
+        </div>
+        <p class="xs" style="color:var(--ink-700); line-height:1.45">Hike to Hotel Everest View (3,880 m) for first clear Everest views, then descend to bakeries &amp; rest.</p>
+        <div class="mi-pills">
+          <span class="mi-pill">+440 / -440 m</span>
+          <span class="mi-pill">3–4 hrs</span>
+          <span class="mi-pill mi-pill--ok">SpO₂ + pulse</span>
+        </div>
+        <div class="mi-note"><b>Shabbat option:</b> Align Friday arrival in Namche with warm lodge meals pre-arranged.</div>
+      </div>
+    </div>
+
+    <div class="mi-row">
+      <div class="mi-num">Day<b>05</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Namche → Tengboche</b><span class="xs muted" style="font-size:11px">Monastery courtyard · 5–6 hrs</span></div>
+      <span class="mi-alt">3,860 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>06</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Tengboche → Dingboche</b><span class="xs muted" style="font-size:11px">Above tree line · 5–6 hrs</span></div>
+      <span class="mi-alt">4,410 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row" style="background:var(--glacier-100); border-color:var(--glacier-200)">
+      <div class="mi-num" style="background:var(--white)">Day<b>07</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Dingboche REST · Nagarjun</b><span class="xs" style="font-size:11px; color:var(--blue-600)">Key safety day · hike 5,050 m</span></div>
+      <span class="mi-alt" style="color:var(--blue-600)">4,410 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>08</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Dingboche → Lobuche</b><span class="xs muted" style="font-size:11px">Thukla Pass memorials · 5–6 hrs</span></div>
+      <span class="mi-alt">4,940 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+
+    <!-- Day 09 Expanded (EBC Milestone) -->
+    <div class="mi-exp mi-exp--peak">
+      <div class="mi-exp__head">
+        <div class="row" style="gap:8px; min-width:0">
+          <span class="badge badge--warn mono" style="height:22px; font-size:9.5px; flex:none">D09 · EBC</span>
+          <b class="xs" style="color:var(--navy-900)">Gorak Shep → Base Camp</b>
+        </div>
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </div>
+      <div class="mi-exp__body">
+        <div class="mi-exp__img">
+          <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=700&q=75" alt="Snow peaks above Everest Base Camp">
+          <span class="mi-exp__tag">EBC · 5,364 m</span>
+        </div>
+        <p class="xs" style="color:var(--ink-700); line-height:1.45">Moraine walk beneath Khumbu Icefall to Base Camp itself, returning to sleep at Gorak Shep (5,164 m).</p>
+        <div class="mi-pills">
+          <span class="mi-pill">7–8 hrs</span>
+          <span class="mi-pill">Sleep 5,164 m</span>
+          <span class="mi-pill mi-pill--ok">PM SpO₂</span>
+        </div>
+        <div class="mi-note"><b>Honest note:</b> Everest's summit hides behind Nuptse from EBC — Day 10 Kala Patthar gives the postcard dawn view.</div>
+      </div>
+    </div>
+
+    <div class="mi-row">
+      <div class="mi-num">Day<b>10</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Kala Patthar (5,644 m) → Pheriche</b><span class="xs muted" style="font-size:11px">Dawn peak · huge O₂ relief</span></div>
+      <span class="mi-alt">4,240 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>11–12</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Pheriche → Namche → Lukla</b><span class="xs muted" style="font-size:11px">Pine forest · hot shower · dinner</span></div>
+      <span class="mi-alt">2,860 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="mi-row">
+      <div class="mi-num">Day<b>13–14</b></div>
+      <div><b class="xs" style="display:block; color:var(--navy-900)">Fly KTM (buffer) &amp; departure</b><span class="xs muted" style="font-size:11px">Weather buffer · airport transfer</span></div>
+      <span class="mi-alt">1,400 m</span>
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LIVE DEPARTURES PREVIEW ================= -->
+<section class="m-sec m-sec--sunk" style="padding-bottom:16px">
+  <div class="m-head">
+    <span class="m-eyebrow">Live seats</span>
+    <h2 class="m-h2">Upcoming departures</h2>
+  </div>
+  <div class="m-deps">
+    <div class="m-dep is-on">
+      <div class="row row--between">
+        <span class="mono xs" style="font-weight:700; color:var(--navy-900)">12–25 Oct 2027</span>
+        <span class="badge badge--warn" style="height:20px; font-size:9.5px">4 of 12 left</span>
+      </div>
+      <div class="m-dep__bar m-dep__bar--tight"><span style="width:67%"></span></div>
+      <div class="row row--between xs muted"><span>Peak clear skies · Confirmed</span><span class="mono">$1,890</span></div>
+    </div>
+    <div class="m-dep">
+      <div class="row row--between">
+        <span class="mono xs" style="font-weight:700; color:var(--navy-900)">02–15 Nov 2027</span>
+        <span class="badge badge--ok" style="height:20px; font-size:9.5px">7 of 12 left</span>
+      </div>
+      <div class="m-dep__bar"><span style="width:42%"></span></div>
+      <div class="row row--between xs muted"><span>Crisp quiet autumn</span><span class="mono">$1,890</span></div>
+    </div>
+    <span class="xs muted" style="font-size:11px; padding-top:2px">Live departure inventory — never countdown timers.</span>
+  </div>
+</section>
+
+<!-- ================= COMPACT HONEST PRICE RECEIPT ================= -->
+<section class="m-sec m-sec--sunk">
+  <div class="m-head">
+    <span class="m-eyebrow">Zero surprises</span>
+    <h2 class="m-h2">Honest price receipt</h2>
+  </div>
+  <div class="m-receipt-wrap">
+    <div class="receipt">
+      <div class="receipt__head">
+        <div>
+          <b class="small">EBC Classic · 14d · /person</b>
+          <div class="xs" style="color:rgb(255 255 255 / .68); margin-top:2px">Sample itemised breakdown</div>
+        </div>
+        <span class="mono" style="font-size:10px; color:var(--glacier-400)">ST-2027-EBC-04</span>
+      </div>
+      <div class="receipt__body">
+        <div class="receipt__group">Included in $1,890</div>
+        <div class="receipt__line receipt__line--inc"><span>Licensed guide (14d)</span><span class="mono">$420</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Porter 1:2 (wage + ins.)</span><span class="mono">$190</span></div>
+        <div class="receipt__line receipt__line--inc"><span>KTM ⇄ Lukla flights</span><span class="mono">$436</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Sagarmatha NP + Khumbu fees</span><span class="mono">$50</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Teahouses (12n) + 3 meals/d</span><span class="mono">$684</span></div>
+        <div class="receipt__line receipt__line--inc"><span>SpO₂ · first-aid · sat-messenger</span><span class="mono">$110</span></div>
+        <div class="receipt__group">Optional / Guidance</div>
+        <div class="receipt__line receipt__line--opt"><span>Private room upgrade</span><span class="mono">+$140</span></div>
+        <div class="receipt__line receipt__line--opt"><span>Suggested tips (guidance only)</span><span class="mono">~$150</span></div>
+      </div>
+      <div class="receipt__total">
+        <span><b class="small">All-in total</b><div class="xs muted">20% = $378 today · bal. $1,512</div></span>
+        <span class="mono">$1,890</span>
+      </div>
+      <div class="receipt__edge"></div>
+    </div>
+
+    <div class="card card--pad" style="padding:14px 16px; border-radius:var(--r-lg)">
+      <span class="xs" style="font-weight:700; color:var(--navy-900)">Where your $1,890 goes</span>
+      <div class="m-alloc-bar">
+        <span style="width:36.2%; background:var(--navy-900)"></span>
+        <span style="width:23.1%; background:var(--blue-500)"></span>
+        <span style="width:22.2%; background:var(--glacier-500)"></span>
+        <span style="width:10.1%; background:var(--ember-500)"></span>
+        <span style="width:5.8%; background:var(--glacier-200)"></span>
+        <span style="width:2.6%; background:var(--rhodo-500)"></span>
+      </div>
+      <div class="m-alloc-grid">
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--navy-900)"></i>Lodges &amp; meals 36%</span>
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--blue-500)"></i>Flights 23%</span>
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--glacier-500)"></i>Guide 22%</span>
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--ember-500)"></i>Porter 10%</span>
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--glacier-200)"></i>SpO₂ &amp; sat 6%</span>
+        <span class="row" style="gap:6px"><i class="m-alloc-dot" style="background:var(--rhodo-500)"></i>Permits 3%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-permit">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+    <span><b>No TIMS needed in Everest.</b> Both Sagarmatha NP + Khumbu Rural Municipality permits are included. Licensed guide mandatory since 2023.</span>
+  </div>
+</section>
+
+<!-- ================= YOUR GUIDE MINI CARD ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Real faces</span>
+    <h2 class="m-h2">Your guide on this trip</h2>
+  </div>
+  <div class="m-guide-card">
+    <div class="row" style="gap:13px; align-items:flex-start">
+      <img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=75" alt="Pemba S. illustrative lead guide">
+      <div class="stack" style="gap:4px; min-width:0; flex:1">
+        <div class="row row--between" style="gap:6px">
+          <b style="font-family:var(--font-display); font-size:21px; line-height:1.1">Pemba S.</b>
+          <span class="proposed-flag" style="font-size:8.5px; padding:3px 6px">Placeholder</span>
+        </div>
+        <span class="xs muted">Khumjung native · NE · EN · HE basics</span>
+        <span class="xs muted">NMA <span class="placeholder-val" style="font-size:9px; padding:0 4px">[to supply]</span> · WFR <span class="placeholder-val" style="font-size:9px; padding:0 4px">[to supply]</span></span>
+      </div>
+    </div>
+    <p class="xs" style="color:var(--ink-700); font-style:italic; line-height:1.48">"We walk at the speed of the slowest happy breath, never the fastest ego. Meet me on video before you pack."</p>
+    <div class="m-gstats">
+      <div class="m-gstat"><b>14 yrs</b><span>guiding*</span></div>
+      <div class="m-gstat"><b>62+</b><span>EBC treks*</span></div>
+      <div class="m-gstat"><b>1 : 6</b><span>ratio cap</span></div>
+    </div>
+    <a class="btn btn--navy btn--block" style="height:48px">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+      Book 15-min video call (free)
+    </a>
+    <span class="xs muted" style="font-size:10.5px">*Illustrative profile until verified staff data is supplied.</span>
+  </div>
+</section>
+
+<!-- ================= FEARS FAQ ACCORDION ================= -->
+<section class="m-sec m-sec--sunk">
+  <div class="m-head">
+    <span class="m-eyebrow">Questions people whisper</span>
+    <h2 class="m-h2">The honest fears FAQ</h2>
+  </div>
+  <div class="m-faqs">
+    <div class="m-faq m-faq--open">
+      <div class="m-faq__q">
+        <span>What if I get altitude sickness?</span>
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </div>
+      <div class="m-faq__a">You won't be pushed upward with AMS symptoms. Worsening dizziness or nausea triggers a rest day or guided descent with an assistant guide while the group stays safe.</div>
+    </div>
+    <div class="m-faq">
+      <div class="m-faq__q"><span>Squat or western toilets on trail?</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="m-faq">
+      <div class="m-faq__q"><span>Are hot showers really available?</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="m-faq">
+      <div class="m-faq__q"><span>Wi-Fi &amp; phone charging above Namche?</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="m-faq">
+      <div class="m-faq__q"><span>Kosher, veg &amp; Shabbat meals?</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <div class="m-faq">
+      <div class="m-faq__q"><span>Helicopter rescue: who pays?</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+    <p class="xs muted" style="padding-top:4px; font-size:11px">Insurance coordination partner <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[to supply]</span> · Must cover 6,000 m evacuation.</p>
+  </div>
+</section>
+
+<!-- ================= VERIFIED REVIEW CARD ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Verified travellers</span>
+    <h2 class="m-h2">Hear from people like you</h2>
+  </div>
+  <div class="m-rating-box">
+    <div class="row row--between">
+      <div class="row" style="align-items:baseline; gap:6px">
+        <span style="font-family:var(--font-display); font-size:34px; font-weight:700; line-height:1; color:var(--navy-900)">4.9</span>
+        <span class="xs muted">/ 5.0</span>
+      </div>
+      <span class="badge badge--verified" style="height:22px; font-size:10px">212 verified · illustrative</span>
+    </div>
+    <div class="stack" style="gap:6px">
+      <div class="m-rbar"><span>Price honesty</span><span class="m-rbar__t"><span style="width:100%"></span></span><b class="mono">5.0</b></div>
+      <div class="m-rbar"><span>Guide &amp; care</span><span class="m-rbar__t"><span style="width:98%"></span></span><b class="mono">4.9</b></div>
+      <div class="m-rbar"><span>Altitude pacing</span><span class="m-rbar__t"><span style="width:98%"></span></span><b class="mono">4.9</b></div>
+      <div class="m-rbar"><span>Lodge comfort</span><span class="m-rbar__t"><span style="width:88%; background:var(--blue-500)"></span></span><b class="mono">4.4</b></div>
+    </div>
+  </div>
+
+  <div class="m-snap">
+    <article class="m-rev">
+      <div class="row row--between">
+        <span class="star-row" aria-label="5 out of 5 stars">
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+        <span class="badge badge--verified" style="height:21px; font-size:10px">Oct 2026</span>
+      </div>
+      <p class="quote">"At 54 I thought I'd be slowest. Locking in the Dingboche rest day saved our summit morning — zero drama, steady rhythm."</p>
+      <div class="row">
+        <span class="avatar avatar-initials">DR</span>
+        <div><b class="small">David &amp; Ruth M., 54</b><div class="xs muted">Tel Aviv · First trek · 50+</div></div>
+      </div>
+    </article>
+
+    <article class="m-rev">
+      <div class="row row--between">
+        <span class="star-row" aria-label="5 out of 5 stars">
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+          <svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+        <span class="badge badge--verified" style="height:21px; font-size:10px">Apr 2026</span>
+      </div>
+      <p class="quote">"The hot shower honesty note was a lifesaver — I actually enjoyed the simplicity in Gorak Shep instead of feeling misled."</p>
+      <div class="row">
+        <span class="avatar avatar-initials" style="background:var(--blue-600)">MK</span>
+        <div><b class="small">Maya K., 31</b><div class="xs muted">London · Solo woman</div></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= COMPACT FOOTER ================= -->
+<footer class="m-footer">
+  <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:36px; width:auto; align-self:flex-start">
+  <p class="xs" style="color:rgb(255 255 255 / .72); line-height:1.45">Thamel, Kathmandu · DoT <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[No.]</span> · TAAN <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[No.]</span> · Family share link <span class="proposed-flag" style="font-size:8.5px; padding:2px 5px">Proposed</span></p>
+  <div class="row row--between xs" style="color:rgb(255 255 255 / .58); padding-top:6px; border-top:1px solid rgb(255 255 255 / .12)">
+    <span>© 2027 Shalom Treks</span>
+    <span>EN · עברית · USD</span>
+  </div>
+</footer>
+
+<div class="m-tag-wrap">
+  <div class="sample-tag"><b>M-D5</b> · Trip Detail EBC Classic · Sample content</div>
+</div>
+
+<!-- ================= STICKY CTA ================= -->
+<div class="m-sticky-cta">
+  <div>
+    <div style="display:flex; align-items:baseline; gap:5px">
+      <b class="mono" style="font-size:20px; color:var(--navy-900); line-height:1">$1,890</b>
+      <span class="xs muted" style="font-weight:600">all-in</span>
+    </div>
+    <span class="xs muted" style="font-size:11px">20% deposit = $378 today</span>
+  </div>
+  <a class="btn btn--primary">Reserve 20%</a>
+</div>
+</body>
+</html>

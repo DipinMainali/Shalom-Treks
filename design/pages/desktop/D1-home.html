@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D1 · Home v2 — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  .hero__grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; padding-top: 190px; padding-bottom: 72px; }
+  .hero h1.display { font-size: 80px; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+  .fear-pill { display:flex; align-items:center; gap:12px; padding:12px 16px 12px 12px; border-radius:18px; background: rgb(255 255 255 / .1); border:1px solid var(--glass-border); backdrop-filter: var(--blur); }
+  .fear-pill__ico { width:38px;height:38px;border-radius:12px;background:rgb(79 195 224 / .2);display:grid;place-items:center;color:var(--glacier-400) }
+  .ready-card { padding: 28px; }
+  .ready-meter { position: relative; width: 168px; height: 168px; border-radius: 50%; background: conic-gradient(var(--glacier-500) 0 72%, rgb(255 255 255 / .12) 72% 100%); display:grid; place-items:center; }
+  .ready-meter::after { content:""; position:absolute; inset:14px; border-radius:50%; background: var(--navy-900); }
+  .ready-meter b { position:relative; z-index:2; font: 700 44px/1 var(--font-display); }
+  .ready-meter small { position:relative; z-index:2; display:block; text-align:center; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color: rgb(255 255 255 / .6); }
+  .search-dock { margin-top: -54px; position: relative; z-index: 5; }
+  .search-dock .card { display:grid; grid-template-columns: repeat(4, 1fr) auto; gap: 0; padding: 10px; border-radius: 28px; }
+  .search-dock .seg { padding: 12px 20px; border-inline-end: 1px solid var(--line); }
+  .search-dock .seg:nth-child(4) { border: 0; }
+  .search-dock .seg .label { color: var(--ink-400); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; }
+  .search-dock .seg div { font-weight: 700; margin-top: 6px; }
+  .promise { display:grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items:center; }
+  .promise__receipt { transform: rotate(-2deg); }
+  .path-card { position: relative; border-radius: var(--r-xl); padding: 28px; background: var(--white); border:1px solid var(--line); box-shadow: var(--sh-2); display:flex; flex-direction:column; gap:14px; min-height: 300px; overflow:hidden; }
+  .path-card img.iso { position:absolute; inset-inline-end:-30px; inset-block-end:-20px; width: 210px; opacity: .95; }
+  .path-card .num { font: 700 13px/1 var(--font-mono); color: var(--ember-500); }
+  .guides-band { display:grid; grid-template-columns: 420px 1fr; gap:56px; align-items:center; }
+  .guide-mini { display:flex; gap:14px; align-items:center; padding:14px; border-radius:20px; background: rgb(255 255 255 / .06); border:1px solid rgb(255 255 255 / .1); }
+  .story-grid { display:grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 20px; }
+  .story-grid .photo-card:first-child { grid-row: span 2; }
+  .israel-band { display:grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-2xl); overflow:hidden; background: var(--white); border:1px solid var(--line); box-shadow: var(--sh-3); }
+  .cta-final { position:relative; border-radius: var(--r-2xl); overflow:hidden; min-height: 420px; display:flex; align-items:center; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D1">
+<!-- PSYCH: P1, P2, P3, P4, P5, P6, P8, P9, P10, P12, P15 -->
+<div class="sample-tag"><b>D1</b> · Home v2 · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero__media"><img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=2000&q=75" alt=""></div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a class="is-active">Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+  <div class="container hero__content hero__grid">
+    <div class="stack-lg">
+      <span class="chip chip--glass"><span class="dot dot--live"></span> Kathmandu team online now · replies in Hebrew &amp; English</span>
+      <h1 class="display">Your Himalaya.<br><em>Without the guesswork.</em></h1>
+      <p class="lead" style="max-width:560px">Licensed guides you can meet before you fly, an all-in price with nothing hidden, and a team that stays with you from first message to last summit photo.</p>
+      <div class="row" style="gap:14px">
+        <a class="btn btn--primary btn--lg">Can I do this trek? <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--glass btn--lg">Browse 24 treks</a>
+      </div>
+      <div class="row" style="gap:12px; margin-top:8px">
+        <div class="fear-pill"><span class="fear-pill__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span><div><b class="small">Altitude plan on every day</b><div class="xs muted">Oximeter checks · rest days built in</div></div></div>
+        <div class="fear-pill"><span class="fear-pill__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><div><b class="small">Price you see = price you pay</b><div class="xs muted">Permits, flights &amp; porter shown</div></div></div>
+      </div>
+    </div>
+    <div class="card--glass ready-card">
+      <div class="row row--between" style="margin-bottom:18px"><span class="eyebrow">Trek Readiness</span><span class="badge badge--dark">2 min</span></div>
+      <div class="row" style="gap:24px">
+        <div class="ready-meter"><div><b>72</b><small>ready</small></div></div>
+        <div class="stack" style="gap:10px">
+          <b class="h4" style="font-size:18px">You're a strong match for <span class="text-glacier">Annapurna Base Camp</span></b>
+          <p class="xs muted">Based on 6 questions: walking habits, stairs, altitude history, pace preference.</p>
+          <div class="row" style="gap:6px; flex-wrap:wrap"><span class="chip chip--glass" style="height:28px;font-size:12px">+ 8-week plan</span><span class="chip chip--glass" style="height:28px;font-size:12px">3 matched treks</span></div>
+        </div>
+      </div>
+      <a class="btn btn--glacier btn--block" style="margin-top:22px">Take the readiness check</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= SEARCH DOCK ================= -->
+<div class="container search-dock">
+  <div class="card card--raised">
+    <div class="seg"><span class="label">Where</span><div>Everest · Annapurna · Langtang</div></div>
+    <div class="seg"><span class="label">When</span><div>Oct 2027 · flexible ±7 days</div></div>
+    <div class="seg"><span class="label">Who</span><div>2 travellers · first trek</div></div>
+    <div class="seg"><span class="label">Comfort</span><div>Teahouse · private room</div></div>
+    <a class="btn btn--navy btn--lg" style="height:64px; border-radius:22px"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg> Show 7 treks</a>
+  </div>
+</div>
+
+<!-- ================= TRUST STRIP ================= -->
+<section class="section--tight">
+  <div class="container">
+    <div class="trust-strip">
+      <div class="trust-item"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>Govt. licensed agency</b><span>DoT licence <span class="placeholder-val">[No. to supply]</span></span></div></div>
+      <div class="trust-item"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><div><b>Meet your guide</b><span>Video call before you pay</span></div></div>
+      <div class="trust-item"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><div><b>Daily health checks</b><span>SpO₂ + Lake Louise score</span></div></div>
+      <div class="trust-item"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></span><div><b>Office in Thamel</b><span>Walk in for tea &amp; answers</span></div></div>
+      <div class="trust-item"><span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span><div><b>עברית · English</b><span>WhatsApp, 7am–11pm NPT</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THREE PATHS (choice architecture) ================= -->
+<section class="section" style="padding-top:40px">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Start where you are</span>
+      <h2 class="h2">Three honest ways to begin.<br><span class="italic-accent">No pressure, no spam.</span></h2>
+    </div>
+    <div class="grid g-3">
+      <div class="path-card"><span class="num">01 · 2 MIN</span><h3 class="h3">"I'm not sure I can do it."</h3><p class="muted" style="max-width:240px">Readiness check → matched treks → an 8-week plan you can start today.</p><a class="btn btn--outline btn--sm" style="align-self:flex-start;margin-top:auto">Check my readiness</a><img class="iso" src="../../assets/img/step-party-dates.png" alt=""></div>
+      <div class="path-card" style="background:var(--navy-900);color:#fff;border-color:transparent"><span class="num">02 · 4 MIN</span><h3 class="h3">"I know roughly what I want."</h3><p style="max-width:240px;color:rgb(255 255 255 / .7)">Find-My-Trek quiz narrows 24 routes down to your best 3, then compare side by side.</p><a class="btn btn--glacier btn--sm" style="align-self:flex-start;margin-top:auto">Find my trek</a><img class="iso" src="../../assets/img/step-route-select.png" alt=""></div>
+      <div class="path-card"><span class="num">03 · 6 MIN</span><h3 class="h3">"I want it my way."</h3><p class="muted" style="max-width:240px">Build day by day with live all-in pricing. Save, share with friends, decide later.</p><a class="btn btn--outline btn--sm" style="align-self:flex-start;margin-top:auto">Open trip builder</a><img class="iso" src="../../assets/img/step-addons-customize.png" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURED TREKS ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Most-loved routes</span><h2 class="h2">Treks people come back to talk about</h2></div>
+      <div class="row"><span class="chip chip--active">All</span><span class="chip">First trek</span><span class="chip">Under 10 days</span><span class="chip">High passes</span><span class="chip">Shabbat-friendly pacing</span></div>
+    </div>
+    <div class="grid g-3">
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt=""><div class="photo-card__top"><span class="badge badge--verified">★ 4.9 · 212 verified</span><span class="badge badge--warn">4 of 12 seats · 12 Oct</span></div></div>
+        <div class="trip-card__body">
+          <div class="row row--between"><span class="eyebrow" style="font-size:11px">Everest · Khumbu</span><span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Strenuous</span></div>
+          <h3 class="h3" style="font-size:24px">Everest Base Camp Classic</h3>
+          <div class="trip-card__meta"><span>14 days</span><span>· max 5,364 m</span><span>· 3 rest days</span></div>
+          <p class="small muted">Includes Lukla flights, both Khumbu permits, porter (1:2) and daily SpO₂ checks.</p>
+          <div class="trip-card__foot"><div><small class="xs muted">All-in from</small><div class="price">$1,890 <small>/ person</small></div></div><a class="btn btn--navy btn--sm">See the day-by-day</a></div>
+        </div>
+      </article>
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=900&q=75" alt=""><div class="photo-card__top"><span class="badge badge--verified">★ 4.8 · 168 verified</span><span class="badge badge--ok">Best for first-timers</span></div></div>
+        <div class="trip-card__body">
+          <div class="row row--between"><span class="eyebrow" style="font-size:11px">Annapurna</span><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span></div>
+          <h3 class="h3" style="font-size:24px">Annapurna Base Camp</h3>
+          <div class="trip-card__meta"><span>10 days</span><span>· max 4,130 m</span><span>· hot springs</span></div>
+          <p class="small muted">Includes ACAP permit, private jeep, porter and guide-led sunrise at Poon Hill.</p>
+          <div class="trip-card__foot"><div><small class="xs muted">All-in from</small><div class="price">$1,140 <small>/ person</small></div></div><a class="btn btn--navy btn--sm">See the day-by-day</a></div>
+        </div>
+      </article>
+      <article class="trip-card">
+        <div class="trip-card__media"><img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=900&q=75" alt=""><div class="photo-card__top"><span class="badge badge--verified">★ 4.9 · 94 verified</span><span class="badge badge--pend">Quiet trail</span></div></div>
+        <div class="trip-card__body">
+          <div class="row row--between"><span class="eyebrow" style="font-size:11px">Langtang</span><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span></div>
+          <h3 class="h3" style="font-size:24px">Langtang Valley &amp; Kyanjin Ri</h3>
+          <div class="trip-card__meta"><span>8 days</span><span>· max 4,773 m</span><span>· no flights</span></div>
+          <p class="small muted">Includes Langtang NP permit, e-TIMS, guide, porter and cheese-factory visit.</p>
+          <div class="trip-card__foot"><div><small class="xs muted">All-in from</small><div class="price">$860 <small>/ person</small></div></div><a class="btn btn--navy btn--sm">See the day-by-day</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HONEST PRICE PROMISE ================= -->
+<section class="section">
+  <div class="container promise">
+    <div class="stack-lg">
+      <span class="eyebrow">The honest price promise</span>
+      <h2 class="h2">The number you see is <span class="italic-accent">the number you pay.</span></h2>
+      <p class="lead">Most Nepal quotes leave out permits, Lukla flights, porter wages and tips, and you find out in Kathmandu. Ours shows every line before you share an email address.</p>
+      <div class="grid g-2" style="gap:14px">
+        <div class="do">✓ Permits, e-TIMS &amp; municipality fees itemised</div>
+        <div class="do">✓ Domestic flights with weather-delay plan</div>
+        <div class="do">✓ Porter wage, insurance &amp; gear allowance</div>
+        <div class="do">✓ Suggested tips shown, never added silently</div>
+      </div>
+      <a class="btn btn--outline" style="align-self:flex-start">Where your money goes →</a>
+    </div>
+    <div class="promise__receipt receipt">
+      <div class="receipt__head"><b>EBC Classic · 14 days · per person</b><span class="mono xs">QUOTE ST-2027-0412</span></div>
+      <div class="receipt__body">
+        <div class="receipt__group">Included</div>
+        <div class="receipt__line receipt__line--inc"><span>Licensed guide (14 days)</span><span class="mono">$420</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Porter, 1 per 2 trekkers (wage + insurance)</span><span class="mono">$190</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Kathmandu ⇄ Lukla flights</span><span class="mono">$436</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Sagarmatha NP + Khumbu municipality permits</span><span class="mono">$50</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Teahouses (12 nights) + 3 meals/day</span><span class="mono">$684</span></div>
+        <div class="receipt__line receipt__line--inc"><span>Daily SpO₂ checks · first-aid · sat-messenger</span><span class="mono">$110</span></div>
+        <div class="receipt__group">Your choice</div>
+        <div class="receipt__line receipt__line--opt"><span>Private room upgrade</span><span class="mono">+$140</span></div>
+        <div class="receipt__line receipt__line--opt"><span>Suggested team tips (guidance only)</span><span class="mono">~$150</span></div>
+      </div>
+      <div class="receipt__total"><span><b>All-in total</b><div class="xs muted">USD · locked for 14 days once quoted</div></span><span class="mono">$1,890</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUIDES (Real faces) ================= -->
+<section class="section section--dark">
+  <div class="container guides-band">
+    <div class="stack-lg">
+      <span class="eyebrow">Real faces, not logos</span>
+      <h2 class="h2">The person who answers your WhatsApp is <span class="italic-accent" style="color:var(--ember-400)">on the trail with you.</span></h2>
+      <p class="lead">No hand-off to an unknown freelancer. Pick your guide, video-call them, and see their certifications before you pay a deposit.</p>
+      <div class="row" style="gap:28px">
+        <div class="stat"><b>11</b><span>avg. years guiding</span></div>
+        <div class="stat"><b>100%</b><span>first-aid certified</span></div>
+        <div class="stat"><b>4</b><span>Hebrew-speaking guides</span></div>
+      </div>
+      <a class="btn btn--glacier" style="align-self:flex-start">Meet all guides</a>
+    </div>
+    <div class="grid g-2">
+      <div class="guide-mini"><img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Pemba S.</b><div class="xs muted">Everest specialist · 14 yrs · EN/HE basics</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok">NMA licensed</span><span class="badge badge--pend">WFR</span></div></div></div>
+      <div class="guide-mini"><img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Sita G.</b><div class="xs muted">Annapurna · 9 yrs · female guide</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok">Licensed</span><span class="badge badge--pend">First-aid</span></div></div></div>
+      <div class="guide-mini"><img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Ang D.</b><div class="xs muted">High passes · 17 yrs · fluent Hebrew</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok">NMA licensed</span><span class="badge badge--pend">Rescue</span></div></div></div>
+      <div class="guide-mini"><img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Ram T.</b><div class="xs muted">Langtang · 8 yrs · culture lover</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok">Licensed</span><span class="badge badge--pend">First-aid</span></div></div></div>
+      <div class="card--glass" style="grid-column:span 2;padding:18px 20px;border-radius:20px"><div class="row row--between"><div class="row"><span class="dot dot--live"></span><span class="small">Guide names, photos &amp; certifications shown here are <b>illustrative</b> until verified staff profiles are supplied.</span></div><span class="proposed-flag">Placeholder</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SAFETY NET ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head--center"><span class="eyebrow">Your safety net</span><h2 class="h2">What happens if something goes wrong?</h2><p class="lead">The question nobody asks out loud. Here's our answer, step by step.</p></div>
+    <div class="grid g-4">
+      <div class="card card--pad stack"><span class="mono xs" style="color:var(--ember-500)">STEP 1 · EVERY EVENING</span><b class="h4">SpO₂ &amp; symptom check</b><p class="small muted">Guide logs oxygen level and Lake Louise score. You see it in your portal.</p></div>
+      <div class="card card--pad stack"><span class="mono xs" style="color:var(--ember-500)">STEP 2 · IF SCORES DROP</span><b class="h4">Rest or descend plan</b><p class="small muted">Pre-agreed rule: no ascent with AMS symptoms. Spare day built into every itinerary.</p></div>
+      <div class="card card--pad stack"><span class="mono xs" style="color:var(--ember-500)">STEP 3 · EMERGENCY</span><b class="h4">Sat-messenger to ops</b><p class="small muted">Guide triggers rescue via satellite. Kathmandu ops coordinates with your insurer.</p></div>
+      <div class="card card--pad stack card--tint"><span class="mono xs" style="color:var(--blue-600)">STEP 4 · FAMILY</span><b class="h4">Your people are told</b><p class="small muted">Your nominated contact gets updates in Hebrew or English within the hour.</p></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:28px"><a class="btn btn--outline">Visit the Altitude &amp; Safety Center</a></div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS (People like me) ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Verified travellers</span><h2 class="h2">Hear from people like you</h2></div>
+      <div class="row"><span class="chip chip--active">First trek</span><span class="chip">50+</span><span class="chip">Solo women</span><span class="chip">Israeli groups</span><span class="chip">Families</span></div>
+    </div>
+    <div class="grid g-3">
+      <div class="review-card"><div class="row row--between"><span class="stars">★★★★★</span><span class="badge badge--verified">✓ Verified · EBC · Oct 2026</span></div><p class="quote">"I was terrified of the altitude. Pemba checked my oxygen every night and we added a rest day without any drama."</p><div class="row"><span class="avatar avatar-initials">DL</span><div><b class="small">Dana L., 52</b><div class="xs muted">Haifa · first trek</div></div></div></div>
+      <div class="review-card"><div class="row row--between"><span class="stars">★★★★★</span><span class="badge badge--verified">✓ Verified · ABC · Apr 2026</span></div><p class="quote">"The price really was the price. I compared four agencies and only one showed the porter wage."</p><div class="row"><span class="avatar avatar-initials">MK</span><div><b class="small">Maya K., 31</b><div class="xs muted">London · solo</div></div></div></div>
+      <div class="review-card"><div class="row row--between"><span class="stars">★★★★★</span><span class="badge badge--verified">✓ Verified · Langtang · Nov 2026</span></div><p class="quote">"My parents could see our check-ins every evening. My mum finally slept."</p><div class="row"><span class="avatar avatar-initials">NB</span><div><b class="small">Noa B., 23</b><div class="xs muted">Tel Aviv · post-army group</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ISRAELI HUB TEASER ================= -->
+<section class="section">
+  <div class="container">
+    <div class="israel-band">
+      <div style="position:relative;min-height:380px"><img class="cover" src="../../assets/img/israel-nepal-flag-panorama.png" alt="" style="position:absolute;inset:0"></div>
+      <div class="stack-lg" style="padding:52px" dir="rtl" lang="he">
+        <span class="eyebrow" style="font-family:Heebo">למטיילים מישראל</span>
+        <h2 class="h2" style="font-family:'Frank Ruhl Libre'">מרגישים בבית, גם בגובה 5,000 מטר.</h2>
+        <p class="lead" style="font-family:Heebo">תדריך בעברית, אוכל כשר בתיאום מראש, קצב מותאם לשבת, וקשר ישיר לבית חב״ד בקטמנדו.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">כשרות בתיאום</span><span class="chip">שבת על השביל</span><span class="chip">יציאות בפסח ובסוכות</span><span class="chip">אחרי צבא</span></div>
+        <a class="btn btn--navy" style="align-self:flex-start;font-family:Heebo">למרכז המטיילים הישראלי ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORIES ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Trail stories</span><h2 class="h2">Real trips, told by the people who walked them</h2></div>
+    <div class="story-grid">
+      <div class="photo-card"><img src="https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1000&q=75" alt=""><div class="photo-card__scrim"></div><div class="photo-card__body"><span class="badge badge--dark" style="align-self:flex-start">Story · 6 min read</span><h3 class="h3">"We turned around 200 m from the pass, and it was the best decision of the trip."</h3><span class="small" style="opacity:.8">Yael &amp; Tom · Annapurna Circuit</span></div></div>
+      <div class="photo-card"><img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=75" alt=""><div class="photo-card__scrim"></div><div class="photo-card__body"><b>A Shabbat in Namche</b><span class="xs" style="opacity:.8">Photo essay</span></div></div>
+      <div class="photo-card"><img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=75" alt=""><div class="photo-card__scrim"></div><div class="photo-card__body"><b>What 5,364 m feels like</b><span class="xs" style="opacity:.8">Video · 3 min</span></div></div>
+      <div class="photo-card"><img src="https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=800&q=75" alt=""><div class="photo-card__scrim"></div><div class="photo-card__body"><b>Kathmandu in 48 hours</b><span class="xs" style="opacity:.8">Guide</span></div></div>
+      <div class="photo-card"><img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=75" alt=""><div class="photo-card__scrim"></div><div class="photo-card__body"><b>Porters we work with</b><span class="xs" style="opacity:.8">Impact report</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="section">
+  <div class="container">
+    <div class="cta-final">
+      <img class="cover" src="../../assets/img/himalayan-trekking-panorama.png" alt="" style="position:absolute;inset:0">
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgb(7 15 29 / .88),rgb(7 15 29 / .35))"></div>
+      <div class="on-dark stack-lg" style="position:relative;padding:64px;max-width:640px;color:#fff">
+        <span class="eyebrow">Talk to a human</span>
+        <h2 class="h1">Not ready to book? <span class="italic-accent" style="color:var(--ember-400)">Good.</span></h2>
+        <p class="lead">Ask us the questions you're embarrassed to ask. A real trek planner replies within 2 working hours, with no obligation and no newsletter unless you want one.</p>
+        <div class="row" style="gap:12px"><a class="btn btn--primary btn--lg">WhatsApp a planner</a><a class="btn btn--glass btn--lg">Book a 15-min video call</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

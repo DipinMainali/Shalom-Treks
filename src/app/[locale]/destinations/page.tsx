@@ -8,6 +8,7 @@ import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository"
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { photoUrl } from "@/features/home/home-images";
 import { PageIntro } from "@/components/ui/page-intro";
+import { getDestinationsCopy } from "@/features/destinations/destinations-copy";
 import { DestinationsExplorerClient } from "@/features/destinations/components/destinations-explorer-client";
 import {
   ArrowRight,
@@ -56,6 +57,7 @@ export default async function DestinationsPage({
 
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
+  const copy = getDestinationsCopy(validLocale);
   const isHe = validLocale === "he";
 
   const [destinations, destSeo] = await Promise.all([
@@ -72,7 +74,7 @@ export default async function DestinationsPage({
   ]);
 
   return (
-    <main className="w-full">
+    <main className="w-full bg-[var(--snow)]">
       <JsonLdScript data={destSeo.jsonLd} />
       <PageIntro
         compact
@@ -118,6 +120,7 @@ export default async function DestinationsPage({
             bestSeasons: t.bestSeasons,
           })),
         }))}
+        copy={copy.explorer}
         labels={{
           availableRoutes: messages.destinationAvailableRoutes,
           exploreOne: messages.destinationExploreOne,
@@ -140,22 +143,22 @@ export default async function DestinationsPage({
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
+                href={`/${validLocale}/season-planner`}
+                className="sd-btn sd-btn--ember"
+              >
+                <span>{copy.explorer.seasonPlannerLink}</span>
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <Link
                 href={`/${validLocale}/trips`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--glacier)] px-6 text-xs font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
+                className="sd-btn sd-btn--glacier"
               >
                 <Compass className="size-4" aria-hidden="true" />
                 <span>{messages.ctaExplore}</span>
               </Link>
               <Link
-                href={`/${validLocale}/guides`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-xs font-bold text-white transition hover:border-[var(--glacier)] hover:bg-white/15"
-              >
-                <span>{messages.navGuides}</span>
-                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
-              </Link>
-              <Link
                 href={`/${validLocale}/trip-builder`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+                className="sd-btn sd-btn--glass"
               >
                 <Sliders className="size-3.5" aria-hidden="true" />
                 <span>{messages.ctaCustomize}</span>

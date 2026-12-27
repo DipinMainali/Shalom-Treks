@@ -20,6 +20,7 @@ interface PageIntroProps extends Omit<ComponentProps<"header">, "title"> {
   description?: string;
   alignment?: "start" | "center";
   compact?: boolean;
+  surface?: "dark" | "paper" | "stone";
   breadcrumbs?: BreadcrumbItem[];
   backgroundImage?: string;
   metaChips?: PageIntroMetaChip[];
@@ -34,6 +35,7 @@ export function PageIntro({
   description,
   alignment = "start",
   compact = false,
+  surface = "dark",
   breadcrumbs,
   backgroundImage,
   metaChips,
@@ -43,17 +45,21 @@ export function PageIntro({
   className,
   ...props
 }: PageIntroProps) {
+  const isLightSurface = surface === "paper" || surface === "stone";
+
   return (
     <header
       className={cn(
         "page-hero-bleed",
         compact && "page-hero-bleed--compact",
         alignment === "center" && "page-hero-bleed--center",
+        surface === "paper" && "page-hero-bleed--paper",
+        surface === "stone" && "page-hero-bleed--stone",
         className,
       )}
       {...props}
     >
-      {backgroundImage && (
+      {backgroundImage && !isLightSurface && (
         <div className="page-hero-bleed__media" aria-hidden="true">
           <Image
             src={backgroundImage}
@@ -72,7 +78,8 @@ export function PageIntro({
           <nav
             aria-label="Breadcrumb"
             className={cn(
-              "mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-300",
+              "mb-5 flex flex-wrap items-center gap-1.5 text-xs",
+              isLightSurface ? "text-[var(--ink-500)]" : "text-slate-300",
               alignment === "center" && "justify-center",
             )}
           >
@@ -82,17 +89,34 @@ export function PageIntro({
                 className="inline-flex items-center gap-1.5"
               >
                 {idx > 0 && (
-                  <ChevronRight className="size-3.5 text-slate-400 rtl:rotate-180" />
+                  <ChevronRight
+                    className={cn(
+                      "size-3.5 rtl:rotate-180",
+                      isLightSurface ? "text-[var(--ink-400)]" : "text-slate-400",
+                    )}
+                  />
                 )}
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="transition-colors hover:text-[var(--glacier-highlight)]"
+                    className={cn(
+                      "transition-colors",
+                      isLightSurface
+                        ? "hover:text-[var(--navy-900)]"
+                        : "hover:text-[var(--glacier-highlight)]",
+                    )}
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="font-semibold text-white">{crumb.label}</span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      isLightSurface ? "text-[var(--navy-900)]" : "text-white",
+                    )}
+                  >
+                    {crumb.label}
+                  </span>
                 )}
               </span>
             ))}
@@ -106,8 +130,10 @@ export function PageIntro({
           )}
         >
           <div className="min-w-0 flex-1">
-            <p className="page-hero-bleed__eyebrow">{eyebrow}</p>
-            <h1 className="page-hero-bleed__title">{title}</h1>
+            <p className="page-hero-bleed__eyebrow sd-page-intro__eyebrow">
+              {eyebrow}
+            </p>
+            <h1 className="page-hero-bleed__title editorial-heading">{title}</h1>
             {description && (
               <p className="page-hero-bleed__description">{description}</p>
             )}

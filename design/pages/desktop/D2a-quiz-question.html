@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D2a · Find My Trek: Question — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--snow); }
+  /* ---------- Stage (immersive split) ---------- */
+  .stage { margin: 24px 32px 0; display: grid; grid-template-columns: 1fr 500px; border-radius: var(--r-2xl); overflow: hidden; background: var(--white); box-shadow: var(--sh-3); min-height: 1060px; }
+  .stage__main { padding: 40px 56px 40px; display: flex; flex-direction: column; gap: 28px; }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .q-count { font: 700 13px/1 var(--font-mono); color: var(--ink-500); letter-spacing: .06em; }
+  .q-count b { color: var(--navy-900); }
+  .q-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .q-step { display: flex; flex-direction: column; gap: 8px; }
+  .q-step i { display: block; height: 6px; border-radius: 99px; background: var(--ice-100); }
+  .q-step span { font: 700 11px/1 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-400); }
+  .q-step.is-done i { background: var(--glacier-500); }
+  .q-step.is-done span { color: var(--blue-600); }
+  .q-step.is-current i { background: linear-gradient(90deg, var(--navy-900) 0 50%, var(--ice-100) 50%); }
+  .q-step.is-current span { color: var(--navy-900); }
+  .q-title { font-size: 52px; line-height: 1.04; max-width: 760px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ans { position: relative; border-radius: var(--r-xl); border: 1.5px solid var(--line); background: var(--white); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sh-1); }
+  .ans__media { position: relative; height: 168px; }
+  .ans__media img { width: 100%; height: 100%; object-fit: cover; }
+  .ans__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(7 15 29 / .55)); }
+  .ans__alt { position: absolute; inset-inline-start: 16px; inset-block-end: 14px; z-index: 2; color: var(--white); font: 700 13px/1 var(--font-mono); display: flex; align-items: center; gap: 8px; }
+  .ans__key { position: absolute; inset-inline-start: 14px; inset-block-start: 14px; z-index: 2; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgb(255 255 255 / .9); font: 700 12.5px/1 var(--font-mono); color: var(--navy-900); }
+  .ans__body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .ans__body .h4 { font-size: 19px; }
+  .ans__eg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .ans__eg span { font: 600 11.5px/1 var(--font-sans); padding: 6px 9px; border-radius: 99px; background: var(--snow); border: 1px solid var(--line); color: var(--ink-700); }
+  .ans.is-selected { border-color: var(--navy-900); box-shadow: 0 0 0 5px rgb(11 22 40 / .08), var(--sh-2); }
+  .ans.is-selected .ans__key { background: var(--navy-900); color: var(--white); }
+  .ans__check { position: absolute; inset-inline-end: 14px; inset-block-start: 14px; z-index: 3; height: 30px; padding-inline: 10px 12px; border-radius: 99px; background: var(--navy-900); color: var(--white); display: flex; align-items: center; gap: 6px; font: 700 12px/1 var(--font-sans); }
+  .ans.is-hover { border-color: var(--glacier-500); transform: translateY(-4px); box-shadow: var(--sh-glacier); }
+  .annot { position: absolute; z-index: 6; font: 600 11px/1.35 var(--font-mono); color: var(--rhodo-600); background: var(--rhodo-100); border: 1px dashed var(--rhodo-500); border-radius: 10px; padding: 7px 10px; max-width: 220px; }
+  .ans--unsure { background: linear-gradient(160deg, var(--glacier-100), var(--white) 60%); }
+  .ans--unsure .ans__media { height: 168px; background: var(--navy-900); display: grid; place-items: center; }
+  .ans--unsure .ans__media::after { display: none; }
+  .ans--unsure .ans__media img { width: auto; height: 150px; object-fit: contain; }
+  .ans .annot { inset-block-start: 112px; inset-inline-end: 12px; }
+  .reassure { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r-lg); background: var(--glacier-100); border: 1px solid var(--glacier-200); color: var(--navy-800); font-size: 14px; }
+  .reassure .ico { color: var(--blue-600); }
+  .q-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .kbd { font: 700 11px/1 var(--font-mono); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--stone-300); background: var(--snow); color: var(--ink-500); }
+
+  /* ---------- Live matches panel ---------- */
+  .panel { position: relative; color: var(--white); background: var(--navy-950); overflow: hidden; }
+  .panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+  .panel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(7 15 29 / .55) 0%, rgb(7 15 29 / .86) 38%, rgb(7 15 29 / .96) 100%); }
+  .panel__in { position: relative; z-index: 2; padding: 40px 36px; display: flex; flex-direction: column; gap: 22px; height: 100%; }
+  .count-big { display: flex; align-items: baseline; gap: 14px; font-family: var(--font-display); }
+  .count-big s { font-size: 44px; color: rgb(255 255 255 / .38); text-decoration-thickness: 2px; }
+  .count-big b { font-size: 96px; line-height: .9; font-weight: 700; letter-spacing: -0.03em; }
+  .count-big .ico { color: var(--ember-400); align-self: center; }
+  .funnel { display: flex; flex-direction: column; gap: 10px; }
+  .fn-row { display: grid; grid-template-columns: 112px 1fr 30px; align-items: center; gap: 12px; font-size: 12.5px; }
+  .fn-row span:first-child { color: rgb(255 255 255 / .7); }
+  .fn-bar { height: 8px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; }
+  .fn-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad-glacier); }
+  .fn-row.is-live .fn-bar i { background: var(--grad-ember); }
+  .fn-row b { font-family: var(--font-mono); text-align: end; }
+  .match-list { display: flex; flex-direction: column; gap: 8px; }
+  .m-row { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 16px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); }
+  .m-row img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+  .m-row b { font-size: 14px; display: block; }
+  .m-row .xs { color: rgb(255 255 255 / .6); }
+  .m-pct { font: 700 12px/1 var(--font-mono); color: var(--glacier-400); padding: 6px 8px; border-radius: 8px; background: rgb(79 195 224 / .14); }
+  .m-row.is-out { opacity: .55; background: transparent; border-style: dashed; }
+  .m-row.is-out b { text-decoration: line-through; text-decoration-color: rgb(255 255 255 / .5); }
+  .m-out { font: 700 11px/1 var(--font-sans); color: var(--ember-400); }
+  .panel .eyebrow { color: var(--glacier-400); }
+
+  /* ---------- Altitude explainer ---------- */
+  .alt-wrap { display: grid; grid-template-columns: 420px 1fr; gap: 56px; align-items: start; }
+  .alt-chart { position: relative; height: 470px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-2); padding: 28px 28px 28px 84px; overflow: hidden; }
+  .alt-band { position: absolute; inset-inline: 84px 28px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 10px 16px; font: 700 11.5px/1.3 var(--font-sans); letter-spacing: .02em; }
+  .alt-band--1 { inset-block: 330px 28px; background: var(--glacier-100); color: var(--blue-600); }
+  .alt-band--2 { inset-block: 196px 140px; background: #e9eef5; color: var(--navy-700); }
+  .alt-band--3 { inset-block: 92px 274px; background: var(--ember-100); color: var(--ember-600); }
+  .alt-band--4 { inset-block: 28px 378px; background: var(--rhodo-100); color: var(--rhodo-600); }
+  .alt-tick { position: absolute; inset-inline-start: 20px; font: 700 11px/1 var(--font-mono); color: var(--ink-400); transform: translateY(-50%); }
+  .alt-mark { position: absolute; display: flex; align-items: center; gap: 8px; transform: translateY(-50%); font: 700 12px/1 var(--font-sans); color: var(--navy-900); white-space: nowrap; }
+  .alt-mark i { width: 12px; height: 12px; border-radius: 50%; background: var(--navy-900); border: 3px solid var(--white); box-shadow: 0 0 0 1px var(--navy-900); }
+  .alt-mark .mono { font-size: 11px; color: var(--ink-500); font-weight: 700; }
+  .alt-mark.is-you i { background: var(--ember-500); box-shadow: 0 0 0 1px var(--ember-500), 0 0 0 7px rgb(232 96 60 / .18); }
+  .alt-you-line { position: absolute; inset-inline: 84px 28px; border-top: 2px dashed var(--ember-500); }
+  .alt-you-line span { position: absolute; inset-inline-end: 0; inset-block-start: -26px; font: 700 11px/1 var(--font-mono); color: var(--white); background: var(--ember-500); padding: 5px 8px; border-radius: 6px; }
+  .fact { display: flex; gap: 14px; align-items: flex-start; }
+  .fact__ico { width: 44px; height: 44px; border-radius: 14px; background: var(--glacier-100); color: var(--blue-600); display: grid; place-items: center; flex: none; }
+
+  /* ---------- Answers recap + next ---------- */
+  .recap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .recap-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .recap-row .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 12.5px/1 var(--font-mono); background: var(--glacier-500); color: var(--navy-900); }
+  .recap-row.is-now .n { background: var(--navy-900); color: var(--white); box-shadow: 0 0 0 5px rgb(11 22 40 / .1); }
+  .recap-row.is-todo .n { background: var(--white); border: 1.5px solid var(--stone-300); color: var(--ink-400); }
+  .recap-row.is-todo b { color: var(--ink-400); }
+  .next-card { position: relative; border-radius: var(--r-xl); padding: 24px 24px 24px 140px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1); min-height: 124px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+  .next-card img { position: absolute; inset-inline-start: 14px; inset-block-start: 50%; transform: translateY(-50%); width: 112px; }
+  .planner { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-2xl); overflow: hidden; background: var(--navy-900); color: var(--white); box-shadow: var(--sh-3); }
+  .planner__photo { position: relative; min-height: 420px; }
+  .planner__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D2a">
+<!-- PSYCH: P8, P7, P1, P12, P3 -->
+<div class="sample-tag"><b>D2a</b> · Find My Trek: Question 3 of 7 · Sample content</div>
+
+<nav class="nav nav--light">
+  <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks"></a>
+  <div class="nav__links">
+    <a>Treks</a><a class="is-active">Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+  </div>
+  <div class="nav__actions">
+    <a class="btn btn--outline btn--sm">Save &amp; finish later</a>
+    <a class="btn btn--primary btn--sm">Plan with a human</a>
+  </div>
+</nav>
+
+<!-- ================= QUIZ STAGE ================= -->
+<section class="stage">
+  <div class="stage__main">
+    <div class="q-top">
+      <span class="eyebrow">Find my trek · about 3 minutes</span>
+      <span class="q-count">QUESTION <b>3</b> OF 7 · ~2 MIN LEFT</span>
+    </div>
+    <div class="q-steps">
+      <div class="q-step is-done"><i></i><span>Season</span></div>
+      <div class="q-step is-done"><i></i><span>Days</span></div>
+      <div class="q-step is-current"><i></i><span>Altitude</span></div>
+      <div class="q-step"><i></i><span>Fitness</span></div>
+      <div class="q-step"><i></i><span>Comfort</span></div>
+      <div class="q-step"><i></i><span>Culture</span></div>
+      <div class="q-step"><i></i><span>Budget</span></div>
+    </div>
+
+    <div class="stack" style="gap:14px; margin-top:6px">
+      <h1 class="h1 q-title">How do you feel about <span class="italic-accent">altitude?</span></h1>
+      <p class="lead" style="max-width:680px">Pick the one that sounds most like you. There's no wrong answer: we build acclimatisation days around whatever you choose, and you can change it later.</p>
+    </div>
+
+    <div class="answers">
+      <!-- A -->
+      <article class="ans">
+        <div class="ans__media"><img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=75" alt=""><span class="ans__key">A</span><span class="ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>Below 3,500 m</span></div>
+        <div class="ans__body">
+          <b class="h4">Keep me comfortable and low</b>
+          <p class="small muted">Forest trails, rhododendrons and big views without the thin air. Short days, warm teahouses.</p>
+          <div class="ans__eg"><span>Poon Hill 3,210 m</span><span>Namche loop 3,440 m</span></div>
+        </div>
+      </article>
+      <!-- B selected -->
+      <article class="ans is-selected">
+        <div class="ans__media"><img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=900&q=75" alt=""><span class="ans__key">B</span><span class="annot">SELECTED · navy border + halo; panel recounts instantly</span><span class="ans__check"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg>Selected</span><span class="ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>Up to ~4,800 m</span></div>
+        <div class="ans__body">
+          <b class="h4">Happy to go high, with time to adjust</b>
+          <p class="small muted">Base-camp views and glacier valleys, with rest days built in so your body can catch up.</p>
+          <div class="ans__eg"><span>ABC 4,130 m</span><span>Kyanjin Ri 4,773 m</span></div>
+        </div>
+      </article>
+      <!-- C hover -->
+      <article class="ans is-hover">
+        <div class="ans__media"><img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt=""><span class="ans__key">C</span><span class="annot" style="inset-block-start:14px">HOVER · lift 4px, glacier border + glow · 160ms</span><span class="ans__alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>5,000 m and above</span></div>
+        <div class="ans__body">
+          <b class="h4">I want the big ones: EBC, Thorong La</b>
+          <p class="small muted">Cold mornings, slow steps and a summit photo you'll keep forever. Needs 2–3 acclimatisation days.</p>
+          <div class="ans__eg"><span>EBC 5,364 m</span><span>Thorong La 5,416 m</span><span>Gokyo Ri 5,357 m</span></div>
+        </div>
+      </article>
+      <!-- D unsure -->
+      <article class="ans ans--unsure">
+        <div class="ans__media"><img src="../../assets/img/expedition-compass.png" alt=""><span class="ans__key">D</span></div>
+        <div class="ans__body">
+          <b class="h4">Honestly, I have no idea yet</b>
+          <p class="small muted">Totally normal. We'll suggest treks with an easy turn-around point, and the readiness check can help.</p>
+          <div class="ans__eg"><span>Never been above 3,000 m</span><span>Keeps all options open</span></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="reassure">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span><b>Worried about altitude sickness?</b> Every itinerary follows the ~300–500 m sleeping-gain rule above 3,000 m, with SpO₂ checks each evening. <a style="color:var(--blue-600);font-weight:700;text-decoration:underline">What altitude actually feels like ↓</a></span>
+    </div>
+
+    <div class="q-foot">
+      <a class="btn btn--outline"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back</a>
+      <div class="row" style="gap:18px">
+        <span class="xs muted">Press <span class="kbd">A</span>–<span class="kbd">D</span> to choose · <span class="kbd">↵</span> to continue</span>
+        <a class="btn btn--ghost">Skip this one</a>
+        <a class="btn btn--navy btn--lg">Next: fitness <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live matches -->
+  <aside class="panel">
+    <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1000&q=75" alt="">
+    <div class="panel__in">
+      <div class="row row--between"><span class="eyebrow">Your matches, live</span><span class="chip chip--glass" style="height:28px;font-size:12px"><span class="dot dot--live"></span>Updating</span></div>
+      <div class="count-big"><s>24</s><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>7</b><span class="small" style="color:rgb(255 255 255 / .7);font-family:var(--font-sans)">treks fit<br>you so far</span></div>
+      <div class="funnel">
+        <div class="fn-row"><span>All treks</span><span class="fn-bar"><i style="width:100%"></i></span><b>24</b></div>
+        <div class="fn-row"><span>Oct–Nov season</span><span class="fn-bar"><i style="width:75%"></i></span><b>18</b></div>
+        <div class="fn-row"><span>10–14 days</span><span class="fn-bar"><i style="width:46%"></i></span><b>11</b></div>
+        <div class="fn-row is-live"><span>Up to ~4,800 m</span><span class="fn-bar"><i style="width:29%"></i></span><b>7</b></div>
+      </div>
+      <hr class="divider" style="background:rgb(255 255 255 / .12);margin:2px 0">
+      <div class="row row--between"><b class="small">Still in the running</b><span class="xs" style="color:rgb(255 255 255 / .6)">early fit, before fitness &amp; budget</span></div>
+      <div class="match-list">
+        <div class="m-row"><img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Annapurna Base Camp</b><span class="xs">10 days · max 4,130 m</span></div><span class="m-pct">high</span></div>
+        <div class="m-row"><img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Langtang &amp; Kyanjin Ri</b><span class="xs">10 days · max 4,773 m</span></div><span class="m-pct">high</span></div>
+        <div class="m-row"><img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Mardi Himal Ridge</b><span class="xs">11 days · max 4,500 m</span></div><span class="m-pct">good</span></div>
+        <div class="m-row"><img src="https://images.unsplash.com/photo-1777445364843-e9be30324685?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Everest View &amp; Khumjung</b><span class="xs">12 days · max 3,880 m</span></div><span class="m-pct">good</span></div>
+        <div class="row" style="justify-content:space-between;padding:4px 4px 0"><span class="xs" style="color:rgb(255 255 255 / .6)">+ 3 more · Tamang Heritage, Khopra Ridge, Helambu</span></div>
+      </div>
+      <hr class="divider" style="background:rgb(255 255 255 / .12);margin:2px 0">
+      <div class="row row--between"><b class="small">Set aside by this answer</b><a class="xs" style="color:var(--glacier-400);font-weight:700">Show them anyway</a></div>
+      <div class="match-list">
+        <div class="m-row is-out"><img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Everest Base Camp Classic</b><span class="xs">sleeps at 5,164 m (Gorak Shep)</span></div><span class="m-out">above range</span></div>
+        <div class="m-row is-out"><img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=200&q=70" alt=""><div><b>Annapurna Circuit</b><span class="xs">crosses Thorong La 5,416 m</span></div><span class="m-out">above range</span></div>
+      </div>
+      <div class="card--glass" style="margin-top:auto;padding:16px 18px;border-radius:18px">
+        <div class="row" style="gap:12px;align-items:flex-start"><svg class="ico" viewBox="0 0 24 24" style="color:var(--glacier-400)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="xs" style="color:rgb(255 255 255 / .82);line-height:1.5">No email needed to see your 3 results. Nothing is hidden: you can browse all 24 treks at any point.</span></div>
+      </div>
+    </div>
+  </aside>
+</section>
+
+
+<!-- ================= ALTITUDE EXPLAINER ================= -->
+<section class="section">
+  <div class="container alt-wrap">
+    <div class="stack-lg">
+      <span class="eyebrow">Why we ask about altitude</span>
+      <h2 class="h2">What “high” actually <span class="italic-accent">feels like</span> on the trail.</h2>
+      <p class="lead">Altitude is the number-one worry we hear. It is also the most manageable part of a trek if the itinerary is honest about it. Here's what to expect at each height.</p>
+      <div class="fact"><span class="fact__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg></span><div><b>Climb high, sleep low</b><p class="small muted">Above 3,000 m we sleep no more than ~300–500 m higher each night and add a rest day roughly every 1,000 m.</p></div></div>
+      <div class="fact"><span class="fact__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><div><b>Checked every evening</b><p class="small muted">Your guide logs your SpO₂ and Lake Louise score. If symptoms get worse, we descend. No debate, no extra fee.</p></div></div>
+      <div class="fact"><span class="fact__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Every route has a turn-around point</b><p class="small muted">Choose “up to 4,800 m” today and you can still stop at 4,000 m on the day. We plan the walk out in advance.</p></div></div>
+    </div>
+    <div class="alt-chart">
+      <span class="alt-tick" style="top:28px">5,800 m</span>
+      <span class="alt-tick" style="top:132px">5,000 m</span>
+      <span class="alt-tick" style="top:236px">4,000 m</span>
+      <span class="alt-tick" style="top:340px">3,000 m</span>
+      <span class="alt-tick" style="top:442px">1,400 m</span>
+      <div class="alt-band alt-band--1">Most people feel normal</div>
+      <div class="alt-band alt-band--2">Mild headache on night one is common</div>
+      <div class="alt-band alt-band--3">Slow is everything · rest days matter</div>
+      <div class="alt-band alt-band--4">Thin air · short, cold nights</div>
+      <div class="alt-you-line" style="top:153px"><span>YOUR PICK · ~4,800 m</span></div>
+      <span class="alt-mark" style="top:66px; left:470px"><i></i>Kala Patthar <span class="mono">5,644 m</span></span>
+      <span class="alt-mark" style="top:94px; left:140px"><i></i>Thorong La <span class="mono">5,416</span></span>
+      <span class="alt-mark" style="top:118px; left:300px"><i></i>EBC <span class="mono">5,364</span></span>
+      <span class="alt-mark is-you" style="top:181px; left:340px"><i></i>Kyanjin Ri <span class="mono">4,773 m</span></span>
+      <span class="alt-mark is-you" style="top:254px; left:180px"><i></i>Annapurna Base Camp <span class="mono">4,130 m</span></span>
+      <span class="alt-mark" style="top:282px; left:470px"><i></i>Namche <span class="mono">3,440 m</span></span>
+      <span class="alt-mark" style="top:356px; left:250px"><i></i>Lukla <span class="mono">2,860 m</span></span>
+      <span class="alt-mark" style="top:420px; left:400px"><i></i>Kathmandu <span class="mono">1,400 m</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RECAP + WHAT HAPPENS NEXT ================= -->
+<section class="section section--stone">
+  <div class="container recap">
+    <div>
+      <div class="section-head" style="margin-bottom:20px"><span class="eyebrow">Your answers so far</span><h2 class="h3" style="font-size:34px">Change anything, any time.</h2><p class="muted">Going back never resets the quiz. Your answers are saved on this device only.</p></div>
+      <div class="recap-row"><span class="n">1</span><div><b>When are you going?</b><div class="small muted">October–November 2027 · clear skies, busy trails</div></div><a class="btn btn--ghost btn--sm">Edit</a></div>
+      <div class="recap-row"><span class="n">2</span><div><b>How many days on the trail?</b><div class="small muted">10–14 days, plus 2 in Kathmandu</div></div><a class="btn btn--ghost btn--sm">Edit</a></div>
+      <div class="recap-row is-now"><span class="n">3</span><div><b>How do you feel about altitude?</b><div class="small muted">Happy to go high, with time to adjust · up to ~4,800 m</div></div><span class="badge badge--dark">Now</span></div>
+      <div class="recap-row is-todo"><span class="n">4</span><div><b>How active are you day to day?</b></div><span class="xs muted">next</span></div>
+      <div class="recap-row is-todo"><span class="n">5</span><div><b>Teahouse or comfort lodges?</b></div><span class="xs muted"></span></div>
+      <div class="recap-row is-todo"><span class="n">6</span><div><b>Kosher food, Shabbat pacing, Hebrew guide?</b></div><span class="xs muted"></span></div>
+      <div class="recap-row is-todo"><span class="n">7</span><div><b>All-in budget per person</b></div><span class="xs muted"></span></div>
+    </div>
+    <div>
+      <div class="section-head" style="margin-bottom:20px"><span class="eyebrow">After question 7</span><h2 class="h3" style="font-size:34px">Three matches, not thirty.</h2><p class="muted">We show you the best three, explain why, and are honest about what might be hard.</p></div>
+      <div class="stack" style="gap:14px">
+        <div class="next-card"><img src="../../assets/img/step-route-select.png" alt=""><span class="mono xs" style="color:var(--ember-500)">01 · INSTANT</span><b class="h4" style="font-size:18px">Your top 3 with a match score</b><span class="small muted">“Why this fits you” and “what might be hard”, side by side.</span></div>
+        <div class="next-card"><img src="../../assets/img/step-review-quote.png" alt=""><span class="mono xs" style="color:var(--ember-500)">02 · OPTIONAL</span><b class="h4" style="font-size:18px">Compare, save or share with your trek partner</b><span class="small muted">One link, no account. They can add their own answers.</span></div>
+        <div class="next-card"><img src="../../assets/img/step-party-dates.png" alt=""><span class="mono xs" style="color:var(--ember-500)">03 · WHEN YOU'RE READY</span><b class="h4" style="font-size:18px">A planner sanity-checks your pick</b><span class="small muted">15-minute call in Hebrew or English. No deposit, no newsletter.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLANNER (Real faces) ================= -->
+<section class="section">
+  <div class="container">
+    <div class="planner">
+      <div class="stack-lg on-dark" style="padding:56px">
+        <span class="eyebrow">Rather talk it through?</span>
+        <h2 class="h2">Skip the quiz.<br><span class="italic-accent" style="color:var(--ember-400)">Ask a person.</span></h2>
+        <p class="lead">Some questions don't fit in four boxes: a knee that complains on descents, a parent who's nervous, a Shabbat that lands on summit day. Tell Tamar and she'll suggest treks herself.</p>
+        <div class="row" style="gap:14px">
+          <img class="avatar avatar--lg" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=70" alt="">
+          <div><b>Tamar R. · trek planner</b><div class="xs muted">Hebrew · English · has walked ABC and Langtang</div><div class="row" style="gap:6px;margin-top:8px"><span class="badge badge--ok"><span class="dot dot--live"></span>Online now</span><span class="badge badge--pend">Replies in ~2 working hrs</span></div></div>
+        </div>
+        <div class="row" style="gap:12px"><a class="btn btn--primary">WhatsApp Tamar</a><a class="btn btn--glass">Book a 15-min call</a></div>
+        <p class="xs muted">Planner name and photo are illustrative placeholders.</p>
+      </div>
+      <div class="planner__photo"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=75" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:64px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="" style="height:52px;width:auto;align-self:flex-start"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

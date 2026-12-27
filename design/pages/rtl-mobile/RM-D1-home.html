@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RM-D1 · דף הבית (נייד) — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* RM-D1 Native 390px Hebrew RTL Mobile Home — zero horizontal overflow, tokens only */
+  .artboard--mobile { width: 390px; background: var(--paper); overflow: hidden; padding-bottom: 100px; }
+  .rm-sample { position: static; margin: 14px 20px 0; display: inline-flex; direction: ltr; unicode-bidi: isolate; font: 600 9.5px/1 var(--font-mono); }
+  .placeholder-val { direction: ltr; unicode-bidi: isolate; }
+  .italic-accent { font-style: normal; }
+  .eyebrow { font-size: 11px; gap: 8px; }
+  .eyebrow::before { width: 20px; }
+
+  /* Mobile hero */
+  .rm-hero { position: relative; min-height: 618px; color: var(--white); overflow: hidden; display: flex; flex-direction: column; }
+  .rm-hero__img { position: absolute; inset: 0; }
+  .rm-hero__img img { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
+  .rm-hero__scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .76) 0%, rgb(7 15 29 / .24) 36%, rgb(7 15 29 / .78) 68%, rgb(7 15 29 / .96) 100%);
+  }
+  .rm-hero > .m-status { position: relative; z-index: 5; color: var(--white); padding-inline: 20px; }
+  .rm-status-icons { display: inline-flex; align-items: center; gap: 6px; }
+  .rm-nav {
+    position: relative; z-index: 5; margin: 6px 14px 0; height: 54px; padding-inline: 10px 8px;
+    border-radius: var(--r-pill); display: flex; align-items: center; justify-content: space-between;
+    background: var(--glass-dark); border: 1px solid var(--glass-border); backdrop-filter: var(--blur);
+  }
+  .rm-nav__brand img { height: 28px; width: auto; }
+  .rm-nav__actions { display: flex; align-items: center; gap: 6px; }
+  .rm-lang {
+    height: 30px; padding-inline: 10px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .12); border: 1px solid var(--glass-border);
+    color: var(--white); font: 700 11px/1 var(--font-sans); display: inline-flex; align-items: center;
+  }
+  .rm-menu-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgb(255 255 255 / .14); border: 1px solid var(--glass-border);
+    color: var(--white); display: grid; place-items: center;
+  }
+  .rm-hero__body { position: relative; z-index: 4; margin-top: auto; padding: 28px 20px 62px; display: flex; flex-direction: column; gap: 14px; }
+  .rm-title { font-family: var(--font-display); font-size: 46px; line-height: 1.02; font-weight: 800; letter-spacing: -0.015em; }
+  .rm-title em { font-style: normal; color: var(--glacier-400); }
+  .rm-lead { font-size: 14.5px; line-height: 1.5; color: rgb(255 255 255 / .86); }
+  .rm-cta-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .rm-cta-row .btn { height: 48px; padding-inline: 16px; font-size: 14px; }
+
+  /* Overlapping readiness card */
+  .rm-ready-wrap { position: relative; z-index: 6; margin-top: -36px; padding-inline: 16px; }
+  .rm-ready {
+    background: var(--navy-900); color: var(--white); border-radius: var(--r-xl);
+    padding: 18px; border: 1px solid rgb(255 255 255 / .14); box-shadow: var(--sh-3);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .rm-ready__top { display: flex; align-items: center; gap: 14px; }
+  .rm-meter {
+    position: relative; width: 78px; height: 78px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--glacier-500) 0 72%, rgb(255 255 255 / .14) 72% 100%);
+    display: grid; place-items: center;
+  }
+  .rm-meter::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--navy-900); }
+  .rm-meter > div { position: relative; z-index: 2; text-align: center; }
+  .rm-meter b { display: block; font: 700 24px/1 var(--font-display); }
+  .rm-meter small { display: block; font-size: 9px; color: rgb(255 255 255 / .72); margin-top: 2px; }
+
+  /* Trust mini grid */
+  .rm-section { padding: 28px 16px; }
+  .rm-section--sunk { background: var(--surface-sunk); }
+  .rm-section--dark { background: var(--grad-night); color: var(--white); }
+  .rm-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rm-trust-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: flex; align-items: flex-start; gap: 9px; }
+  .rm-trust-card .trust-item__icon { width: 32px; height: 32px; border-radius: 10px; }
+  .rm-trust-card b { display: block; font-size: 12.5px; line-height: 1.25; }
+  .rm-trust-card span { font-size: 11px; color: var(--ink-500); line-height: 1.3; display: block; margin-top: 2px; }
+
+  /* Mobile featured treks */
+  .rm-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rm-chips .chip { height: 29px; padding-inline: 11px; font-size: 11.5px; }
+  .rm-trip-list { display: flex; flex-direction: column; gap: 14px; }
+  .rm-trip .trip-card__media { height: 172px; }
+  .rm-trip .trip-card__body { padding: 14px 16px 16px; gap: 8px; }
+  .rm-trip .photo-card__top { inset-inline: 10px; inset-block-start: 10px; flex-wrap: wrap; }
+  .rm-trip .badge { height: 22px; font-size: 10.5px; padding-inline: 8px; }
+  .rm-trip .price { font-size: 20px; }
+  .rm-trip .trip-card__meta { gap: 8px; font-size: 12px; flex-wrap: wrap; }
+
+  /* Compact receipt */
+  .rm-receipt .receipt__head { padding: 14px 16px; font-size: 13px; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .rm-receipt .receipt__body { padding: 8px 16px 12px; }
+  .rm-receipt .receipt__group { padding: 10px 0 4px; font-size: 10px; letter-spacing: .04em; }
+  .rm-receipt .receipt__line { font-size: 12.5px; padding: 7px 0; }
+  .rm-receipt .receipt__total { padding: 14px 16px; }
+  .rm-receipt .receipt__total .mono { font-size: 22px; }
+  .rm-ils-note { font-size: 11px; color: var(--ink-500); margin-top: 8px; line-height: 1.45; }
+
+  /* Guide strip */
+  .rm-guides { display: flex; flex-direction: column; gap: 10px; }
+  .rm-guide { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-lg); background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14); }
+  .rm-guide img { width: 54px; height: 54px; object-position: center 20%; }
+
+  /* WhatsApp CTA */
+  .rm-wa { position: relative; border-radius: var(--r-xl); overflow: hidden; min-height: 220px; display: flex; align-items: flex-end; }
+  .rm-wa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .rm-wa__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .38) 0%, rgb(7 15 29 / .92) 85%); }
+  .rm-wa__body { position: relative; z-index: 2; padding: 20px; color: var(--white); display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
+  /* Mobile footer */
+  .rm-footer { background: var(--navy-950); color: rgb(255 255 255 / .76); padding: 26px 20px 24px; font-size: 12px; display: flex; flex-direction: column; gap: 14px; }
+  .rm-footer .placeholder-val { background: rgb(79 195 224 / .14); color: var(--glacier-200); border-color: rgb(127 214 236 / .45); font-size: 10px; }
+  .rm-footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .rm-tabbar-fixed { position: absolute; inset-inline: 12px; inset-block-end: 14px; height: 68px; border-radius: 24px; display: flex; justify-content: space-around; align-items: center; background: var(--glass-light); backdrop-filter: var(--blur); border: 1px solid rgb(255 255 255 / .8); box-shadow: var(--sh-3); z-index: 60; }
+  .rm-tabbar-fixed a { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 10.5px/1 var(--font-sans); color: var(--ink-500); }
+  .rm-tabbar-fixed a.is-active { color: var(--ember-500); }
+  .star-svg { width: 11px; height: 11px; fill: var(--ember-500); stroke: none; }
+</style>
+</head>
+<body class="artboard artboard--mobile" data-frame="RM-D1">
+<!-- PSYCH: P1, P2, P3, P5, P6, P10, P15 -->
+
+<!-- ================= MOBILE HERO ================= -->
+<header class="rm-hero">
+  <div class="rm-hero__img">
+    <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt="דגלי תפילה בדרך לאוורסט">
+  </div>
+  <div class="rm-hero__scrim"></div>
+
+  <div class="m-status">
+    <span class="mono" style="font-size:13px"><bdi dir="ltr">09:41</bdi></span>
+    <span class="rm-status-icons" aria-hidden="true">
+      <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg>
+      <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12.6a11 11 0 0 1 14 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></svg>
+      <svg class="ico" style="width:18px;height:15px" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M5 10h9v4H5z"/></svg>
+    </span>
+  </div>
+
+  <nav class="rm-nav">
+    <a class="rm-nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="rm-nav__actions">
+      <a class="rm-lang" href="#">עב · <bdi dir="ltr">EN</bdi></a>
+      <a class="rm-menu-btn" href="#" aria-label="תפריט">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </a>
+    </div>
+  </nav>
+
+  <div class="rm-hero__body">
+    <span class="chip chip--glass" style="height:26px; font-size:11px; padding-inline:10px; align-self:flex-start"><span class="dot dot--live"></span> צוות קטמנדו זמין · עברית ו-<bdi dir="ltr">EN</bdi></span>
+    <h1 class="rm-title">ההימלאיה שלכם.<br><em>בלי לנחש בדרך.</em></h1>
+    <p class="rm-lead">מדריכים מוסמכים שפוגשים בווידאו לפני הטיסה, מחיר שקוף עד השקל האחרון, וליווי צמוד כל הדרך למעלה.</p>
+    <div class="rm-cta-row">
+      <a class="btn btn--primary" href="#">אני מסוגל/ת? <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <a class="btn btn--glass" href="#"><bdi dir="ltr">24</bdi> טרקים</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= READINESS CARD ================= -->
+<section class="rm-ready-wrap">
+  <div class="rm-ready">
+    <div class="row row--between">
+      <span class="eyebrow" style="color:var(--glacier-400)">בדיקת מוכנות לטרק</span>
+      <span class="badge badge--dark" style="height:21px; font-size:10px"><bdi dir="ltr">2</bdi> דק׳</span>
+    </div>
+    <div class="rm-ready__top">
+      <div class="rm-meter"><div><b><bdi dir="ltr">72</bdi></b><small>מוכנות</small></div></div>
+      <div class="stack" style="gap:4px">
+        <b style="font-size:15.5px; line-height:1.25">התאמה חזקה ל<span class="text-glacier">אנאפורנה בייס קמפ</span></b>
+        <p class="xs" style="color:rgb(255 255 255 / .72); line-height:1.4"><bdi dir="ltr">6</bdi> שאלות מהירות + תכנית אימונים ל-<bdi dir="ltr">8</bdi> שבועות.</p>
+      </div>
+    </div>
+    <a class="btn btn--glacier btn--sm btn--block" style="height:42px" href="#">להתחלת בדיקת המוכנות</a>
+  </div>
+</section>
+
+<!-- ================= COMPACT TRUST STRIP ================= -->
+<section class="rm-section" style="padding-bottom:20px">
+  <div class="rm-trust">
+    <div class="rm-trust-card">
+      <span class="trust-item__icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h6"/></svg></span>
+      <div><b>סוכנות מורשית</b><span><bdi dir="ltr">DoT</bdi> <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[No.]</span></span></div>
+    </div>
+    <div class="rm-trust-card">
+      <span class="trust-item__icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+      <div><b>פוגשים מדריך</b><span>וידאו לפני מקדמה</span></div>
+    </div>
+    <div class="rm-trust-card">
+      <span class="trust-item__icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+      <div><b>בדיקת <bdi dir="ltr">SpO₂</bdi></b><span>כל ערב בגובה</span></div>
+    </div>
+    <div class="rm-trust-card">
+      <span class="trust-item__icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+      <div><b>עברית ו-<bdi dir="ltr">EN</bdi></b><span>וואטסאפ ישיר</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURED TREKS ================= -->
+<section class="rm-section rm-section--sunk">
+  <div class="stack" style="gap:6px; margin-bottom:12px">
+    <span class="eyebrow">המסלולים המובילים</span>
+    <h2 class="h3" style="font-size:26px">טרקים שחוזרים לדבר עליהם</h2>
+  </div>
+  <div class="rm-chips">
+    <span class="chip chip--active">הכל</span>
+    <span class="chip">טרק ראשון</span>
+    <span class="chip">עד <bdi dir="ltr">10</bdi> ימים</span>
+    <span class="chip">קצב שבת</span>
+  </div>
+  <div class="rm-trip-list">
+    <article class="trip-card rm-trip">
+      <div class="trip-card__media">
+        <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=700&q=75" alt="אוורסט בייס קמפ">
+        <div class="photo-card__top">
+          <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> <bdi dir="ltr">4.9 (212)</bdi></span>
+          <span class="badge badge--warn">נותרו <bdi dir="ltr">4/12</bdi></span>
+        </div>
+      </div>
+      <div class="trip-card__body">
+        <div class="row row--between"><span class="eyebrow" style="font-size:10px">אוורסט · ח׳ומבו</span><span class="diff" data-level="4" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>מאתגר</span></div>
+        <h3 class="h3" style="font-size:20px">אוורסט בייס קמפ קלאסי</h3>
+        <div class="trip-card__meta"><span><bdi dir="ltr">14</bdi> ימים</span><span>· <bdi dir="ltr">5,364 m</bdi></span><span>· טיסות לוקלה כלולות</span></div>
+        <div class="trip-card__foot" style="padding-top:10px"><div><small class="xs muted">הכל כלול מ-</small><div class="price"><bdi dir="ltr">$1,890</bdi></div></div><a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px; font-size:12.5px" href="#">למסלול</a></div>
+      </div>
+    </article>
+
+    <article class="trip-card rm-trip">
+      <div class="trip-card__media">
+        <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=700&q=75" alt="אנאפורנה בייס קמפ">
+        <div class="photo-card__top">
+          <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> <bdi dir="ltr">4.8 (168)</bdi></span>
+          <span class="badge badge--ok">לטרק ראשון</span>
+        </div>
+      </div>
+      <div class="trip-card__body">
+        <div class="row row--between"><span class="eyebrow" style="font-size:10px">אנאפורנה</span><span class="diff" data-level="2" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני</span></div>
+        <h3 class="h3" style="font-size:20px">אנאפורנה בייס קמפ</h3>
+        <div class="trip-card__meta"><span><bdi dir="ltr">10</bdi> ימים</span><span>· <bdi dir="ltr">4,130 m</bdi></span><span>· בלי טיסות</span></div>
+        <div class="trip-card__foot" style="padding-top:10px"><div><small class="xs muted">הכל כלול מ-</small><div class="price"><bdi dir="ltr">$1,140</bdi></div></div><a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px; font-size:12.5px" href="#">למסלול</a></div>
+      </div>
+    </article>
+
+    <article class="trip-card rm-trip">
+      <div class="trip-card__media">
+        <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=700&q=75" alt="לאנגטנג">
+        <div class="photo-card__top">
+          <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> <bdi dir="ltr">4.9 (94)</bdi></span>
+          <span class="badge badge--pend">שביל שקט</span>
+        </div>
+      </div>
+      <div class="trip-card__body">
+        <div class="row row--between"><span class="eyebrow" style="font-size:10px">לאנגטנג</span><span class="diff" data-level="3" style="font-size:11px"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני+</span></div>
+        <h3 class="h3" style="font-size:20px">עמק לאנגטנג וקיאנג׳ין רי</h3>
+        <div class="trip-card__meta"><span><bdi dir="ltr">8</bdi> ימים</span><span>· <bdi dir="ltr">4,773 m</bdi></span><span>· תמורה מעולה</span></div>
+        <div class="trip-card__foot" style="padding-top:10px"><div><small class="xs muted">הכל כלול מ-</small><div class="price"><bdi dir="ltr">$860</bdi></div></div><a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px; font-size:12.5px" href="#">למסלול</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= HONEST PRICE RECEIPT ================= -->
+<section class="rm-section">
+  <div class="stack" style="gap:6px; margin-bottom:14px">
+    <span class="eyebrow">מחיר שקוף</span>
+    <h2 class="h3" style="font-size:26px">מה שרואים כאן = <span class="italic-accent">מה שמשלמים.</span></h2>
+  </div>
+  <div class="receipt rm-receipt">
+    <div class="receipt__head">
+      <b><bdi dir="ltr">EBC</bdi> קלאסי · <bdi dir="ltr">14</bdi> ימים · לאדם</b>
+      <span class="mono" style="font-size:10.5px; color:var(--glacier-400)"><bdi dir="ltr">QUOTE ST-2027-0412</bdi></span>
+    </div>
+    <div class="receipt__body">
+      <div class="receipt__group">כלול במחיר</div>
+      <div class="receipt__line receipt__line--inc"><span>מדריך מוסמך (<bdi dir="ltr">14</bdi> ימים)</span><span class="mono"><bdi dir="ltr">$420</bdi></span></div>
+      <div class="receipt__line receipt__line--inc"><span>סבל <bdi dir="ltr">1:2</bdi> (שכר + ביטוח)</span><span class="mono"><bdi dir="ltr">$190</bdi></span></div>
+      <div class="receipt__line receipt__line--inc"><span>טיסות קטמנדו ⇄ לוקלה</span><span class="mono"><bdi dir="ltr">$436</bdi></span></div>
+      <div class="receipt__line receipt__line--inc"><span>אישורי סגרמתה + ח׳ומבו</span><span class="mono"><bdi dir="ltr">$50</bdi></span></div>
+      <div class="receipt__line receipt__line--inc"><span>בתי תה + <bdi dir="ltr">3</bdi> ארוחות ביום</span><span class="mono"><bdi dir="ltr">$684</bdi></span></div>
+      <div class="receipt__line receipt__line--inc"><span><bdi dir="ltr">SpO₂</bdi> · ע״ר · לוויין</span><span class="mono"><bdi dir="ltr">$110</bdi></span></div>
+      <div class="receipt__group">אופציונלי</div>
+      <div class="receipt__line receipt__line--opt"><span>טיפ מומלץ לצוות (להכוונה)</span><span class="mono"><bdi dir="ltr">~$150</bdi></span></div>
+    </div>
+    <div class="receipt__total">
+      <span><b>סה״כ כולל</b><div class="xs muted" style="font-size:10.5px">חיוב ב-<bdi dir="ltr">USD</bdi> · נעול ל-<bdi dir="ltr">14</bdi> ימים</div></span>
+      <span class="mono"><bdi dir="ltr">$1,890</bdi></span>
+    </div>
+  </div>
+  <p class="rm-ils-note">שקלים מוצגים כהערכה בלבד (<span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[שער יומי]</span>). החיוב הרשמי מתבצע ב-<bdi dir="ltr">USD</bdi>.</p>
+</section>
+
+<!-- ================= GUIDE STRIP ================= -->
+<section class="rm-section rm-section--dark">
+  <div class="stack" style="gap:6px; margin-bottom:14px">
+    <span class="eyebrow">פנים אמיתיות, לא לוגו</span>
+    <h2 class="h3" style="font-size:25px">המדריכים שלנו על השביל</h2>
+  </div>
+  <div class="rm-guides">
+    <div class="rm-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=70" alt="פמבה ס.">
+      <div style="flex:1">
+        <b class="small">פמבה ס. (<bdi dir="ltr">Pemba S.</bdi>)</b>
+        <div class="xs" style="color:rgb(255 255 255 / .7)">אוורסט · <bdi dir="ltr">14</bdi> שנים · עברית בסיסית</div>
+      </div>
+      <span class="badge badge--ok" style="height:20px; font-size:9.5px"><bdi dir="ltr">NMA</bdi></span>
+    </div>
+    <div class="rm-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=70" alt="אנג ד.">
+      <div style="flex:1">
+        <b class="small">אנג ד. (<bdi dir="ltr">Ang D.</bdi>)</b>
+        <div class="xs" style="color:rgb(255 255 255 / .7)">מעברים · <bdi dir="ltr">17</bdi> שנים · עברית שוטפת</div>
+      </div>
+      <span class="badge badge--ok" style="height:20px; font-size:9.5px">עברית</span>
+    </div>
+    <div class="rm-guide">
+      <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=70" alt="סיטה ג.">
+      <div style="flex:1">
+        <b class="small">סיטה ג. (<bdi dir="ltr">Sita G.</bdi>)</b>
+        <div class="xs" style="color:rgb(255 255 255 / .7)">אנאפורנה · <bdi dir="ltr">9</bdi> שנים · מדריכה</div>
+      </div>
+      <span class="badge badge--pend" style="height:20px; font-size:9.5px">ע״ר</span>
+    </div>
+  </div>
+  <p class="xs" style="color:rgb(255 255 255 / .64); margin-top:10px">פרופילים להמחשה בלבד · רישיונות: <span class="placeholder-val" style="font-size:9.5px; padding:0 4px; background:rgb(79 195 224 / .15); color:var(--glacier-200); border-color:var(--glacier-400)">[to supply]</span></p>
+</section>
+
+<!-- ================= WHATSAPP CTA ================= -->
+<section class="rm-section">
+  <div class="rm-wa">
+    <img src="../../assets/img/himalayan-trekking-panorama.png" alt="הרים בנפאל">
+    <div class="rm-wa__scrim"></div>
+    <div class="rm-wa__body">
+      <span class="eyebrow" style="color:var(--glacier-400)">בלי בוטים, בלי לחץ</span>
+      <h2 class="h3" style="font-size:26px">עדיין מתלבטים? <span style="color:var(--ember-400)">מעולה.</span></h2>
+      <p class="xs" style="color:rgb(255 255 255 / .82); line-height:1.5">שלחו שאלה בעברית ומתכנן אמיתי בקטמנדו עונה תוך שעתיים.</p>
+      <a class="btn btn--primary btn--sm btn--block" style="height:44px" href="#">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+        וואטסאפ ישיר בעברית
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPACT HEBREW FOOTER ================= -->
+<footer class="rm-footer">
+  <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:36px; width:auto; align-self:flex-start">
+  <p style="margin:0; line-height:1.55">טאמל, קטמנדו · רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val">[No.]</span> · <bdi dir="ltr">TAAN</bdi> <span class="placeholder-val">[No.]</span></p>
+  <div class="rm-footer-links">
+    <a href="#">כל הטרקים</a>
+    <a href="#">מרכז ישראלי</a>
+    <a href="#">בטיחות וגובה</a>
+    <a href="#">מחיר שקוף</a>
+    <a href="#">המדריכים שלנו</a>
+    <a href="#">מדיניות וביטולים</a>
+  </div>
+  <div class="row row--between" style="font-size:11px; opacity:.75; padding-top:8px; border-top:1px solid rgb(255 255 255 / .1)">
+    <span><bdi dir="ltr">© 2027 Shalom Treks</bdi></span>
+    <span>עברית · <bdi dir="ltr">EN · USD</bdi></span>
+  </div>
+  <div class="sample-tag rm-sample"><b>RM-D1</b> · Home Mobile (RTL) · Sample content</div>
+</footer>
+
+<!-- ================= BOTTOM TAB BAR ================= -->
+<nav class="rm-tabbar-fixed" aria-label="ניווט תחתון">
+  <a class="is-active" href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>ראשי</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+    <span>טרקים</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+    <span>התאמה</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+    <span>בטיחות</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+    <span>הטרק שלי</span>
+  </a>
+</nav>
+</body>
+</html>

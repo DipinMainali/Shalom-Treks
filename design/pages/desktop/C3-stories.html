@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>C3 · Stories &amp; Photo Journal — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* C3 Stories & Photo Journal — magazine editorial layout */
+  .hero--stories {
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hero--stories__content {
+    position: relative;
+    z-index: 2;
+    padding-top: 170px;
+    padding-bottom: 64px;
+    display: grid;
+    grid-template-columns: 1.24fr .76fr;
+    gap: 44px;
+    align-items: end;
+  }
+  .hero--stories h1.display { font-size: 64px; line-height: 1.04; }
+  .issue-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .issue-stat {
+    padding: 16px 18px;
+    border-radius: var(--r-lg);
+    background: rgb(11 22 40 / .55);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+  }
+  .issue-stat b { display: block; font: 700 28px/1 var(--font-mono); color: var(--white); }
+  .issue-stat span { display: block; margin-top: 6px; font-size: 12.5px; color: rgb(255 255 255 / .7); }
+
+  /* Filter strip */
+  .filter-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    padding-block: 18px;
+  }
+  .filter-bar .chip {
+    height: 36px;
+    padding-inline: 14px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* Featured Magazine Story Spread */
+  .feature-story {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    background: var(--white);
+    border-radius: var(--r-2xl);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-3);
+    overflow: hidden;
+    min-height: 520px;
+  }
+  .feature-story__media {
+    position: relative;
+    overflow: hidden;
+    min-height: 520px;
+  }
+  .feature-story__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .feature-story__media-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .22) 0%, transparent 45%, rgb(7 15 29 / .62) 100%);
+  }
+  .feature-story__meta-bar {
+    position: absolute;
+    inset-inline: 24px;
+    inset-block-end: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--white);
+    font: 700 12.5px/1 var(--font-mono);
+  }
+  .feature-story__body {
+    padding: 46px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .altitude-note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--glacier-100);
+    border: 1px solid var(--glacier-200);
+    color: var(--navy-900);
+    font-size: 13px;
+  }
+
+  /* Balanced 3-column Masonry Photo Gallery */
+  .masonry-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .masonry-col {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .gallery-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--sh-2);
+    display: flex;
+    flex-direction: column;
+  }
+  .gallery-card__img {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy-800);
+  }
+  .gallery-card__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery-card__img--tall { height: 390px; }
+  .gallery-card__img--med { height: 280px; }
+  .gallery-card__img--short { height: 220px; }
+  .gallery-card__tag {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    background: rgb(7 15 29 / .68);
+    border: 1px solid rgb(255 255 255 / .22);
+    backdrop-filter: blur(12px);
+    color: var(--white);
+    font: 700 11px/1 var(--font-sans);
+    letter-spacing: .04em;
+  }
+  .gallery-card__body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gallery-card__credit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font: 600 11.5px/1.2 var(--font-mono);
+    color: var(--ink-500);
+  }
+
+  /* Written dispatches strip */
+  .dispatch-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--sh-1);
+    height: 100%;
+  }
+  .dispatch-card__foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Video Stories */
+  .video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .video-card__frame {
+    position: relative;
+    height: 245px;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--navy-800);
+    border: 1px solid rgb(255 255 255 / .12);
+    box-shadow: var(--sh-3);
+  }
+  .video-card__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-card__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .14) 0%, rgb(7 15 29 / .56) 100%);
+  }
+  .play-btn {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .22);
+    border: 1.5px solid rgb(255 255 255 / .8);
+    backdrop-filter: blur(16px);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 12px 30px rgb(0 0 0 / .4);
+  }
+  .duration-pill {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-end: 14px;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    background: rgb(7 15 29 / .82);
+    color: var(--white);
+    font: 700 11.5px/1 var(--font-mono);
+  }
+  .video-tag {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    background: var(--ember-500);
+    color: var(--white);
+    font: 700 10.5px/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* Share story invite */
+  .share-card {
+    display: grid;
+    grid-template-columns: 1.12fr .88fr;
+    border-radius: var(--r-2xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-3);
+    overflow: hidden;
+  }
+  .share-card__body {
+    padding: 48px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .share-card__art {
+    background: linear-gradient(155deg, var(--glacier-100) 0%, var(--paper) 65%, var(--rhodo-100) 100%);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    border-inline-start: 1px solid var(--line);
+  }
+  .share-card__art img {
+    width: 240px;
+    height: 240px;
+    object-fit: contain;
+  }
+
+  /* Digest card */
+  .digest-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+    align-items: center;
+    padding: 44px 48px;
+    border-radius: var(--r-2xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+  }
+  .digest-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .digest-form .input { flex: 1; }
+
+  .footer { padding-bottom: 58px; }
+  .footer .placeholder-val {
+    background: rgb(79 195 224 / .14);
+    color: var(--glacier-200);
+    border-color: rgb(127 214 236 / .45);
+    font-size: 11.5px;
+  }
+  .nav__links a { white-space: nowrap; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="C3">
+<!-- PSYCH: P4, P9, P11, P12, P15 -->
+<div class="sample-tag"><b>C3</b> · Stories &amp; Photo Journal · Sample content</div>
+
+<!-- ================= EDITORIAL HERO ================= -->
+<header class="hero hero--stories">
+  <div class="hero__media">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2000&q=75" alt="High alpine lake reflecting snow-dusted Himalayan ridges">
+  </div>
+  <div class="hero__scrim"></div>
+
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a href="#">Treks</a>
+      <a href="#">Find my trek</a>
+      <a href="#">Safety</a>
+      <a href="#">Guides</a>
+      <a href="#">Group departures</a>
+      <a class="is-active" href="#">Stories</a>
+      <a href="#">עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm" href="#">My trip</a>
+      <a class="btn btn--primary btn--sm" href="#">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container hero--stories__content">
+    <div class="stack-lg">
+      <span class="eyebrow">Trail Journal · Issue 04 · 2027</span>
+      <h1 class="display">Real trips, told by the <span class="italic-accent" style="color:var(--glacier-400)">people who walked them.</span></h1>
+      <p class="lead" style="max-width:580px">Unvarnished field essays, turning-back stories, Shabbat mornings above the clouds, porter voices, and trail photography shared with consent — zero stock-catalogue myths.</p>
+    </div>
+    <div class="issue-meta">
+      <div class="issue-stat"><b>48</b><span>Field dispatches published</span></div>
+      <div class="issue-stat"><b>12</b><span>Traveller photo essays</span></div>
+      <div class="issue-stat"><b>09</b><span>Short documentary reels</span></div>
+      <div class="issue-stat"><b>100%</b><span>Published with creator consent</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FILTER PILLS ================= -->
+<div class="filter-bar">
+  <div class="container row row--between" style="gap:16px">
+    <div class="row" style="gap:8px;flex-wrap:nowrap">
+      <span class="chip chip--active">All</span>
+      <span class="chip">Everest</span>
+      <span class="chip">Annapurna</span>
+      <span class="chip">Langtang</span>
+      <span class="chip">First-timers</span>
+      <span class="chip">Shabbat on trail</span>
+      <span class="chip">Video</span>
+      <span class="chip">Photo essays</span>
+      <span class="chip">Porter stories</span>
+    </div>
+    <span class="mono xs muted" style="white-space:nowrap">Sort: Latest</span>
+  </div>
+</div>
+
+<!-- ================= FEATURED MAGAZINE STORY ================= -->
+<section class="section" style="padding-top:64px">
+  <div class="container">
+    <article class="feature-story">
+      <div class="feature-story__media">
+        <img src="https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1200&q=75" alt="Trekker overlooking high Himalayan pass">
+        <div class="feature-story__media-scrim"></div>
+        <div class="photo-card__top">
+          <span class="badge badge--dark">Featured Story · Essay</span>
+          <span class="badge badge--verified">Annapurna Circuit</span>
+        </div>
+        <div class="feature-story__meta-bar">
+          <span>THORONG LA APPROACH · HIGH CAMP</span>
+          <span>TURN-AROUND: 5,216 M</span>
+        </div>
+      </div>
+
+      <div class="feature-story__body">
+        <div class="stack" style="gap:16px">
+          <span class="eyebrow">Safety &amp; Honesty · 8 min read</span>
+          <h2 class="h2" style="font-size:38px;line-height:1.09">"We turned around 200&nbsp;m from Thorong&nbsp;La — <span class="italic-accent">and it saved the trip.</span>"</h2>
+          <p class="lead" style="font-size:16.5px">By 6:15 am the wind had swallowed the cairns above High Camp and my pulse oximeter dipped sharply after a sleepless night. Instead of pushing us for a summit photo, our guide poured hot ginger tea from a thermos, showed us the Lake Louise numbers, and made the calmest call I have ever heard on a mountain.</p>
+          <p class="small muted">Walking back down to Manang felt quiet for twenty minutes — and then the clouds lifted, our headaches cleared, and every single one of us crossed out of the valley smiling.</p>
+          <div class="altitude-note">
+            <svg class="ico" style="color:var(--blue-600);flex:none" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+            <span><b>Decision log (illustrative):</b> Ascent halted at <span class="mono">5,216&nbsp;m</span> · Pass <span class="mono">5,416&nbsp;m</span> · Returned to <span class="mono">4,850&nbsp;m</span> same morning.</span>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:18px">
+          <div class="row row--between" style="padding-top:16px;border-top:1px dashed var(--line)">
+            <div class="row" style="gap:12px">
+              <span class="avatar avatar-initials">YT</span>
+              <div>
+                <b class="small">Yael &amp; Tom M.</b>
+                <div class="xs muted">Tel Aviv · Oct 2026 · Verified Annapurna trek</div>
+              </div>
+            </div>
+            <span class="mono xs muted">14 PHOTOS</span>
+          </div>
+          <div class="row" style="gap:12px">
+            <a class="btn btn--navy" href="#">Read the full essay <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--outline" href="#">View altitude log</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= MASONRY UGC PHOTO GALLERY ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Community photo journal</span>
+        <h2 class="h2">Unfiltered frames from the trail</h2>
+        <p class="lead">Nine traveller photos across three valleys — every frame carries location, elevation, date, and credited photographer.</p>
+      </div>
+      <span class="badge badge--verified" style="height:32px;padding-inline:14px">Shared with creator opt-in</span>
+    </div>
+
+    <div class="masonry-cols">
+      <!-- Column 1 -->
+      <div class="masonry-col">
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--tall">
+            <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=75" alt="Prayer flags and stupa in the Khumbu valley">
+            <span class="gallery-card__tag">Shabbat on trail</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">A quiet Shabbat afternoon in Namche</b>
+            <p class="xs muted">Zero packs, hot ginger tea in the dining room, and cloud shadows drifting off Kongde Ri.</p>
+            <div class="gallery-card__credit">
+              <span>Noa B. · Namche, 3,440 m</span>
+              <span>Nov 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--short">
+            <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=800&q=75" alt="Ridge trekker above Langtang valley">
+            <span class="gallery-card__tag">Langtang</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Above the cloud deck past Kyanjin</b>
+            <p class="xs muted">We passed four trekkers all morning — complete alpine silence.</p>
+            <div class="gallery-card__credit">
+              <span>Eli &amp; Tamar · 4,120 m</span>
+              <span>Oct 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--med">
+            <img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=800&q=75" alt="Annapurna massif peaks at dawn">
+            <span class="gallery-card__tag">Annapurna</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">First light on Machapuchare</b>
+            <p class="xs muted">Worth every shivering step at 5:30 am outside the lodge porch.</p>
+            <div class="gallery-card__credit">
+              <span>Hannah S. · ABC, 4,130 m</span>
+              <span>Nov 2026</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 2 -->
+      <div class="masonry-col">
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--short">
+            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=75" alt="Trekkers climbing stone steps in the mist">
+            <span class="gallery-card__tag">First-timers</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Stone staircases &amp; steady breathing</b>
+            <p class="xs muted">The pace slowed once we stopped racing the clock.</p>
+            <div class="gallery-card__credit">
+              <span>Maya K. · Ulleri, 2,050 m</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--tall">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=75" alt="Dramatic snow peaks catching dawn light">
+            <span class="gallery-card__tag">Everest · Photo essay</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Day 8 dawn approaching Dingboche</b>
+            <p class="xs muted">Cold fingers, clear sky, and the crispest horizon any of us had ever seen.</p>
+            <div class="gallery-card__credit">
+              <span>Daniel R. · 4,410 m</span>
+              <span>Apr 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--med">
+            <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=800&q=75" alt="Solo trekker standing in wide alpine valley">
+            <span class="gallery-card__tag">First-timers</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Late-afternoon pause before the bridge</b>
+            <p class="xs muted">Our guide reminded us: the valley isn't going anywhere.</p>
+            <div class="gallery-card__credit">
+              <span>Ruth L. · 3,860 m</span>
+              <span>Oct 2026</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 3 -->
+      <div class="masonry-col">
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--med">
+            <img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=800&q=75" alt="Sharp snow ridge under clear sky">
+            <span class="gallery-card__tag">Everest</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Wind-swept crest above Gokyo Ri</b>
+            <p class="xs muted">Turquoise glacier lakes far below — worth every acclimatization day.</p>
+            <div class="gallery-card__credit">
+              <span>Arjun P. · 5,357 m</span>
+              <span>Apr 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--short">
+            <img src="https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=800&q=75" alt="Kathmandu stupa overlooking the city">
+            <span class="gallery-card__tag">Photo essays</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Pre-trek dusk above Kathmandu</b>
+            <p class="xs muted">One last quiet evening in the valley before morning bags hit the Lukla tarmac.</p>
+            <div class="gallery-card__credit">
+              <span>Shalom Ops · 1,400 m</span>
+              <span>Sep 2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-card__img gallery-card__img--tall">
+            <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=800&q=75" alt="High Himalayan snow wall against blue sky">
+            <span class="gallery-card__tag">Everest</span>
+          </div>
+          <div class="gallery-card__body">
+            <b class="h4" style="font-size:17px">Thin-air stillness above 5,000 m</b>
+            <p class="xs muted">Every breath slowed into rhythm with the crunch of gravel underfoot.</p>
+            <div class="gallery-card__credit">
+              <span>Omer D. · Lobuche, 5,164 m</span>
+              <span>Apr 2026</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIELD DISPATCHES ROW ================= -->
+<section class="section">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Short reads</span>
+        <h2 class="h2">Field dispatches &amp; porter stories</h2>
+      </div>
+      <a class="btn btn--outline btn--sm" href="#">Browse all 48 essays</a>
+    </div>
+
+    <div class="grid g-3">
+      <article class="dispatch-card">
+        <div class="row row--between">
+          <span class="badge badge--ok">Porter stories</span>
+          <span class="mono xs muted">5 MIN READ</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">What a capped 20 kg pack feels like over 14 days</h3>
+        <p class="small muted">Two Khumbu porters walk us through hanging-scale checks at Lukla, boot drying beside lodge stoves, and why the weight rule actually protects knees over ten seasons.</p>
+        <div class="dispatch-card__foot">
+          <span class="xs muted">Illustrative interview · Link to C4 Impact</span>
+          <a class="btn btn--ghost btn--sm" href="#">Read →</a>
+        </div>
+      </article>
+
+      <article class="dispatch-card">
+        <div class="row row--between">
+          <span class="badge badge--pend">First-timers · 50+</span>
+          <span class="mono xs muted">4 MIN READ</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">I was 54 and dreaded staircases — here's week 3 of training</h3>
+        <p class="small muted">How David &amp; Ruth used our free 8-week stair-and-walk plan in Tel Aviv parks to arrive in Pokhara nervous, prepared, and sleeping cleanly at 4,130 m.</p>
+        <div class="dispatch-card__foot">
+          <span class="xs muted">David &amp; Ruth · ABC · Mar 2026</span>
+          <a class="btn btn--ghost btn--sm" href="#">Read →</a>
+        </div>
+      </article>
+
+      <article class="dispatch-card">
+        <div class="row row--between">
+          <span class="badge badge--warn">Local guide</span>
+          <span class="mono xs muted">6 MIN READ</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">48 hours in Kathmandu before you lace up</h3>
+        <p class="small muted">Where to rent a real down jacket in Thamel without overpaying, how e-TIMS and Khumbu permits actually differ, and the quiet tea spot our team uses.</p>
+        <div class="dispatch-card__foot">
+          <span class="xs muted">Kathmandu Ops · Updated 2027</span>
+          <a class="btn btn--ghost btn--sm" href="#">Read →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEO STORIES ROW ================= -->
+<section class="section section--dark">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Video stories</span>
+        <h2 class="h2">Sound, wind &amp; honest breath</h2>
+        <p class="lead">Three short documentary cuts from the trail — no dramatic trailers, just morning frost, teahouse noise, and real paces.</p>
+      </div>
+      <span class="chip chip--glass">Captioned in EN &amp; HE</span>
+    </div>
+
+    <div class="grid g-3">
+      <article class="video-card">
+        <div class="video-card__frame">
+          <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=75" alt="High mountain camp at twilight">
+          <div class="video-card__scrim"></div>
+          <span class="video-tag">Everest</span>
+          <div class="play-btn" aria-label="Play video">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5z"/></svg>
+          </div>
+          <span class="duration-pill">03:42</span>
+        </div>
+        <h3 class="h4" style="color:var(--white)">What 5,364 m actually feels like</h3>
+        <p class="xs muted">Unfiltered wind, tent zippers at 5 am, and our evening SpO₂ routine above Gorak Shep.</p>
+      </article>
+
+      <article class="video-card">
+        <div class="video-card__frame">
+          <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=900&q=75" alt="Snowy mountain ridges in Nepal">
+          <div class="video-card__scrim"></div>
+          <span class="video-tag" style="background:var(--rhodo-500)">Porter voices</span>
+          <div class="play-btn" aria-label="Play video">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5z"/></svg>
+          </div>
+          <span class="duration-pill">05:18</span>
+        </div>
+        <h3 class="h4" style="color:var(--white)">Two porters, one valley</h3>
+        <p class="xs muted">Tea before dawn, weighing duffels at the gate, and what fair teahouse lodging looks like.</p>
+      </article>
+
+      <article class="video-card">
+        <div class="video-card__frame">
+          <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=75" alt="Bright snow peak under clear blue sky">
+          <div class="video-card__scrim"></div>
+          <span class="video-tag" style="background:var(--blue-600)">First-timers</span>
+          <div class="play-btn" aria-label="Play video">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5z"/></svg>
+          </div>
+          <span class="duration-pill">02:55</span>
+        </div>
+        <h3 class="h4" style="color:var(--white)">What stayed in the duffel (Annapurna)</h3>
+        <p class="xs muted">Three things trekkers overpacked and the two quiet essentials everyone reached for daily.</p>
+      </article>
+    </div>
+
+    <div class="card--glass row row--between" style="margin-top:28px;padding:14px 20px;border-radius:16px">
+      <span class="xs muted">Video frames and durations represent illustrative storyboards until recorded field reels are uploaded.</span>
+      <span class="placeholder-val" style="background:rgb(79 195 224 / .15);color:var(--glacier-200);border-color:rgb(127 214 236 / .45)">[Reels to supply]</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHARE YOUR TRAIL STORY ================= -->
+<section class="section">
+  <div class="container">
+    <div class="share-card">
+      <div class="share-card__body">
+        <span class="eyebrow">Open invitation</span>
+        <h2 class="h2">Walked with us? <span class="italic-accent">Share your trail story.</span></h2>
+        <p class="lead">Honest hard days help future first-timers far more than glossy perfection. Send one photo, a 3-sentence note, or an essay — even if you turned back early.</p>
+        <div class="card card--tint card--pad stack" style="gap:10px;padding:18px 20px">
+          <div class="row" style="gap:10px">
+            <span class="checkbox is-on"></span>
+            <b class="small">Explicit consent before anything goes live</b>
+          </div>
+          <p class="xs muted">You choose how you are credited (first name, initials, or anonymous). We never publish images of other trekkers without their permission, never incentivize 5-star scores, and remove any post on request.</p>
+        </div>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <span class="chip">Photo essay</span>
+          <span class="chip">Short story</span>
+          <span class="chip">Shabbat note</span>
+          <span class="chip">Video clip</span>
+        </div>
+        <div class="row" style="gap:12px">
+          <a class="btn btn--primary" href="#">Share your story</a>
+          <a class="btn btn--outline" href="#">Read consent guidelines</a>
+        </div>
+      </div>
+
+      <div class="share-card__art">
+        <img src="../../assets/img/trek-pack-gear.png" alt="Isometric trekking backpack and camera gear">
+        <div class="card card--pad" style="width:100%;padding:16px 18px;box-shadow:var(--sh-2)">
+          <div class="row row--between">
+            <b class="xs">What we love featuring</b>
+            <span class="badge badge--ok">Honest &gt; Polished</span>
+          </div>
+          <p class="xs muted" style="margin-top:6px">Phone snaps with altitude &amp; weather notes, honest gear regrets, and guide/porter moments shared with mutual respect.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWSLETTER / STORY DIGEST (NO POP-UPS) ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="digest-bar">
+      <div class="stack" style="gap:10px">
+        <span class="eyebrow">Monthly story digest</span>
+        <h2 class="h3" style="font-size:32px">One honest email a month. <span class="italic-accent">No pop-ups, ever.</span></h2>
+        <p class="small muted">One full route essay, seasonal trail condition notes straight from our guides, and one safety or porter welfare update. Zero countdown sales blasts.</p>
+      </div>
+      <div class="stack" style="gap:12px">
+        <div class="digest-form">
+          <div class="input"><span class="muted">you@example.com</span></div>
+          <a class="btn btn--navy" href="#">Send the digest</a>
+        </div>
+        <div class="row row--between xs muted">
+          <span>Unsubscribe in one click · EN or HE edition</span>
+          <span>No email required to read any story</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack" style="gap:14px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start">
+        <p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p>
+        <p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p>
+      </div>
+      <div><h5>Plan</h5><a href="#">All treks</a><a href="#">Find my trek</a><a href="#">Readiness check</a><a href="#">Season planner</a><a href="#">Trip builder</a></div>
+      <div><h5>Trust</h5><a href="#">Credentials</a><a href="#">Safety center</a><a href="#">Honest pricing</a><a href="#">Verified reviews</a><a href="#">Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a href="#">Israeli hub</a><a href="#">Group departures</a><a href="#">Stories</a><a href="#">Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a href="#">My trip portal</a><a href="#">WhatsApp</a><a href="#">Contact</a><a href="#">Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

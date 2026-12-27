@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>T3b · Guide Profile: Pemba S. — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Split Dark Hero ---- */
+  .t3b-hero {
+    background: var(--grad-night);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+    padding-top: 120px;
+    padding-bottom: 64px;
+  }
+  .t3b-hero__glow {
+    position: absolute;
+    inset-inline-end: -140px;
+    inset-block-start: -120px;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(79 195 224 / .16) 0%, transparent 66%);
+    pointer-events: none;
+  }
+  .t3b-crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 13px/1 var(--font-sans);
+    color: rgb(255 255 255 / .72);
+    margin-bottom: 24px;
+  }
+  .t3b-hero__grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 56px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  .t3b-portrait {
+    position: relative;
+    height: 492px;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .2);
+    box-shadow: var(--sh-3);
+    background: var(--navy-800);
+  }
+  .t3b-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+  .t3b-portrait__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 52%, rgb(7 15 29 / .9) 100%); }
+  .t3b-portrait__meta {
+    position: absolute;
+    inset-inline: 20px;
+    inset-block-end: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .t3b-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding-top: 22px;
+    border-top: 1px solid rgb(255 255 255 / .14);
+  }
+  .t3b-stats b { display: block; font: 700 28px/1 var(--font-mono); color: var(--white); }
+  .t3b-stats span { display: block; font-size: 12px; color: rgb(255 255 255 / .66); margin-top: 6px; }
+  .placeholder-val--dark {
+    color: var(--glacier-400);
+    background: rgb(79 195 224 / .14);
+    border-color: var(--glacier-400);
+  }
+
+  /* ---- Main 2-Col Body ---- */
+  .t3b-layout {
+    display: grid;
+    grid-template-columns: 1fr 376px;
+    gap: 44px;
+    align-items: start;
+  }
+  .t3b-main { display: flex; flex-direction: column; gap: 48px; }
+
+  /* ---- Bio & Pull Quote ---- */
+  .pull-quote {
+    font-family: var(--font-display);
+    font-size: 27px;
+    line-height: 1.32;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--navy-900);
+    padding-inline-start: 24px;
+    border-inline-start: 4px solid var(--ember-500);
+  }
+  .trait-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .trait-box { padding: 16px 18px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .trait-box span { font: 700 10.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-400); }
+  .trait-box b { display: block; margin-top: 7px; font-size: 14.5px; color: var(--navy-900); }
+
+  /* ---- Video Intro Card ---- */
+  .video-card {
+    position: relative;
+    height: 360px;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    background: var(--navy-900);
+    box-shadow: var(--sh-3);
+  }
+  .video-card > img { width: 100%; height: 100%; object-fit: cover; }
+  .video-card__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .38) 0%, rgb(7 15 29 / .16) 44%, rgb(7 15 29 / .88) 100%); }
+  .video-card__top {
+    position: absolute;
+    inset-inline: 20px;
+    inset-block-start: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .video-play {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 47%;
+    transform: translate(-50%, -50%);
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .22);
+    border: 2px solid rgb(255 255 255 / .86);
+    backdrop-filter: var(--blur);
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    box-shadow: 0 18px 36px -12px rgb(7 15 29 / .65);
+  }
+  .video-card__bottom {
+    position: absolute;
+    inset-inline: 24px;
+    inset-block-end: 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--white);
+  }
+  .video-pip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .video-pip img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid var(--white); }
+
+  /* ---- Departures Rows ---- */
+  .dep-list { display: flex; flex-direction: column; gap: 12px; }
+  .dep-row {
+    display: grid;
+    grid-template-columns: 1.45fr .95fr .8fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 22px;
+    border-radius: var(--r-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-1);
+  }
+  .dep-row__price { font: 700 20px/1 var(--font-mono); color: var(--navy-900); }
+
+  /* ---- Sticky Sidebar Card ---- */
+  .request-card {
+    position: sticky;
+    top: 28px;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-3);
+    background: var(--white);
+  }
+  .request-card__head {
+    background: var(--navy-900);
+    color: var(--white);
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .request-card__head img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid var(--glacier-400); flex: none; }
+  .request-card__body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .slot-btn {
+    padding: 11px 10px;
+    border-radius: var(--r-md);
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    text-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slot-btn b { font: 700 12.5px/1 var(--font-sans); color: var(--navy-900); }
+  .slot-btn span { font: 600 11px/1.25 var(--font-mono); color: var(--ink-500); }
+  .slot-btn.is-selected {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    box-shadow: 0 0 0 3px rgb(11 22 40 / .1);
+  }
+  .slot-btn.is-selected b { color: var(--white); }
+  .slot-btn.is-selected span { color: var(--glacier-400); }
+  .request-checks { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-700); padding-top: 12px; border-top: 1px dashed var(--line); }
+  .request-checks span { display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="T3b">
+<!-- PSYCH: P3 (Real Faces), P4 (People Like Me), P5 (Safety Net), P10 (Authority Proof), P14 (Honest Scarcity) -->
+<div class="sample-tag"><b>T3b</b> · Guide Profile: Pemba S. · Sample content</div>
+
+<!-- ================= SPLIT HERO ================= -->
+<header class="t3b-hero">
+  <div class="t3b-hero__glow"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a>Safety</a><a class="is-active">Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container" style="position:relative;z-index:2">
+    <a class="t3b-crumb" href="#"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> All guides · Meet the Guides Directory</a>
+
+    <div class="t3b-hero__grid">
+      <div class="t3b-portrait">
+        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=75" alt="Illustrative portrait of Pemba S.">
+        <div class="t3b-portrait__scrim"></div>
+        <div class="t3b-portrait__meta">
+          <div>
+            <div class="xs" style="color:var(--glacier-400);font-weight:700;letter-spacing:.08em;text-transform:uppercase">Primary base</div>
+            <b class="small">Namche / Kathmandu</b>
+          </div>
+          <span class="proposed-flag" style="font-size:10px">Illustrative</span>
+        </div>
+      </div>
+
+      <div class="stack-lg">
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <span class="eyebrow">Lead High-Altitude Guide</span>
+          <span class="badge badge--dark" style="border-color:rgb(255 255 255 / .24)">Illustrative Profile · Placeholder</span>
+        </div>
+
+        <h1 class="display" style="font-size:70px;color:var(--white)">Pemba S.</h1>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="badge badge--ok" style="background:rgb(79 195 224 / .16);color:var(--glacier-400);border-color:rgb(127 214 236 / .4)">NMA / Govt. Licensed</span>
+          <span class="placeholder-val placeholder-val--dark">[Licence No. to supply]</span>
+          <span class="badge badge--dark" style="border-color:rgb(255 255 255 / .24)">★ 4.9 · 42 verified reviews*</span>
+        </div>
+
+        <p class="lead" style="max-width:620px;color:rgb(255 255 255 / .84)">“Fourteen seasons between Lukla and Kala Patthar. Calm pacing, honest altitude calls, and a hot pot of ginger tea waiting when the wind turns.”</p>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="chip chip--glass" style="height:34px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"/></svg> English (Fluent)</span>
+          <span class="chip chip--glass" style="height:34px">Nepali (Native)</span>
+          <span class="chip chip--glass" style="height:34px;border-color:rgb(127 214 236 / .5)">עברית (Conversational)</span>
+        </div>
+
+        <div class="t3b-stats">
+          <div><b>14 yrs</b><span>Guiding experience</span></div>
+          <div><b>68</b><span>Treks led (sample)</span></div>
+          <div><b>5,644 m</b><span>Highest regular point</span></div>
+          <div><b>4</b><span>Regions guided</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN PROFILE + STICKY SIDEBAR ================= -->
+<section class="section" style="padding-top:60px">
+  <div class="container t3b-layout">
+    <!-- Left Column -->
+    <div class="t3b-main">
+      <!-- Bio & Philosophy -->
+      <div class="stack-lg">
+        <div class="stack" style="gap:10px">
+          <span class="eyebrow">Mountain Philosophy</span>
+          <h2 class="h2" style="font-size:38px">Steady uphill. Zero ego above 4,000 m.</h2>
+        </div>
+
+        <blockquote class="pull-quote" style="margin:0">“The summit is optional. Coming down smiling—with every toe warm and every friendship intact—is mandatory.”</blockquote>
+
+        <div class="stack" style="gap:14px;color:var(--ink-700);font-size:16px;line-height:1.65">
+          <p>I grew up watching early morning planes dip between the cliffs above Lukla and spent my first four seasons carrying gear before completing guide licensing. That background shapes every group I lead today: we respect porter load limits, take extra water breaks before the steep climb to Namche, and never rush an acclimatisation morning for a photo deadline.</p>
+          <p>Over the last five years I learned conversational Hebrew phrases alongside English so post-army groups, families, and first-timers feel heard from day one. Whether you need Shabbat pacing, an honest check on a mild headache at Dingboche, or quiet company on the final ridge to Kala Patthar, I am the same person from our first video call until Tribhuvan departure.</p>
+        </div>
+
+        <div class="trait-grid">
+          <div class="trait-box"><span>Pacing style</span><b>Steady &amp; conversational</b></div>
+          <div class="trait-box"><span>Safety ritual</span><b>Evening SpO₂ + LLS check</b></div>
+          <div class="trait-box"><span>Primary regions</span><b>Everest · Gokyo · Langtang</b></div>
+        </div>
+      </div>
+
+      <!-- Video Introduction Thumbnail -->
+      <div class="stack" style="gap:14px">
+        <div class="row row--between">
+          <span class="eyebrow">Video Introduction</span>
+          <span class="xs muted">Recorded above Namche Bazaar · illustrative preview</span>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=75" alt="Himalayan alpine peaks video preview">
+          <div class="video-card__scrim"></div>
+          <div class="video-card__top">
+            <span class="chip chip--glass" style="height:30px;font-size:12px">EN / עברית subtitles</span>
+            <span class="mono xs" style="background:rgb(7 15 29 / .78);color:var(--white);padding:6px 10px;border-radius:var(--r-pill);border:1px solid rgb(255 255 255 / .2)">01:42</span>
+          </div>
+          <div class="video-play" aria-label="Play video">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="margin-inline-start:3px"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <div class="video-card__bottom">
+            <div class="video-pip">
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=75" alt="Pemba S. thumbnail">
+              <div>
+                <b class="h4" style="font-size:18px">Meet Pemba before you pack</b>
+                <div class="xs" style="color:rgb(255 255 255 / .8)">What Day 1 feels like, why we rest in Pangboche, and a quick Shalom.</div>
+              </div>
+            </div>
+            <span class="badge badge--dark" style="border-color:rgb(255 255 255 / .24);white-space:nowrap">Audio EN · Subs HE/EN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certifications & Training Table -->
+      <div class="stack" style="gap:16px">
+        <div class="row row--between" style="align-items:end">
+          <div class="stack" style="gap:8px">
+            <span class="eyebrow">Verified Credentials</span>
+            <h2 class="h2" style="font-size:34px">Certifications &amp; Training</h2>
+          </div>
+          <span class="placeholder-val">All IDs &amp; dates illustrative</span>
+        </div>
+
+        <div class="card" style="overflow:hidden">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Certification</th>
+                <th>Issuing Body</th>
+                <th>Licence / Ref.</th>
+                <th>Expiry / Refresh</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Trekking Guide Licence</b></td>
+                <td class="muted">Govt. of Nepal / DoT</td>
+                <td><span class="placeholder-val">[Licence No.]</span></td>
+                <td class="mono xs" style="white-space:nowrap">[to supply]</td>
+                <td><span class="badge badge--ok">Active*</span></td>
+              </tr>
+              <tr>
+                <td><b>NMA Climbing Permit / Guide</b></td>
+                <td class="muted">Nepal Mountaineering Assoc.</td>
+                <td><span class="placeholder-val">[NMA ID]</span></td>
+                <td class="mono xs">Annual renewal</td>
+                <td><span class="badge badge--ok">Active*</span></td>
+              </tr>
+              <tr>
+                <td><b>Wilderness First Responder (WFR)</b></td>
+                <td class="muted">Wilderness Med. <span class="xs">[provider]</span></td>
+                <td><span class="placeholder-val">[Cert ID]</span></td>
+                <td class="mono xs">Mar 2028</td>
+                <td><span class="badge badge--ok">Current*</span></td>
+              </tr>
+              <tr>
+                <td><b>High-Altitude First Aid &amp; AMS</b></td>
+                <td class="muted">Altitude Workshop <span class="xs">[provider]</span></td>
+                <td><span class="placeholder-val">[Ref. No.]</span></td>
+                <td class="mono xs">Sep 2027</td>
+                <td><span class="badge badge--ok">Refreshed*</span></td>
+              </tr>
+              <tr>
+                <td><b>Leave No Trace (LNT)</b></td>
+                <td class="muted">Trail Ethics Program</td>
+                <td><span class="placeholder-val">[Ref. No.]</span></td>
+                <td class="mono xs">Ongoing</td>
+                <td><span class="badge badge--pend">Completed*</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:12px 16px;background:var(--snow);border-top:1px solid var(--line)" class="xs muted">
+            *Illustrative placeholder statuses. On live bookings, scanned certificate PDFs are linked inside your My Trip portal before final payment.
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Departures Led by Pemba -->
+      <div class="stack" style="gap:16px">
+        <div class="row row--between" style="align-items:end">
+          <div class="stack" style="gap:8px">
+            <span class="eyebrow">2027–2028 Schedule</span>
+            <h2 class="h2" style="font-size:34px">Upcoming Departures Led by Pemba</h2>
+          </div>
+          <span class="xs muted">Live-style seat data · sample schedule</span>
+        </div>
+
+        <div class="dep-list">
+          <div class="dep-row">
+            <div>
+              <b class="h4" style="font-size:16.5px">Everest Base Camp Classic</b>
+              <div class="xs muted">14 days · max 5,364 m · 3 acclimatisation / rest days</div>
+            </div>
+            <div>
+              <div class="mono small"><b>12–25 Oct 2027</b></div>
+              <div class="xs muted">Group · EN / HE basics</div>
+            </div>
+            <div class="stack" style="gap:4px">
+              <span class="dep-row__price">$1,890</span>
+              <span class="badge badge--warn" style="align-self:flex-start">4 of 12 seats left</span>
+            </div>
+            <a class="btn btn--navy btn--sm">Request seat</a>
+          </div>
+
+          <div class="dep-row">
+            <div>
+              <b class="h4" style="font-size:16.5px">Gokyo Lakes &amp; Renjo La</b>
+              <div class="xs muted">15 days · max 5,360 m · quieter turquoise-valley loop</div>
+            </div>
+            <div>
+              <div class="mono small"><b>08–22 Nov 2027</b></div>
+              <div class="xs muted">Small group · EN</div>
+            </div>
+            <div class="stack" style="gap:4px">
+              <span class="dep-row__price">$1,960</span>
+              <span class="badge badge--ok" style="align-self:flex-start">7 of 10 seats left</span>
+            </div>
+            <a class="btn btn--navy btn--sm">Request seat</a>
+          </div>
+
+          <div class="dep-row">
+            <div>
+              <b class="h4" style="font-size:16.5px">Langtang Valley (Winter Clear)</b>
+              <div class="xs muted">8 days · max 4,773 m · road access, no Lukla flight</div>
+            </div>
+            <div>
+              <div class="mono small"><b>10–17 Jan 2028</b></div>
+              <div class="xs muted">Small group · EN / HE basics</div>
+            </div>
+            <div class="stack" style="gap:4px">
+              <span class="dep-row__price">$860</span>
+              <span class="badge badge--ok" style="align-self:flex-start">9 of 10 seats left</span>
+            </div>
+            <a class="btn btn--navy btn--sm">Request seat</a>
+          </div>
+        </div>
+        <span class="xs muted">Seat counts reflect illustrative departure data only—never artificial countdown timers.</span>
+      </div>
+
+      <!-- Verified Reviews mentioning Pemba -->
+      <div class="stack" style="gap:18px">
+        <div class="stack" style="gap:14px">
+          <div class="stack" style="gap:8px">
+            <span class="eyebrow">Traveller Reviews · Mentioning Pemba</span>
+            <h2 class="h2" style="font-size:34px">Hear from people who walked with him</h2>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <span class="chip chip--active" style="height:32px;font-size:12.5px;white-space:nowrap">All (42)</span>
+            <span class="chip" style="height:32px;font-size:12.5px;white-space:nowrap">First trek</span>
+            <span class="chip" style="height:32px;font-size:12.5px;white-space:nowrap">Israeli</span>
+            <span class="chip" style="height:32px;font-size:12.5px;white-space:nowrap">Solo</span>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:14px">
+          <article class="review-card">
+            <div class="row row--between">
+              <span class="stars">★★★★★</span>
+              <span class="badge badge--verified">✓ Verified · EBC · Oct 2026</span>
+            </div>
+            <p class="quote">“I was terrified of altitude above 4,000 m. Pemba checked my SpO₂ every evening, caught my mild headache in Dingboche early, and suggested an extra morning rest without making me feel like a burden.”</p>
+            <div class="row row--between">
+              <div class="row"><span class="avatar avatar-initials">DL</span><div><b class="small">Dana L., 52</b><div class="xs muted">Haifa · first trek</div></div></div>
+              <span class="mono xs muted">Mentions: SpO₂ · pacing</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="row row--between">
+              <span class="stars">★★★★★</span>
+              <span class="badge badge--verified">✓ Verified · Three Passes · Apr 2026</span>
+            </div>
+            <p class="quote">“His Hebrew phrases broke the ice immediately. He knew when to crack a joke on the climb to Tengboche and when to go quiet and hold a steady rhythm. Real Shabbat flexibility too.”</p>
+            <div class="row row--between">
+              <div class="row"><span class="avatar avatar-initials">OR</span><div><b class="small">Oren R., 24</b><div class="xs muted">Tel Aviv · post-army group</div></div></div>
+              <span class="mono xs muted">Mentions: Hebrew · Shabbat</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="row row--between">
+              <span class="stars">★★★★★</span>
+              <span class="badge badge--verified">✓ Verified · Gokyo Lakes · Nov 2026</span>
+            </div>
+            <p class="quote">“Zero salesperson hand-off. The exact guide I met on a 15-minute video call was standing outside Kathmandu arrivals with my printed itinerary and calm answers for every weather worry.”</p>
+            <div class="row row--between">
+              <div class="row"><span class="avatar avatar-initials">SM</span><div><b class="small">Sarah M., 36</b><div class="xs muted">Manchester · solo</div></div></div>
+              <span class="mono xs muted">Mentions: video call · trust</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Sticky Request Pemba Card -->
+    <aside class="request-card">
+      <div class="request-card__head">
+        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=75" alt="Pemba S.">
+        <div>
+          <b style="font-size:17px;display:block">Request Pemba S.</b>
+          <span class="xs" style="color:var(--glacier-400);display:inline-flex;align-items:center;gap:6px"><span class="dot dot--live"></span> Replies &lt; 2 hrs · 7am–11pm NPT</span>
+        </div>
+      </div>
+
+      <div class="request-card__body">
+        <div style="padding:11px 13px;border-radius:var(--r-md);background:var(--ember-100);border:1px solid var(--warn-bd);font-size:12px;color:var(--ink-900);line-height:1.4">
+          <b>Illustrative profile:</b> Live calendar slots and WhatsApp routing activate once verified staff profiles are supplied.
+        </div>
+
+        <div class="stack" style="gap:8px">
+          <div class="row row--between">
+            <span class="label">15-min free video call</span>
+            <span class="mono xs muted">IST · NPT</span>
+          </div>
+          <div class="slot-grid">
+            <div class="slot-btn is-selected">
+              <b>Tue 29 Dec</b>
+              <span>10:00 IST / 13:45 NPT</span>
+            </div>
+            <div class="slot-btn">
+              <b>Tue 29 Dec</b>
+              <span>17:30 IST / 21:15 NPT</span>
+            </div>
+            <div class="slot-btn">
+              <b>Wed 30 Dec</b>
+              <span>09:30 IST / 13:15 NPT</span>
+            </div>
+            <div class="slot-btn">
+              <b>Thu 31 Dec</b>
+              <span>16:00 IST / 19:45 NPT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:10px">
+          <a class="btn btn--primary btn--block"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Hold Tue 10:00 video call</a>
+          <a class="btn btn--outline btn--block"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg> WhatsApp intro message</a>
+        </div>
+
+        <div class="request-checks">
+          <span><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Free chat — no deposit required</span>
+          <span><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> English or conversational Hebrew</span>
+          <span><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Zero hand-off to another guide</span>
+        </div>
+
+        <div style="padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center" class="xs">
+          <span class="muted">Prefer another region?</span>
+          <a style="color:var(--blue-600);font-weight:700">See all guides →</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:58px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

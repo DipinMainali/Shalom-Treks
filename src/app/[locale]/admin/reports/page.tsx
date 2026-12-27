@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
 import { requireAdminRole } from "@/server/auth/admin-session";
 import { hasAdminPermission } from "@/server/auth/rbac";
 import {
@@ -126,6 +127,8 @@ export default async function AdminReportsPage({
               reportData={tripPerformance}
               financialSummary={financials}
               locale={locale}
+              backendApiEnabled={isBackendApiEnabled()}
+              activeRange={activeRange}
             />
           </div>
         </div>

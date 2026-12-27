@@ -210,22 +210,22 @@ export function StepAddonsCustomize({
   }
 
   return (
-    <section className="glass-light-card space-y-6 p-6 sm:p-8">
+    <section className="sd-card space-y-6 p-6 sm:p-8">
       {/* Header with Custom Isometric SaaS Illustration */}
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="eyebrow">
+            <span className="sd-eyebrow">
               {copy.stepWord} 3 {copy.stepOfTotal}
             </span>
-            <Badge className="bg-[var(--ice-blue)] text-[var(--navy)]">
+            <Badge variant="ok">
               {selectedAddonSlugs.length} {copy.step3.selectedCountSuffix}
             </Badge>
           </div>
-          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 mt-2 text-[var(--navy-900)]">
             {copy.steps[3].title}
           </h2>
-          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--secondary-text)] sm:text-sm">
+          <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[var(--ink-500)] sm:text-sm">
             {copy.steps[3].description}
           </p>
         </div>

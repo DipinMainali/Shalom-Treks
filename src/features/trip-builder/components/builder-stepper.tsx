@@ -60,19 +60,22 @@ export function BuilderStepper({
   return (
     <nav
       aria-label={copy.stepsNavAria}
-      className="mb-8 rounded-3xl border border-white/85 bg-white/92 p-3.5 shadow-[0_18px_40px_-16px_rgb(11_22_40/14%)] backdrop-blur-xl sm:p-4"
+      className="sd-card mb-8 rounded-3xl border border-[var(--line)] bg-white/95 p-3.5 shadow-[var(--sh-2)] backdrop-blur-xl sm:p-4"
     >
       {/* Unified Progress Header + Bar */}
       <div className="mb-3.5 space-y-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--navy)]">
+          <span className="font-bold text-[var(--navy-900)]">
             {copy.stepperProgressLabel}:{" "}
-            <span className="text-[var(--mountain-blue)]">
+            <span className="text-[var(--blue-600)]">
               {copy.stepWord} {activeStep} {copy.stepOfTotal} —{" "}
               {copy.steps[activeStep].shortTitle}
             </span>
           </span>
-          <span className="font-mono font-bold text-[var(--mountain-blue)] tabular-nums">
+          <span
+            dir="ltr"
+            className="sd-mono font-bold text-[var(--ember-600)]"
+          >
             {Math.round(progressPercent)}%
           </span>
         </div>
@@ -81,12 +84,9 @@ export function BuilderStepper({
           aria-valuenow={Math.round(progressPercent)}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="h-2 w-full overflow-hidden rounded-full bg-[var(--ice-blue)]"
+          className="sd-progress sd-progress--ember"
         >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--mountain-blue)] to-[var(--glacier)] transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
-          />
+          <span style={{ width: `${progressPercent}%` }} />
         </div>
       </div>
 

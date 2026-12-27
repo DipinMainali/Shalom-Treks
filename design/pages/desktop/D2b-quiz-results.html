@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D2b · Find My Trek: Results — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Celebratory honest hero ---------- */
+  .hero--results { min-height: 520px; }
+  .hero--results .hero__scrim {
+    background:
+      linear-gradient(100deg, rgb(7 15 29 / .92) 0%, rgb(11 22 40 / .72) 52%, rgb(11 22 40 / .44) 100%),
+      linear-gradient(180deg, rgb(7 15 29 / .48) 0%, transparent 45%, rgb(7 15 29 / .92) 100%);
+  }
+  .results-hero {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 56px;
+    align-items: end;
+    padding-top: 146px;
+    padding-bottom: 92px;
+  }
+  .results-hero h1.h1 { font-size: 58px; line-height: 1.04; }
+  .funnel-card { padding: 26px 28px; display: flex; flex-direction: column; gap: 16px; }
+  .funnel-head { display: flex; align-items: baseline; gap: 12px; font-family: var(--font-display); }
+  .funnel-head s { font-size: 36px; color: rgb(255 255 255 / .4); text-decoration-thickness: 2px; }
+  .funnel-head b { font-size: 64px; line-height: .9; font-weight: 700; color: var(--white); }
+  .funnel-head .ico { color: var(--ember-400); align-self: center; }
+  .fn-mini { display: flex; flex-direction: column; gap: 9px; }
+  .fn-mini__row { display: grid; grid-template-columns: 128px 1fr 28px; align-items: center; gap: 10px; font-size: 12px; }
+  .fn-mini__row span:first-child { color: rgb(255 255 255 / .72); }
+  .fn-mini__bar { height: 7px; border-radius: 99px; background: rgb(255 255 255 / .12); overflow: hidden; }
+  .fn-mini__bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad-glacier); }
+  .fn-mini__row.is-final .fn-mini__bar i { background: var(--grad-ember); }
+  .fn-mini__row b { font-family: var(--font-mono); text-align: end; color: var(--white); }
+
+  /* ---------- Editable 7-answer pills dock ---------- */
+  .answers-dock { margin-top: -54px; position: relative; z-index: 8; }
+  .answers-dock__card { padding: 22px 26px; border-radius: var(--r-2xl); }
+  .answers-dock__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .pill-strip { display: flex; flex-wrap: nowrap; gap: 8px; justify-content: space-between; }
+  .ans-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 8px 8px 12px; border-radius: var(--r-pill);
+    background: var(--snow); border: 1px solid var(--line);
+    font-size: 12px; color: var(--ink-900); white-space: nowrap;
+  }
+  .ans-pill__k { font: 700 9.5px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-400); }
+  .ans-pill__v { font-weight: 700; color: var(--navy-900); }
+  .ans-pill__edit { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 1px solid var(--line); color: var(--blue-600); flex: none; }
+  .ans-pill.is-edited { background: var(--glacier-100); border-color: var(--glacier-200); }
+
+  /* ---------- Match score ring ---------- */
+  .score-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    display: grid; place-items: center; flex: none; position: relative;
+  }
+  .score-ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--white); }
+  .score-ring__txt { position: relative; z-index: 2; text-align: center; line-height: 1; }
+  .score-ring__txt b { display: block; font: 700 19px/1 var(--font-mono); color: var(--navy-900); }
+  .score-ring__txt small { display: block; font: 700 9.5px/1.2 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-400); margin-top: 2px; }
+  .score-ring--94 { background: conic-gradient(var(--glacier-500) 0 94%, var(--ice-100) 94% 100%); }
+  .score-ring--87 { background: conic-gradient(var(--blue-500) 0 87%, var(--ice-100) 87% 100%); }
+  .score-ring--81 { background: conic-gradient(var(--blue-600) 0 81%, var(--ice-100) 81% 100%); }
+  .score-ring--sm { width: 62px; height: 62px; }
+  .score-ring--sm::after { inset: 6px; }
+  .score-ring--sm .score-ring__txt b { font-size: 16px; }
+
+  /* ---------- #1 Featured Match Card ---------- */
+  .match-hero {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    background: var(--white);
+    border: 2px solid var(--navy-900);
+    box-shadow: var(--sh-3);
+    margin-bottom: 28px;
+  }
+  .match-hero__media { position: relative; min-height: 520px; }
+  .match-hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .match-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .22) 0%, transparent 45%, rgb(7 15 29 / .84) 100%); }
+  .match-hero__top { position: absolute; inset-inline: 18px; inset-block-start: 18px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .match-hero__bot { position: absolute; inset-inline: 22px; inset-block-end: 22px; z-index: 3; color: var(--white); display: flex; flex-direction: column; gap: 10px; }
+  .rank-pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--ember-500); color: var(--white); font: 800 11.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; box-shadow: var(--sh-ember); }
+  .alt-mini { display: flex; gap: 14px; font: 700 12.5px/1 var(--font-mono); color: rgb(255 255 255 / .9); }
+  .match-hero__body { padding: 32px 36px; display: flex; flex-direction: column; gap: 20px; }
+  .match-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  .honesty-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .honest-box { border-radius: var(--r-lg); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .honest-box--fit { background: var(--glacier-100); border: 1px solid var(--glacier-200); }
+  .honest-box--hard { background: var(--ember-100); border: 1px dashed var(--ember-400); }
+  .honest-box__title { display: flex; align-items: center; gap: 8px; font: 800 12px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+  .honest-box--fit .honest-box__title { color: var(--blue-600); }
+  .honest-box--hard .honest-box__title { color: var(--ember-600); }
+  .honest-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.42; color: var(--ink-700); }
+  .honest-list li { display: flex; align-items: flex-start; gap: 8px; }
+  .honest-list li .ico { width: 15px; height: 15px; margin-top: 2px; flex: none; }
+  .honest-box--fit .honest-list li .ico { color: var(--blue-600); }
+  .honest-box--hard .honest-list li .ico { color: var(--ember-600); }
+  .mitigate { font-size: 12px; color: var(--ember-600); padding-top: 8px; border-top: 1px dashed rgb(232 96 60 / .35); }
+  .match-meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 14px 18px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .match-ctas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: auto; }
+
+  /* ---------- #2 & #3 Match Cards ---------- */
+  .match-card {
+    background: var(--white); border-radius: var(--r-2xl); overflow: hidden;
+    border: 1px solid var(--line); box-shadow: var(--sh-2);
+    display: flex; flex-direction: column;
+  }
+  .match-card__media { position: relative; height: 248px; }
+  .match-card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .match-card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .2) 0%, transparent 45%, rgb(7 15 29 / .78) 100%); }
+  .match-card__top { position: absolute; inset-inline: 16px; inset-block-start: 16px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .match-card__bot { position: absolute; inset-inline: 18px; inset-block-end: 14px; z-index: 3; color: var(--white); display: flex; align-items: center; justify-content: space-between; font: 700 12px/1 var(--font-mono); }
+  .rank-pill--navy { background: var(--navy-900); box-shadow: var(--sh-2); }
+  .match-card__body { padding: 26px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+  .match-card__foot { margin-top: auto; padding-top: 18px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 14px; }
+
+  /* ---------- Quick compare table ---------- */
+  .compare-wrap { background: var(--white); border-radius: var(--r-2xl); border: 1px solid var(--line); box-shadow: var(--sh-2); overflow: hidden; }
+  .compare-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .compare-tbl th, .compare-tbl td { padding: 16px 20px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
+  .compare-tbl thead th { background: var(--snow); padding: 20px; border-bottom: 2px solid var(--navy-900); }
+  .compare-tbl thead th.is-top { background: var(--glacier-100); }
+  .compare-tbl tbody td.is-top { background: rgb(230 247 252 / .42); }
+  .compare-tbl tbody tr:last-child td { border-bottom: 0; }
+  .compare-tbl .row-lbl { width: 220px; font: 700 12.5px/1.3 var(--font-sans); color: var(--ink-500); text-transform: uppercase; letter-spacing: .06em; }
+  .alt-bar { height: 7px; border-radius: 99px; background: var(--ice-100); overflow: hidden; margin-top: 7px; width: 160px; }
+  .alt-bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue-500); }
+  .alt-bar--top i { background: var(--glacier-500); }
+  .cmp-thumb { width: 56px; height: 42px; border-radius: 10px; object-fit: cover; flex: none; }
+  .compare-foot { padding: 16px 22px; background: var(--snow); border-top: 1px dashed var(--stone-300); font-size: 12.5px; color: var(--ink-500); display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+
+  /* ---------- Share partner card ---------- */
+  .share-card {
+    display: grid; grid-template-columns: 1.05fr .95fr;
+    border-radius: var(--r-2xl); overflow: hidden;
+    background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-3);
+  }
+  .share-card__left { padding: 48px; display: flex; flex-direction: column; gap: 20px; }
+  .link-box { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: var(--r-pill); background: var(--snow); border: 1.5px solid var(--stone-300); }
+  .link-box .mono { font-size: 13.5px; color: var(--navy-900); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .share-card__right { position: relative; background: linear-gradient(150deg, var(--glacier-100) 0%, var(--snow) 68%, var(--rhodo-100) 100%); padding: 44px; display: flex; flex-direction: column; justify-content: center; gap: 16px; overflow: hidden; }
+  .share-card__art { position: absolute; inset-inline-end: -22px; inset-block-start: -18px; width: 170px; opacity: .9; }
+  .partner-preview { position: relative; z-index: 2; padding: 22px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 14px; }
+  .overlap-bar { display: flex; gap: 6px; align-items: center; font: 700 12px/1 var(--font-mono); }
+
+  /* ---------- Tamar reassurance band ---------- */
+  .planner-band { display: grid; grid-template-columns: 1.18fr .82fr; border-radius: var(--r-2xl); overflow: hidden; background: var(--navy-900); color: var(--white); box-shadow: var(--sh-3); }
+  .planner-band__body { padding: 52px; display: flex; flex-direction: column; gap: 22px; }
+  .slot-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .slot-chip { padding: 10px 16px; border-radius: var(--r-md); background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .18); color: var(--white); font: 600 13px/1 var(--font-mono); display: inline-flex; align-items: center; gap: 8px; }
+  .slot-chip.is-picked { background: var(--glacier-100); border-color: var(--glacier-400); color: var(--navy-900); }
+  .planner-band__media { position: relative; min-height: 430px; }
+  .planner-band__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .planner-band__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--navy-900) 0%, rgb(11 22 40 / .25) 45%, rgb(11 22 40 / .1) 100%); }
+  html[dir="rtl"] .planner-band__media::after { background: linear-gradient(270deg, var(--navy-900) 0%, rgb(11 22 40 / .25) 45%, rgb(11 22 40 / .1) 100%); }
+
+  /* ---------- See all 24 escape hatch ---------- */
+  .escape-card { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; padding: 40px 44px; border-radius: var(--r-2xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-2); }
+  .other-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .other-row img { width: 72px; height: 54px; border-radius: 12px; object-fit: cover; flex: none; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D2b">
+<!-- PSYCH: P8, P1, P2, P3, P12, P14, P15 -->
+<div class="sample-tag"><b>D2b</b> · Find My Trek: Results · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero hero--results">
+  <div class="hero__media">
+    <img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=2000&q=75" alt="High Himalayan ridge at first light">
+  </div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a class="is-active">Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">Save results</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container hero__content results-hero">
+    <div class="stack-lg">
+      <span class="chip chip--glass" style="align-self:flex-start"><span class="dot dot--live"></span> 7 of 7 answers complete · No email required</span>
+      <h1 class="h1">Your Himalaya shortlist,<br><span class="italic-accent" style="color:var(--ember-400)">honest trade-offs included.</span></h1>
+      <p class="lead" style="max-width:600px">From 24 routes we picked the 3 that genuinely fit your season, altitude comfort, pace, and budget — and clearly flagged what might feel hard on each one.</p>
+    </div>
+    <div class="card--glass funnel-card">
+      <div class="row row--between">
+        <span class="eyebrow">How we narrowed it</span>
+        <span class="badge badge--dark">Oct–Nov 2027</span>
+      </div>
+      <div class="funnel-head">
+        <s>24</s>
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <b>3</b>
+        <span class="small" style="color:rgb(255 255 255 / .75);font-family:var(--font-sans)">strongest matches<br>for your answers</span>
+      </div>
+      <div class="fn-mini">
+        <div class="fn-mini__row"><span>Oct–Nov season</span><span class="fn-mini__bar"><i style="width:75%"></i></span><b>18</b></div>
+        <div class="fn-mini__row"><span>10–14 days</span><span class="fn-mini__bar"><i style="width:46%"></i></span><b>11</b></div>
+        <div class="fn-mini__row"><span>Up to ~4,800 m</span><span class="fn-mini__bar"><i style="width:29%"></i></span><b>7</b></div>
+        <div class="fn-mini__row is-final"><span>Fit + budget + culture</span><span class="fn-mini__bar"><i style="width:13%"></i></span><b>3</b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= EDITABLE 7 ANSWERS STRIP ================= -->
+<div class="container answers-dock">
+  <div class="card card--raised answers-dock__card">
+    <div class="answers-dock__top">
+      <div class="row" style="gap:10px">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:var(--blue-600)"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <b class="small">Your 7 answers</b>
+        <span class="xs muted">— click any pill to adjust and re-rank immediately</span>
+      </div>
+      <a class="btn btn--ghost btn--sm">Retake quiz</a>
+    </div>
+    <div class="pill-strip">
+      <a class="ans-pill"><span class="ans-pill__k">Season</span><span class="ans-pill__v">Oct–Nov '27</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill"><span class="ans-pill__k">Days</span><span class="ans-pill__v">10–14d</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill is-edited"><span class="ans-pill__k">Alt</span><span class="ans-pill__v">≤ 4,800 m</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill"><span class="ans-pill__k">Fitness</span><span class="ans-pill__v">2–3×/wk</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill"><span class="ans-pill__k">Stay</span><span class="ans-pill__v">Private room</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill"><span class="ans-pill__k">Culture</span><span class="ans-pill__v">Kosher · Shabbat</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+      <a class="ans-pill"><span class="ans-pill__k">Budget</span><span class="ans-pill__v">$900–$1,600</span><span class="ans-pill__edit"><svg class="ico" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOP 3 PERSONALISED MATCHES ================= -->
+<section class="section" style="padding-top:64px">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Ranked by fit, not commission</span>
+        <h2 class="h2">Your top 3 matched treks</h2>
+        <p class="lead">Every match shows real all-in pricing and the candid reason another trekker might pick differently.</p>
+      </div>
+      <div class="row" style="gap:10px">
+        <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg> Compare all 3</a>
+        <a class="btn btn--ghost btn--sm">See all 24 treks anyway →</a>
+      </div>
+    </div>
+
+    <!-- MATCH #1 (FEATURED HORIZONTAL) -->
+    <article class="match-hero">
+      <div class="match-hero__media">
+        <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=1000&q=75" alt="Prayer flags along Annapurna trail">
+        <div class="match-hero__top">
+          <span class="rank-pill">#1 Best match</span>
+          <span class="badge badge--verified">★ 4.8 · 168 verified</span>
+        </div>
+        <div class="match-hero__bot">
+          <div class="alt-mini"><span>10 DAYS</span><span>· MAX 4,130 m</span><span>· OVERLAND</span></div>
+          <span class="xs" style="color:rgb(255 255 255 / .78)">ACAP permit + e-TIMS included · No Lukla flight risk</span>
+        </div>
+      </div>
+
+      <div class="match-hero__body">
+        <div class="match-head">
+          <div class="stack" style="gap:8px">
+            <div class="row" style="gap:12px">
+              <span class="eyebrow" style="font-size:11px">Annapurna · Sanctuary</span>
+              <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span>
+            </div>
+            <h3 class="h2" style="font-size:36px">Annapurna Base Camp</h3>
+            <p class="small muted">Amphitheatre of 7,000 m peaks reached without flights, with warm natural hot springs at Jhinu Danda on the descent.</p>
+          </div>
+          <div class="score-ring score-ring--94">
+            <div class="score-ring__txt"><b>94%</b><small>match</small></div>
+          </div>
+        </div>
+
+        <div class="honesty-grid">
+          <div class="honest-box honest-box--fit">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg> Why this fits you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Comfortably inside 4,800 m:</b> tops out at 4,130 m with gradual sleep gains.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Matches 10–14 days:</b> 10 trail days leaves buffer for Pokhara &amp; Kathmandu.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Shabbat stop works cleanly:</b> rest day feasible in Chhomrong with ridge views.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Leaves budget headroom:</b> $460 under your $1,600 ceiling for gear or upgrade.</span></li>
+            </ul>
+          </div>
+          <div class="honest-box honest-box--hard">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> What might be hard for you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>~3,200 stone steps</b> on the Ulleri &amp; Chhomrong climbs — harder on knees coming down.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Busy October trail:</b> dining rooms fill fast; private rooms need booking early.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Cold nights above 3,200 m</b> (~−4 °C) with unheated shared bathrooms.</span></li>
+            </ul>
+            <div class="mitigate"><b>How we help:</b> trekking poles included, steady knee pacing &amp; lodges pre-booked before you land.</div>
+          </div>
+        </div>
+
+        <div class="match-meta-row">
+          <div>
+            <span class="xs muted">All-in price · no hidden fees</span>
+            <div class="price">$1,140 <small>/ person USD</small></div>
+            <span class="xs muted">ACAP, jeep, porter 1:2, 3 meals/day, evening SpO₂</span>
+          </div>
+          <div class="stack" style="gap:6px; align-items:flex-end">
+            <span class="badge badge--warn"><span class="dot dot--ember"></span> 5 of 12 seats · 14 Oct 2027</span>
+            <div class="row" style="gap:8px">
+              <img class="avatar" style="width:28px;height:28px;object-position:center 20%" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=70" alt="Sita G.">
+              <span class="xs muted">Led by Sita G. (sample) · EN / basic HE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="match-ctas">
+          <a class="btn btn--primary">View day-by-day <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--navy">Customize in Builder</a>
+          <a class="btn btn--outline">Compare all 3</a>
+          <span class="xs muted" style="margin-inline-start:auto">Live seats from confirmed bookings</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- MATCH #2 & #3 -->
+    <div class="grid g-2" style="gap:28px">
+      <!-- MATCH #2 -->
+      <article class="match-card">
+        <div class="match-card__media">
+          <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=900&q=75" alt="Stone cairn and prayer flags in Langtang">
+          <div class="match-card__top">
+            <span class="rank-pill rank-pill--navy">#2 Best value</span>
+            <span class="badge badge--verified">★ 4.9 · 94 verified</span>
+          </div>
+          <div class="match-card__bot">
+            <span>LANGTANG NP · 10 DAYS</span>
+            <span>MAX 4,773 m</span>
+          </div>
+        </div>
+        <div class="match-card__body">
+          <div class="match-head">
+            <div class="stack" style="gap:6px">
+              <div class="row" style="gap:10px">
+                <span class="eyebrow" style="font-size:11px">Langtang Valley</span>
+                <span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span>
+              </div>
+              <h3 class="h3" style="font-size:28px">Langtang &amp; Kyanjin Ri</h3>
+            </div>
+            <div class="score-ring score-ring--sm score-ring--87">
+              <div class="score-ring__txt"><b>87%</b><small>match</small></div>
+            </div>
+          </div>
+
+          <div class="honest-box honest-box--fit">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg> Why this fits you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Reaches 4,773 m safely</b> with yak pastures and Tamang villages, fewer crowds than Annapurna.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Zero flight risk:</b> direct overland jeep from Kathmandu; predictable schedule.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Strongest budget fit:</b> all-in under $1,000 including Langtang NP &amp; e-TIMS.</span></li>
+            </ul>
+          </div>
+
+          <div class="honest-box honest-box--hard">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> What might be hard for you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>7–8 hr bumpy jeep road</b> each way — dusty, winding mountain highway.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Simpler teahouses above Lama Hotel:</b> fewer private-bath rooms in peak week.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Steep, exposed Kyanjin Ri climb</b> (4–5 hrs return; windy dawn mornings).</span></li>
+            </ul>
+          </div>
+
+          <div class="match-card__foot">
+            <div class="row row--between">
+              <div>
+                <span class="xs muted">All-in from</span>
+                <div class="price">$980 <small>/ person</small></div>
+              </div>
+              <span class="badge badge--ok">6 of 12 seats · 18 Oct 2027</span>
+            </div>
+            <div class="row" style="gap:10px">
+              <a class="btn btn--navy btn--sm" style="flex:1">View day-by-day</a>
+              <a class="btn btn--outline btn--sm" style="flex:1">Customize in Builder</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- MATCH #3 -->
+      <article class="match-card">
+        <div class="match-card__media">
+          <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=900&q=75" alt="Snow-capped Himalaya peak panorama above Khumjung">
+          <div class="match-card__top">
+            <span class="rank-pill rank-pill--navy">#3 Iconic views</span>
+            <span class="badge badge--verified">★ 4.8 · 82 verified</span>
+          </div>
+          <div class="match-card__bot">
+            <span>EVEREST · KHUMBU · 12 DAYS</span>
+            <span>MAX 3,880 m</span>
+          </div>
+        </div>
+        <div class="match-card__body">
+          <div class="match-head">
+            <div class="stack" style="gap:6px">
+              <div class="row" style="gap:10px">
+                <span class="eyebrow" style="font-size:11px">Everest Region</span>
+                <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span>
+              </div>
+              <h3 class="h3" style="font-size:28px">Everest View &amp; Khumjung</h3>
+            </div>
+            <div class="score-ring score-ring--sm score-ring--81">
+              <div class="score-ring__txt"><b>81%</b><small>match</small></div>
+            </div>
+          </div>
+
+          <div class="honest-box honest-box--fit">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg> Why this fits you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Everest &amp; Ama Dablam panoramas</b> without sleeping above 3,880 m.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Best Shabbat base in Nepal:</b> 2 nights in Namche Bazaar (3,440 m) with bakeries &amp; warm lodges.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Warmest comfort tier:</b> better private rooms &amp; hot showers than higher routes.</span></li>
+            </ul>
+          </div>
+
+          <div class="honest-box honest-box--hard">
+            <div class="honest-box__title"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> What might be hard for you</div>
+            <ul class="honest-list">
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Lukla weather delays:</b> cloud/wind can pause flights 1–2 days — keep buffer days free.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>Cold mornings above 3,400 m</b> and steep suspension-bridge hill climb into Namche.</span></li>
+              <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg><span><b>No Base Camp sign photo:</b> stops short of EBC (5,364 m); higher cost per day due to flights.</span></li>
+            </ul>
+          </div>
+
+          <div class="match-card__foot">
+            <div class="row row--between">
+              <div>
+                <span class="xs muted">All-in from</span>
+                <div class="price">$1,480 <small>/ person</small></div>
+              </div>
+              <span class="badge badge--warn"><span class="dot dot--ember"></span> 3 of 10 seats · 11 Oct 2027</span>
+            </div>
+            <div class="row" style="gap:10px">
+              <a class="btn btn--navy btn--sm" style="flex:1">View day-by-day</a>
+              <a class="btn btn--outline btn--sm" style="flex:1">Customize in Builder</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIDE-BY-SIDE QUICK COMPARE ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:28px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">Side-by-side preview</span>
+        <h2 class="h2">Compare your 3 matches in 30 seconds</h2>
+      </div>
+      <a class="btn btn--navy btn--sm">Open full compare view →</a>
+    </div>
+
+    <div class="compare-wrap">
+      <table class="compare-tbl">
+        <thead>
+          <tr>
+            <th class="row-lbl">What matters</th>
+            <th class="is-top">
+              <div class="row" style="gap:12px">
+                <img class="cmp-thumb" src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=200&q=70" alt="">
+                <div><div class="xs mono" style="color:var(--ember-600)">#1 · 94% MATCH</div><b style="font-size:16px">Annapurna Base Camp</b></div>
+              </div>
+            </th>
+            <th>
+              <div class="row" style="gap:12px">
+                <img class="cmp-thumb" src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=200&q=70" alt="">
+                <div><div class="xs mono" style="color:var(--blue-600)">#2 · 87% MATCH</div><b style="font-size:16px">Langtang &amp; Kyanjin Ri</b></div>
+              </div>
+            </th>
+            <th>
+              <div class="row" style="gap:12px">
+                <img class="cmp-thumb" src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=200&q=70" alt="">
+                <div><div class="xs mono" style="color:var(--blue-600)">#3 · 81% MATCH</div><b style="font-size:16px">Everest View &amp; Khumjung</b></div>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-lbl">Duration &amp; Access</td>
+            <td class="is-top"><b>10 days</b> · jeep / flight to Pokhara</td>
+            <td><b>10 days</b> · overland jeep (7–8 hrs)</td>
+            <td><b>12 days</b> · Lukla flight (35 min)</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Max Altitude</td>
+            <td class="is-top"><span class="mono"><b>4,130 m</b></span><div class="alt-bar alt-bar--top"><i style="width:74%"></i></div></td>
+            <td><span class="mono"><b>4,773 m</b></span><div class="alt-bar"><i style="width:86%"></i></div></td>
+            <td><span class="mono"><b>3,880 m</b></span><div class="alt-bar"><i style="width:69%"></i></div></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Difficulty</td>
+            <td class="is-top"><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span></td>
+            <td><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span></td>
+            <td><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Hardest part</td>
+            <td class="is-top">~3,200 stone steps &amp; Oct crowds</td>
+            <td>Bumpy road &amp; steep Kyanjin Ri</td>
+            <td>Lukla weather delays &amp; flights cost</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Weather Delay Risk</td>
+            <td class="is-top"><span class="badge badge--ok">Low · overland exit</span></td>
+            <td><span class="badge badge--ok">Low · road access</span></td>
+            <td><span class="badge badge--warn">Moderate · Lukla fog</span></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Shabbat &amp; Kosher</td>
+            <td class="is-top">Rest in Chhomrong · veg/kosher prep</td>
+            <td>Rest in Kyanjin Gompa · veg/kosher prep</td>
+            <td><b>Best:</b> Namche Bazaar · cafes &amp; lodges</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">All-in Price (USD)</td>
+            <td class="is-top"><div style="display:flex;align-items:baseline;gap:8px"><span class="mono" style="font-size:20px;font-weight:700;color:var(--navy-900)">$1,140</span><span class="xs muted">+$110 tips guide</span></div></td>
+            <td><div style="display:flex;align-items:baseline;gap:8px"><span class="mono" style="font-size:20px;font-weight:700;color:var(--navy-900)">$980</span><span class="xs muted">+$110 tips guide</span></div></td>
+            <td><div style="display:flex;align-items:baseline;gap:8px"><span class="mono" style="font-size:20px;font-weight:700;color:var(--navy-900)">$1,480</span><span class="xs muted">+$130 tips guide</span></div></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Next live departure</td>
+            <td class="is-top"><span class="badge badge--warn">5 of 12 seats · 14 Oct</span></td>
+            <td><span class="badge badge--ok">6 of 12 seats · 18 Oct</span></td>
+            <td><span class="badge badge--warn">3 of 10 seats · 11 Oct</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="compare-foot">
+        <span>Prices include permits, porter (1:2), domestic transport, teahouses, 3 meals/day &amp; evening SpO₂ checks. Suggested tips are guidance only, never billed silently.</span>
+        <span class="proposed-flag">Proposed: Live Check-in Link</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHARE WITH TRAVEL PARTNER ================= -->
+<section class="section">
+  <div class="container">
+    <div class="share-card">
+      <div class="share-card__left">
+        <span class="eyebrow">Deciding with someone else?</span>
+        <h2 class="h2" style="font-size:38px">Share these results with your <span class="italic-accent">travel partner.</span></h2>
+        <p class="lead">One private link — no signup needed for either of you. They can mark which trade-offs bother them and see where your two profiles overlap.</p>
+        <div class="link-box">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:var(--ink-400)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="mono">shalomtreks.com/quiz/r/oct-abc-482k</span>
+          <a class="btn btn--navy btn--sm">Copy link</a>
+        </div>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg> Send via WhatsApp</a>
+          <a class="btn btn--ghost btn--sm">Email summary to myself (optional)</a>
+        </div>
+        <div class="row xs muted" style="gap:16px">
+          <span>✓ Saved on your device</span>
+          <span>✓ Private until shared</span>
+          <span>✓ Expires in 90 days</span>
+        </div>
+      </div>
+
+      <div class="share-card__right">
+        <img class="share-card__art" src="../../assets/img/step-review-quote.png" alt="">
+        <div class="partner-preview">
+          <div class="row row--between">
+            <div class="row" style="gap:10px">
+              <div class="avatar-stack">
+                <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px">YU</span>
+                <span class="avatar avatar-initials" style="width:36px;height:36px;font-size:12px;background:var(--blue-600)">TR</span>
+              </div>
+              <div>
+                <b class="small">Example partner view</b>
+                <div class="xs muted">When your partner opens the link</div>
+              </div>
+            </div>
+            <span class="badge badge--ok">91% overlap</span>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--glacier-100);border:1px solid var(--glacier-200)">
+            <div class="row row--between" style="margin-bottom:6px">
+              <b class="small">Annapurna Base Camp</b>
+              <span class="mono xs" style="color:var(--blue-600);font-weight:700">BOTH #1</span>
+            </div>
+            <div class="overlap-bar">
+              <span class="xs muted">You: 94%</span>
+              <span style="flex:1;height:6px;border-radius:99px;background:var(--white);overflow:hidden"><i style="display:block;width:92%;height:100%;background:var(--glacier-500)"></i></span>
+              <span class="xs muted">Partner: 88%</span>
+            </div>
+          </div>
+          <div class="xs muted" style="line-height:1.45"><b>1 difference flagged:</b> Your partner picked <span class="mono" style="padding-inline-end:3px">5,000+ m</span> altitude — ask Tamar if adding a Khumbu side-trip makes sense.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STILL UNSURE? CALL WITH TAMAR ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="planner-band">
+      <div class="planner-band__body on-dark">
+        <span class="eyebrow">Still unsure? Talk to a person</span>
+        <h2 class="h2">Book a 15-min sanity check <span class="italic-accent" style="color:var(--ember-400)">with Tamar.</span></h2>
+        <p class="lead">Tamar reviews your 7 answers before the call — no repeating yourself. Ask about cranky knees, Lukla delays, Shabbat meals, or whether ABC beats Langtang for your exact week.</p>
+        <div class="row" style="gap:16px">
+          <img class="avatar avatar--lg" style="object-position:center 20%" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=70" alt="Tamar R.">
+          <div>
+            <b style="font-size:17px">Tamar R. · Lead Trek Planner</b>
+            <div class="xs muted" style="margin-top:2px">Hebrew &amp; English · walked ABC, Langtang &amp; Khumjung</div>
+            <div class="row" style="gap:8px;margin-top:8px">
+              <span class="badge badge--ok"><span class="dot dot--live"></span>Online now</span>
+              <span class="badge badge--pend">Replies in ~2 working hrs</span>
+            </div>
+          </div>
+        </div>
+        <div class="stack" style="gap:8px">
+          <span class="xs muted" style="letter-spacing:.08em;text-transform:uppercase;font-weight:700">Next open 15-min slots (Nepal Time · UTC+5:45)</span>
+          <div class="slot-row">
+            <span class="slot-chip is-picked">Today · 16:30</span>
+            <span class="slot-chip">Tomorrow · 10:00</span>
+            <span class="slot-chip">Tomorrow · 19:00</span>
+          </div>
+        </div>
+        <div class="row" style="gap:12px;margin-top:4px">
+          <a class="btn btn--primary">Book 15-min video call</a>
+          <a class="btn btn--glass">WhatsApp Tamar</a>
+        </div>
+        <p class="xs muted">Zero deposit, zero newsletter unless you opt in. Planner name, photo &amp; slots are illustrative placeholders.</p>
+      </div>
+      <div class="planner-band__media">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=75" alt="Himalayan alpine lake and snowy peaks">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NO TRAP: SEE ALL 24 TREKS ANYWAY ================= -->
+<section class="section">
+  <div class="container">
+    <div class="escape-card">
+      <div class="stack" style="gap:12px">
+        <div class="other-row">
+          <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=200&q=70" alt="">
+          <div style="flex:1"><b class="small">Everest Base Camp Classic</b><div class="xs muted">14 days · 5,364 m · $1,890</div></div>
+          <span class="badge badge--pend">above range</span>
+        </div>
+        <div class="other-row">
+          <img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=200&q=70" alt="">
+          <div style="flex:1"><b class="small">Annapurna Circuit</b><div class="xs muted">16 days · Thorong La 5,416 m · $1,580</div></div>
+          <span class="badge badge--pend">16 days</span>
+        </div>
+        <div class="other-row">
+          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=200&q=70" alt="">
+          <div style="flex:1"><b class="small">Manaslu Circuit</b><div class="xs muted">15 days · 5,106 m · $1,760</div></div>
+          <span class="badge badge--warn">restricted permit</span>
+        </div>
+      </div>
+
+      <div class="stack-lg">
+        <span class="eyebrow">No trap, no hidden catalogue</span>
+        <h2 class="h2" style="font-size:38px">Think we filtered out your dream trek?</h2>
+        <p class="lead">Fair enough. The quiz narrows 24 routes to 3 to protect your afternoon — never to hide options. Browse all 24 routes on the map, or check your fitness readiness for any peak.</p>
+        <div class="row" style="gap:12px">
+          <a class="btn btn--navy">See all 24 treks anyway →</a>
+          <a class="btn btn--outline">Check my readiness (2 min)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:64px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

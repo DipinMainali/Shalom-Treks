@@ -27,6 +27,13 @@ import { AUTHORITATIVE_CURRENCY } from "@/lib/money/currency";
 import { notificationService } from "@/server/integrations/notifications/notification-service";
 import { whatsappService } from "@/server/integrations/whatsapp/whatsapp-service";
 import { checkRateLimit } from "@/server/security/rate-limit";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { setGuestQuoteToken } from "@/server/auth/guest-tokens";
+import {
+  createQuoteInRust,
+  estimatePricingFromRust,
+  mapEstimateToCalculation,
+} from "@/server/data/rust-public-adapter";
 
 export type ActionResponse<T> = {
   success: boolean;
@@ -44,6 +51,26 @@ export async function calculateAuthoritativePriceAction(
 ): Promise<ActionResponse<PriceCalculationResult>> {
   try {
     const validated = tripCustomizationSchema.parse(rawInput);
+
+    if (isBackendApiEnabled()) {
+      const { calculation } = await estimatePricingFromRust(
+        {
+          trip_slug: validated.tripSlug,
+          travel_mode: validated.departureId ? "FIXED" : "PRIVATE",
+          departure_id: validated.departureId ?? null,
+          departure_start_date: validated.preferredStartDate ?? null,
+          travelers_count: validated.travelersCount,
+          extra_days: validated.extraDays,
+          selected_addon_slugs: validated.selectedAddonSlugs,
+          promo_code: validated.promoCode?.trim() || undefined,
+          is_local_traveler: validated.isLocalTraveler,
+          display_currency: validated.currency,
+        },
+        locale,
+      );
+      return { success: true, data: calculation };
+    }
+
     const [trip, allAddons, configuredRules, departure] = await Promise.all([
       getTripBySlug(validated.tripSlug),
       getAllAddons(),
@@ -133,6 +160,78 @@ export async function submitQuoteRequestAction(
       return {
         success: false,
         error: `Too many quote requests. Please try again in ${rate.retryAfterSeconds}s.`,
+      };
+    }
+
+    if (isBackendApiEnabled()) {
+      const created = await createQuoteInRust({
+        trip_slug: validated.tripSlug,
+        travel_mode: validated.departureId ? "FIXED" : "PRIVATE",
+        departure_id: validated.departureId ?? null,
+        departure_start_date: validated.preferredStartDate ?? null,
+        travelers_count: validated.travelersCount,
+        extra_days: validated.extraDays,
+        selected_addon_slugs: validated.selectedAddonSlugs,
+        promo_code: validated.promoCode?.trim() || undefined,
+        is_local_traveler: validated.isLocalTraveler,
+        display_currency: validated.currency,
+        customer_name: validated.customerName,
+        customer_email: validated.customerEmail,
+        customer_phone: validated.customerPhone,
+        notes: validated.notes,
+        locale,
+        whatsapp_consent: true,
+        email_consent: true,
+      });
+
+      if (created.quote_token) {
+        await setGuestQuoteToken(created.quote_reference, created.quote_token);
+      }
+
+      const calculation = created.calculation
+        ? mapEstimateToCalculation(
+            created.calculation,
+            validated.travelersCount,
+            Math.max(1, validated.extraDays + 1),
+          )
+        : (
+            await estimatePricingFromRust(
+              {
+                trip_slug: validated.tripSlug,
+                travel_mode: validated.departureId ? "FIXED" : "PRIVATE",
+                departure_id: validated.departureId ?? null,
+                departure_start_date: validated.preferredStartDate ?? null,
+                travelers_count: validated.travelersCount,
+                extra_days: validated.extraDays,
+                selected_addon_slugs: validated.selectedAddonSlugs,
+                promo_code: validated.promoCode?.trim() || undefined,
+                is_local_traveler: validated.isLocalTraveler,
+                display_currency: validated.currency,
+              },
+              locale,
+            )
+          ).calculation;
+
+      revalidatePath(`/${locale}/admin/enquiries`);
+      revalidatePath(`/${locale}/admin/quotes`);
+
+      return {
+        success: true,
+        data: {
+          quoteReference: created.quote_reference,
+          tripSlug: created.trip_slug ?? validated.tripSlug,
+          tripTitle: created.trip_title ?? validated.tripSlug,
+          customerName: validated.customerName,
+          customerEmail: validated.customerEmail,
+          customerPhone: validated.customerPhone,
+          preferredStartDate: validated.preferredStartDate,
+          notes: validated.notes,
+          calculation,
+          createdAt: created.created_at ?? new Date().toISOString(),
+          validUntil:
+            created.valid_until ??
+            new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+        },
       };
     }
 

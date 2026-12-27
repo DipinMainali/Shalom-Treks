@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>S5 · Psychology Pattern Library &amp; Foundations — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Board header */
+  .s5-head-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .s5-head-top img { height: 48px; width: auto; }
+  .s5-head-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: end; }
+  .s5-head-grid .h1 { font-size: 56px; }
+  .s5-meta-card { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); border-radius: var(--r-xl); padding: 20px 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .s5-meta-card b { display: block; font: 700 28px/1 var(--font-display); color: var(--white); }
+  .s5-meta-card span { display: block; margin-top: 6px; font-size: 12px; color: rgb(255 255 255 / .64); }
+  .s5-banner { margin-top: 28px; background: rgb(79 195 224 / .12); border: 1px solid rgb(79 195 224 / .32); border-radius: var(--r-lg); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; color: rgb(255 255 255 / .88); }
+
+  /* Pattern grid */
+  .pattern-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .p-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl);
+    padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--sh-1);
+  }
+  .p-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .p-card__id { display: flex; align-items: center; gap: 10px; }
+  .p-id { font: 700 12px/1 var(--font-mono); color: var(--white); background: var(--navy-900); padding: 6px 9px; border-radius: var(--r-xs); }
+  .p-id--ember { background: var(--ember-500); }
+  .p-id--glacier { background: var(--blue-600); }
+  .p-id--rhodo { background: var(--rhodo-600); }
+  .p-cat { font: 700 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); background: var(--snow); border: 1px solid var(--line); padding: 5px 8px; border-radius: var(--r-pill); }
+  .p-principle { font-size: 13.5px; color: var(--ink-700); line-height: 1.45; }
+  .p-principle b { color: var(--navy-900); }
+
+  /* Realistic mini UI preview container */
+  .p-preview {
+    background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 14px 16px; min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  }
+  .p-preview--dark { background: var(--navy-900); border-color: transparent; color: var(--white); }
+  .p-preview--dawn { background: var(--grad-dawn); border-color: transparent; color: var(--white); }
+
+  /* Frame chips + ethics guard footer */
+  .p-frames { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .p-frames__label { font: 700 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-400); margin-inline-end: 4px; }
+  .f-chip { font: 700 11px/1 var(--font-mono); color: var(--blue-600); background: var(--glacier-100); border: 1px solid var(--glacier-200); border-radius: 6px; padding: 4px 7px; }
+  .guard {
+    margin-top: auto; display: flex; align-items: flex-start; gap: 9px;
+    border-radius: var(--r-md); padding: 10px 12px;
+    background: var(--ember-100); border: 1px solid #f6c3b3; font-size: 12px; color: var(--ink-900);
+  }
+  .guard svg { color: var(--ember-600); margin-top: 1px; }
+  .guard b { color: var(--ember-600); text-transform: uppercase; font: 800 10px/1 var(--font-mono); letter-spacing: .08em; display: block; margin-bottom: 2px; }
+  .guard--none { background: var(--glacier-100); border-color: var(--glacier-200); }
+  .guard--none svg { color: var(--blue-600); }
+  .guard--none b { color: var(--blue-600); }
+
+  /* Mini preview helpers */
+  .mini-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+  .mini-line { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .mini-line:last-child { border-bottom: 0; }
+  .mini-step { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+  .mini-step i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10px; background: var(--ice-100); color: var(--ink-500); }
+  .mini-step.is-done i { background: var(--glacier-500); color: var(--navy-900); }
+  .mini-step.is-now i { background: var(--navy-900); color: var(--white); }
+  .mini-step-line { flex: 1; height: 2px; background: var(--line); }
+  .mini-step-line.is-done { background: var(--glacier-500); }
+  .mini-chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mini-node { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; font-size: 11px; }
+  .mini-node b { display: block; font: 700 9.5px/1 var(--font-mono); color: var(--ember-600); margin-bottom: 4px; }
+  .mini-match { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini-match > div { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font-size: 11px; }
+  .mini-match > div.is-best { border-color: var(--navy-900); box-shadow: 0 0 0 2px rgb(11 22 40 / .08); }
+  .mini-split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini-split > div { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 9px; font-size: 11px; }
+  .mini-split > div.is-picked { border-color: var(--glacier-500); background: var(--glacier-100); }
+  .mini-cert { background: var(--white); border: 2px solid var(--navy-900); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Foundations section */
+  .fnd-header { display: flex; justify-content: space-between; align-items: end; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+  .fnd-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .fnd-panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 26px 28px; box-shadow: var(--sh-1); }
+
+  /* Spacing 4pt bars */
+  .sp-table { display: flex; flex-direction: column; gap: 9px; }
+  .sp-row { display: grid; grid-template-columns: 64px 54px 1fr 190px; gap: 12px; align-items: center; font-size: 12px; }
+  .sp-track { background: var(--snow); border-radius: 6px; padding: 4px 6px; }
+  .sp-bar { height: 14px; border-radius: 4px; background: linear-gradient(90deg, var(--navy-900), var(--glacier-500)); }
+  .sp-use { font-size: 11.5px; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Border radius specimens */
+  .rad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .rad-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .rad-box { width: 100%; height: 74px; background: var(--glacier-100); border: 2px solid var(--glacier-500); display: grid; place-items: center; font: 700 12px/1 var(--font-mono); color: var(--navy-900); }
+  .rad-item--pill { grid-column: span 2; }
+
+  /* Shadows */
+  .sh-stage { background: var(--paper); border: 1px dashed var(--stone-300); border-radius: var(--r-xl); padding: 28px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .sh-card { background: var(--white); border-radius: var(--r-lg); padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 138px; border: 1px solid rgb(11 22 40 / .04); }
+  .sh-card--ember { background: var(--ember-500); color: var(--white); border: 0; }
+  .sh-card--glacier { background: var(--grad-glacier); color: var(--navy-900); border: 0; }
+  .sh-code { margin-top: auto; font: 600 9.5px/1.35 var(--font-mono); opacity: .72; word-break: break-word; }
+
+  /* Motion curves */
+  .motion-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: stretch; }
+  .dur-row { display: grid; grid-template-columns: 96px 64px 1fr; gap: 12px; align-items: center; }
+  .dur-track { height: 22px; background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 3px; display: flex; align-items: center; }
+  .dur-fill { height: 100%; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: flex-end; padding-inline-end: 8px; font: 700 9.5px/1 var(--font-mono); color: var(--white); }
+
+  /* Board footer */
+  .board-foot { background: var(--navy-950); color: rgb(255 255 255 / .7); padding: 36px var(--gutter) 64px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+</style>
+</head>
+<body class="artboard artboard--board" data-frame="S5">
+<!-- PSYCH: P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16 -->
+<div class="sample-tag"><b>S5</b> · Psychology Patterns &amp; Foundations · Sample content</div>
+
+<!-- ================= BOARD HEADER ================= -->
+<header class="board-head on-dark">
+  <div class="s5-head-top">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <div class="row" style="gap:10px">
+      <span class="chip chip--glass mono" style="font-size:12px">BOARD S5 OF S5</span>
+      <span class="chip chip--glass">Design System v2 · Summit Dawn</span>
+      <span class="chip chip--glass">Ethics-Guarded UX</span>
+    </div>
+  </div>
+  <div class="s5-head-grid">
+    <div class="stack">
+      <span class="eyebrow">Behavioural psychology &amp; foundations</span>
+      <h1 class="h1">Sixteen patterns. <span class="italic-accent" style="color:var(--ember-400)">Zero dark tricks.</span></h1>
+      <p class="lead" style="max-width:680px">Every artboard in Summit Dawn applies at least two patterns from <code class="mono" style="color:var(--glacier-400)">psychology-principles.md</code>. Below: all 16 specimens with ethics guards, followed by spacing, radius, elevation, and motion tokens.</p>
+    </div>
+    <div class="s5-meta-card">
+      <div><b>16</b><span>Psych patterns</span></div>
+      <div><b>14</b><span>Ethics guards</span></div>
+      <div><b>4</b><span>Token scales</span></div>
+    </div>
+  </div>
+  <div class="s5-banner">
+    <div class="row" style="gap:10px">
+      <svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span><b>Rule (AGENTS.md):</b> Never fake scarcity, countdown timers, reviews, discounts, availability, or partnerships. Positive states use Glacier + Navy; zero yellow, amber, gold, emerald, teal, or green.</span>
+    </div>
+    <span class="mono xs" style="color:var(--glacier-400);white-space:nowrap">P1 – P16</span>
+  </div>
+</header>
+
+<main class="board-body">
+
+  <!-- ================= PART 1: P1–P16 PATTERN LIBRARY ================= -->
+  <section>
+    <div class="fnd-header">
+      <div>
+        <span class="eyebrow">Pattern library · P1–P16</span>
+        <h2 class="h2" style="margin-top:8px">Trust, decision &amp; reassurance patterns</h2>
+      </div>
+      <div class="row xs muted" style="gap:10px">
+        <span class="badge badge--dark">Source: psychology-principles.md</span>
+        <span class="badge badge--verified">Mini UI previews</span>
+      </div>
+    </div>
+
+    <div class="pattern-grid">
+
+      <!-- P1 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id">P1</span><b class="h4" style="font-size:17px">Anxiety Reducer</b></div>
+          <span class="p-cat">Affect labelling</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Uncertainty causes dread; naming the fear lowers it. Fear-FAQ blocks sit right next to high-altitude itinerary days.</p>
+        <div class="p-preview">
+          <div class="mini-card" style="border-inline-start:3px solid var(--glacier-500)">
+            <div class="row row--between"><b class="small">"Worried about altitude above 4,000 m?"</b><span class="badge badge--ok">Ops-reviewed</span></div>
+            <p class="xs muted" style="margin-top:4px">Rest days at Namche (3,440 m) &amp; Dingboche (4,410 m). SpO₂ logged nightly; if symptoms rise, we descend — never push.</p>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D4</span><span class="f-chip">D5</span><span class="f-chip">T2</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Answers must be factual and reviewed by operations.</div></div>
+      </article>
+
+      <!-- P2 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--ember">P2</span><b class="h4" style="font-size:17px">Honest Price Receipt</b></div>
+          <span class="p-cat">Loss aversion · fairness</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Eliminates hidden-cost dread via an itemised receipt separating included, optional, and suggested tip guidance.</p>
+        <div class="p-preview">
+          <div class="mini-card" style="padding:8px 12px">
+            <div class="mini-line"><span>Guide + porter (wage &amp; insurance)</span><b class="mono" style="color:var(--blue-600)">$610</b></div>
+            <div class="mini-line"><span>Lukla flights + Khumbu permits</span><b class="mono" style="color:var(--blue-600)">$486</b></div>
+            <div class="mini-line"><span class="muted">Suggested tips (guidance only)</span><b class="mono muted">~$150</b></div>
+            <div class="row row--between" style="padding-top:6px;font-size:12.5px"><b>All-in quoted total</b><b class="mono" style="color:var(--navy-900)">$1,890</b></div>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D5</span><span class="f-chip">T5</span><span class="f-chip">B3</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Only show real price rules; no strike-through fake discounts.</div></div>
+      </article>
+
+      <!-- P3 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--glacier">P3</span><b class="h4" style="font-size:17px">Real Faces</b></div>
+          <span class="p-cat">Guide continuity</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> People trust people. Showing guide photo, name, languages, and tenure prevents the anonymous sales hand-off fear.</p>
+        <div class="p-preview p-preview--dark">
+          <div class="row row--between">
+            <div class="row" style="gap:12px">
+              <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt="Illustrative guide" style="width:48px;height:48px">
+              <div><b class="small">Pemba S. · 14 yrs</b><div class="xs" style="opacity:.72">Everest specialist · EN / NE / HE basics</div></div>
+            </div>
+            <span class="badge badge--ok">NMA Lic. [ID]</span>
+          </div>
+          <div class="xs" style="opacity:.62">Illustrative portrait until verified guide profiles are supplied.</div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D5</span><span class="f-chip">T3</span><span class="f-chip">B5</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Real staff only at launch; clearly labelled placeholders in mockups.</div></div>
+      </article>
+
+      <!-- P4 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--rhodo">P4</span><b class="h4" style="font-size:17px">People Like Me</b></div>
+          <span class="p-cat">Social proof</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Similarity-based proof helps hesitant trekkers picture themselves succeeding through persona review filters.</p>
+        <div class="p-preview">
+          <div class="row" style="gap:5px;flex-wrap:wrap">
+            <span class="chip chip--active" style="height:26px;font-size:11px;padding-inline:10px">First-timer</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">50+</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Solo woman</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Israeli</span>
+            <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Family</span>
+          </div>
+          <div class="mini-card row row--between" style="padding:8px 10px">
+            <div class="row" style="gap:8px"><span class="avatar avatar-initials" style="width:28px;height:28px;font-size:10px">DL</span><span class="xs"><b>Dana, 52</b> · "My SpO₂ was checked nightly."</span></div>
+            <span class="badge badge--verified" style="height:20px;font-size:10px">✓ Verified</span>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">T4</span><span class="f-chip">C2</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Verified bookings only — never invent or cherry-pick fake testimonials.</div></div>
+      </article>
+
+      <!-- P5 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id">P5</span><b class="h4" style="font-size:17px">Safety Net</b></div>
+          <span class="p-cat">Maslow safety · control</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Perceived control over emergencies reduces paralysis: rescue chain diagram, oximeter checks, and insurance step.</p>
+        <div class="p-preview">
+          <div class="mini-chain">
+            <div class="mini-node"><b>STEP 1</b>SpO₂ &amp; LLS nightly</div>
+            <div class="mini-node"><b>STEP 2</b>Rest / descend rule</div>
+            <div class="mini-node"><b>STEP 3</b>Sat-link to ops</div>
+            <div class="mini-node" style="background:var(--glacier-100);border-color:var(--glacier-200)"><b style="color:var(--blue-600)">STEP 4</b>Family alerted</div>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">T2</span><span class="f-chip">B2</span><span class="f-chip">O1</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>No rescue guarantees we cannot operationally deliver.</div></div>
+      </article>
+
+      <!-- P6 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--glacier">P6</span><b class="h4" style="font-size:17px">Capability Ladder</b></div>
+          <span class="p-cat">Self-efficacy (Bandura)</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> A readiness score paired with small, realistic training wins builds confidence instead of intimidating first-timers.</p>
+        <div class="p-preview">
+          <div class="row" style="gap:14px">
+            <div style="width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--glacier-500) 0 72%,var(--ice-100) 72%);display:grid;place-items:center;flex:none">
+              <div style="width:44px;height:44px;border-radius:50%;background:var(--snow);display:grid;place-items:center;font:700 13px/1 var(--font-mono);color:var(--navy-900)">72%</div>
+            </div>
+            <div class="stack" style="gap:5px;flex:1">
+              <div class="row row--between xs"><b>Week 1–2: Stairs + 45m walk</b><span class="badge badge--ok" style="height:20px;font-size:10px">Start here</span></div>
+              <div class="progress"><span style="width:72%"></span></div>
+              <span class="xs muted">Prefer lighter? Poon Hill (<span class="mono">3,210 m</span>) is always available.</span>
+            </div>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D3</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Never shame lower scores; always offer an easier route.</div></div>
+      </article>
+
+      <!-- P7 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id">P7</span><b class="h4" style="font-size:17px">Progress Commitment</b></div>
+          <span class="p-cat">Goal-gradient effect</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Clear steppers, checklists with % complete, and pre-trip countdowns keep preparation calm and manageable.</p>
+        <div class="p-preview">
+          <div class="row" style="gap:8px;align-items:center">
+            <div class="mini-step is-done"><i>✓</i><span>Route</span></div>
+            <span class="mini-step-line is-done"></span>
+            <div class="mini-step is-done"><i>✓</i><span>Insurance</span></div>
+            <span class="mini-step-line is-done"></span>
+            <div class="mini-step is-now"><i>3</i><span>Documents</span></div>
+          </div>
+          <div class="row row--between xs"><b style="color:var(--blue-600)">68% complete</b><span class="muted">← Back always unlocked</span></div>
+          <div class="progress"><span style="width:68%"></span></div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">B1</span><span class="f-chip">B2</span><span class="f-chip">B4</span><span class="f-chip">B5</span><span class="f-chip">B6</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>No dark patterns that lock or discourage going back.</div></div>
+      </article>
+
+      <!-- P8 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--ember">P8</span><b class="h4" style="font-size:17px">Choice Architecture</b></div>
+          <span class="p-cat">Choice overload (Iyengar)</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Too many routes freeze buyers. Find-My-Trek narrows 24+ options to 3 best matches; compare view caps at 3 columns.</p>
+        <div class="p-preview">
+          <div class="mini-match">
+            <div class="is-best"><span class="mono" style="font-size:9.5px;color:var(--ember-600);font-weight:700">BEST MATCH</span><div style="font-weight:700;margin-top:2px">ABC · 10d</div><div class="xs muted">$1,140</div></div>
+            <div><span class="mono muted" style="font-size:9.5px">MATCH 2</span><div style="font-weight:700;margin-top:2px">Langtang · 8d</div><div class="xs muted">$860</div></div>
+            <div><span class="mono muted" style="font-size:9.5px">MATCH 3</span><div style="font-weight:700;margin-top:2px">Mardi · 6d</div><div class="xs muted">$720</div></div>
+          </div>
+          <div class="row row--between xs"><span class="muted">Showing 3 of 24 routes</span><b style="color:var(--blue-600)">See all 24 treks →</b></div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D2</span><span class="f-chip">D6</span><span class="f-chip">D7</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Always keep a clear "See all treks" path open.</div></div>
+      </article>
+
+      <!-- P9 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--rhodo">P9</span><b class="h4" style="font-size:17px">Belonging</b></div>
+          <span class="p-cat">Social identity</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Solo trekkers and Israeli travellers feel safer knowing their community context: traveller-mix chips, Hebrew hub, Shabbat rhythm.</p>
+        <div class="p-preview">
+          <div class="row row--between">
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">4 Israelis</span>
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">2 solo EN</span>
+              <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Shabbat-friendly</span>
+            </div>
+            <span class="badge badge--verified" style="font-size:10px" dir="rtl" lang="he">עברית RTL</span>
+          </div>
+          <div class="xs muted">Group roster mix is optional &amp; shared only after traveller consent.</div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">C1</span><span class="f-chip">C2</span><span class="f-chip">C4</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Display traveller-mix details only with explicit consent.</div></div>
+      </article>
+
+      <!-- P10 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id">P10</span><b class="h4" style="font-size:17px">Authority Proof</b></div>
+          <span class="p-cat">Authority heuristic</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Verifiable licence IDs, physical Thamel office address, and association memberships beat glossy badge graphics.</p>
+        <div class="p-preview">
+          <div class="mini-card row row--between">
+            <div>
+              <b class="small">Shalom Treks · Thamel, Kathmandu</b>
+              <div class="xs muted" style="margin-top:4px">DoT <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span> · PAN <span class="placeholder-val">[to supply]</span></div>
+            </div>
+            <div class="seal" style="width:52px;height:52px;font-size:7px;padding:4px;box-shadow:inset 0 0 0 4px var(--glacier-100);flex:none">Lic.<br>[ID]</div>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">T1</span><span class="f-chip">T6</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Use placeholders until real documents are supplied; never invent IDs.</div></div>
+      </article>
+
+      <!-- P11 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--ember">P11</span><b class="h4" style="font-size:17px">Peak-End</b></div>
+          <span class="p-cat">Kahneman peak-end rule</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> People remember the emotional high point and the ending: celebratory confirmation, summit certificate, and memories page.</p>
+        <div class="p-preview p-preview--dawn">
+          <div class="mini-cert" style="color:var(--navy-900);border-color:rgb(255 255 255 / .4)">
+            <div>
+              <span class="mono" style="font-size:9.5px;color:var(--ember-600);font-weight:700">SUMMIT MEMORIES · O3</span>
+              <div style="font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.15;margin-top:2px">Kala Patthar · 5,644 m</div>
+              <div class="xs muted">Signed by guide Pemba S. · Oct 2027</div>
+            </div>
+            <span class="badge badge--ok">Share story</span>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">B4</span><span class="f-chip">O3</span></div>
+        <div class="guard guard--none"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg><div><b>Ethics guard · none required</b>Celebrates real milestones — no manipulation risk.</div></div>
+      </article>
+
+      <!-- P12 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--glacier">P12</span><b class="h4" style="font-size:17px">Reciprocity</b></div>
+          <span class="p-cat">Give first</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Generous, useful guides earn goodwill upfront: free packing list, 8-week training plan, and Nepal permit explainer with zero signup wall.</p>
+        <div class="p-preview">
+          <div class="row" style="gap:8px">
+            <div class="mini-card" style="flex:1"><b class="xs">Permit Explainer</b><div class="xs muted">Khumbu vs ACAP · Free</div></div>
+            <div class="mini-card" style="flex:1"><b class="xs">Packing Checklist</b><div class="xs muted">Season gear · PDF</div></div>
+            <div class="mini-card" style="flex:1"><b class="xs">8-Week Plan</b><div class="xs muted">No email gate</div></div>
+          </div>
+          <div class="row row--between xs"><span style="color:var(--blue-600);font-weight:700">✓ Readable immediately without login</span><span class="badge badge--ok" style="height:20px;font-size:10px">Open access</span></div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D3</span><span class="f-chip">B6</span><span class="f-chip">T6</span><span class="f-chip">D8</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Never put an email wall on safety or permit information.</div></div>
+      </article>
+
+      <!-- P13 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--rhodo">P13</span><b class="h4" style="font-size:17px">Proxy Reassurance</b></div>
+          <span class="p-cat">Family anxiety</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Parents worry across multi-day signal blackouts. A shareable evening check-in link calms the family at home.</p>
+        <div class="p-preview">
+          <div class="row row--between">
+            <div class="row" style="gap:8px;padding:7px 12px;background:var(--white);border:1px solid var(--line);border-radius:var(--r-pill);font-size:12px">
+              <span class="dot dot--live"></span><b>Namche · <span class="mono">3,440 m</span></b><span class="muted">All OK</span>
+            </div>
+            <span class="proposed-flag" style="font-size:9px;padding:4px 7px">Proposed</span>
+          </div>
+          <div class="row row--between xs muted"><span>Private link for Shira (Haifa) · Revoke anytime</span><span class="toggle is-on" style="transform:scale(.82);transform-origin:center" aria-hidden="true"></span></div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">O1</span><span class="f-chip">O2</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Traveller controls sharing on/off; feature remains Proposed pending ops sign-off.</div></div>
+      </article>
+
+      <!-- P14 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--ember">P14</span><b class="h4" style="font-size:17px">Honest Scarcity</b></div>
+          <span class="p-cat">Scarcity heuristic</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Small-group seats genuinely fill during Passover, Sukkot, and Oct peaks — display exact live roster counts only.</p>
+        <div class="p-preview">
+          <div class="mini-card">
+            <div class="row row--between" style="margin-bottom:6px"><b class="small">EBC · 12 Oct 2027</b><span class="badge badge--warn">4 of 12 seats left</span></div>
+            <div class="progress progress--ember"><span style="width:67%"></span></div>
+            <div class="row row--between xs muted" style="margin-top:6px"><span>Synced from real departure roster</span><span class="mono">8 booked / 12 cap</span></div>
+          </div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">D1</span><span class="f-chip">D5</span><span class="f-chip">C2</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Never invent countdown timers or fake low-stock alerts.</div></div>
+      </article>
+
+      <!-- P15 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id">P15</span><b class="h4" style="font-size:17px">Identity &amp; Aspiration</b></div>
+          <span class="p-cat">Self-concept</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Story-led framing helps a traveller step into "I am a trekker" — editorial headlines, earned summit badges, and memories.</p>
+        <div class="p-preview p-preview--dark" style="background:linear-gradient(120deg,rgb(7 15 29 / .9),rgb(20 38 64 / .75)),url('https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=800&q=70') center/cover">
+          <span class="mono" style="font-size:10px;color:var(--glacier-400);letter-spacing:.1em">YOUR HIMALAYAN STORY</span>
+          <div style="font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.15">Your Himalaya. <em style="color:var(--ember-400);font-weight:500">Without the guesswork.</em></div>
+          <div class="row" style="gap:6px"><span class="chip chip--glass" style="height:24px;font-size:10.5px;padding-inline:10px">First 4,000m</span><span class="chip chip--glass" style="height:24px;font-size:10.5px;padding-inline:10px">Verified finisher</span></div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">S0</span><span class="f-chip">D1</span><span class="f-chip">C1</span><span class="f-chip">O3</span></div>
+        <div class="guard guard--none"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg><div><b>Ethics guard · none required</b>Aspirational storytelling grounded in real routes.</div></div>
+      </article>
+
+      <!-- P16 -->
+      <article class="p-card">
+        <div class="p-card__head">
+          <div class="p-card__id"><span class="p-id p-id--glacier">P16</span><b class="h4" style="font-size:17px">Pain-of-Paying Reduction</b></div>
+          <span class="p-cat">Mental accounting</span>
+        </div>
+        <p class="p-principle"><b>Human need:</b> Breaking one large trip total into clear deposit / split / full schedules lowers checkout friction without hiding total cost.</p>
+        <div class="p-preview">
+          <div class="mini-split">
+            <div><span class="xs muted">Deposit</span><div class="mono" style="font-weight:700;font-size:14px">$378</div><div class="xs muted">20% now</div></div>
+            <div class="is-picked"><span class="xs" style="color:var(--blue-600);font-weight:700">Split plan</span><div class="mono" style="font-weight:700;font-size:14px">3 × $630</div><div class="xs muted">Clear dates</div></div>
+            <div><span class="xs muted">Pay full</span><div class="mono" style="font-weight:700;font-size:14px">$1,890</div><div class="xs muted">Locked total</div></div>
+          </div>
+          <div class="xs muted">Total <b class="mono" style="color:var(--navy-900)">$1,890 USD</b> shown identically on every option.</div>
+        </div>
+        <div class="p-frames"><span class="p-frames__label">Used in</span><span class="f-chip">B1</span><span class="f-chip">B3</span><span class="f-chip">D5</span><span class="f-chip">S4</span></div>
+        <div class="guard"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><div><b>Ethics guard</b>Always show total all-in cost upfront; never mask fees in instalments.</div></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= PART 2: FOUNDATION TOKENS ================= -->
+  <section>
+    <div class="fnd-header">
+      <div>
+        <span class="eyebrow">Foundation tokens</span>
+        <h2 class="h2" style="margin-top:8px">Spacing, radius, elevation &amp; motion</h2>
+      </div>
+      <span class="class-pill">Source: design/tokens.css</span>
+    </div>
+
+    <!-- Spacing + Border Radius -->
+    <div class="fnd-grid-2">
+      <!-- Spacing 4pt scale -->
+      <div class="fnd-panel">
+        <div class="row row--between" style="margin-bottom:18px">
+          <h3 class="h4">Spacing scale (4 pt base)</h3>
+          <span class="mono xs muted">--s1 → --s24</span>
+        </div>
+        <div class="sp-table">
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s1</code><span class="mono muted">4px</span><div class="sp-track"><div class="sp-bar" style="width:4%"></div></div><span class="sp-use">Micro icon gap, hairlines</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s2</code><span class="mono muted">8px</span><div class="sp-track"><div class="sp-bar" style="width:8%"></div></div><span class="sp-use">Chip gaps, badge padding</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s3</code><span class="mono muted">12px</span><div class="sp-track"><div class="sp-bar" style="width:12.5%"></div></div><span class="sp-use">Form labels, row gap</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s4</code><span class="mono muted">16px</span><div class="sp-track"><div class="sp-bar" style="width:16.7%"></div></div><span class="sp-use">Compact card padding</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s5</code><span class="mono muted">20px</span><div class="sp-track"><div class="sp-bar" style="width:20.8%"></div></div><span class="sp-use">Mobile side gutter</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s6</code><span class="mono muted">24px</span><div class="sp-track"><div class="sp-bar" style="width:25%"></div></div><span class="sp-use">Grid gap, standard card</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s8</code><span class="mono muted">32px</span><div class="sp-track"><div class="sp-bar" style="width:33.3%"></div></div><span class="sp-use">Large card, modal inset</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s10</code><span class="mono muted">40px</span><div class="sp-track"><div class="sp-bar" style="width:41.7%"></div></div><span class="sp-use">Section-head margin</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s12</code><span class="mono muted">48px</span><div class="sp-track"><div class="sp-bar" style="width:50%"></div></div><span class="sp-use">Split panel columns</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s16</code><span class="mono muted">64px</span><div class="sp-track"><div class="sp-bar" style="width:66.7%"></div></div><span class="sp-use">Tight section rhythm</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s20</code><span class="mono muted">80px</span><div class="sp-track"><div class="sp-bar" style="width:83.3%"></div></div><span class="sp-use">Default section padding</span></div>
+          <div class="sp-row"><code class="mono" style="color:var(--blue-600)">--s24</code><span class="mono muted">96px</span><div class="sp-track"><div class="sp-bar" style="width:100%"></div></div><span class="sp-use">Hero &amp; editorial bands</span></div>
+        </div>
+      </div>
+
+      <!-- Border radius -->
+      <div class="fnd-panel">
+        <div class="row row--between" style="margin-bottom:18px">
+          <h3 class="h4">Border radius</h3>
+          <span class="mono xs muted">--r-xs → --r-pill</span>
+        </div>
+        <div class="rad-grid">
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-xs)">6px</div><code class="mono xs">--r-xs</code><span class="xs muted">Tags, checkboxes</span></div>
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-sm)">10px</div><code class="mono xs">--r-sm</code><span class="xs muted">Mini cards, pills</span></div>
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-md)">14px</div><code class="mono xs">--r-md</code><span class="xs muted">Inputs, alerts</span></div>
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-lg)">20px</div><code class="mono xs">--r-lg</code><span class="xs muted">Cards, receipts</span></div>
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-xl)">28px</div><code class="mono xs">--r-xl</code><span class="xs muted">Trip &amp; photo cards</span></div>
+          <div class="rad-item"><div class="rad-box" style="border-radius:var(--r-2xl)">36px</div><code class="mono xs">--r-2xl</code><span class="xs muted">Hero CTAs, hubs</span></div>
+          <div class="rad-item rad-item--pill"><div class="rad-box" style="border-radius:var(--r-pill);background:var(--navy-900);color:var(--white);border-color:var(--navy-900)">999px</div><code class="mono xs">--r-pill</code><span class="xs muted">Buttons, floating nav, badges, chips</span></div>
+        </div>
+        <div class="card card--tint" style="padding:14px 16px;margin-top:20px;border-radius:var(--r-md)">
+          <b class="xs" style="color:var(--blue-600);display:block;margin-bottom:4px">Concentric nesting rule</b>
+          <span class="xs muted">Inner radius = outer radius − padding. Inside a <code class="mono">--r-xl (28px)</code> search dock with <code class="mono">10px</code> padding, buttons use <code class="mono">18–22px</code> so corners track visually.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Elevation Shadows -->
+    <div style="margin-top:24px">
+      <div class="row row--between" style="margin-bottom:12px">
+        <h3 class="h4">Elevation shadows</h3>
+        <span class="mono xs muted">Neutral Navy alpha + brand glow accents</span>
+      </div>
+      <div class="sh-stage">
+        <div class="sh-card" style="box-shadow:var(--sh-1)">
+          <code class="mono xs" style="color:var(--blue-600)">--sh-1</code>
+          <b class="small">Resting card</b>
+          <span class="xs muted">Review cards, KPI tiles, option boxes.</span>
+          <span class="sh-code">0 1px 2px rgb(11 22 40/.06)<br>0 1px 1px rgb(11 22 40/.04)</span>
+        </div>
+        <div class="sh-card" style="box-shadow:var(--sh-2)">
+          <code class="mono xs" style="color:var(--blue-600)">--sh-2</code>
+          <b class="small">Elevated surface</b>
+          <span class="xs muted">Trip cards, guide cards, trust strip, receipt.</span>
+          <span class="sh-code">0 6px 18px -6px rgb(11 22 40/.14)<br>0 2px 6px rgb(11 22 40/.05)</span>
+        </div>
+        <div class="sh-card" style="box-shadow:var(--sh-3)">
+          <code class="mono xs" style="color:var(--blue-600)">--sh-3</code>
+          <b class="small">Floating overlay</b>
+          <span class="xs muted">Search dock, mobile tabbar, modals, toasts.</span>
+          <span class="sh-code">0 22px 48px -18px rgb(11 22 40/.28)<br>0 6px 14px -6px rgb(11 22 40/.10)</span>
+        </div>
+        <div class="sh-card sh-card--ember" style="box-shadow:var(--sh-ember)">
+          <code class="mono xs" style="color:var(--white);opacity:.9">--sh-ember</code>
+          <b class="small">Primary CTA glow</b>
+          <span class="xs" style="opacity:.86">Reserved for one <code class="mono">.btn--primary</code> per viewport.</span>
+          <span class="sh-code">0 14px 30px -12px<br>rgb(232 96 60 / .55)</span>
+        </div>
+        <div class="sh-card sh-card--glacier" style="box-shadow:var(--sh-glacier)">
+          <code class="mono xs" style="color:var(--navy-900)">--sh-glacier</code>
+          <b class="small">Glacier action glow</b>
+          <span class="xs" style="opacity:.82">Dark-hero actions and readiness CTAs.</span>
+          <span class="sh-code">0 14px 30px -12px<br>rgb(79 195 224 / .55)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motion Curves & Durations -->
+    <div class="motion-grid" style="margin-top:24px">
+      <div class="fnd-panel">
+        <div class="row row--between" style="margin-bottom:14px">
+          <h3 class="h4">Motion easing curves</h3>
+          <div class="row xs muted" style="gap:12px">
+            <span class="row" style="gap:5px"><span style="width:12px;height:3px;background:var(--glacier-500);display:inline-block;border-radius:2px"></span>--ease-out</span>
+            <span class="row" style="gap:5px"><span style="width:12px;height:3px;background:var(--ember-500);display:inline-block;border-radius:2px"></span>--ease-spring</span>
+          </div>
+        </div>
+        <!-- Inline SVG cubic-bezier graph:
+             Plot box: x 48..540 (w=492), y 190..46 (h=144 for 0..1; overshoot 1.25 reaches y=10)
+             linear: (48,190) -> (540,46)
+             ease-out cubic-bezier(.22, 1, .36, 1):
+               P1 = (48 + 0.22*492, 190 - 1*144) = (156.2, 46)
+               P2 = (48 + 0.36*492, 190 - 1*144) = (225.1, 46)
+             ease-spring cubic-bezier(.34, 1.56, .64, 1):
+               P1 = (48 + 0.34*492, 190 - 1.56*144) = (215.3, -34.6) -> actually let's give generous top headroom!
+             Let's use y=200 for progress 0, y=68 for progress 1 (scale 132px per 1.0).
+             Then spring control Y1 = 200 - 1.56*132 = -5.9 -> max curve overshoot around t=0.55 is ~1.12 -> y=52! Safe inside viewBox 0..228!
+             Better: scale 110px per 1.0, y0=196, y1=86.
+               linear: (54,196) -> (530,86)
+               ease-out (.22, 1, .36, 1): P1=(158.7, 86) P2=(225.4, 86)
+               ease-spring (.34, 1.56, .64, 1): P1=(215.8, 24.4) P2=(358.6, 86)
+             Curve peak for spring stays near y=58 (well inside viewBox 230!).
+        -->
+        <svg viewBox="0 0 580 232" width="100%" aria-label="Cubic bezier motion curves for ease-out and ease-spring">
+          <!-- Grid lines -->
+          <g stroke="#e3e7ee" stroke-width="1">
+            <line x1="54" y1="86" x2="530" y2="86"/>
+            <line x1="54" y1="141" x2="530" y2="141" stroke-dasharray="3 4"/>
+            <line x1="54" y1="196" x2="530" y2="196"/>
+            <line x1="173" y1="30" x2="173" y2="196" stroke-dasharray="3 4"/>
+            <line x1="292" y1="30" x2="292" y2="196" stroke-dasharray="3 4"/>
+            <line x1="411" y1="30" x2="411" y2="196" stroke-dasharray="3 4"/>
+            <line x1="530" y1="30" x2="530" y2="196"/>
+          </g>
+          <!-- Overshoot band -->
+          <rect x="54" y="30" width="476" height="56" fill="#fde8e1" fill-opacity="0.45"/>
+          <text x="524" y="46" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">spring overshoot &gt; 1.0</text>
+          <!-- Axis labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="#5d6878">
+            <text x="44" y="90" text-anchor="end">1.0</text>
+            <text x="44" y="145" text-anchor="end">0.5</text>
+            <text x="44" y="200" text-anchor="end">0.0</text>
+            <text x="54" y="216" text-anchor="middle">0</text>
+            <text x="292" y="216" text-anchor="middle">time 0.5</text>
+            <text x="530" y="216" text-anchor="middle">1.0</text>
+          </g>
+          <!-- Linear reference -->
+          <line x1="54" y1="196" x2="530" y2="86" stroke="#8590a0" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <!-- Control handle lines -->
+          <line x1="54" y1="196" x2="158.7" y2="86" stroke="#4fc3e0" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>
+          <line x1="54" y1="196" x2="215.8" y2="24.4" stroke="#e8603c" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/>
+          <!-- ease-out curve -->
+          <path d="M 54 196 C 158.7 86, 225.4 86, 530 86" fill="none" stroke="#4fc3e0" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- ease-spring curve -->
+          <path d="M 54 196 C 215.8 24.4, 358.6 86, 530 86" fill="none" stroke="#e8603c" stroke-width="3" stroke-linecap="round"/>
+          <!-- Endpoints & handle dots -->
+          <circle cx="158.7" cy="86" r="4" fill="#4fc3e0"/>
+          <circle cx="215.8" cy="24.4" r="4" fill="#e8603c"/>
+          <circle cx="54" cy="196" r="5" fill="#0b1628"/>
+          <circle cx="530" cy="86" r="5" fill="#0b1628"/>
+          <!-- Direct labels -->
+          <text x="292" y="106" fill="#24476b" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">cubic-bezier(.22, 1, .36, 1)</text>
+          <text x="342" y="61" fill="#c94a2a" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">cubic-bezier(.34, 1.56, .64, 1)</text>
+        </svg>
+      </div>
+
+      <div class="fnd-panel stack" style="gap:18px">
+        <div class="row row--between">
+          <h3 class="h4">Durations &amp; rules</h3>
+          <span class="mono xs muted">ms scale</span>
+        </div>
+        <div class="stack" style="gap:14px">
+          <div>
+            <div class="dur-row">
+              <code class="mono xs" style="color:var(--blue-600)">--dur-fast</code>
+              <b class="mono xs">160 ms</b>
+              <div class="dur-track"><div class="dur-fill" style="width:31%;background:var(--glacier-500);color:var(--navy-900)">160</div></div>
+            </div>
+            <div class="xs muted" style="margin-top:5px;padding-inline-start:172px">Hover states, chips, toggles, focus rings.</div>
+          </div>
+          <div>
+            <div class="dur-row">
+              <code class="mono xs" style="color:var(--blue-600)">--dur-base</code>
+              <b class="mono xs">260 ms</b>
+              <div class="dur-track"><div class="dur-fill" style="width:50%;background:var(--navy-900)">260</div></div>
+            </div>
+            <div class="xs muted" style="margin-top:5px;padding-inline-start:172px">Drawers, accordions, tab switches, tooltips.</div>
+          </div>
+          <div>
+            <div class="dur-row">
+              <code class="mono xs" style="color:var(--blue-600)">--dur-slow</code>
+              <b class="mono xs">520 ms</b>
+              <div class="dur-track"><div class="dur-fill" style="width:100%;background:var(--grad-ember)">520 ms</div></div>
+            </div>
+            <div class="xs muted" style="margin-top:5px;padding-inline-start:172px">Page reveals, readiness gauge fill, modal entrance.</div>
+          </div>
+        </div>
+        <div class="mini-card" style="margin-top:auto;background:var(--snow)">
+          <div class="row" style="gap:8px;margin-bottom:4px">
+            <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+            <b class="xs">Accessibility &amp; calm motion</b>
+          </div>
+          <p class="xs muted">Respect <code class="mono">prefers-reduced-motion: reduce</code> — swap transforms for instant opacity cross-fades. Never animate urgent safety or altitude warnings aggressively.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-foot">
+  <div class="row" style="gap:20px">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:44px;width:auto">
+    <span>Summit Dawn · Board S5 · Psychology Patterns &amp; Foundations · Design-only artefact, not imported by the app</span>
+  </div>
+  <span class="mono xs">DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+</footer>
+</body>
+</html>

@@ -1,5 +1,8 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { fetchAdminAuditLogsFromRust } from "@/server/data/rust-admin-adapter";
 
 export interface RecordAdminAuditInput {
   actorUserId?: string | null;
@@ -12,6 +15,10 @@ export interface RecordAdminAuditInput {
 }
 
 export async function recordAdminAudit(input: RecordAdminAuditInput) {
+  if (isBackendApiEnabled()) {
+    // Authoritative audit logs are written server-side by the Rust backend.
+    return null;
+  }
   try {
     return await prisma.adminAuditLog.create({
       data: {
@@ -31,6 +38,11 @@ export async function recordAdminAudit(input: RecordAdminAuditInput) {
 }
 
 export async function getRecentAuditLogs(limit = 50) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminAuditLogsFromRust(token, limit, 0);
+  }
   return prisma.adminAuditLog.findMany({
     orderBy: { createdAt: "desc" },
     take: limit,

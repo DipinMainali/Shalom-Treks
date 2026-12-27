@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-B3 · Mobile Checkout Payment Plan — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body.mb3-body {
+    background: var(--paper);
+    padding-bottom: 112px;
+  }
+
+  /* ---- Mobile status + compact checkout header ---- */
+  .mb3-chrome {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--sh-1);
+  }
+  .m-status { color: var(--navy-900); }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+  .mb3-topbar {
+    height: 58px;
+    padding-inline: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mb3-topbar__logo { height: 28px; width: auto; }
+  .mb3-icon-btn {
+    width: 44px; height: 44px; border-radius: var(--r-pill);
+    display: grid; place-items: center;
+    background: var(--snow); border: 1px solid var(--line); color: var(--navy-900);
+    flex: none;
+  }
+
+  /* ---- Compact 3/4 stepper ---- */
+  .mb3-stepbar {
+    padding: 12px 16px 14px;
+    background: var(--snow);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mb3-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mb3-step-dot {
+    width: 28px; height: 28px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    font: 800 11.5px/1 var(--font-mono);
+    background: var(--white); border: 1.5px solid var(--stone-300); color: var(--ink-400);
+  }
+  .mb3-step-dot.is-done {
+    background: var(--glacier-500); border-color: var(--glacier-500); color: var(--navy-900);
+  }
+  .mb3-step-dot.is-now {
+    background: var(--navy-900); border-color: var(--navy-900); color: var(--white);
+    box-shadow: 0 0 0 4px rgb(11 22 40 / .10);
+  }
+  .mb3-step-line { flex: 1; height: 2px; background: var(--line); border-radius: 2px; }
+  .mb3-step-line.is-done { background: var(--glacier-500); }
+  .mb3-step-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--ink-500);
+  }
+  .mb3-step-meta b { color: var(--navy-900); font-weight: 700; }
+
+  /* ---- Main mobile stack ---- */
+  .mb3-main {
+    padding: 20px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .mb3-intro { display: flex; flex-direction: column; gap: 8px; }
+  .mb3-intro .eyebrow { font-size: 11px; }
+  .mb3-intro h1 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    color: var(--navy-900);
+    font-weight: 700;
+  }
+  .mb3-intro p { font-size: 14px; line-height: 1.52; color: var(--ink-700); }
+
+  /* ---- Card shells ---- */
+  .mb3-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-1);
+    overflow: hidden;
+  }
+  .mb3-card__head {
+    padding: 15px 16px;
+    background: var(--snow);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mb3-card__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .mb3-sec-ico {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+    background: var(--glacier-100); border: 1px solid var(--glacier-200); color: var(--blue-600);
+  }
+  .mb3-card__head b { display: block; font-size: 15px; line-height: 1.25; color: var(--navy-900); }
+  .mb3-card__head small { display: block; font-size: 11.5px; color: var(--ink-500); margin-top: 2px; }
+  .mb3-card__body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ---- Trip Summary Accordion ---- */
+  .mb3-acc-head {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 72px;
+  }
+  .mb3-acc-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mb3-thumb {
+    width: 56px; height: 52px; border-radius: var(--r-md); overflow: hidden; flex: none;
+    background: var(--navy-800);
+  }
+  .mb3-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .mb3-acc-title { font-size: 14px; font-weight: 700; color: var(--navy-900); line-height: 1.25; }
+  .mb3-acc-sub { font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+  .mb3-acc-toggle {
+    display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px;
+    flex: none; text-align: end;
+  }
+  .mb3-acc-toggle b { font: 700 16px/1 var(--font-mono); color: var(--navy-900); }
+  .mb3-acc-toggle span {
+    display: inline-flex; align-items: center; gap: 3px;
+    font: 700 11px/1 var(--font-sans); color: var(--blue-600);
+  }
+  .mb3-acc-body {
+    padding: 12px 16px 14px;
+    background: var(--snow);
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12.5px;
+  }
+  .mb3-mini-line {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    color: var(--ink-700);
+  }
+  .mb3-mini-line .mono { font-weight: 700; color: var(--blue-600); flex: none; }
+  .mb3-mini-foot {
+    margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  /* ---- 3 Stacked Payment Plan Cards ---- */
+  .mb3-plan-list { display: flex; flex-direction: column; gap: 12px; }
+  .mb3-plan {
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--white);
+    padding: 15px 15px 14px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mb3-plan.is-selected {
+    border-color: var(--navy-900);
+    background: linear-gradient(180deg, var(--snow) 0%, var(--white) 100%);
+    box-shadow: 0 0 0 3px rgb(11 22 40 / .07), var(--sh-2);
+  }
+  .mb3-plan__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mb3-radio {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    border: 1.5px solid var(--stone-300); background: var(--white);
+    display: grid; place-items: center; margin-top: 2px;
+  }
+  .mb3-plan.is-selected .mb3-radio {
+    background: var(--navy-900); border-color: var(--navy-900); color: var(--white);
+  }
+  .mb3-plan__name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mb3-plan__title { font: 700 15px/1.25 var(--font-sans); color: var(--navy-900); }
+  .mb3-plan__amt {
+    font: 700 24px/1 var(--font-mono); color: var(--navy-900); letter-spacing: -0.02em;
+    flex: none; text-align: end;
+  }
+  .mb3-plan__amt small { display: block; font: 600 11px/1.2 var(--font-sans); color: var(--ink-500); margin-top: 3px; }
+  .mb3-plan__split { font: 700 12px/1.3 var(--font-mono); color: var(--blue-600); }
+  .mb3-plan__desc { font-size: 12.5px; line-height: 1.42; color: var(--ink-500); }
+  .mb3-plan__foot {
+    padding-top: 9px; border-top: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--ink-700);
+  }
+  .mb3-plan__foot b { font-family: var(--font-mono); color: var(--navy-900); }
+  .mb3-honesty {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 11px 12px; border-radius: var(--r-md);
+    background: var(--glacier-100); border: 1px solid var(--glacier-200);
+    font-size: 12px; line-height: 1.45; color: var(--navy-900);
+  }
+
+  /* ---- Vertical Payment Timeline ---- */
+  .mb3-tl { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .mb3-tl::before {
+    content: "";
+    position: absolute;
+    inset-block: 24px 56px;
+    inset-inline-start: 13px;
+    width: 2.5px;
+    background: linear-gradient(180deg, var(--ember-500) 0%, var(--glacier-500) 65%, var(--blue-600) 100%);
+    border-radius: 2px;
+  }
+  .mb3-tl-row { position: relative; padding-inline-start: 38px; }
+  .mb3-tl-dot {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 10px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--white); border: 2.5px solid var(--glacier-500);
+    display: grid; place-items: center;
+    font: 700 11px/1 var(--font-mono); color: var(--navy-900);
+  }
+  .mb3-tl-dot--now {
+    background: var(--ember-500); border-color: var(--white); color: var(--white);
+    box-shadow: 0 0 0 4px rgb(232 96 60 / .22);
+  }
+  .mb3-tl-dot--done {
+    background: var(--glacier-100); border-color: var(--blue-600); color: var(--blue-600);
+  }
+  .mb3-tl-box {
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mb3-tl-box--now { background: var(--ember-100); border-color: var(--warn-bd); }
+  .mb3-tl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .mb3-tl-when {
+    font: 700 10.5px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .mb3-tl-box--now .mb3-tl-when { color: var(--ember-600); }
+  .mb3-tl-amt { font: 700 17px/1.1 var(--font-mono); color: var(--navy-900); flex: none; }
+  .mb3-tl-date { font: 600 11.5px/1 var(--font-mono); color: var(--navy-900); }
+  .mb3-tl-sub { font-size: 12px; color: var(--ink-700); line-height: 1.4; }
+
+  /* ---- Card Inputs ---- */
+  .mb3-zero-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 11px; border-radius: var(--r-pill);
+    background: var(--navy-900); color: var(--glacier-400);
+    font: 700 10.5px/1 var(--font-mono); letter-spacing: .03em;
+    align-self: flex-start;
+  }
+  .mb3-provider {
+    padding: 11px 12px; border-radius: var(--r-md);
+    background: var(--snow); border: 1px dashed var(--blue-500);
+    font-size: 12px; color: var(--ink-700); line-height: 1.45;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .mb3-method-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mb3-method-tab {
+    min-height: 44px; border-radius: var(--r-md);
+    border: 1.5px solid var(--line); background: var(--white);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font: 700 12.5px/1 var(--font-sans); color: var(--ink-500);
+  }
+  .mb3-method-tab.is-active {
+    border-color: var(--navy-900); background: var(--snow); color: var(--navy-900);
+    box-shadow: 0 0 0 3px rgb(11 22 40 / .06);
+  }
+  .mb3-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mb3-card-brands { display: inline-flex; gap: 4px; flex: none; }
+  .mb3-brand {
+    font: 800 9px/1 var(--font-mono); padding: 3px 5px;
+    border-radius: 4px; border: 1px solid var(--line); background: var(--snow); color: var(--navy-900);
+  }
+  .input { min-height: 48px; height: 48px; padding-inline: 13px; justify-content: space-between; font-size: 14px; }
+
+  /* ---- Currency Honesty Notice ---- */
+  .mb3-fx {
+    border-radius: var(--r-xl);
+    border: 1.5px solid var(--glacier-200);
+    background: var(--glacier-100);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mb3-fx-grid { display: flex; flex-direction: column; gap: 8px; }
+  .mb3-fx-cell {
+    background: var(--white); border: 1px solid var(--glacier-200); border-radius: var(--r-md);
+    padding: 11px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .mb3-fx-cell b { display: block; font-size: 12px; color: var(--navy-900); }
+  .mb3-fx-cell span.xs { display: block; color: var(--ink-500); font-size: 11px; margin-top: 2px; }
+  .mb3-fx-val { font: 700 15px/1 var(--font-mono); color: var(--navy-900); flex: none; }
+
+  /* ---- Cancellation rows ---- */
+  .mb3-policy-list {
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .mb3-policy-row {
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--line);
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+  .mb3-policy-row:last-child { border-bottom: 0; }
+  .mb3-policy-row > span:first-child { font-weight: 700; color: var(--ink-700); }
+  .mb3-agree {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px; border-radius: var(--r-md);
+    background: var(--paper); border: 1px solid var(--line);
+    font-size: 12.5px; line-height: 1.48; color: var(--ink-900);
+  }
+  .placeholder-val { white-space: normal; font-size: 11.5px; display: inline-block; max-width: 100%; }
+
+  /* ---- Guide reassurance strip ---- */
+  .mb3-guide-strip {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .mb3-guide-strip b { display: block; font-size: 13.5px; color: var(--navy-900); }
+  .mb3-guide-strip > div > span { display: block; font-size: 12px; color: var(--ink-500); line-height: 1.4; }
+
+  /* ---- Compact footer + sample-tag placement above sticky CTA ---- */
+  .mb3-footer {
+    background: var(--navy-950);
+    color: rgb(255 255 255 / .7);
+    padding: 20px 16px;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: var(--r-xl);
+  }
+  .mb3-sample-wrap { display: flex; justify-content: center; padding-top: 4px; }
+  .sample-tag {
+    position: static;
+    inset: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    padding: 5px 10px;
+  }
+
+  /* ---- Sticky CTA override for crisp mobile fit ---- */
+  .m-sticky-cta { padding: 12px 16px 24px; }
+  .mb3-cta-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mb3-cta-meta .lbl { font: 700 11px/1 var(--font-sans); color: var(--ink-500); text-transform: uppercase; letter-spacing: .05em; }
+  .mb3-cta-meta .amt { font: 700 20px/1.1 var(--font-mono); color: var(--navy-900); }
+  .mb3-cta-meta .sub { font: 500 11px/1.2 var(--font-sans); color: var(--ink-500); white-space: nowrap; }
+  .mb3-cta-btn {
+    height: 48px; padding-inline: 20px; font-size: 14.5px; flex: none;
+  }
+</style>
+</head>
+<body class="artboard artboard--mobile mb3-body" data-frame="M-B3">
+<!-- PSYCH: P1 (Anxiety Reducer — zero live charges badge, USD notice & open-decision transparency), P2 (Honest Price Receipt — $3,780 total always visible in accordion), P3 (Real Faces — meet guide before deposit), P7 (Progress Commitment — compact 3/4 stepper & vertical timeline), P16 (Pain-of-Paying Reduction — 20% deposit / 3-split / full plan) -->
+
+<!-- ================= MOBILE STATUS + CHECKOUT CHROME ================= -->
+<header class="mb3-chrome">
+  <div class="m-status">
+    <span>9:41</span>
+    <span class="m-status__icons" aria-hidden="true">
+      <svg class="ico ico-sm" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+      <svg class="ico ico-sm" style="width:18px;height:15px" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </div>
+
+  <div class="mb3-topbar">
+    <a class="mb3-icon-btn" href="#" aria-label="Back to Safety and Insurance">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <img class="mb3-topbar__logo" src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+    <a class="mb3-icon-btn" href="#" aria-label="WhatsApp help">
+      <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+    </a>
+  </div>
+
+  <div class="mb3-stepbar">
+    <div class="mb3-steps" aria-label="Step 3 of 4">
+      <span class="mb3-step-dot is-done">✓</span>
+      <span class="mb3-step-line is-done"></span>
+      <span class="mb3-step-dot is-done">✓</span>
+      <span class="mb3-step-line is-done"></span>
+      <span class="mb3-step-dot is-now">3</span>
+      <span class="mb3-step-line"></span>
+      <span class="mb3-step-dot">4</span>
+    </div>
+    <div class="mb3-step-meta">
+      <span><b>Step 3 of 4</b> · Payment Plan</span>
+      <span class="mono" style="font-size:11px; color:var(--blue-600)">ST-2027-EBC-04</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="mb3-main">
+
+  <!-- Intro -->
+  <div class="mb3-intro">
+    <span class="eyebrow">Flexible payment plan</span>
+    <h1>Hold your seats, <span class="italic-accent">pay on your rhythm.</span></h1>
+    <p>Every plan totals the exact same <b>$3,780 USD</b> — zero financing markups and your full schedule upfront.</p>
+  </div>
+
+  <!-- Trip Summary Accordion (expanded preview) -->
+  <section class="mb3-card" aria-label="Trip summary">
+    <div class="mb3-acc-head">
+      <div class="mb3-acc-left">
+        <div class="mb3-thumb">
+          <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=360&q=75" alt="Everest Base Camp prayer flags">
+        </div>
+        <div style="min-width:0">
+          <div class="mb3-acc-title">EBC Classic · 14 days</div>
+          <div class="mb3-acc-sub">12–25 Oct 2027 · 2 travellers</div>
+          <div class="mb3-acc-sub" style="color:var(--ember-600); font-weight:700">4 of 12 seats left</div>
+        </div>
+      </div>
+      <div class="mb3-acc-toggle">
+        <b>$3,780</b>
+        <span>
+          Summary
+          <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="mb3-acc-body">
+      <div class="mb3-mini-line"><span>Licensed guide (14d · 1:6 cap)</span><span class="mono">$840</span></div>
+      <div class="mb3-mini-line"><span>Porter (1:2 ratio · wage + ins.)</span><span class="mono">$380</span></div>
+      <div class="mb3-mini-line"><span>Kathmandu ⇄ Lukla flights (×2)</span><span class="mono">$872</span></div>
+      <div class="mb3-mini-line"><span>Sagarmatha NP + Khumbu fees</span><span class="mono">$100</span></div>
+      <div class="mb3-mini-line"><span>Teahouses (12n) + 3 meals/day</span><span class="mono">$1,368</span></div>
+      <div class="mb3-mini-line"><span>SpO₂, first-aid &amp; sat-messenger</span><span class="mono">$220</span></div>
+      <div class="mb3-mini-foot">
+        <span class="xs muted">Daniel &amp; Yael Shapiro · USD</span>
+        <span class="badge badge--ok" style="height:22px; font-size:10px">Price locked 14d</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THREE STACKED PAYMENT PLAN CARDS -->
+  <section class="mb3-card">
+    <div class="mb3-card__head">
+      <div class="mb3-card__title">
+        <span class="mb3-sec-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </span>
+        <div>
+          <b>Choose how to pay</b>
+          <small>0% fee · identical total on all plans</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb3-card__body">
+      <div class="mb3-plan-list">
+        <!-- Plan 1: Selected 20% Deposit -->
+        <div class="mb3-plan is-selected">
+          <div class="mb3-plan__top">
+            <div class="row" style="gap:10px; align-items:flex-start; min-width:0">
+              <span class="mb3-radio" aria-hidden="true">
+                <svg class="ico" style="width:13px;height:13px;stroke-width:2.8" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div style="min-width:0">
+                <div class="mb3-plan__name-row">
+                  <span class="mb3-plan__title">20% Permit Deposit</span>
+                  <span class="badge badge--dark" style="height:20px; font-size:9.5px; padding-inline:7px">Most chosen</span>
+                </div>
+                <div class="mb3-plan__split" style="margin-top:4px">$3,024 · due 12 Sep 2027</div>
+              </div>
+            </div>
+            <div class="mb3-plan__amt">$756<small>due now</small></div>
+          </div>
+          <p class="mb3-plan__desc">Holds 2 seats and puts your names in the Lukla flight &amp; Khumbu permit queue today.</p>
+          <div class="mb3-plan__foot"><span>Total upfront</span><b>$3,780 USD</b></div>
+        </div>
+
+        <!-- Plan 2: 3 Split Payments -->
+        <div class="mb3-plan">
+          <div class="mb3-plan__top">
+            <div class="row" style="gap:10px; align-items:flex-start; min-width:0">
+              <span class="mb3-radio" aria-hidden="true"></span>
+              <div style="min-width:0">
+                <div class="mb3-plan__name-row">
+                  <span class="mb3-plan__title">3 Split Payments</span>
+                  <span class="badge badge--ok" style="height:20px; font-size:9.5px; padding-inline:7px">3 equal</span>
+                </div>
+                <div class="mb3-plan__split" style="margin-top:4px">Today · 60d · 30d prior</div>
+              </div>
+            </div>
+            <div class="mb3-plan__amt">$1,260<small>× 3 parts</small></div>
+          </div>
+          <p class="mb3-plan__desc">Spread cash flow across three calm milestones with automatic email reminders.</p>
+          <div class="mb3-plan__foot"><span>Total upfront</span><b>$3,780 USD</b></div>
+        </div>
+
+        <!-- Plan 3: Pay in Full -->
+        <div class="mb3-plan">
+          <div class="mb3-plan__top">
+            <div class="row" style="gap:10px; align-items:flex-start; min-width:0">
+              <span class="mb3-radio" aria-hidden="true"></span>
+              <div style="min-width:0">
+                <div class="mb3-plan__name-row">
+                  <span class="mb3-plan__title">Pay in Full 100%</span>
+                  <span class="badge badge--pend" style="height:20px; font-size:9.5px; padding-inline:7px">One step</span>
+                </div>
+                <div class="mb3-plan__split" style="margin-top:4px">$0 remaining later</div>
+              </div>
+            </div>
+            <div class="mb3-plan__amt">$3,780<small>due now</small></div>
+          </div>
+          <p class="mb3-plan__desc">Settle once today. Same flexibility &amp; refund rules as deposit plans.</p>
+          <div class="mb3-plan__foot"><span>Total upfront</span><b>$3,780 USD</b></div>
+        </div>
+      </div>
+
+      <div class="mb3-honesty">
+        <svg class="ico ico-sm" style="color:var(--blue-600); margin-top:1px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+        <span><b>Fair pricing guarantee:</b> No fake strike-through discounts, no deposit penalty, and no interest when splitting.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. VERTICAL PAYMENT TIMELINE -->
+  <section class="mb3-card">
+    <div class="mb3-card__head">
+      <div class="mb3-card__title">
+        <span class="mb3-sec-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <div>
+          <b>Payment timeline</b>
+          <small>Selected: 20% Permit Deposit</small>
+        </div>
+      </div>
+      <span class="mono xs" style="color:var(--blue-600); font-weight:700">4 steps</span>
+    </div>
+
+    <div class="mb3-card__body">
+      <div class="mb3-tl">
+        <div class="mb3-tl-row">
+          <span class="mb3-tl-dot mb3-tl-dot--now">1</span>
+          <div class="mb3-tl-box mb3-tl-box--now">
+            <div class="mb3-tl-top">
+              <span class="mb3-tl-when">Today · Due now</span>
+              <span class="mb3-tl-amt">$756</span>
+            </div>
+            <span class="mb3-tl-date">28 Jun 2027</span>
+            <span class="mb3-tl-sub">20% deposit holds 2 seats, unlocks portal &amp; guide video call.</span>
+          </div>
+        </div>
+
+        <div class="mb3-tl-row">
+          <span class="mb3-tl-dot">2</span>
+          <div class="mb3-tl-box">
+            <div class="mb3-tl-top">
+              <span class="mb3-tl-when">60 days prior</span>
+              <span class="mb3-tl-amt">$0</span>
+            </div>
+            <span class="mb3-tl-date">13 Aug 2027</span>
+            <span class="mb3-tl-sub">No payment on deposit plan. Confirm Lukla flight names &amp; diet.</span>
+          </div>
+        </div>
+
+        <div class="mb3-tl-row">
+          <span class="mb3-tl-dot">3</span>
+          <div class="mb3-tl-box">
+            <div class="mb3-tl-top">
+              <span class="mb3-tl-when">30 days prior</span>
+              <span class="mb3-tl-amt">$3,024</span>
+            </div>
+            <span class="mb3-tl-date">12 Sep 2027</span>
+            <span class="mb3-tl-sub">Final 80% balance + 6,000 m rescue insurance PDF.</span>
+          </div>
+        </div>
+
+        <div class="mb3-tl-row">
+          <span class="mb3-tl-dot mb3-tl-dot--done">✓</span>
+          <div class="mb3-tl-box">
+            <div class="mb3-tl-top">
+              <span class="mb3-tl-when">Arrival</span>
+              <span class="mb3-tl-amt">$0 owed</span>
+            </div>
+            <span class="mb3-tl-date">12 Oct 2027</span>
+            <span class="mb3-tl-sub">Kathmandu briefing &amp; permits. Tips optional on trail.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CARD INPUTS & PROVIDER PLACEHOLDER -->
+  <section class="mb3-card">
+    <div class="mb3-card__head">
+      <div class="mb3-card__title">
+        <span class="mb3-sec-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <div>
+          <b>Payment method</b>
+          <small>Hosted tokenised checkout</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb3-card__body">
+      <span class="mb3-zero-pill"><span class="dot"></span> Zero live charges · design mockup</span>
+
+      <div class="mb3-provider">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+        <span>Provider: <span class="placeholder-val">[Stripe / Sandbox TBD]</span></span>
+      </div>
+
+      <div class="mb3-method-tabs">
+        <div class="mb3-method-tab is-active">
+          <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Card
+        </div>
+        <div class="mb3-method-tab">Wire</div>
+        <div class="mb3-method-tab">Wallet</div>
+      </div>
+
+      <div class="field">
+        <span class="label">Name on card</span>
+        <div class="input"><span>Daniel Shapiro</span></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Card number (synthetic preview)</span>
+        <div class="input input--focus">
+          <span class="mono" style="font-size:13.5px">4242 •••• ••••</span>
+          <span class="mb3-card-brands">
+            <span class="mb3-brand">VISA</span>
+            <span class="mb3-brand">MC</span>
+            <span class="mb3-brand">AMEX</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="mb3-input-row">
+        <div class="field">
+          <span class="label">Expiry</span>
+          <div class="input"><span class="mono">08 / 29</span></div>
+        </div>
+        <div class="field">
+          <span class="label">CVC</span>
+          <div class="input">
+            <span class="mono">•••</span>
+            <svg class="ico ico-sm" style="color:var(--ink-400)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb3-input-row">
+        <div class="field">
+          <span class="label">Country</span>
+          <div class="input">
+            <span>Israel</span>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Postal code</span>
+          <div class="input"><span class="mono">6100001</span></div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:10px; padding-top:2px">
+        <span class="checkbox is-on"></span>
+        <span class="xs" style="color:var(--ink-700)">Billing address matches bank statement</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. USD / ILS DISPLAY-ONLY NOTICE -->
+  <section class="mb3-fx">
+    <div class="row" style="gap:9px; align-items:flex-start">
+      <svg class="ico ico-sm" style="color:var(--blue-600); margin-top:2px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <div>
+        <b style="display:block; font-size:14px; color:var(--navy-900)">USD authoritative settlement</b>
+        <span class="xs" style="color:var(--ink-700); display:block; margin-top:2px; line-height:1.45">All receipts and refunds settle strictly in <b>USD</b>. ILS and NPR are display-only estimates — no live FX conversion.</span>
+      </div>
+    </div>
+    <div class="mb3-fx-grid">
+      <div class="mb3-fx-cell">
+        <div><b>Due today (USD)</b><span class="xs">Trip total: $3,780.00</span></div>
+        <span class="mb3-fx-val">$756.00</span>
+      </div>
+      <div class="mb3-fx-cell">
+        <div><b>ILS display-only</b><span class="xs">Pending FX policy</span></div>
+        <span class="placeholder-val">[FX rate TBD]</span>
+      </div>
+      <div class="mb3-fx-cell">
+        <div><b>NPR display-only</b><span class="xs">Permits paid locally</span></div>
+        <span class="placeholder-val">[FX rate TBD]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CANCELLATION & REFUND (OPEN DECISION) -->
+  <section class="mb3-card">
+    <div class="mb3-card__head">
+      <div class="mb3-card__title">
+        <span class="mb3-sec-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </span>
+        <div>
+          <b>Cancellation &amp; refunds</b>
+          <small>Plain-English terms under review</small>
+        </div>
+      </div>
+      <span class="badge badge--warn" style="font-size:9.5px; height:22px; padding-inline:7px; flex:none">OPEN DECISION</span>
+    </div>
+
+    <div class="mb3-card__body">
+      <div class="mb3-policy-list">
+        <div class="mb3-policy-row">
+          <span>Free date change window</span>
+          <span class="placeholder-val">[Terms to confirm]</span>
+        </div>
+        <div class="mb3-policy-row">
+          <span>Traveller cancellation refund tiers</span>
+          <span class="placeholder-val">[Policy pending approval]</span>
+        </div>
+        <div class="mb3-policy-row">
+          <span>Lukla weather delay / reroute</span>
+          <span class="xs muted">Buffer day included · heli <span class="placeholder-val">[to supply]</span></span>
+        </div>
+        <div class="mb3-policy-row">
+          <span>Agency safety cancellation</span>
+          <span class="placeholder-val">[Policy pending approval]</span>
+        </div>
+      </div>
+
+      <div class="mb3-agree">
+        <span class="checkbox is-on" style="margin-top:2px"></span>
+        <span>I reviewed quote <b class="mono">ST-2027-EBC-04</b> ($3,780 USD total; $756 deposit) and understand final terms are issued in writing before any live payment.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guide reassurance -->
+  <div class="mb3-guide-strip">
+    <img class="avatar" style="width:44px;height:44px;object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt="Pemba S. illustrative guide">
+    <div style="min-width:0">
+      <b>Meet your guide before deposit</b>
+      <span>15-min call with Pemba S. (illustrative)</span>
+      <span>EN &amp; <span lang="he" dir="rtl" style="font-family:Heebo">עברית</span> desk · 7am–11pm NPT</span>
+    </div>
+  </div>
+
+  <!-- Minimal dark footer -->
+  <footer class="mb3-footer">
+    <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:28px;width:auto;align-self:flex-start">
+    <div>Thamel, Kathmandu<br>DoT <span class="placeholder-val" style="font-size:10px;white-space:nowrap">[to supply]</span> · TAAN <span class="placeholder-val" style="font-size:10px;white-space:nowrap">[to supply]</span></div>
+    <div style="color:rgb(255 255 255 / .52)">© 2027 Shalom Treks · Zero live payment processing</div>
+  </footer>
+
+  <div class="mb3-sample-wrap">
+    <div class="sample-tag"><b>M-B3</b> · Mobile Checkout Payment · Sample content</div>
+  </div>
+</main>
+
+<!-- ================= STICKY BOTTOM CTA ================= -->
+<div class="m-sticky-cta">
+  <div class="mb3-cta-meta">
+    <span class="lbl">Due today · 20%</span>
+    <span class="amt">$756</span>
+    <span class="sub">of $3,780 USD total</span>
+  </div>
+  <a class="btn btn--primary mb3-cta-btn" href="#">
+    <span>Confirm booking</span>
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+</div>
+</body>
+</html>

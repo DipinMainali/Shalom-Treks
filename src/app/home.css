@@ -2390,3 +2390,286 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Summit Dawn v2 Home Enhancements (D1 / M-D1 / R-D1 / RM-D1)
+   ========================================================================== */
+
+.home-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.home-fear-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-fear-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 1.15rem;
+  background: rgb(11 22 40 / 48%);
+  padding: 0.7rem 1rem 0.7rem 0.75rem;
+  color: var(--white);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+:root[dir="rtl"] .home-fear-pill {
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+}
+
+.home-fear-pill__ico {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: rgb(79 195 224 / 22%);
+  color: var(--glacier-400);
+}
+
+.home-ready-card {
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--r-xl);
+  background: rgb(11 22 40 / 64%);
+  padding: 1.5rem;
+  color: var(--white);
+  box-shadow: 0 2rem 4rem rgb(3 9 20 / 44%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+
+.home-ready-meter {
+  position: relative;
+  display: grid;
+  width: 8.75rem;
+  height: 8.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--glacier-500) 0 72%, rgb(255 255 255 / 14%) 72% 100%);
+}
+
+.home-ready-meter::after {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  content: "";
+}
+
+.home-ready-meter__inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.home-ready-meter__inner b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-ready-meter__inner small {
+  display: block;
+  margin-top: 0.25rem;
+  color: rgb(255 255 255 / 66%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home-path-card {
+  position: relative;
+  display: flex;
+  min-height: 18.5rem;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--white);
+  padding: 1.75rem;
+  color: var(--ink-900);
+  box-shadow: var(--sh-2);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.home-path-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sh-3);
+}
+
+.home-path-card--dark {
+  border-color: transparent;
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.home-path-card__num {
+  color: var(--ember-500);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.home-path-card--dark .home-path-card__num {
+  color: var(--glacier-400);
+}
+
+.home-path-card__iso {
+  position: absolute;
+  inset-inline-end: -1.5rem;
+  inset-block-end: -1.1rem;
+  width: 11.5rem;
+  height: auto;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.home-promise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.home-promise__receipt {
+  transform: rotate(-1.5deg);
+}
+
+:root[dir="rtl"] .home-promise__receipt {
+  transform: rotate(1.5deg);
+}
+
+.home-guides-band {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+.home-guide-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 6%);
+  padding: 0.95rem;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.home-guide-mini:hover {
+  border-color: rgb(79 195 224 / 45%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.home-review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--white);
+  padding: 1.5rem;
+  box-shadow: var(--sh-1);
+}
+
+.home-story-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-rows: 16rem 16rem;
+  gap: 1.15rem;
+}
+
+.home-story-grid > :first-child {
+  grid-row: span 2;
+}
+
+.home-israel-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  background: var(--white);
+  box-shadow: var(--sh-3);
+}
+
+.home-cta-final {
+  position: relative;
+  display: flex;
+  min-height: 24rem;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--r-2xl);
+  box-shadow: var(--sh-3);
+}
+
+.home-cta-final__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(7 15 29 / 90%), rgb(7 15 29 / 42%));
+}
+
+:root[dir="rtl"] .home-cta-final__scrim {
+  background: linear-gradient(270deg, rgb(7 15 29 / 90%), rgb(7 15 29 / 42%));
+}
+
+@media (max-width: 1099px) {
+  .home-hero__grid,
+  .home-promise,
+  .home-guides-band,
+  .home-israel-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-promise__receipt {
+    transform: none;
+  }
+
+  .home-story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .home-story-grid > :first-child {
+    grid-column: span 2;
+    grid-row: span 1;
+    min-height: 18rem;
+  }
+
+  .home-story-grid > * {
+    min-height: 14rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-story-grid > :first-child {
+    grid-column: span 1;
+  }
+
+  .home-path-card__iso {
+    width: 8.5rem;
+    opacity: 0.72;
+  }
+}

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>T6 · Nepal Trekking Rules Explainer — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  .hero { min-height: 760px; }
+  .hero__grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 56px; align-items: end; padding-top: 186px; padding-bottom: 84px; }
+  .hero h1.display { font-size: 70px; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--glacier-400); }
+  .quick-card { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .quick-row { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / .1); }
+  .quick-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+  .quick-row__n { width: 32px; height: 32px; border-radius: 50%; background: rgb(79 195 224 / .2); color: var(--glacier-400); display: grid; place-items: center; font: 700 13px/1 var(--font-mono); }
+  .jump { margin-top: -36px; position: relative; z-index: 6; }
+  .jump .card { display: flex; align-items: center; gap: 4px; padding: 10px; border-radius: var(--r-pill); }
+  .jump a { padding: 11px 14px; border-radius: var(--r-pill); font: 600 13px/1 var(--font-sans); color: var(--ink-700); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .jump a.is-active { background: var(--navy-900); color: var(--white); }
+  .jump .num { font: 700 11px/1 var(--font-mono); color: var(--ember-500); }
+  .rule-callout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; align-items: stretch; }
+  .rule-main { background: var(--white); border: 1px solid var(--line); border-inline-start: 6px solid var(--navy-900); border-radius: var(--r-xl); padding: 34px 36px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 18px; }
+  .solo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
+  .solo-tile { background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .licence-mock { background: var(--navy-900); color: var(--white); border-radius: var(--r-xl); padding: 28px; box-shadow: var(--sh-3); display: flex; flex-direction: column; gap: 16px; }
+  .licence-mock__card { background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .18); border-radius: var(--r-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .licence-mock .placeholder-val { background: rgb(79 195 224 / .16); color: var(--glacier-200); border-color: rgb(127 214 236 / .55); font-size: 11px; }
+  .perm-wrap { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-2xl); overflow: hidden; box-shadow: var(--sh-3); }
+  .perm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .perm-table th { text-align: start; padding: 16px 20px; background: var(--navy-900); color: var(--white); font: 700 11.5px/1.2 var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+  .perm-table td { padding: 18px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .perm-table tr:last-child td { border-bottom: 0; }
+  .perm-table tbody tr:nth-child(even) td { background: rgb(247 248 250 / .55); }
+  .etims-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .etims-step { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; box-shadow: var(--sh-2); margin-inline-end: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .etims-step:last-child { margin-inline-end: 0; }
+  .etims-step:not(:last-child)::after { content: ""; position: absolute; inset-inline-end: -20px; inset-block-start: 50%; width: 16px; height: 2px; background: var(--glacier-500); }
+  .etims-step__ico { width: 44px; height: 44px; border-radius: 14px; background: var(--glacier-100); color: var(--blue-600); display: grid; place-items: center; }
+  .peak-wrap { border-radius: var(--r-xl); overflow: hidden; border: 1px solid rgb(255 255 255 / .12); background: rgb(255 255 255 / .04); }
+  .peak-table { width: 100%; border-collapse: collapse; font-size: 14px; color: rgb(255 255 255 / .9); }
+  .peak-table th { text-align: start; padding: 16px 22px; background: rgb(255 255 255 / .08); color: var(--glacier-400); font: 700 11.5px/1.2 var(--font-sans); letter-spacing: .09em; text-transform: uppercase; border-bottom: 1px solid rgb(255 255 255 / .1); }
+  .peak-table td { padding: 16px 22px; border-bottom: 1px solid rgb(255 255 255 / .08); vertical-align: middle; }
+  .peak-table tr:last-child td { border-bottom: 0; }
+  .docs-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: start; }
+  .doc-check { display: grid; grid-template-columns: 24px 1fr auto; gap: 16px; align-items: start; padding: 18px 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  .doc-check.is-done { background: var(--glacier-100); border-color: var(--glacier-200); }
+  .doc-check.is-active { border-color: var(--glacier-500); box-shadow: 0 0 0 4px rgb(79 195 224 / .16); }
+  .tline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; position: relative; padding-top: 28px; }
+  .tline::before { content: ""; position: absolute; inset-block-start: 39px; inset-inline: 12px; height: 2px; background: linear-gradient(90deg, var(--glacier-500), var(--ember-500)); }
+  .tline__item { position: relative; display: flex; flex-direction: column; gap: 8px; }
+  .tline__dot { width: 24px; height: 24px; border-radius: 50%; background: var(--white); border: 3px solid var(--glacier-500); position: relative; z-index: 2; }
+  .tline__item.is-done .tline__dot { background: var(--glacier-500); }
+  .tline__item.is-now .tline__dot { border-color: var(--ember-500); box-shadow: 0 0 0 6px rgb(232 96 60 / .18); }
+  .faq-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 52px; align-items: start; }
+  .faq-item { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .faq-item__q { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 700; color: var(--navy-900); font-size: 15.5px; }
+  .faq-item__ico { width: 28px; height: 28px; border-radius: 50%; background: var(--snow); border: 1px solid var(--line); display: grid; place-items: center; flex: none; color: var(--blue-600); }
+  .faq-item.is-open { border-color: var(--glacier-500); box-shadow: var(--sh-2); }
+  .faq-item.is-open .faq-item__ico { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .section-head { max-width: 960px; }
+  .cta-banner { position: relative; border-radius: var(--r-2xl); overflow: hidden; min-height: 390px; display: flex; align-items: center; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="T6">
+<!-- PSYCH: P12, P10, P1, P5, P7 -->
+<div class="sample-tag"><b>T6</b> · Nepal Trekking Rules Explainer · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero__media"><img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=2000&q=75" alt="Nepal stupa and prayer flags against Himalayan peaks"></div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links"><a>Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a class="is-active">Why trust us</a><a>עברית</a></div>
+    <div class="nav__actions"><a class="btn btn--glass btn--sm">My trip</a><a class="btn btn--primary btn--sm">Plan with a human</a></div>
+  </nav>
+  <div class="container hero__content hero__grid">
+    <div class="stack-lg">
+      <span class="chip chip--glass"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Free plain-English guide · No email wall · 2025/2026+</span>
+      <h1 class="display">Nepal's trekking rules, explained <em>without the jargon.</em></h1>
+      <p class="lead" style="max-width:570px">Mandatory guides, Khumbu vs. e-TIMS, Restricted Area Permits, and refundable climbing deposits — translated clearly so you know what is required before you buy flights.</p>
+      <div class="row" style="gap:14px">
+        <a class="btn btn--primary btn--lg" href="#permits">See permits by region <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <a class="btn btn--glass btn--lg">Download checklist (no signup)</a>
+      </div>
+    </div>
+    <div class="card--glass quick-card">
+      <div class="row row--between"><span class="eyebrow">30-second summary</span><span class="badge badge--dark">Desk-researched</span></div>
+      <div class="quick-row"><span class="quick-row__n">1</span><div><b class="small">Licensed guide required</b><p class="xs muted" style="margin-top:3px">Mandatory since 2023 in most national parks &amp; conservation areas via a registered agency.</p></div></div>
+      <div class="quick-row"><span class="quick-row__n">2</span><div><b class="small">Different valleys, different cards</b><p class="xs muted" style="margin-top:3px">Everest (Khumbu) skips TIMS; Annapurna &amp; Langtang use e-TIMS; Manaslu &amp; Mustang require RAPs.</p></div></div>
+      <div class="quick-row"><span class="quick-row__n">3</span><div><b class="small">Rules shift — we re-verify at T-30</b><p class="xs muted" style="margin-top:3px">Local &amp; federal fees update periodically. Always treat posted numbers as approximate planning guides.</p></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= JUMP NAV ================= -->
+<div class="container jump">
+  <div class="card card--raised">
+    <a class="is-active"><span class="num" style="color:var(--glacier-400)">01</span> Guide rule</a>
+    <a><span class="num">02</span> Permits table</a>
+    <a><span class="num">03</span> e-TIMS flow</a>
+    <a><span class="num">04</span> Peak deposits</a>
+    <a><span class="num">05</span> Checklist</a>
+    <a><span class="num">06</span> Timeline</a>
+    <a><span class="num">07</span> FAQ</a>
+    <a style="margin-inline-start:auto;background:var(--ember-100);color:var(--ember-600)"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Plan my trek</a>
+  </div>
+</div>
+
+<!-- ================= 01 MANDATORY GUIDE CALLOUT ================= -->
+<section class="section">
+  <div class="container">
+    <div class="rule-callout">
+      <div class="rule-main">
+        <div class="row row--between" style="flex-wrap:wrap;gap:10px">
+          <span class="eyebrow">01 · Core rule since 2023</span>
+          <span class="badge badge--ok">In effect across most NTB parks</span>
+        </div>
+        <h2 class="h2" style="font-size:38px">Mandatory licensed guide via a <span class="italic-accent">registered agency.</span></h2>
+        <p class="small" style="color:var(--ink-700);line-height:1.65">In April 2023, the Nepal Tourism Board ended unguided foreign trekking in most national parks and conservation areas. Foreign trekkers must hire a government-licensed guide through a registered Nepali trekking agency (which also issues your e-TIMS card). Khumbu Pasang Lhamu Rural Municipality administers its own local permit — verify current checkpoint enforcement before flying to Lukla.</p>
+        <div class="solo-grid">
+          <div class="solo-tile">
+            <b class="small" style="color:var(--navy-900)">Coming solo? Still welcome</b>
+            <span class="xs muted">You can hike alone with a 1:1 licensed guide — or join one of our small group departures to split guide costs.</span>
+          </div>
+          <div class="solo-tile">
+            <b class="small" style="color:var(--navy-900)">Built for rescue &amp; safety</b>
+            <span class="xs muted">Checkposts log registered guides so Kathmandu ops and insurers know your location if weather or AMS strikes.</span>
+          </div>
+          <div class="solo-tile">
+            <b class="small" style="color:var(--navy-900)">Agency must be real</b>
+            <span class="xs muted">Freelance guides without a registered agency cannot legally generate e-TIMS or Restricted Area Permits.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="licence-mock">
+        <div class="row row--between"><span class="eyebrow">What to check on Day 0</span><span class="badge badge--dark">Briefing</span></div>
+        <p class="small muted">At your pre-trek briefing in Thamel (or on video call before booking), your guide's physical licence card should match these fields:</p>
+        <div class="licence-mock__card">
+          <div class="row row--between"><b class="small" style="letter-spacing:.04em">TREKKING GUIDE LICENCE</b><svg class="ico ico-sm" viewBox="0 0 24 24" style="color:var(--glacier-400)"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+          <div class="row" style="gap:12px">
+            <div style="width:46px;height:54px;border-radius:8px;background:rgb(255 255 255 / .12);display:grid;place-items:center"><svg class="ico" viewBox="0 0 24 24" style="color:var(--glacier-200)"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+            <div class="stack" style="gap:4px">
+              <span class="xs muted">Licence number</span>
+              <span class="placeholder-val">[DoT / NATHM No.]</span>
+              <span class="xs muted">Registered agency · valid renewal stamp</span>
+            </div>
+          </div>
+        </div>
+        <a class="btn btn--glacier btn--sm" style="align-self:flex-start">See how to verify us →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 PERMITS BY REGION TABLE ================= -->
+<section class="section section--sunk" id="permits">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">02 · Permits by region</span>
+        <h2 class="h2">Which cards do you need <span class="italic-accent">for your valley?</span></h2>
+        <p class="lead">Every region has its own paperwork. Approximate official fees for foreign nationals are shown in NPR with rough USD guidance — confirm latest circulars before departure.</p>
+      </div>
+      <span class="badge badge--pend">Approx. guidelines · NPR + USD note</span>
+    </div>
+
+    <div class="perm-wrap">
+      <table class="perm-table">
+        <thead>
+          <tr>
+            <th style="width:17%">Region</th>
+            <th style="width:24%">Required permits</th>
+            <th style="width:15%">TIMS / e-TIMS?</th>
+            <th style="width:24%">Approx. official fees</th>
+            <th style="width:20%">Min. group &amp; guide</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b style="color:var(--navy-900)">Everest / Khumbu</b><div class="xs muted">EBC · Gokyo · Three Passes</div></td>
+            <td><b>Sagarmatha National Park</b> entry + <b>Khumbu Pasang Lhamu Rural Municipality</b> permit</td>
+            <td><span class="badge badge--pend">Not required</span><div class="xs muted" style="margin-top:6px">Local permit replaces TIMS</div></td>
+            <td><span class="mono" style="font-weight:700">NPR 3,000 + NPR 3,000</span><div class="xs muted" style="margin-top:4px">Approx. ~$45–$50 USD combined · local fee periodically revised</div></td>
+            <td><b class="small">1 trekker OK</b><div class="xs muted" style="margin-top:4px">Licensed guide via registered agency strongly advised / regulated</div></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--navy-900)">Annapurna</b><div class="xs muted">ABC · Circuit · Poon Hill</div></td>
+            <td><b>ACAP</b> (Annapurna Conservation Area Permit) + <b>e-TIMS</b></td>
+            <td><span class="badge badge--ok">e-TIMS required</span><div class="xs muted" style="margin-top:6px">Issued via registered agency</div></td>
+            <td><span class="mono" style="font-weight:700">NPR 3,000 + NPR 2,000</span><div class="xs muted" style="margin-top:4px">Approx. ~$37–$40 USD combined (excl. VAT / FX rounding)</div></td>
+            <td><b class="small">1 trekker OK</b><div class="xs muted" style="margin-top:4px">Mandatory licensed guide via registered agency</div></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--navy-900)">Langtang</b><div class="xs muted">Valley · Kyanjin Ri · Gosaikunda</div></td>
+            <td><b>Langtang National Park</b> entry + <b>e-TIMS</b></td>
+            <td><span class="badge badge--ok">e-TIMS required</span><div class="xs muted" style="margin-top:6px">Issued via registered agency</div></td>
+            <td><span class="mono" style="font-weight:700">NPR 3,000 + NPR 2,000</span><div class="xs muted" style="margin-top:4px">Approx. ~$37–$40 USD combined (park entry checked at Dhunche)</div></td>
+            <td><b class="small">1 trekker OK</b><div class="xs muted" style="margin-top:4px">Mandatory licensed guide via registered agency</div></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--navy-900)">Manaslu</b><div class="xs muted">Restricted Area · Larke La</div></td>
+            <td><b>Manaslu RAP</b> (Restricted Area Permit) + <b>MCAP</b> + <b>ACAP</b> (if exiting south)</td>
+            <td><span class="badge badge--pend">Not used</span><div class="xs muted" style="margin-top:6px">RAP replaces e-TIMS</div></td>
+            <td><span class="mono" style="font-weight:700">RAP ~$75–$100 / wk</span><div class="xs muted" style="margin-top:4px">Varies by season + MCAP NPR 3,000 + ACAP NPR 3,000 (approx.)</div></td>
+            <td><b class="small" style="color:var(--ember-600)">Min. 2 trekkers</b><div class="xs muted" style="margin-top:4px">Registered agency + licensed guide strictly mandatory</div></td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--navy-900)">Upper Mustang</b><div class="xs muted">Restricted Area · Lo Manthang</div></td>
+            <td><b>Upper Mustang RAP</b> + <b>ACAP</b></td>
+            <td><span class="badge badge--pend">Not used</span><div class="xs muted" style="margin-top:6px">RAP replaces e-TIMS</div></td>
+            <td><span class="mono" style="font-weight:700">RAP ~$500 / 10 days</span><div class="xs muted" style="margin-top:4px">+$50/extra day guideline + ACAP NPR 3,000 (check DoI updates)</div></td>
+            <td><b class="small" style="color:var(--ember-600)">Min. 2 trekkers</b><div class="xs muted" style="margin-top:4px">Registered agency + licensed guide strictly mandatory</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px">
+      <span class="xs muted">SAARC nationals pay reduced park entry rates. USD equivalents are approximate planning figures (not live FX). Verify current circulars: <span class="placeholder-val">[Official NTB / DoI link to supply]</span></span>
+      <span class="badge badge--verified" style="white-space:nowrap">Shalom Treks quotes include standard park &amp; e-TIMS fees</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 e-TIMS DIGITAL FLOW ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">03 · How e-TIMS works</span>
+      <h2 class="h2">Digital permits, <span class="italic-accent">explained in four steps.</span></h2>
+      <p class="lead">You never stand in a Kathmandu queue yourself. Here is how your electronic Trekkers' Information Management System card travels from your phone to the trailhead checkpost.</p>
+    </div>
+
+    <div class="etims-flow">
+      <div class="etims-step">
+        <span class="etims-step__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">STEP 01 · T-30 DAYS</span>
+        <h3 class="h4">Upload documents once</h3>
+        <p class="small muted">Send passport bio-page scan, digital headshot, insurance PDF, and an emergency contact in your portal.</p>
+      </div>
+      <div class="etims-step">
+        <span class="etims-step__ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">STEP 02 · AGENCY PORTAL</span>
+        <h3 class="h4">We register the manifest</h3>
+        <p class="small muted">Our licensed desk logs your itinerary dates, assigned guide's licence number, and agency credentials online.</p>
+      </div>
+      <div class="etims-step">
+        <span class="etims-step__ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">STEP 03 · QR ISSUED</span>
+        <h3 class="h4">Digital + backup print</h3>
+        <p class="small muted">A QR-coded e-TIMS pass is generated. We share a PDF in your trip portal and hand over a laminated card at briefing.</p>
+      </div>
+      <div class="etims-step" style="background:var(--glacier-100);border-color:var(--glacier-200)">
+        <span class="etims-step__ico" style="background:var(--white)"><svg class="ico" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
+        <span class="mono xs" style="color:var(--blue-600);font-weight:700">STEP 04 · TRAILHEAD</span>
+        <h3 class="h4">Quick QR checkpost scan</h3>
+        <p class="small" style="color:var(--ink-700)">Staff scan your card entering and exiting the valley (e.g. Syabrubesi, Besisahar, Nayapul) to confirm everyone exits safely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 PEAK CLIMBING GARBAGE DEPOSITS ================= -->
+<section class="section section--dark">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:28px;flex-wrap:wrap;gap:18px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">04 · Peak climbing rules</span>
+        <h2 class="h2">Refundable garbage deposits <span class="italic-accent" style="color:var(--ember-400);white-space:nowrap">by summit height.</span></h2>
+        <p class="lead">Trekking routes don't require these — only climbing permits do. Deposits are held to guarantee waste is carried back down and are refunded upon clearance.</p>
+      </div>
+      <span class="badge badge--dark">Separate from royalty fees</span>
+    </div>
+
+    <div class="peak-wrap">
+      <table class="peak-table">
+        <thead>
+          <tr>
+            <th style="width:28%">Peak category</th>
+            <th style="width:26%">Representative peaks</th>
+            <th style="width:18%">Approx. deposit (USD)</th>
+            <th style="width:12%">Authority</th>
+            <th style="width:16%">Clearance note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>NMA Trekking Peaks (&lt; 6,500 m)</b></td>
+            <td class="small muted">Island Peak, Mera Peak, Lobuche East</td>
+            <td><span class="mono" style="font-size:18px;font-weight:700;color:var(--glacier-400)">~$500</span></td>
+            <td class="small">NMA</td>
+            <td class="small muted">Refundable post-climb</td>
+          </tr>
+          <tr>
+            <td><b>6,501 – 7,000 m Expeditions</b></td>
+            <td class="small muted">Baruntse, Putha Hiunchuli class</td>
+            <td><span class="mono" style="font-size:18px;font-weight:700;color:var(--glacier-400)">~$1,000</span></td>
+            <td class="small">DoT</td>
+            <td class="small muted">Liaison / waste check</td>
+          </tr>
+          <tr>
+            <td><b>7,001 – 8,000 m &amp; Ama Dablam</b></td>
+            <td class="small muted">Ama Dablam (6,812 m), Himlung tier</td>
+            <td><span class="mono" style="font-size:18px;font-weight:700;color:var(--ember-400)">~$2,000</span></td>
+            <td class="small">DoT</td>
+            <td class="small muted">SPCC / DoT sign-off</td>
+          </tr>
+          <tr>
+            <td><b>Other 8,000 m Peaks</b></td>
+            <td class="small muted">Manaslu, Cho Oyu, Annapurna I</td>
+            <td><span class="mono" style="font-size:18px;font-weight:700;color:var(--ember-400)">~$3,000</span></td>
+            <td class="small">DoT</td>
+            <td class="small muted">Formal handover log</td>
+          </tr>
+          <tr>
+            <td><b>Mt. Everest (8,849 m)</b></td>
+            <td class="small muted">South Col / Nepal side</td>
+            <td><span class="mono" style="font-size:18px;font-weight:700;color:var(--ember-400)">~$4,000</span></td>
+            <td class="small">DoT</td>
+            <td class="small muted">8 kg/climber rule</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="xs muted" style="margin-top:14px">Values are approximate official guidelines per permit/expedition team, separate from climbing royalties (which vary by Spring/Autumn/Winter season). Verify current figures with Nepal Mountaineering Association / Department of Tourism prior to booking.</p>
+  </div>
+</section>
+
+<!-- ================= 05 REQUIRED DOCUMENTS CHECKLIST ================= -->
+<section class="section">
+  <div class="container docs-layout">
+    <div class="stack-lg">
+      <span class="eyebrow">05 · Pack your paperwork</span>
+      <h2 class="h2">Required documents <span class="italic-accent">checklist.</span></h2>
+      <p class="lead">Everything needed to clear immigration at Tribhuvan Airport and issue your trail permits without a last-minute scramble in Thamel.</p>
+      <div class="card card--pad stack" style="gap:12px">
+        <div class="row row--between"><b class="small">Sample readiness</b><span class="mono small" style="font-weight:700;color:var(--blue-600)">3 / 5 ready</span></div>
+        <div class="progress"><span style="width:60%"></span></div>
+        <span class="xs muted">Upload directly in your portal after booking — zero email attachments bouncing around.</span>
+      </div>
+      <img src="../../assets/img/alpine-portal-pass.png" alt="Digital trek pass illustration" style="width:270px;align-self:center;margin-top:4px">
+    </div>
+
+    <div class="stack" style="gap:12px">
+      <div class="doc-check is-done">
+        <span class="checkbox is-on"></span>
+        <div><b class="small">Passport valid 6+ months beyond exit</b><p class="xs muted" style="margin-top:4px">Include at least 2 blank pages for the Nepal entry sticker and stamps. Upload a glare-free photo of the bio-page.</p></div>
+        <span class="badge badge--ok">Required</span>
+      </div>
+      <div class="doc-check is-done">
+        <span class="checkbox is-on"></span>
+        <div><b class="small">Passport photos (digital + printed)</b><p class="xs muted" style="margin-top:4px">Bring 2–4 printed photos (35 × 45 mm, plain background) plus one digital JPG for e-TIMS and local municipality permits.</p></div>
+        <span class="badge badge--ok">Required</span>
+      </div>
+      <div class="doc-check is-done">
+        <span class="checkbox is-on"></span>
+        <div><b class="small">Nepal tourist visa (15 / 30 / 90 days)</b><p class="xs muted" style="margin-top:4px">Available on arrival at Kathmandu Airport (USD cash fastest) or pre-filled via the official online immigration slip.</p></div>
+        <span class="badge badge--ok">Required</span>
+      </div>
+      <div class="doc-check is-active">
+        <span class="checkbox"></span>
+        <div><b class="small">High-altitude travel insurance PDF</b><p class="xs muted" style="margin-top:4px">Must explicitly name trekking to your route's max elevation (e.g. 5,644 m+ for Kala Patthar) and helicopter evacuation. Checked at T-21.</p></div>
+        <span class="badge badge--warn">Action needed</span>
+      </div>
+      <div class="doc-check">
+        <span class="checkbox"></span>
+        <div><b class="small">Emergency contact &amp; medical note</b><p class="xs muted" style="margin-top:4px">WhatsApp-enabled next-of-kin number, known allergies, medications, and past altitude experience — shared only with your guide &amp; ops.</p></div>
+        <span class="badge badge--pend">T-21 days</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 TIMELINE OF RULE CHANGES ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">06 · Rule changes (2019–present)</span>
+        <h2 class="h2">How Nepal trekking rules <span class="italic-accent">evolved.</span></h2>
+      </div>
+      <span class="xs muted">Summary of publicly reported changes · verify gazettes</span>
+    </div>
+
+    <div class="tline">
+      <div class="tline__item is-done">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">2019</span>
+        <b class="small">Khumbu local card</b>
+        <span class="xs muted">Khumbu Pasang Lhamu Rural Municipality launches local permit instead of TIMS.</span>
+      </div>
+      <div class="tline__item is-done">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">2020–21</span>
+        <b class="small">Digital reset</b>
+        <span class="xs muted">Pandemic pause speeds up digital permit concepts &amp; insurance checks.</span>
+      </div>
+      <div class="tline__item is-done">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">APR 2023</span>
+        <b class="small">Guide mandate</b>
+        <span class="xs muted">NTB mandates licensed guides via registered agencies across most parks.</span>
+      </div>
+      <div class="tline__item is-done">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">2024</span>
+        <b class="small">e-TIMS widens</b>
+        <span class="xs muted">QR-based e-TIMS issued via agencies; Khumbu updates local fee separately.</span>
+      </div>
+      <div class="tline__item is-done">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">2025</span>
+        <b class="small">Peak &amp; waste updates</b>
+        <span class="xs muted">Stricter climbing waste checks and announced royalty adjustments.</span>
+      </div>
+      <div class="tline__item is-now">
+        <span class="tline__dot"></span>
+        <span class="mono xs" style="color:var(--ember-500);font-weight:700">2026+ · NOW</span>
+        <b class="small">Verify at T-30</b>
+        <span class="xs muted">Digital tracking &amp; fee updates evolve; we re-confirm before you fly.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 REGULATORY FAQ ================= -->
+<section class="section">
+  <div class="container faq-layout">
+    <div class="stack-lg">
+      <span class="eyebrow">07 · Regulatory FAQ</span>
+      <h2 class="h2">Plain answers to the <span class="italic-accent">grey areas.</span></h2>
+      <p class="lead">Forum threads often cite five-year-old rules. These are the questions trekkers ask our Thamel desk every week.</p>
+      <a class="btn btn--outline" style="align-self:flex-start">Ask a compliance question →</a>
+    </div>
+
+    <div class="stack" style="gap:12px">
+      <div class="faq-item is-open">
+        <div class="faq-item__q"><span>Can I still travel solo in Nepal if I'm experienced?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span></div>
+        <p class="small muted" style="line-height:1.6">Yes — you simply cannot enter most NTB-managed parks completely unguided. You can book a private 1:1 licensed guide on your own dates or join a small group departure to share costs. Because local enforcement on the Everest corridor has differed periodically, confirm current checkpoint guidance before booking flights.</p>
+      </div>
+      <div class="faq-item is-open">
+        <div class="faq-item__q"><span>Do you need to hold my physical passport for permits?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span></div>
+        <p class="small muted" style="line-height:1.6">For Everest, Annapurna, and Langtang, a clear scan is all we need — your passport never leaves your pocket. Only Restricted Area Permits (such as Manaslu or Upper Mustang) may require physical passport verification by Immigration; we return it directly the same day with a receipt.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-item__q"><span>Why doesn't Everest Base Camp require an e-TIMS card?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-item__q"><span>Can I hike Manaslu or Upper Mustang as a single foreigner?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-item__q"><span>How does the refundable peak garbage deposit actually come back?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-item__q"><span>What if Nepal raises a permit fee after I pay my deposit?</span><span class="faq-item__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REASSURANCE BANNER ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="cta-banner">
+      <img class="cover" src="../../assets/img/himalayan-trekking-panorama.png" alt="Himalayan ridge panorama" style="position:absolute;inset:0">
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgb(7 15 29 / .9),rgb(7 15 29 / .38))"></div>
+      <div class="on-dark stack-lg" style="position:relative;padding:60px 64px;max-width:690px;color:#fff">
+        <span class="eyebrow">Zero government office queues</span>
+        <h2 class="h1" style="font-size:48px">We file every permit <span class="italic-accent" style="color:var(--ember-400)">before you land in Kathmandu.</span></h2>
+        <p class="lead">Upload your documents once in your portal. Our Thamel ops team handles NTB, Immigration, and NMA paperwork so your first morning is masala tea and a calm gear check.</p>
+        <div class="row" style="gap:12px">
+          <a class="btn btn--primary btn--lg">Browse 24 treks</a>
+          <a class="btn btn--glass btn--lg">WhatsApp our ops desk</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:58px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

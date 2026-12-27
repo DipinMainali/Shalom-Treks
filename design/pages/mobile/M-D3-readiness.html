@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-D3 · Mobile Trek Readiness &amp; 8-Week Plan — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--paper); }
+  .artboard--mobile { width: 390px; background: var(--paper); }
+
+  /* Mobile annotation placed above sticky bottom CTA clearance */
+  .m-tag-wrap { padding: 14px 20px 104px; background: var(--surface-sunk); display: flex; justify-content: center; }
+  .m-tag-wrap .sample-tag { position: static; margin: 0; font-size: 9.5px; padding: 6px 10px; text-align: center; }
+
+  /* Status + compact nav */
+  .m-status { position: relative; z-index: 20; color: var(--white); padding-inline: 22px; }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+  .m-status__icons svg { width: 15px; height: 15px; display: block; }
+  .mr-topbar { position: relative; z-index: 20; padding: 4px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mr-back { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .14); border: 1px solid var(--glass-border); backdrop-filter: var(--blur); color: var(--white); }
+  .mr-logo { height: 26px; width: auto; }
+
+  /* Dawn hero with gauge */
+  .mr-hero { position: relative; color: var(--white); overflow: hidden; padding-bottom: 26px; }
+  .mr-hero__media { position: absolute; inset: 0; }
+  .mr-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .mr-hero__scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(7 15 29 / .72) 0%, rgb(11 22 40 / .84) 48%, rgb(7 15 29 / .96) 100%);
+  }
+  .mr-hero__body { position: relative; z-index: 10; padding: 18px 20px 0; display: flex; flex-direction: column; gap: 16px; }
+  .mr-title { font-family: var(--font-display); font-size: 38px; line-height: 1.04; font-weight: 700; letter-spacing: var(--tracking-display); }
+  .mr-title em { font-style: italic; font-weight: 500; color: var(--ember-400); }
+
+  /* Radial gauge glass card */
+  .mr-gauge-card { padding: 20px; border-radius: var(--r-xl); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .mr-gauge-wrap { position: relative; width: 176px; height: 176px; display: grid; place-items: center; }
+  .mr-gauge-svg { width: 176px; height: 176px; transform: rotate(-90deg); }
+  .mr-gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .mr-gauge-center b { font: 700 46px/0.95 var(--font-display); color: var(--white); letter-spacing: -0.03em; }
+  .mr-gauge-center span { font: 700 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--glacier-400); }
+  .mr-gauge-center small { font-size: 11px; color: rgb(255 255 255 / .72); }
+  .mr-legend { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: rgb(255 255 255 / .8); }
+  .mr-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; vertical-align: -1px; }
+
+  /* Sections */
+  .m-sec { padding: 34px 0; }
+  .m-sec--sunk { background: var(--surface-sunk); }
+  .m-sec--stone { background: linear-gradient(180deg, var(--paper), #f3efe8); }
+  .m-head { padding-inline: 20px; display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+  .m-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--font-sans); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--blue-600); }
+  .m-eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--ember-500); border-radius: 2px; }
+  .m-h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: var(--tracking-display); color: var(--navy-900); }
+
+  /* 4 Pillar compact bars */
+  .m-pillars { padding-inline: 20px; display: flex; flex-direction: column; gap: 11px; }
+  .m-pillar { padding: 15px; border-radius: var(--r-lg); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 10px; }
+  .m-pillar--focus { border: 1.5px solid var(--ember-400); }
+  .m-pillar__ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .m-pillar__ico--ok { background: var(--glacier-100); color: var(--blue-600); }
+  .m-pillar__ico--focus { background: var(--ember-100); color: var(--ember-600); }
+  .m-pillar__ico--alt { background: var(--pend-bg); color: var(--navy-700); }
+  .m-pillar__score { font: 700 22px/1 var(--font-mono); color: var(--navy-900); }
+  .m-pillar__score small { font-size: 12px; color: var(--ink-400); }
+  .m-pillar__bar { height: 8px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .m-pillar__bar span { display: block; height: 100%; border-radius: inherit; }
+
+  /* Swipeable Capability Ladder */
+  .m-ladder { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 20px 10px; scrollbar-width: none; }
+  .m-rung {
+    width: 214px; flex: none; scroll-snap-align: start;
+    border-radius: var(--r-xl); padding: 16px; background: var(--white);
+    border: 1.5px solid var(--line); box-shadow: var(--sh-1);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .m-rung--1 { border-top: 4px solid var(--diff-1); }
+  .m-rung--2 { border: 2px solid var(--navy-900); border-top: 5px solid var(--ember-500); background: linear-gradient(180deg, var(--white) 0%, var(--glacier-100) 100%); box-shadow: var(--sh-2); }
+  .m-rung--3 { border-top: 4px solid var(--diff-3); }
+  .m-rung--4 { border-top: 4px solid var(--diff-4); }
+  .m-rung--5 { border-top: 4px solid var(--diff-5); }
+  .m-rung__lvl { font: 700 10px/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-400); }
+  .m-rung__alt { font: 700 12px/1 var(--font-mono); color: var(--blue-600); }
+  .m-rung__foot { margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+
+  /* Daypack weight mini chart */
+  .m-pack { margin: 0 20px 18px; padding: 14px 14px 12px; border-radius: var(--r-lg); background: var(--snow); border: 1px solid var(--line); }
+  .m-pack-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 74px; margin-top: 10px; }
+  .mp-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+  .mp-bar { width: 100%; border-radius: 6px 6px 3px 3px; background: var(--grad-glacier); display: flex; align-items: flex-start; justify-content: center; padding-top: 3px; font: 700 9px/1 var(--font-mono); color: var(--navy-900); }
+  .mp-bar--peak { background: var(--grad-ember); color: var(--white); }
+  .mp-bar--taper { background: var(--ice-100); color: var(--blue-600); border: 1px dashed var(--blue-500); }
+  .mp-lbl { font: 700 9.5px/1 var(--font-mono); color: var(--ink-500); }
+
+  /* Accordion weeks 1-8 */
+  .m-weeks { padding-inline: 20px; display: flex; flex-direction: column; gap: 9px; }
+  .m-wk { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-1); }
+  .m-wk--open { border: 1.5px solid var(--navy-900); box-shadow: var(--sh-2); }
+  .m-wk--peak { border: 1.5px solid var(--ember-500); }
+  .m-wk--taper { background: var(--glacier-100); border-color: var(--glacier-200); }
+  .m-wk__head { min-height: 56px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .m-wk--peak .m-wk__head { background: var(--ember-100); }
+  .m-wk__num { font: 700 10px/1 var(--font-mono); letter-spacing: .08em; color: var(--ember-600); }
+  .m-wk--taper .m-wk__num { color: var(--blue-600); }
+  .m-wk__title { font: 700 14.5px/1.2 var(--font-sans); color: var(--navy-900); margin-top: 3px; }
+  .m-wk__meta { display: flex; align-items: center; gap: 6px; flex: none; }
+  .m-wk__body { padding: 12px 14px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+  .md-row { display: grid; grid-template-columns: 32px 10px 1fr; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.3; }
+  .md-row .dn { font: 700 10.5px/1 var(--font-mono); color: var(--ink-400); text-transform: uppercase; }
+  .md-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .md-dot--cardio { background: var(--glacier-500); }
+  .md-dot--stairs { background: var(--ember-500); }
+  .md-dot--pack { background: var(--navy-900); }
+  .md-dot--rest { background: var(--ice-100); border: 1.5px solid var(--stone-300); }
+  .md-row.is-rest span:last-child { color: var(--ink-400); }
+  .m-wk__win { margin-top: 4px; padding: 9px 11px; border-radius: 10px; background: var(--glacier-100); border: 1px dashed var(--glacier-500); font-size: 12px; color: var(--navy-900); display: flex; align-items: flex-start; gap: 7px; }
+  .m-wk--peak .m-wk__win { background: var(--ember-100); border-color: var(--ember-400); }
+  .m-cal-legend { display: flex; flex-wrap: wrap; gap: 10px; padding-inline: 20px; margin-bottom: 12px; font-size: 11.5px; color: var(--ink-700); }
+  .m-cal-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 5px; }
+
+  /* Free PDF download card */
+  .m-pdf-card {
+    margin-inline: 20px; border-radius: var(--r-xl); overflow: hidden;
+    background: var(--grad-night); color: var(--white); padding: 22px 20px;
+    box-shadow: var(--sh-3); display: flex; flex-direction: column; gap: 16px; position: relative;
+  }
+  .m-pdf-preview {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px; border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14);
+  }
+  .m-pdf-sheet {
+    width: 128px; flex: none; background: var(--white); color: var(--navy-900);
+    border-radius: 10px; padding: 10px; box-shadow: var(--sh-2); transform: rotate(-2deg);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .m-pdf-sheet__bar { height: 5px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .m-pdf-sheet__bar i { display: block; height: 100%; background: var(--grad-glacier); }
+  .m-pdf-pack { width: 104px; height: auto; margin-inline-start: auto; flex: none; }
+
+  /* First-timer quote */
+  .m-quote-card {
+    margin-inline: 20px; background: var(--white); border: 1px solid var(--line);
+    border-radius: var(--r-xl); padding: 20px; box-shadow: var(--sh-2);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .m-quote-card .quote { font-size: 17px; line-height: 1.44; color: var(--navy-900); }
+
+  /* Medical disclaimer */
+  .m-med {
+    margin-inline: 20px; padding: 16px; border-radius: var(--r-xl);
+    background: var(--glacier-100); border: 1.5px solid var(--glacier-200);
+    display: flex; align-items: flex-start; gap: 12px; font-size: 12px; line-height: 1.48; color: var(--ink-700);
+  }
+  .m-med .ico { color: var(--blue-600); flex: none; margin-top: 2px; }
+
+  /* Sticky CTA bar */
+  .m-sticky-cta { padding: 12px 18px 24px; }
+  .m-sticky-cta .btn { height: 48px; padding-inline: 18px; }
+</style>
+</head>
+<body class="artboard artboard--mobile" data-frame="M-D3">
+<!-- PSYCH: P6, P1, P12, P4, P7, P15 -->
+
+<!-- ================= DAWN HERO + 72% SCORE RING ================= -->
+<header class="mr-hero">
+  <div class="mr-hero__media">
+    <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=75" alt="Hiker on Himalayan ridge">
+  </div>
+  <div class="mr-hero__scrim"></div>
+
+  <div class="m-status">
+    <span>9:41</span>
+    <span class="m-status__icons" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><rect x="1" y="2" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4.5" width="15" height="7" rx="1.5" fill="currentColor"/><rect x="24.5" y="5.5" width="2" height="5" rx="1" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <div class="mr-topbar">
+    <a class="mr-back" href="#" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+    <img class="mr-logo" src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <a class="mr-back" href="#" aria-label="Edit answers"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>
+  </div>
+
+  <div class="mr-hero__body">
+    <span class="chip chip--glass" style="align-self:flex-start; height:28px; font-size:11px; padding-inline:11px">
+      <span class="dot dot--live"></span> No email needed · 6 answers
+    </span>
+    <h1 class="mr-title">72% ready.<br><em>8 weeks closes the gap.</em></h1>
+    <p class="small" style="color:rgb(255 255 255 / .82); line-height:1.5">You don't need to be a runner. Steady stairs and a light daypack turn Annapurna Base Camp into a calm, repeatable walk.</p>
+
+    <div class="card--glass mr-gauge-card">
+      <div class="row row--between" style="width:100%">
+        <span class="m-eyebrow" style="color:var(--glacier-400)">Your score today</span>
+        <span class="badge badge--dark" style="height:22px; font-size:10px">Goal: 85%</span>
+      </div>
+
+      <!-- r=74, circumference ≈ 464.96; 72% = 334.77; 85% tick offset = -395.2 -->
+      <div class="mr-gauge-wrap">
+        <svg class="mr-gauge-svg" viewBox="0 0 176 176" aria-label="72 percent ready">
+          <defs>
+            <linearGradient id="mReadyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4fc3e0"/>
+              <stop offset="100%" stop-color="#7fd6ec"/>
+            </linearGradient>
+          </defs>
+          <circle cx="88" cy="88" r="74" fill="none" stroke="rgb(255 255 255 / .14)" stroke-width="15"/>
+          <circle cx="88" cy="88" r="74" fill="none" stroke="url(#mReadyGrad)" stroke-width="15" stroke-linecap="round" stroke-dasharray="334.8 465"/>
+          <circle cx="88" cy="88" r="74" fill="none" stroke="#e8603c" stroke-width="19" stroke-dasharray="3.5 461.5" stroke-dashoffset="-395.2"/>
+        </svg>
+        <div class="mr-gauge-center">
+          <b>72%</b>
+          <span>Strong base</span>
+          <small>+16 pts in 8 wks</small>
+        </div>
+      </div>
+
+      <div class="mr-legend">
+        <span><i style="background:var(--glacier-500)"></i>Today: 72%</span>
+        <span><i style="background:var(--ember-500)"></i>Comfortable: 85%</span>
+      </div>
+      <div class="row" style="gap:6px; flex-wrap:wrap; justify-content:center">
+        <span class="chip chip--glass" style="height:26px; font-size:11px; padding-inline:10px">ABC · 4,130 m · 10d</span>
+        <span class="chip chip--glass" style="height:26px; font-size:11px; padding-inline:10px">Est. Oct: 88%</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 4 PILLAR COMPACT BARS ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">4-pillar breakdown</span>
+    <h2 class="m-h2">Two strong pillars. <span class="italic-accent">Two easy wins.</span></h2>
+  </div>
+  <div class="m-pillars">
+    <div class="m-pillar">
+      <div class="row row--between">
+        <div class="row" style="gap:10px">
+          <span class="m-pillar__ico m-pillar__ico--ok"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <div><b class="small" style="display:block">Cardio base</b><span class="xs muted">Endurance &amp; recovery</span></div>
+        </div>
+        <span class="m-pillar__score">82<small>/100</small></span>
+      </div>
+      <div class="m-pillar__bar"><span style="width:82%; background:var(--grad-glacier)"></span></div>
+      <div class="row row--between"><span class="badge badge--ok" style="height:21px; font-size:10px">Strong foundation</span><span class="xs mono" style="color:var(--blue-600); font-weight:700">+1 hill walk/wk</span></div>
+    </div>
+
+    <div class="m-pillar m-pillar--focus">
+      <div class="row row--between">
+        <div class="row" style="gap:10px">
+          <span class="m-pillar__ico m-pillar__ico--focus"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4V4"/></svg></span>
+          <div><b class="small" style="display:block">Stair &amp; leg strength</b><span class="xs muted">~3,200 ABC stone steps</span></div>
+        </div>
+        <span class="m-pillar__score" style="color:var(--ember-600)">61<small>/100</small></span>
+      </div>
+      <div class="m-pillar__bar"><span style="width:61%; background:var(--grad-ember)"></span></div>
+      <div class="row row--between"><span class="badge badge--warn" style="height:21px; font-size:10px">Priority gain</span><span class="xs mono" style="color:var(--ember-600); font-weight:700">+2× stairs/wk</span></div>
+    </div>
+
+    <div class="m-pillar">
+      <div class="row row--between">
+        <div class="row" style="gap:10px">
+          <span class="m-pillar__ico m-pillar__ico--alt"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg></span>
+          <div><b class="small" style="display:block">Altitude history</b><span class="xs muted">Slept near 2,400 m</span></div>
+        </div>
+        <span class="m-pillar__score">70<small>/100</small></span>
+      </div>
+      <div class="m-pillar__bar"><span style="width:70%; background:var(--blue-500)"></span></div>
+      <div class="row row--between"><span class="badge badge--pend" style="height:21px; font-size:10px">Managed by pacing</span><span class="xs mono" style="color:var(--navy-700); font-weight:700">SpO₂ daily</span></div>
+    </div>
+
+    <div class="m-pillar">
+      <div class="row row--between">
+        <div class="row" style="gap:10px">
+          <span class="m-pillar__ico m-pillar__ico--ok"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 20V8a4 4 0 0 1 8 0v12M6 12h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6"/><path d="M9 4h6"/></svg></span>
+          <div><b class="small" style="display:block">Pack weight comfort</b><span class="xs muted">5–7 kg daypack (porter carries rest)</span></div>
+        </div>
+        <span class="m-pillar__score">75<small>/100</small></span>
+      </div>
+      <div class="m-pillar__bar"><span style="width:75%; background:var(--grad-glacier)"></span></div>
+      <div class="row row--between"><span class="badge badge--ok" style="height:21px; font-size:10px">Quick win</span><span class="xs mono" style="color:var(--blue-600); font-weight:700">Build 4 → 7 kg</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SWIPEABLE CAPABILITY LADDER ================= -->
+<section class="m-sec m-sec--sunk">
+  <div class="m-head">
+    <span class="m-eyebrow">Capability ladder</span>
+    <h2 class="m-h2">Every rung is a real adventure.</h2>
+    <p class="xs muted">Swipe rungs — zero shaming, same licensed guides on every trail.</p>
+  </div>
+  <div class="m-ladder">
+    <div class="m-rung m-rung--1">
+      <span class="badge badge--ok" style="align-self:flex-start; height:21px; font-size:10px">Ready now</span>
+      <span class="m-rung__lvl">Level 1 · Easy</span>
+      <b style="font-size:15.5px; color:var(--navy-900)">Poon Hill</b>
+      <span class="m-rung__alt">5d · 3,210 m</span>
+      <div class="m-rung__foot"><span class="diff" data-level="1"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--blue-600)">92%</b></div>
+    </div>
+
+    <div class="m-rung m-rung--2">
+      <span class="badge badge--dark" style="align-self:flex-start; height:21px; font-size:10px">Your Goal · 8 wks</span>
+      <span class="m-rung__lvl" style="color:var(--ember-600)">Level 2 · Moderate</span>
+      <b style="font-size:16px; color:var(--navy-900)">Annapurna Base Camp</b>
+      <span class="m-rung__alt">10d · 4,130 m</span>
+      <div class="m-rung__foot"><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--ember-600)">72 → 88%</b></div>
+    </div>
+
+    <div class="m-rung m-rung--3">
+      <span class="badge badge--pend" style="align-self:flex-start; height:21px; font-size:10px">10–12 wks</span>
+      <span class="m-rung__lvl">Level 3 · Challenging</span>
+      <b style="font-size:15.5px; color:var(--navy-900)">Langtang &amp; Kyanjin Ri</b>
+      <span class="m-rung__alt">10d · 4,773 m</span>
+      <div class="m-rung__foot"><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--navy-700)">64%</b></div>
+    </div>
+
+    <div class="m-rung m-rung--4">
+      <span class="badge badge--pend" style="align-self:flex-start; height:21px; font-size:10px">Build later</span>
+      <span class="m-rung__lvl">Level 4 · Strenuous</span>
+      <b style="font-size:15.5px; color:var(--navy-900)">EBC Classic</b>
+      <span class="m-rung__alt">14d · 5,364 m</span>
+      <div class="m-rung__foot"><span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono muted">51%</b></div>
+    </div>
+
+    <div class="m-rung m-rung--5">
+      <span class="badge badge--pend" style="align-self:flex-start; height:21px; font-size:10px">Next season</span>
+      <span class="m-rung__lvl">Level 5 · Expedition</span>
+      <b style="font-size:15.5px; color:var(--navy-900)">Island Peak</b>
+      <span class="m-rung__alt">18d · 6,189 m</span>
+      <div class="m-rung__foot"><span class="diff" data-level="5"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono muted">USD 500 dep.</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACCORDION WEEK 1–8 PLAN ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">Week 1–8 training plan</span>
+    <h2 class="m-h2">Concrete workouts. <span class="italic-accent">Small wins.</span></h2>
+    <p class="xs muted">No gym required. Swap Fri/Sat freely for Shabbat and work.</p>
+  </div>
+
+  <!-- Daypack progression mini bar -->
+  <div class="m-pack">
+    <div class="row row--between">
+      <b class="xs" style="color:var(--navy-900)">Daypack load progression</b>
+      <span class="mono" style="font-size:10px; color:var(--ink-500)">TARGET 5–7 KG</span>
+    </div>
+    <div class="m-pack-bars">
+      <div class="mp-col"><div class="mp-bar" style="height:24%; background:var(--ice-100); color:var(--ink-500)">0</div><span class="mp-lbl">W1</span></div>
+      <div class="mp-col"><div class="mp-bar" style="height:44%">3</div><span class="mp-lbl">W2</span></div>
+      <div class="mp-col"><div class="mp-bar" style="height:56%">4</div><span class="mp-lbl">W3</span></div>
+      <div class="mp-col"><div class="mp-bar" style="height:56%">4</div><span class="mp-lbl">W4</span></div>
+      <div class="mp-col"><div class="mp-bar" style="height:68%">5</div><span class="mp-lbl">W5</span></div>
+      <div class="mp-col"><div class="mp-bar" style="height:82%">6</div><span class="mp-lbl">W6</span></div>
+      <div class="mp-col"><div class="mp-bar mp-bar--peak" style="height:98%">7</div><span class="mp-lbl">W7</span></div>
+      <div class="mp-col"><div class="mp-bar mp-bar--taper" style="height:36%">2</div><span class="mp-lbl">W8</span></div>
+    </div>
+  </div>
+
+  <div class="m-cal-legend">
+    <span><i style="background:var(--glacier-500)"></i>Cardio</span>
+    <span><i style="background:var(--ember-500)"></i>Stairs</span>
+    <span><i style="background:var(--navy-900)"></i>Daypack</span>
+    <span><i style="background:var(--ice-100); border:1.5px solid var(--stone-300)"></i>Rest</span>
+  </div>
+
+  <div class="m-weeks">
+    <!-- Week 1 EXPANDED -->
+    <div class="m-wk m-wk--open">
+      <div class="m-wk__head">
+        <div>
+          <span class="m-wk__num">WEEK 1 · PHASE 1</span>
+          <div class="m-wk__title">Wake up the legs</div>
+        </div>
+        <div class="m-wk__meta">
+          <span class="badge badge--pend" style="height:21px; font-size:10px">~2.5 hrs · 0 kg</span>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>
+      </div>
+      <div class="m-wk__body">
+        <div class="md-row is-rest"><span class="dn">Mon</span><i class="md-dot md-dot--rest"></i><span>Rest / light stroll</span></div>
+        <div class="md-row"><span class="dn">Tue</span><i class="md-dot md-dot--cardio"></i><span>35 min brisk walk</span></div>
+        <div class="md-row"><span class="dn">Wed</span><i class="md-dot md-dot--stairs"></i><span>10× slow step-downs + core</span></div>
+        <div class="md-row"><span class="dn">Thu</span><i class="md-dot md-dot--cardio"></i><span>30 min walk + 5 min incline</span></div>
+        <div class="md-row is-rest"><span class="dn">Fri</span><i class="md-dot md-dot--rest"></i><span>Rest / Shabbat prep</span></div>
+        <div class="md-row"><span class="dn">Sat</span><i class="md-dot md-dot--cardio"></i><span>60 min park or trail walk</span></div>
+        <div class="md-row is-rest"><span class="dn">Sun</span><i class="md-dot md-dot--rest"></i><span>15 min hip &amp; calf stretch</span></div>
+        <div class="m-wk__win"><svg class="ico" style="width:14px;height:14px;color:var(--blue-600);margin-top:1px" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> 3 walks done — the habit has started.</span></div>
+      </div>
+    </div>
+
+    <!-- Week 2–6 collapsed -->
+    <div class="m-wk">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 2 · PHASE 1</span><div class="m-wk__title">First stairs block</div></div>
+        <div class="m-wk__meta"><span class="badge badge--pend" style="height:21px; font-size:10px">~3.0 hrs · 3 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+    <div class="m-wk">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 3 · PHASE 2</span><div class="m-wk__title">Introduce the pack</div></div>
+        <div class="m-wk__meta"><span class="badge badge--ok" style="height:21px; font-size:10px">~3.5 hrs · 4 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+    <div class="m-wk">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 4 · PHASE 2</span><div class="m-wk__title">Consolidate &amp; boot check</div></div>
+        <div class="m-wk__meta"><span class="badge badge--ok" style="height:21px; font-size:10px">~3.5 hrs · 4 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+    <div class="m-wk">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 5 · PHASE 3</span><div class="m-wk__title">Ulleri step prep</div></div>
+        <div class="m-wk__meta"><span class="badge badge--ok" style="height:21px; font-size:10px">~4.0 hrs · 5 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+    <div class="m-wk">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 6 · PHASE 3</span><div class="m-wk__title">Back-to-back days</div></div>
+        <div class="m-wk__meta"><span class="badge badge--ok" style="height:21px; font-size:10px">~4.5 hrs · 6 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Week 7 PEAK EXPANDED -->
+    <div class="m-wk m-wk--peak">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 7 · PEAK WEEK</span><div class="m-wk__title">Dress rehearsal</div></div>
+        <div class="m-wk__meta"><span class="badge badge--warn" style="height:21px; font-size:10px">~5.0 hrs · 7 kg</span><svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></div>
+      </div>
+      <div class="m-wk__body">
+        <div class="md-row"><span class="dn">Tue</span><i class="md-dot md-dot--stairs"></i><span>40 min stairs in full layers</span></div>
+        <div class="md-row"><span class="dn">Thu</span><i class="md-dot md-dot--stairs"></i><span>3×12 lunges + core circuit</span></div>
+        <div class="md-row"><span class="dn">Sat</span><i class="md-dot md-dot--pack"></i><span>4 hr hike · 7 kg · trek boots</span></div>
+        <div class="m-wk__win"><svg class="ico" style="width:14px;height:14px;color:var(--ember-600);margin-top:1px" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Peak win:</b> 88% ready — full ABC dress rehearsal done!</span></div>
+      </div>
+    </div>
+
+    <!-- Week 8 Taper -->
+    <div class="m-wk m-wk--taper">
+      <div class="m-wk__head">
+        <div><span class="m-wk__num">WEEK 8 · TAPER</span><div class="m-wk__title">Rest &amp; fly fresh</div></div>
+        <div class="m-wk__meta"><span class="badge badge--ok" style="height:21px; font-size:10px">~1.5 hrs · 2 kg</span><svg class="ico ico-sm muted" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FREE PDF DOWNLOAD CARD ================= -->
+<section class="m-sec m-sec--stone">
+  <div class="m-pdf-card on-dark">
+    <div class="row row--between">
+      <span class="badge badge--ok" style="height:22px; font-size:10px"><span class="dot dot--live"></span> Free · No email wall</span>
+      <span class="mono" style="font-size:10px; color:rgb(255 255 255 / .65)">6 PAGES · 1.8 MB</span>
+    </div>
+    <h2 style="font-family:var(--font-display); font-size:28px; line-height:1.1">Print it. Stick it on <span class="italic-accent" style="color:var(--ember-400)">the fridge.</span></h2>
+    <p class="small" style="color:rgb(255 255 255 / .8); line-height:1.5">Tick boxes, knee-safe downhill cues, boot break-in tips &amp; Lake Louise pocket card — instant download.</p>
+
+    <div class="m-pdf-preview">
+      <div class="m-pdf-sheet">
+        <span class="mono" style="font-size:8px; font-weight:700; color:var(--ember-600)">PDF PLAN</span>
+        <b style="font-family:var(--font-display); font-size:12.5px; line-height:1.1">8 Weeks to ABC</b>
+        <div class="m-pdf-sheet__bar"><i style="width:32%"></i></div>
+        <div class="m-pdf-sheet__bar"><i style="width:58%"></i></div>
+        <div class="m-pdf-sheet__bar"><i style="width:88%; background:var(--grad-ember)"></i></div>
+      </div>
+      <img class="m-pdf-pack" src="../../assets/img/trek-pack-gear.png" alt="Trekking pack">
+    </div>
+
+    <div class="stack" style="gap:9px">
+      <a class="btn btn--primary btn--block" style="height:48px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Download PDF · English</a>
+      <a class="btn btn--glass btn--block" style="height:44px; font-family:'Heebo',sans-serif" dir="rtl" lang="he">הורדה בעברית (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENCOURAGING FIRST-TIMER QUOTE ================= -->
+<section class="m-sec">
+  <div class="m-head">
+    <span class="m-eyebrow">People like you</span>
+    <h2 class="m-h2">"I hadn't hiked in 3 years."</h2>
+  </div>
+  <div class="m-quote-card">
+    <div class="row row--between">
+      <span class="badge badge--ok" style="height:22px; font-size:10px">Started: 64%</span>
+      <span class="badge badge--verified" style="height:22px; font-size:10px">Sample · ABC · Oct '26</span>
+    </div>
+    <p class="quote">"Week 1 felt embarrassingly easy — just walking 35 minutes around my street. By Week 6 those stone steps at Ulleri felt familiar instead of intimidating."</p>
+    <div class="row">
+      <span class="avatar avatar-initials">EM</span>
+      <div><b class="small">Eli M., 48</b><div class="xs muted">Jerusalem · first Himalayan trek</div></div>
+    </div>
+  </div>
+  <p class="xs muted" style="padding:10px 20px 0">Illustrative sample story — live site shows verified bookings only.</p>
+</section>
+
+<!-- ================= MEDICAL DISCLAIMER ================= -->
+<section class="m-sec m-sec--sunk" style="padding-top:20px; padding-bottom:14px">
+  <div class="m-med">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v4M12 16h.01"/></svg>
+    <span><b>Not medical advice.</b> Fitness reduces fatigue but cannot prevent AMS. Consult a doctor if you have heart, lung, BP or joint conditions. Evacuation insurance required — <span class="placeholder-val" style="font-size:9.5px; padding:0 4px">[Partner insurer to supply]</span>.</span>
+  </div>
+</section>
+
+<div class="m-tag-wrap">
+  <div class="sample-tag"><b>M-D3</b> · Readiness &amp; 8-Week Plan · Sample content</div>
+</div>
+
+<!-- ================= STICKY CTA ================= -->
+<div class="m-sticky-cta">
+  <div>
+    <b class="small" style="display:block; color:var(--navy-900)">72% ready · ABC</b>
+    <span class="xs muted">Est. 88% after 8 weeks</span>
+  </div>
+  <a class="btn btn--primary">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    Free PDF
+  </a>
+</div>
+</body>
+</html>

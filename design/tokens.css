@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Shalom Treks — Design System v2 "Summit Dawn" · TOKENS
+   Single source of truth for every artboard in /design.
+   RULE: zero yellow / amber / gold / emerald / teal anywhere.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root {
+  /* ---- Brand anchors (kept from v1) ---- */
+  --navy-950: #070f1d;
+  --navy-900: #0b1628;   /* Himalayan Navy */
+  --navy-800: #142640;
+  --navy-700: #1c3352;
+  --blue-600: #24476b;   /* Mountain Blue */
+  --blue-500: #3a6690;
+  --glacier-500: #4fc3e0; /* Glacier Cyan */
+  --glacier-400: #7fd6ec;
+  --glacier-200: #c6eef8;
+  --glacier-100: #e6f7fc;
+  --ice-100: #dce5ef;    /* Ice Blue */
+
+  /* ---- Summit Dawn additions ---- */
+  --ember-600: #c94a2a;
+  --ember-500: #e8603c;  /* Prayer-Flag Ember — emotional CTA accent */
+  --ember-400: #f08566;
+  --ember-100: #fde8e1;
+  --rhodo-600: #a3304f;
+  --rhodo-500: #c2416b;  /* Rhododendron — community / Nepal cue */
+  --rhodo-100: #f9e1e9;
+
+  /* ---- Warm neutrals (reading surfaces) ---- */
+  --snow: #f7f8fa;
+  --paper: #fbfaf7;
+  --stone-200: #e7e2da;
+  --stone-300: #d6cfc4;
+  --ink-900: #0f1724;
+  --ink-700: #34404f;
+  --ink-500: #5d6878;
+  --ink-400: #8590a0;
+  --line: #e3e7ee;
+  --white: #ffffff;
+
+  /* ---- Semantic ---- */
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-sunk: var(--snow);
+  --text: var(--ink-900);
+  --text-muted: var(--ink-500);
+  --primary: var(--navy-900);
+  --accent: var(--ember-500);
+  --info: var(--glacier-500);
+  /* success/confirmed states use glacier (no green) */
+  --ok-bg: var(--glacier-100);   --ok-fg: var(--blue-600);   --ok-bd: #9fdcee;
+  --pend-bg: #e9eef5;            --pend-fg: var(--navy-700); --pend-bd: #c3cfdd;
+  --warn-bg: var(--ember-100);   --warn-fg: var(--ember-600);--warn-bd: #f6c3b3;
+  --err-bg: #fdecec;             --err-fg: #a11d2b;          --err-bd: #f3c1c6;
+
+  /* ---- Difficulty scale (no yellow) ---- */
+  --diff-1: #7fd6ec; /* Easy */
+  --diff-2: #4fc3e0; /* Moderate */
+  --diff-3: #3a6690; /* Challenging */
+  --diff-4: #e8603c; /* Strenuous */
+  --diff-5: #a3304f; /* Expedition */
+
+  /* ---- Gradients ---- */
+  --grad-dawn: linear-gradient(135deg, #0b1628 0%, #1c3352 48%, #c2416b 82%, #e8603c 100%);
+  --grad-glacier: linear-gradient(135deg, #4fc3e0 0%, #7fd6ec 100%);
+  --grad-ember: linear-gradient(135deg, #e8603c 0%, #c2416b 100%);
+  --grad-night: linear-gradient(180deg, #070f1d 0%, #0b1628 60%, #142640 100%);
+  --scrim-bottom: linear-gradient(180deg, rgb(7 15 29 / 0) 0%, rgb(7 15 29 / .55) 55%, rgb(7 15 29 / .92) 100%);
+
+  /* ---- Typography ---- */
+  --font-display: "Fraunces", "Frank Ruhl Libre", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Heebo", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --fs-hero: 88px;  --lh-hero: 0.98;
+  --fs-h1: 60px;    --lh-h1: 1.04;
+  --fs-h2: 44px;    --lh-h2: 1.08;
+  --fs-h3: 28px;    --lh-h3: 1.18;
+  --fs-h4: 20px;    --lh-h4: 1.3;
+  --fs-lg: 18px;    --fs-md: 16px; --fs-sm: 14px; --fs-xs: 12.5px; --fs-2xs: 11px;
+  --tracking-display: -0.025em;
+  --tracking-eyebrow: 0.16em;
+
+  /* ---- Space (4pt) ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px; --s20: 80px; --s24: 96px;
+
+  /* ---- Radius ---- */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-2xl: 36px; --r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --sh-1: 0 1px 2px rgb(11 22 40 / .06), 0 1px 1px rgb(11 22 40 / .04);
+  --sh-2: 0 6px 18px -6px rgb(11 22 40 / .14), 0 2px 6px rgb(11 22 40 / .05);
+  --sh-3: 0 22px 48px -18px rgb(11 22 40 / .28), 0 6px 14px -6px rgb(11 22 40 / .10);
+  --sh-ember: 0 14px 30px -12px rgb(232 96 60 / .55);
+  --sh-glacier: 0 14px 30px -12px rgb(79 195 224 / .55);
+
+  /* ---- Glass ---- */
+  --glass-dark: rgb(11 22 40 / .52);
+  --glass-light: rgb(255 255 255 / .72);
+  --glass-border: rgb(255 255 255 / .22);
+  --blur: blur(22px) saturate(1.6);
+
+  /* ---- Motion (documented for handoff) ---- */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 160ms; --dur-base: 260ms; --dur-slow: 520ms;
+
+  /* ---- Layout ---- */
+  --container: 1240px;
+  --gutter: 100px;
+}
+
+[dir="rtl"] {
+  --font-display: "Frank Ruhl Libre", "Fraunces", Georgia, serif;
+  --font-sans: "Heebo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --tracking-display: -0.01em;
+  --tracking-eyebrow: 0.04em;
+}

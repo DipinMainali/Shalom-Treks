@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Compass,
   Languages,
+  Mountain,
   ShieldCheck,
   Sliders,
 } from "lucide-react";
@@ -64,9 +65,12 @@ export default async function TripsPage({
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
   const copy = getTripsCopy(validLocale);
+  const isHe = validLocale === "he";
 
   const rawSearch = await searchParams;
   const initialFilters = parseTripDiscoveryParams(rawSearch);
+  const initialShabbat =
+    rawSearch.shabbat === "1" || rawSearch.shabbat === "true";
 
   const [trips, destinations, searchOptions, tripsSeo] = await Promise.all([
     getAllTrips(),
@@ -85,7 +89,7 @@ export default async function TripsPage({
   ]);
 
   return (
-    <main className="w-full">
+    <main className="w-full bg-[var(--snow)]">
       <JsonLdScript data={tripsSeo.jsonLd} />
       <PageIntro
         compact
@@ -114,30 +118,65 @@ export default async function TripsPage({
       />
 
       <div className="pb-16 pt-2">
-        <TripsDiscoveryClient
-          locale={validLocale}
-          trips={trips}
-          destinations={destinations.map((d) => ({
-            slug: d.slug,
-            nameEn: d.nameEn,
-            nameHe: d.nameHe,
-          }))}
-          categories={searchOptions.categories}
-          difficulties={searchOptions.difficulties}
-          initialFilters={initialFilters}
-          copy={copy}
-          cardMessages={{
-            days: messages.days,
-            fromPrice: messages.fromPrice,
-            perPerson: messages.perPerson,
-            viewDetails: messages.viewDetails,
-            ctaCustomize: messages.ctaCustomize,
-            maxAltitude: messages.maxAltitude,
-          }}
-        />
+        {trips.length > 0 ? (
+          <TripsDiscoveryClient
+            locale={validLocale}
+            trips={trips}
+            destinations={destinations.map((d) => ({
+              slug: d.slug,
+              nameEn: d.nameEn,
+              nameHe: d.nameHe,
+            }))}
+            categories={searchOptions.categories}
+            difficulties={searchOptions.difficulties}
+            initialFilters={initialFilters}
+            initialShabbat={initialShabbat}
+            copy={copy}
+            cardMessages={{
+              days: messages.days,
+              fromPrice: messages.fromPrice,
+              perPerson: messages.perPerson,
+              viewDetails: messages.viewDetails,
+              ctaCustomize: messages.ctaCustomize,
+              maxAltitude: messages.maxAltitude,
+            }}
+          />
+        ) : (
+          <div className="sd-container py-10">
+            <div className="sd-card sd-card--pad-lg mx-auto max-w-2xl text-center">
+              <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--ice-100)] text-[var(--blue-600)]">
+                <Mountain className="size-6" aria-hidden="true" />
+              </div>
+              <h2 className="sd-h3 text-[var(--navy-900)]">
+                {isHe
+                  ? "רשימת הטרקים זמינה בחיבור לשרת הנתונים"
+                  : "Live catalog loads when connected to the trek data source"}
+              </h2>
+              <p className="sd-small sd-muted mt-2">
+                {isHe
+                  ? "לא נמצאו מסלולים מפורסמים בסביבה זו כרגע. ניתן לעיין במדריכים או לשלוח בקשה אישית לצוות בקטמנדו."
+                  : "No published treks are configured in this runtime environment yet. Explore our preparation tools or send a custom enquiry directly."}
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  href={`/${validLocale}/find-my-trek`}
+                  className="sd-btn sd-btn--navy sd-btn--sm"
+                >
+                  <span>{copy.readinessBand.quizCta}</span>
+                </Link>
+                <Link
+                  href={`/${validLocale}/enquiry`}
+                  className="sd-btn sd-btn--outline sd-btn--sm"
+                >
+                  <span>{copy.readinessBand.enquiryCta}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Alternating Dark Custom & Readiness Band */}
+      {/* Alternating Dark Custom & Readiness Band (D4 Helper Strip + Readiness) */}
       <section className="sec sec--dark">
         <div className="container-home">
           <div className="surface-glass-dark flex flex-col items-start justify-between gap-6 p-7 sm:flex-row sm:items-center sm:p-10">
@@ -164,24 +203,24 @@ export default async function TripsPage({
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
+                href={`/${validLocale}/find-my-trek`}
+                className="sd-btn sd-btn--ember"
+              >
+                <span>{copy.readinessBand.quizCta}</span>
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <Link
+                href={`/${validLocale}/readiness`}
+                className="sd-btn sd-btn--glacier"
+              >
+                <span>{copy.readinessBand.readinessCta}</span>
+              </Link>
+              <Link
                 href={`/${validLocale}/trip-builder`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--glacier)] px-6 text-xs font-extrabold text-[var(--navy)] shadow-lg transition hover:bg-[var(--glacier-highlight)]"
+                className="sd-btn sd-btn--glass"
               >
                 <Sliders className="size-4" aria-hidden="true" />
                 <span>{copy.readinessBand.builderCta}</span>
-              </Link>
-              <Link
-                href={`/${validLocale}/guides`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-xs font-bold text-white transition hover:border-[var(--glacier)] hover:bg-white/15"
-              >
-                <span>{copy.readinessBand.guidesCta}</span>
-                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
-              </Link>
-              <Link
-                href={`/${validLocale}/enquiry`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
-              >
-                <span>{copy.readinessBand.enquiryCta}</span>
               </Link>
             </div>
           </div>

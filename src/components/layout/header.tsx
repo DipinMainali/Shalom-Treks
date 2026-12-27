@@ -3,7 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type SyntheticEvent,
+} from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { updatePointerGlow } from "@/lib/utils/pointer-glow";
 import { ArrowRight, ChevronDown, Globe2, Menu, X } from "lucide-react";
@@ -19,6 +24,7 @@ interface HeaderMessages {
   navEnquiry: string;
   navAbout: string;
   navContact: string;
+  navTripBuilder: string;
   planYourTrip: string;
   languageSelector: string;
   currencySelector: string;
@@ -29,6 +35,27 @@ interface HeaderMessages {
   menuOpen: string;
   menuClose: string;
   mainNavigation: string;
+  navGroupTreks: string;
+  navGroupTrust: string;
+  navStories: string;
+  navMyTrip: string;
+  navAllTreks: string;
+  navFindMyTrek: string;
+  navCompareTreks: string;
+  navReadinessCheck: string;
+  navSeasonPlanner: string;
+  navGroupDepartures: string;
+  navSafetyCenter: string;
+  navNepalRules: string;
+  navHonestPricing: string;
+  navGuidesPrep: string;
+  navVerifiedReviews: string;
+  navImpactPorters: string;
+  navAboutCredentials: string;
+  navPackingList: string;
+  navMobileGroupPlan: string;
+  navMobileGroupTrust: string;
+  navMobileGroupAccount: string;
 }
 
 interface HeaderProps {
@@ -41,17 +68,19 @@ function LanguageSelector({
   pathname,
   messages,
   onNavigate,
+  onToggle,
 }: {
   locale: Locale;
   pathname: string;
   messages: HeaderMessages;
   onNavigate?: () => void;
+  onToggle?: (event: SyntheticEvent<HTMLDetailsElement>) => void;
 }) {
   const englishPath = pathname.replace(/^\/(?:en|he)/, "/en") || "/en";
   const hebrewPath = pathname.replace(/^\/(?:en|he)/, "/he") || "/he";
 
   return (
-    <details className="site-header__dropdown">
+    <details className="site-header__dropdown" onToggle={onToggle}>
       <summary
         className="site-header__selector"
         aria-label={messages.languageSelector}
@@ -91,9 +120,15 @@ function LanguageSelector({
   );
 }
 
-function CurrencySelector({ messages }: { messages: HeaderMessages }) {
+function CurrencySelector({
+  messages,
+  onToggle,
+}: {
+  messages: HeaderMessages;
+  onToggle?: (event: SyntheticEvent<HTMLDetailsElement>) => void;
+}) {
   return (
-    <details className="site-header__dropdown">
+    <details className="site-header__dropdown" onToggle={onToggle}>
       <summary
         className="site-header__selector"
         aria-label={messages.currencySelector}
@@ -194,50 +229,60 @@ export function Header({ locale, messages }: HeaderProps) {
     };
   }, [mobileMenuOpen]);
 
-  const isHe = locale === "he";
+  const handleDetailsToggle = (event: SyntheticEvent<HTMLDetailsElement>) => {
+    const current = event.currentTarget;
+    if (!current.open) return;
+    const openDetails = headerRef.current?.querySelectorAll("details[open]");
+    openDetails?.forEach((node) => {
+      if (node !== current) {
+        node.removeAttribute("open");
+      }
+    });
+  };
 
-  const navLinks = [
-    {
-      href: `/${locale}`,
-      label: messages.navHome,
-      desktopLabel: messages.navHome,
-    },
-    {
-      href: `/${locale}/trips`,
-      label: messages.navTrips,
-      desktopLabel: messages.navTrips,
-    },
-    {
-      href: `/${locale}/destinations`,
-      label: messages.navDestinations,
-      desktopLabel: messages.navDestinations,
-    },
-    {
-      href: `/${locale}/guides`,
-      label: messages.navGuides,
-      desktopLabel: messages.navGuides,
-    },
-    {
-      href: `/${locale}/portal`,
-      label: messages.navPortal,
-      desktopLabel: messages.navPortal,
-    },
-    {
-      href: `/${locale}/enquiry`,
-      label: messages.navEnquiry,
-      desktopLabel: isHe ? messages.navEnquiry : "Enquiry",
-    },
-    {
-      href: `/${locale}/about`,
-      label: messages.navAbout,
-      desktopLabel: isHe ? "אודות" : "About",
-    },
-    {
-      href: `/${locale}/contact`,
-      label: messages.navContact,
-      desktopLabel: isHe ? "יצירת קשר" : "Contact",
-    },
+  const closeAllDropdowns = () => {
+    const openDetails = headerRef.current?.querySelectorAll("details[open]");
+    openDetails?.forEach((node) => node.removeAttribute("open"));
+    setMobileMenuOpen(false);
+  };
+
+  const isRouteActive = (href: string) =>
+    pathname === href ||
+    (href !== `/${locale}` && pathname.startsWith(`${href}/`));
+
+  const treksGroupLinks = [
+    { href: `/${locale}/trips`, label: messages.navAllTreks },
+    { href: `/${locale}/find-my-trek`, label: messages.navFindMyTrek },
+    { href: `/${locale}/compare`, label: messages.navCompareTreks },
+    { href: `/${locale}/readiness`, label: messages.navReadinessCheck },
+    { href: `/${locale}/season-planner`, label: messages.navSeasonPlanner },
+    { href: `/${locale}/departures`, label: messages.navGroupDepartures },
+    { href: `/${locale}/enquiry`, label: messages.navEnquiry },
   ];
+
+  const trustGroupLinks = [
+    { href: `/${locale}/safety`, label: messages.navSafetyCenter },
+    { href: `/${locale}/rules`, label: messages.navNepalRules },
+    { href: `/${locale}/honest-pricing`, label: messages.navHonestPricing },
+    { href: `/${locale}/guides`, label: messages.navGuidesPrep },
+    { href: `/${locale}/reviews`, label: messages.navVerifiedReviews },
+    { href: `/${locale}/impact`, label: messages.navImpactPorters },
+    { href: `/${locale}/about`, label: messages.navAboutCredentials },
+    { href: `/${locale}/contact`, label: messages.navContact },
+  ];
+
+  const accountGroupLinks = [
+    { href: `/${locale}/stories`, label: messages.navStories },
+    { href: `/${locale}/portal`, label: messages.navMyTrip },
+    { href: `/${locale}/packing-list`, label: messages.navPackingList },
+    { href: `/${locale}/trip-builder`, label: messages.navTripBuilder },
+  ];
+
+  const treksActive = treksGroupLinks.some((item) => isRouteActive(item.href));
+  const trustActive = trustGroupLinks.some((item) => isRouteActive(item.href));
+  const destinationsActive = isRouteActive(`/${locale}/destinations`);
+  const storiesActive = isRouteActive(`/${locale}/stories`);
+  const myTripActive = isRouteActive(`/${locale}/portal`);
 
   return (
     <header
@@ -247,10 +292,7 @@ export function Header({ locale, messages }: HeaderProps) {
     >
       <div className="site-header__frame">
         <div className="site-header__panel">
-          <div
-            className="site-header__inner"
-            style={{ gap: "clamp(0.45rem, 1vw, 1.35rem)" }}
-          >
+          <div className="site-header__inner">
             <Link
               href={`/${locale}`}
               className="site-header__brand"
@@ -273,32 +315,117 @@ export function Header({ locale, messages }: HeaderProps) {
             <nav
               aria-label={messages.mainNavigation}
               className="site-header__nav"
-              style={{ gap: "clamp(0.05rem, 0.25vw, 0.35rem)" }}
             >
-              {navLinks.map((link) => {
-                const isActive =
-                  pathname === link.href ||
-                  (link.href !== `/${locale}` &&
-                    pathname.startsWith(`${link.href}/`));
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    onPointerMove={updatePointerGlow}
-                    className={`site-header__link ${isActive ? "is-active" : ""}`}
-                    style={{
-                      paddingInline: "clamp(0.38rem, 0.62vw, 0.85rem)",
-                      fontSize: "clamp(0.78rem, 0.85vw, 0.94rem)",
-                    }}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    <span className="site-header__link-text">
-                      {link.desktopLabel}
-                    </span>
-                  </Link>
-                );
-              })}
+              {/* 1. Treks dropdown */}
+              <details
+                className="site-header__dropdown"
+                onToggle={handleDetailsToggle}
+              >
+                <summary
+                  onPointerMove={updatePointerGlow}
+                  className={`site-header__link site-header__nav-dropdown-trigger ${
+                    treksActive ? "is-active" : ""
+                  }`}
+                >
+                  <span className="site-header__link-text">
+                    {messages.navGroupTreks}
+                  </span>
+                  <ChevronDown
+                    className="site-header__chevron size-3.5"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="site-header__nav-dropdown-menu">
+                  {treksGroupLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeAllDropdowns}
+                      aria-current={
+                        isRouteActive(item.href) ? "page" : undefined
+                      }
+                      className="site-header__nav-dropdown-item"
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </details>
+
+              {/* 2. Destinations */}
+              <Link
+                href={`/${locale}/destinations`}
+                onClick={closeAllDropdowns}
+                onPointerMove={updatePointerGlow}
+                className={`site-header__link ${destinationsActive ? "is-active" : ""}`}
+                aria-current={destinationsActive ? "page" : undefined}
+              >
+                <span className="site-header__link-text">
+                  {messages.navDestinations}
+                </span>
+              </Link>
+
+              {/* 3. Trust & Safety dropdown */}
+              <details
+                className="site-header__dropdown"
+                onToggle={handleDetailsToggle}
+              >
+                <summary
+                  onPointerMove={updatePointerGlow}
+                  className={`site-header__link site-header__nav-dropdown-trigger ${
+                    trustActive ? "is-active" : ""
+                  }`}
+                >
+                  <span className="site-header__link-text">
+                    {messages.navGroupTrust}
+                  </span>
+                  <ChevronDown
+                    className="site-header__chevron size-3.5"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="site-header__nav-dropdown-menu">
+                  {trustGroupLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeAllDropdowns}
+                      aria-current={
+                        isRouteActive(item.href) ? "page" : undefined
+                      }
+                      className="site-header__nav-dropdown-item"
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </details>
+
+              {/* 4. Stories */}
+              <Link
+                href={`/${locale}/stories`}
+                onClick={closeAllDropdowns}
+                onPointerMove={updatePointerGlow}
+                className={`site-header__link ${storiesActive ? "is-active" : ""}`}
+                aria-current={storiesActive ? "page" : undefined}
+              >
+                <span className="site-header__link-text">
+                  {messages.navStories}
+                </span>
+              </Link>
+
+              {/* 5. My Trip */}
+              <Link
+                href={`/${locale}/portal`}
+                onClick={closeAllDropdowns}
+                onPointerMove={updatePointerGlow}
+                className={`site-header__link ${myTripActive ? "is-active" : ""}`}
+                aria-current={myTripActive ? "page" : undefined}
+              >
+                <span className="site-header__link-text">
+                  {messages.navMyTrip}
+                </span>
+              </Link>
             </nav>
 
             <div className="site-header__tools">
@@ -306,11 +433,15 @@ export function Header({ locale, messages }: HeaderProps) {
                 locale={locale}
                 pathname={pathname}
                 messages={messages}
+                onToggle={handleDetailsToggle}
               />
-              <CurrencySelector messages={messages} />
+              <CurrencySelector
+                messages={messages}
+                onToggle={handleDetailsToggle}
+              />
               <Link
                 href={`/${locale}/trip-builder`}
-                className="button-glacier button-glacier--compact site-header__cta"
+                className="site-header__cta site-header__cta--ember"
               >
                 <span>{messages.planYourTrip}</span>
                 <ArrowRight
@@ -321,6 +452,7 @@ export function Header({ locale, messages }: HeaderProps) {
             </div>
 
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="site-header__menu-button"
               aria-label={
@@ -345,37 +477,100 @@ export function Header({ locale, messages }: HeaderProps) {
             aria-label={messages.mainNavigation}
             className="site-header__mobile-links"
           >
-            {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href ||
-                (link.href !== `/${locale}` &&
-                  pathname.startsWith(`${link.href}/`));
-              return (
+            <div className="site-header__mobile-group">
+              <p className="site-header__mobile-group-label">
+                {messages.navMobileGroupPlan}
+              </p>
+              <Link
+                href={`/${locale}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`site-header__mobile-link block ${
+                  pathname === `/${locale}` ? "is-active" : ""
+                }`}
+              >
+                {messages.navHome}
+              </Link>
+              <Link
+                href={`/${locale}/destinations`}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`site-header__mobile-link block ${
+                  destinationsActive ? "is-active" : ""
+                }`}
+              >
+                {messages.navDestinations}
+              </Link>
+              {treksGroupLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`site-header__mobile-link ${isActive ? "is-active" : ""}`}
-                  aria-current={isActive ? "page" : undefined}
+                  className={`site-header__mobile-link block ${
+                    isRouteActive(link.href) ? "is-active" : ""
+                  }`}
+                  aria-current={isRouteActive(link.href) ? "page" : undefined}
                 >
                   {link.label}
                 </Link>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="site-header__mobile-group">
+              <p className="site-header__mobile-group-label">
+                {messages.navMobileGroupTrust}
+              </p>
+              {trustGroupLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`site-header__mobile-link block ${
+                    isRouteActive(link.href) ? "is-active" : ""
+                  }`}
+                  aria-current={isRouteActive(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="site-header__mobile-group">
+              <p className="site-header__mobile-group-label">
+                {messages.navMobileGroupAccount}
+              </p>
+              {accountGroupLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`site-header__mobile-link block ${
+                    isRouteActive(link.href) ? "is-active" : ""
+                  }`}
+                  aria-current={isRouteActive(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </nav>
+
           <div className="site-header__mobile-tools">
             <LanguageSelector
               locale={locale}
               pathname={pathname}
               messages={messages}
               onNavigate={() => setMobileMenuOpen(false)}
+              onToggle={handleDetailsToggle}
             />
-            <CurrencySelector messages={messages} />
+            <CurrencySelector
+              messages={messages}
+              onToggle={handleDetailsToggle}
+            />
           </div>
+
           <Link
             href={`/${locale}/trip-builder`}
             onClick={() => setMobileMenuOpen(false)}
-            className="button-glacier site-header__mobile-cta"
+            className="site-header__cta--ember site-header__mobile-cta mt-4"
           >
             <span>{messages.planYourTrip}</span>
             <ArrowRight

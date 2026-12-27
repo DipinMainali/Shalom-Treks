@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   CheckCircle2,
+  Download,
   MessageCircle,
   Printer,
   ShieldCheck,
@@ -27,6 +28,8 @@ interface QuoteActionsProps {
   locale: Locale;
   tripTitle: string;
   customerName: string;
+  quoteToken?: string;
+  hasPdfEndpoint?: boolean;
   messages: {
     quoteAcceptBtn: string;
     quoteAccepting: string;
@@ -44,6 +47,8 @@ export function QuoteActions({
   locale,
   tripTitle,
   customerName,
+  quoteToken,
+  hasPdfEndpoint = false,
   messages,
 }: QuoteActionsProps) {
   const isHe = locale === "he";
@@ -62,7 +67,7 @@ export function QuoteActions({
   const handleAccept = () => {
     setErrorMessage(null);
     startTransition(async () => {
-      const res = await acceptQuoteAction(reference, locale);
+      const res = await acceptQuoteAction(reference, locale, quoteToken);
       if (res.success) {
         setStatus("ACCEPTED");
       } else {
@@ -74,7 +79,12 @@ export function QuoteActions({
   const handleReject = () => {
     setErrorMessage(null);
     startTransition(async () => {
-      const res = await rejectQuoteAction(reference, undefined, locale);
+      const res = await rejectQuoteAction(
+        reference,
+        undefined,
+        locale,
+        quoteToken,
+      );
       if (res.success) {
         setStatus("REJECTED");
       } else {
@@ -91,6 +101,7 @@ export function QuoteActions({
         reference,
         changeNote,
         locale,
+        quoteToken,
       );
       if (res.success) {
         setStatus("CHANGES_REQUESTED");
@@ -101,6 +112,13 @@ export function QuoteActions({
       }
     });
   };
+
+  const pdfUrl = `/api/quotes/${encodeURIComponent(reference)}/pdf?locale=${locale}${
+    quoteToken ? `&token=${encodeURIComponent(quoteToken)}` : ""
+  }`;
+  const bookingHref = `/${locale}/booking/${encodeURIComponent(reference)}${
+    quoteToken ? `?token=${encodeURIComponent(quoteToken)}` : ""
+  }`;
 
   const handlePrint = () => {
     if (typeof window !== "undefined") {
@@ -163,10 +181,10 @@ export function QuoteActions({
       <div className="flex flex-wrap items-center gap-3">
         {isAccepted && (
           <Link
-            href={`/${locale}/booking/${reference}`}
-            className="bg-primary hover:bg-mountain-blue inline-flex h-12 items-center justify-center rounded-xl px-6 font-bold text-white shadow-lg"
+            href={bookingHref}
+            className="sd-btn sd-btn--ember sd-btn--lg"
           >
-            <ShieldCheck className="me-2 size-5" />
+            <ShieldCheck className="size-5" />
             <span>
               {isHe
                 ? "המשך להזמנת הטרק ומקדמת אישורים"
@@ -178,9 +196,10 @@ export function QuoteActions({
         {canRespond && (
           <>
             <Button
+              variant="ember"
               onClick={handleAccept}
               disabled={isPending}
-              className="h-12 rounded-xl px-6 font-bold text-white shadow-lg"
+              className="h-12 rounded-full px-6 font-bold shadow-[var(--sh-ember)]"
             >
               <ShieldCheck className="me-2 size-5" />
               {isPending ? messages.quoteAccepting : messages.quoteAcceptBtn}
@@ -190,7 +209,7 @@ export function QuoteActions({
               variant="outline"
               onClick={() => setShowChangeForm((prev) => !prev)}
               disabled={isPending}
-              className="border-border h-12 rounded-xl px-5 text-sm font-medium"
+              className="h-12 rounded-full px-5 text-sm font-semibold"
             >
               <MessageSquarePlus className="me-2 size-4" />
               {isHe ? "בקש שינויים" : "Request Changes"}
@@ -200,7 +219,7 @@ export function QuoteActions({
               variant="outline"
               onClick={handleReject}
               disabled={isPending}
-              className="border-rose-300 text-rose-700 hover:bg-rose-50 h-12 rounded-xl px-5 text-sm font-medium"
+              className="h-12 rounded-full border-rose-300 px-5 text-sm font-semibold text-rose-700 hover:bg-rose-50"
             >
               <XCircle className="me-2 size-4" />
               {isHe ? "דחה הצעה" : "Decline Quote"}
@@ -212,20 +231,32 @@ export function QuoteActions({
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-12 items-center justify-center rounded-xl bg-[var(--mountain-blue)] px-6 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--navy)]"
+          className="sd-btn sd-btn--navy"
         >
-          <MessageCircle className="me-2 size-5" />
-          {messages.quoteWhatsAppBtn}
+          <MessageCircle className="me-2 size-4 text-[var(--glacier-400)]" />
+          <span>{messages.quoteWhatsAppBtn}</span>
         </a>
 
         <Button
           variant="outline"
           onClick={handlePrint}
-          className="border-border h-12 rounded-xl px-5 text-sm font-medium"
+          className="h-12 rounded-full px-5 text-sm font-semibold"
         >
           <Printer className="me-2 size-4" />
           {messages.quotePrintBtn}
         </Button>
+
+        {hasPdfEndpoint && (
+          <a
+            href={pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sd-btn sd-btn--outline"
+          >
+            <Download className="me-2 size-4 text-[var(--blue-600)]" />
+            <span>{isHe ? "הורדת PDF רשמי" : "Download PDF"}</span>
+          </a>
+        )}
       </div>
 
       {showChangeForm && canRespond && (

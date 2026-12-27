@@ -11,6 +11,14 @@ import { recordAdminAudit } from "@/server/db/repositories/audit-repository";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAdminRole } from "@/server/auth/admin-session";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getGuestQuoteToken } from "@/server/auth/guest-tokens";
+import {
+  acceptQuoteInRust,
+  rejectQuoteInRust,
+  requestQuoteChangesInRust,
+} from "@/server/data/rust-public-adapter";
+import { reviseAdminQuoteInRust } from "@/server/data/rust-admin-adapter";
 
 export type ActionResponse<T> = {
   success: boolean;
@@ -25,11 +33,36 @@ const acceptQuoteSchema = z.object({
 export async function acceptQuoteAction(
   reference: string,
   locale: "en" | "he" = "en",
+  tokenOverride?: string,
 ): Promise<
   ActionResponse<{ reference: string; status: string; acceptedAt: string }>
 > {
   try {
     const validated = acceptQuoteSchema.parse({ reference });
+    if (isBackendApiEnabled()) {
+      const token = tokenOverride ?? (await getGuestQuoteToken(validated.reference));
+      if (!token) {
+        return {
+          success: false,
+          error:
+            locale === "he"
+              ? "נדרש קישור מאומת להצעת המחיר כדי לאשר אותה."
+              : "Missing quote verification token. Open the quote link from your portal or confirmation email.",
+        };
+      }
+      const res = await acceptQuoteInRust(validated.reference, token);
+      revalidatePath(`/${locale}/quotes/${validated.reference}`);
+      revalidatePath(`/${locale}/admin/quotes`);
+      return {
+        success: true,
+        data: {
+          reference: validated.reference,
+          status: res.status,
+          acceptedAt: res.accepted_at ?? new Date().toISOString(),
+        },
+      };
+    }
+
     const quote = await acceptQuote(validated.reference);
 
     await recordAnalyticsEvent({
@@ -70,9 +103,34 @@ export async function rejectQuoteAction(
   reference: string,
   reason: string | undefined,
   locale: "en" | "he" = "en",
+  tokenOverride?: string,
 ): Promise<ActionResponse<{ reference: string; status: string }>> {
   try {
     const validated = rejectQuoteSchema.parse({ reference, reason });
+    if (isBackendApiEnabled()) {
+      const token = tokenOverride ?? (await getGuestQuoteToken(validated.reference));
+      if (!token) {
+        return {
+          success: false,
+          error:
+            locale === "he"
+              ? "נדרש קישור מאומת להצעת המחיר כדי לדחות אותה."
+              : "Missing quote verification token.",
+        };
+      }
+      const res = await rejectQuoteInRust(
+        validated.reference,
+        token,
+        validated.reason,
+      );
+      revalidatePath(`/${locale}/quotes/${validated.reference}`);
+      revalidatePath(`/${locale}/admin/quotes`);
+      return {
+        success: true,
+        data: { reference: validated.reference, status: res.status },
+      };
+    }
+
     const quote = await rejectQuote(validated.reference, validated.reason);
 
     revalidatePath(`/${locale}/quotes/${validated.reference}`);
@@ -100,9 +158,34 @@ export async function requestQuoteChangesAction(
   reference: string,
   note: string,
   locale: "en" | "he" = "en",
+  tokenOverride?: string,
 ): Promise<ActionResponse<{ reference: string; status: string }>> {
   try {
     const validated = requestChangesSchema.parse({ reference, note });
+    if (isBackendApiEnabled()) {
+      const token = tokenOverride ?? (await getGuestQuoteToken(validated.reference));
+      if (!token) {
+        return {
+          success: false,
+          error:
+            locale === "he"
+              ? "נדרש קישור מאומת להצעת המחיר כדי לשלוח בקשת שינויים."
+              : "Missing quote verification token.",
+        };
+      }
+      const res = await requestQuoteChangesInRust(
+        validated.reference,
+        token,
+        validated.note,
+      );
+      revalidatePath(`/${locale}/quotes/${validated.reference}`);
+      revalidatePath(`/${locale}/admin/quotes`);
+      return {
+        success: true,
+        data: { reference: validated.reference, status: res.status },
+      };
+    }
+
     const quote = await requestQuoteChanges(
       validated.reference,
       validated.note,
@@ -150,6 +233,30 @@ export async function staffReviseQuoteAction(
 
   try {
     const validated = staffReviseSchema.parse(rawInput);
+    if (isBackendApiEnabled()) {
+      if (!admin.accessToken) {
+        return { success: false, error: "Admin session token missing" };
+      }
+      const revised = await reviseAdminQuoteInRust(
+        admin.accessToken,
+        validated.existingQuoteReference,
+        {
+          custom_adjustment_cents: validated.customAdjustmentCents,
+          notes: validated.notes,
+          validity_days: 14,
+        },
+      );
+      revalidatePath(`/${parsedLocale.data}/quotes/${revised.reference}`);
+      revalidatePath(
+        `/${parsedLocale.data}/quotes/${validated.existingQuoteReference}`,
+      );
+      revalidatePath(`/${parsedLocale.data}/admin/quotes`);
+      return {
+        success: true,
+        data: { newReference: revised.reference, version: revised.version },
+      };
+    }
+
     const revisedQuote = await createRevisedQuoteVersion({
       existingQuoteReference: validated.existingQuoteReference,
       customAdjustmentCents: validated.customAdjustmentCents,

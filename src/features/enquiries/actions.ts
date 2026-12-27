@@ -17,6 +17,12 @@ import { notificationService } from "@/server/integrations/notifications/notific
 import { whatsappService } from "@/server/integrations/whatsapp/whatsapp-service";
 import { checkRateLimit } from "@/server/security/rate-limit";
 import { requireAdminRole } from "@/server/auth/admin-session";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { submitEnquiryToRust } from "@/server/data/rust-public-adapter";
+import {
+  convertAdminEnquiryToQuoteInRust,
+  patchAdminEnquiryInRust,
+} from "@/server/data/rust-admin-adapter";
 
 export type ActionResponse<T> = {
   success: boolean;
@@ -67,6 +73,29 @@ export async function submitCustomEnquiryAction(
     const preferredStartDate = validated.preferredStartDate
       ? new Date(validated.preferredStartDate)
       : undefined;
+
+    if (isBackendApiEnabled()) {
+      const created = await submitEnquiryToRust({
+        customer_name: validated.customerName,
+        customer_email: validated.customerEmail,
+        customer_phone: validated.customerPhone,
+        trip_slug: validated.tripSlug,
+        travelers_count: validated.travelersCount,
+        travel_mode: "PRIVATE",
+        message: validated.message,
+        locale,
+        whatsapp_consent: true,
+        email_consent: true,
+      });
+      return {
+        success: true,
+        data: {
+          reference: created.enquiry_reference,
+          customerName: validated.customerName,
+          tripTitle: validated.tripTitle,
+        },
+      };
+    }
 
     const enquiry = await createEnquiry({
       customerName: validated.customerName,
@@ -154,6 +183,22 @@ export async function staffUpdateEnquiryStatusAction(
 
   try {
     const validated = updateEnquiryStatusSchema.parse(rawInput);
+    if (isBackendApiEnabled()) {
+      if (!admin.accessToken) {
+        return { success: false, error: "Admin session token missing" };
+      }
+      const updated = await patchAdminEnquiryInRust(
+        admin.accessToken,
+        validated.reference,
+        { status: validated.status },
+      );
+      revalidatePath(`/${parsedLocale.data}/admin/enquiries`);
+      return {
+        success: true,
+        data: { reference: validated.reference, status: updated.status },
+      };
+    }
+
     const updated = await updateEnquiryStatus(
       validated.reference,
       validated.status,
@@ -211,6 +256,31 @@ export async function staffCreateQuoteFromEnquiryAction(
 
   try {
     const validated = issueQuoteFromEnquirySchema.parse(rawInput);
+    if (isBackendApiEnabled()) {
+      if (!admin.accessToken) {
+        return { success: false, error: "Admin session token missing" };
+      }
+      const enquiry = await getEnquiryByReference(validated.enquiryReference);
+      if (!enquiry) {
+        return { success: false, error: "Enquiry not found" };
+      }
+      const created = await convertAdminEnquiryToQuoteInRust(
+        admin.accessToken,
+        validated.enquiryReference,
+        {
+          trip_slug: enquiry.trip?.slug || undefined,
+          travelers_count: enquiry.travelersCount,
+          notes: validated.notes || enquiry.message || undefined,
+        },
+      );
+      revalidatePath(`/${parsedLocale.data}/admin/enquiries`);
+      revalidatePath(`/${parsedLocale.data}/admin/quotes`);
+      return {
+        success: true,
+        data: { quoteReference: created.quote_reference },
+      };
+    }
+
     const enquiry = await getEnquiryByReference(validated.enquiryReference);
     if (!enquiry) {
       return { success: false, error: "Enquiry not found" };

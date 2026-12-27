@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-O2 · Mobile Family Share Reassurance View — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body.mo2-calm {
+    background: var(--paper);
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+
+  /* ---- Soft Glacier Top Shell ---- */
+  .mo2-shell {
+    background: linear-gradient(180deg, var(--glacier-100) 0%, var(--paper) 48%, var(--snow) 100%);
+    padding-bottom: 18px;
+  }
+  .m-status { color: var(--navy-900); }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+
+  .mo2-header {
+    height: 58px;
+    padding-inline: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mo2-header img { height: 27px; width: auto; }
+
+  /* EN / HE Pill */
+  .mo2-lang {
+    display: inline-flex; align-items: center; padding: 3px;
+    border-radius: var(--r-pill);
+    background: var(--white);
+    border: 1px solid var(--stone-300);
+    box-shadow: var(--sh-1);
+    gap: 2px;
+  }
+  .mo2-lang a {
+    min-width: 44px; height: 34px; padding-inline: 12px;
+    border-radius: var(--r-pill);
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 700 12.5px/1 var(--font-sans); color: var(--ink-700);
+  }
+  .mo2-lang a.is-active { background: var(--navy-900); color: var(--white); }
+  .mo2-lang a.he { font-family: "Heebo", sans-serif; }
+
+  /* Proposed strip */
+  .mo2-proposed {
+    margin: 4px 16px 0;
+    padding: 10px 13px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .9);
+    border: 1px solid #efb9cb;
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; line-height: 1.4; color: var(--ink-700);
+  }
+
+  /* Main column */
+  .mo2-main {
+    padding: 16px 16px 12px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* ---- Big Readable Hero Safety Card ---- */
+  .mo2-hero-card {
+    background: var(--white);
+    border-radius: var(--r-2xl);
+    border: 1.5px solid var(--glacier-200);
+    box-shadow: 0 20px 44px -26px rgb(36 71 107 / .26), var(--sh-1);
+    padding: 20px 18px;
+    display: flex; flex-direction: column; gap: 15px;
+  }
+  .mo2-safe-pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 14px; border-radius: var(--r-pill);
+    background: var(--glacier-100); border: 1px solid var(--glacier-200);
+    font: 700 13px/1 var(--font-sans); color: var(--blue-600);
+    align-self: flex-start;
+  }
+  .mo2-safe-dot {
+    width: 11px; height: 11px; border-radius: 50%; flex: none;
+    background: var(--glacier-500);
+    box-shadow: 0 0 0 5px rgb(79 195 224 / .28);
+  }
+  .mo2-hero-card h1 {
+    font-family: var(--font-display);
+    font-size: 30px; line-height: 1.12; letter-spacing: var(--tracking-display);
+    color: var(--navy-900); font-weight: 700;
+  }
+  .mo2-alt-inline {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--blue-600);
+  }
+
+  /* Timestamps NPT / IST */
+  .mo2-times {
+    background: var(--snow);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px 13px;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .mo2-times__grid {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .mo2-times__lbl { font-size: 11.5px; color: var(--ink-500); font-weight: 600; }
+  .mo2-times__val { font: 700 14.5px/1.25 var(--font-mono); color: var(--navy-900); }
+  .mo2-times__val span { color: var(--ink-500); font-weight: 500; font-size: 12px; }
+
+  .mo2-photo {
+    border-radius: var(--r-lg); overflow: hidden;
+    border: 1px solid var(--line); background: var(--snow);
+  }
+  .mo2-photo img { width: 100%; height: 158px; object-fit: cover; }
+  .mo2-photo figcaption { padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: var(--ink-700); }
+
+  .mo2-guide-quote {
+    background: var(--paper);
+    border: 1px solid var(--stone-200);
+    border-inline-start: 4px solid var(--glacier-500);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    display: flex; align-items: flex-start; gap: 11px;
+  }
+  .mo2-guide-quote p { font-size: 14px; line-height: 1.55; color: var(--ink-900); }
+  .mo2-guide-quote .by { font-size: 12px; color: var(--ink-500); margin-top: 6px; }
+
+  /* ---- Compact Route Progress Dots ---- */
+  .mo2-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-1);
+    padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .mo2-route {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .mo2-route::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline: 8%;
+    height: 3.5px;
+    background: var(--ice-100);
+    border-radius: 99px;
+    z-index: 0;
+  }
+  .mo2-route::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-start: 8%;
+    width: 34%;
+    height: 3.5px;
+    background: var(--glacier-500);
+    border-radius: 99px;
+    z-index: 1;
+  }
+  .mo2-stop {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  }
+  .mo2-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--white); border: 2.5px solid var(--stone-300);
+    display: grid; place-items: center;
+    font: 700 10px/1 var(--font-mono); color: var(--ink-400);
+  }
+  .mo2-stop.is-done .mo2-dot {
+    background: var(--glacier-500); border-color: var(--glacier-500); color: var(--navy-900);
+  }
+  .mo2-stop.is-now .mo2-dot {
+    width: 30px; height: 30px; margin-top: -3px;
+    background: var(--navy-900); border: 3px solid var(--glacier-400); color: var(--white);
+    box-shadow: 0 0 0 6px rgb(79 195 224 / .24);
+  }
+  .mo2-stop-name { font-size: 10px; font-weight: 700; color: var(--ink-700); line-height: 1.15; }
+  .mo2-stop.is-now .mo2-stop-name { color: var(--navy-900); font-size: 10.5px; }
+  .mo2-stop-alt { font: 500 9px/1 var(--font-mono); color: var(--ink-500); }
+  .mo2-here {
+    padding: 2px 6px; border-radius: var(--r-pill);
+    background: var(--glacier-100); border: 1px solid var(--glacier-200);
+    font: 700 9px/1 var(--font-sans); color: var(--blue-600);
+  }
+
+  /* ---- Calm Blue No-Signal Zones Card ---- */
+  .mo2-nosig {
+    background: var(--glacier-100);
+    border: 1.5px solid #9fdcee;
+    border-radius: var(--r-xl);
+    padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 13px;
+  }
+  .mo2-nosig p { font-size: 14.5px; line-height: 1.55; color: var(--navy-900); }
+  .mo2-quiet-row {
+    background: rgb(255 255 255 / .84);
+    border: 1px solid var(--glacier-200);
+    border-radius: var(--r-md);
+    padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px;
+  }
+  .mo2-quiet-row b { color: var(--navy-900); }
+  .mo2-quiet-row span { font: 700 10.5px/1.2 var(--font-mono); color: var(--blue-600); text-align: end; }
+
+  /* ---- Contacts + WhatsApp Buttons ---- */
+  .mo2-contact-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; border-radius: var(--r-md);
+    background: var(--snow); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .mo2-wa-btn {
+    height: 50px; font-size: 14px; justify-content: center;
+  }
+
+  /* ---- Short Q&A ---- */
+  .mo2-faq {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl);
+    padding: 16px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .mo2-faq b { font-family: var(--font-display); font-size: 18px; line-height: 1.25; color: var(--navy-900); font-weight: 600; }
+  .mo2-faq p { font-size: 13.5px; line-height: 1.55; color: var(--ink-700); }
+
+  /* ---- Privacy Footer Reassurance Note ---- */
+  .mo2-privacy {
+    background: var(--paper);
+    border: 1px solid var(--stone-200);
+    border-radius: var(--r-xl);
+    padding: 18px 16px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+  }
+  .mo2-privacy p { font-size: 13px; line-height: 1.5; color: var(--ink-700); }
+  .placeholder-val { white-space: normal; font-size: 10.5px; }
+
+  /* ---- Calm dark footer ---- */
+  .mo2-footer {
+    background: var(--navy-950);
+    color: rgb(255 255 255 / .72);
+    padding: 22px 16px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    font-size: 11.5px;
+  }
+  .mo2-sample-wrap { display: flex; justify-content: center; padding-top: 6px; }
+  .sample-tag { position: static; inset: auto; display: inline-flex; font-size: 9.5px; padding: 5px 10px; }
+</style>
+</head>
+<body class="artboard artboard--mobile mo2-calm" data-frame="M-O2">
+<!-- PSYCH: P1 (Anxiety Reducer — calm no-signal zones explanation & one-tick WhatsApp FAQ), P3 (Real Faces — Pemba S. warm personal note), P5 (Safety Net — plain status & 24/7 Kathmandu Ops), P13 (Proxy Reassurance — built for parents to sleep peacefully) -->
+
+<!-- ================= CALM TOP SHELL ================= -->
+<div class="mo2-shell">
+  <div class="m-status">
+    <span>9:41</span>
+    <span class="m-status__icons" aria-hidden="true">
+      <svg class="ico ico-sm" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+      <svg class="ico ico-sm" style="width:18px;height:15px" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </div>
+
+  <header class="mo2-header">
+    <img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+    <div class="mo2-lang" role="group" aria-label="Language switch">
+      <a class="is-active" href="#">EN</a>
+      <a class="he" href="#" lang="he" dir="rtl">עברית</a>
+    </div>
+  </header>
+
+  <div class="mo2-proposed">
+    <span class="proposed-flag" style="flex:none;font-size:9px;padding:3px 7px">Proposed</span>
+    <span>Concept preview · read-only family view, no login required.</span>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="mo2-main">
+
+    <!-- Big Readable Reassurance Card -->
+    <section class="mo2-hero-card" aria-label="Latest check-in status">
+      <span class="mo2-safe-pill">
+        <span class="mo2-safe-dot"></span>
+        Checked in · Safe &amp; resting well
+      </span>
+
+      <h1>Noa is safe in Namche <span class="mo2-alt-inline">(3,440 m)</span></h1>
+
+      <div class="mo2-times">
+        <span class="trust-item__icon" style="width:40px;height:40px;border-radius:12px">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <div class="mo2-times__grid">
+          <span class="mo2-times__lbl">Last check-in today</span>
+          <span class="mo2-times__val">16:40 NPT · 13:55 IST</span>
+          <span style="font:500 11.5px/1.2 var(--font-mono);color:var(--ink-500)">11:55 GMT</span>
+        </div>
+      </div>
+
+      <figure class="mo2-photo" style="margin:0">
+        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=75" alt="Stupa and prayer flags near Namche Bazaar">
+        <figcaption><b style="color:var(--navy-900)">Where Noa is resting tonight:</b> Namche Bazaar, a warm Sherpa town with bakeries, lodges &amp; mobile signal. Illustrative view.</figcaption>
+      </figure>
+
+      <div class="mo2-guide-quote">
+        <img class="avatar" style="width:42px;height:42px;object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+        <div>
+          <p>“Good afternoon from Namche. Noa and the group had a calm walk, warm lentil soup and tea, and everyone is smiling and well rested before tomorrow.”</p>
+          <div class="by"><b>Pemba S.</b> · Lead Guide · 14 yrs Khumbu (illustrative)</div>
+        </div>
+      </div>
+
+      <a class="btn btn--outline btn--block" style="height:48px;font-size:14.5px" href="#">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        Refresh update
+      </a>
+      <p class="xs muted" style="text-align:center">Next planned check-in: <b style="color:var(--blue-600)">Tomorrow ~16:00–18:00 NPT</b></p>
+    </section>
+
+    <!-- Compact Route Progress Dots -->
+    <section class="mo2-card" aria-label="Journey progress">
+      <div>
+        <span class="eyebrow" style="font-size:10.5px">Everest Base Camp Classic</span>
+        <h2 style="font-family:var(--font-display);font-size:21px;line-height:1.2;color:var(--navy-900);margin-top:6px">Day 4 of 14 · Moving steadily</h2>
+      </div>
+
+      <div class="mo2-route">
+        <div class="mo2-stop is-done">
+          <span class="mo2-dot">✓</span>
+          <span class="mo2-stop-name">KTM</span>
+          <span class="mo2-stop-alt">1.4k</span>
+        </div>
+        <div class="mo2-stop is-done">
+          <span class="mo2-dot">✓</span>
+          <span class="mo2-stop-name">Lukla</span>
+          <span class="mo2-stop-alt">2.8k</span>
+        </div>
+        <div class="mo2-stop is-now">
+          <span class="mo2-dot">4</span>
+          <span class="mo2-stop-name">Namche</span>
+          <span class="mo2-stop-alt">3.4k</span>
+          <span class="mo2-here">Here</span>
+        </div>
+        <div class="mo2-stop">
+          <span class="mo2-dot">5</span>
+          <span class="mo2-stop-name">Teng.</span>
+          <span class="mo2-stop-alt">3.8k</span>
+        </div>
+        <div class="mo2-stop">
+          <span class="mo2-dot">6</span>
+          <span class="mo2-stop-name">Ding.</span>
+          <span class="mo2-stop-alt">4.4k</span>
+        </div>
+        <div class="mo2-stop">
+          <span class="mo2-dot">9</span>
+          <span class="mo2-stop-name">EBC</span>
+          <span class="mo2-stop-alt">5.3k</span>
+        </div>
+      </div>
+
+      <p class="xs muted" style="text-align:center;padding-top:10px;border-top:1px dashed var(--line)">
+        Days 10–14 walk back down to Lukla · return <b class="mono" style="color:var(--navy-900)">25 Oct 2027</b> (weather permitting).
+      </p>
+    </section>
+
+    <!-- No-Signal Zones Explained -->
+    <section class="mo2-nosig" aria-label="No-signal zones explained">
+      <div class="row" style="gap:11px">
+        <span class="trust-item__icon" style="width:42px;height:42px;background:var(--white);border-radius:12px">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/></svg>
+        </span>
+        <div>
+          <span class="eyebrow" style="font-size:10px">No-signal zones explained</span>
+          <h2 style="font-family:var(--font-display);font-size:20px;line-height:1.18;color:var(--navy-900);margin-top:3px">Silence is normal up high</h2>
+        </div>
+      </div>
+      <p><b>Between Tengboche and Dingboche cell signal is patchy</b> — up to 24 hrs between check-ins is completely normal. Steep ridges block towers and Wi-Fi pauses in cloud.</p>
+      <div class="stack" style="gap:7px">
+        <div class="mo2-quiet-row"><b>D4–5 · Tengboche</b><span>12–24 hr gaps</span></div>
+        <div class="mo2-quiet-row"><b>D7–9 · Lobuche &amp; EBC</b><span>Sat check-in only</span></div>
+        <div class="mo2-quiet-row"><b>D11–13 · Descent</b><span>Signal near Namche</span></div>
+      </div>
+    </section>
+
+    <!-- Guide & Kathmandu Ops WhatsApp Contact Buttons -->
+    <section class="mo2-card" aria-label="Emergency and daily contacts">
+      <div class="row row--between">
+        <div>
+          <span class="eyebrow" style="font-size:10px">People looking after her</span>
+          <h2 style="font-family:var(--font-display);font-size:22px;line-height:1.18;color:var(--navy-900);margin-top:5px">Reach us day or night</h2>
+        </div>
+        <span class="badge badge--ok" style="height:22px;font-size:10px">HE · EN</span>
+      </div>
+
+      <div class="row" style="gap:12px;padding:12px;border-radius:var(--r-lg);background:var(--paper);border:1px solid var(--stone-200)">
+        <img class="avatar" style="width:52px;height:52px;object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S.">
+        <div style="min-width:0">
+          <b style="display:block;font-size:15px;color:var(--navy-900)">Pemba S. · Lead Guide</b>
+          <span class="xs muted" style="display:block">14 yrs Khumbu · EN &amp; basic עברית</span>
+          <span class="xs muted" style="display:block;margin-top:2px">Licence: <span class="placeholder-val">[to supply]</span></span>
+        </div>
+      </div>
+
+      <a class="btn btn--navy btn--block mo2-wa-btn" href="#">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+        WhatsApp Kathmandu Ops 24/7
+      </a>
+      <a class="btn btn--outline btn--block mo2-wa-btn" href="#">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+        Message Guide (relayed via Ops)
+      </a>
+
+      <div class="stack" style="gap:7px">
+        <div class="mo2-contact-line"><b>Ops WhatsApp</b><span class="placeholder-val">[24/7 Ops TBD]</span></div>
+        <div class="mo2-contact-line"><b>Emergency line</b><span class="placeholder-val">[to supply]</span></div>
+        <div class="mo2-contact-line"><b>Email desk</b><span class="placeholder-val">[email to supply]</span></div>
+      </div>
+      <p class="xs muted" style="line-height:1.45">Please contact Kathmandu Ops first so Pemba stays focused on the trail. Insurer partner: <span class="placeholder-val">[to supply]</span>.</p>
+    </section>
+
+    <!-- Short Calm Q&A -->
+    <article class="mo2-faq">
+      <b>Why does WhatsApp show one tick?</b>
+      <p>Lodges above 3,400 m use prepaid satellite Wi-Fi that drops on busy evenings. One grey tick is completely normal and not a cause for worry.</p>
+    </article>
+
+    <article class="mo2-faq">
+      <b>What if a check-in is late by a few hours?</b>
+      <p>Relaxed lunch stops or ridge snow often shift arrivals by 2–4 hrs. Ops checks directly with the guide before contacting you.</p>
+    </article>
+
+    <!-- Footer Reassurance / Privacy Note -->
+    <section class="mo2-privacy">
+      <div class="row" style="gap:7px;flex-wrap:wrap;justify-content:center">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <b class="small" style="color:var(--navy-900)">Sharing is controlled by Noa</b>
+        <span class="proposed-flag" style="padding:2px 7px;font-size:9px">Proposed</span>
+      </div>
+      <p>Only village-level evening updates are shown — never exact live GPS. Noa can pause or turn off this link anytime.</p>
+      <p lang="he" dir="rtl" style="font-family:'Heebo',sans-serif;font-size:13.5px;color:var(--blue-600);font-weight:600">נעה אישרה שיתוף לקריאה בלבד · ניתן לעצור או לעדכן בכל עת.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ================= CALM FOOTER ================= -->
+<footer class="mo2-footer">
+  <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:28px;width:auto;align-self:flex-start">
+  <div>Thamel, Kathmandu<br>DoT licence <span class="placeholder-val" style="font-size:10px;white-space:nowrap">[to supply]</span> · TAAN <span class="placeholder-val" style="font-size:10px;white-space:nowrap">[to supply]</span></div>
+  <div style="color:rgb(255 255 255 / .52)">© 2027 Shalom Treks · English · עברית</div>
+  <div class="mo2-sample-wrap">
+    <div class="sample-tag"><b>M-O2</b> · Mobile Family Share · Sample content</div>
+  </div>
+</footer>
+</body>
+</html>

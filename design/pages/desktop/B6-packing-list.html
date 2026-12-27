@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>B6 · Interactive Packing List — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Header Band ---- */
+  .b6-header {
+    background: linear-gradient(180deg, var(--white) 0%, #f3efe8 100%);
+    padding-top: 20px;
+    padding-bottom: 92px;
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .b6-header .nav--light {
+    margin: 0 auto 38px;
+    width: var(--container);
+    height: 70px;
+  }
+  .b6-hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .b6-hero-visual {
+    position: relative;
+    border-radius: var(--r-2xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+    padding: 20px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .b6-hero-visual img {
+    width: 100%;
+    height: 224px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  /* ---- Top Summary Strip ---- */
+  .b6-summary-dock {
+    position: relative;
+    z-index: 10;
+    margin-top: -58px;
+  }
+  .b6-summary {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--sh-3);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr 1.1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+  .b6-sum-seg {
+    padding-inline-end: 22px;
+    border-inline-end: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .b6-sum-seg:nth-child(3) { padding-inline-end: 20px; }
+  .b6-sum-label {
+    font: 700 10.5px/1 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .b6-sum-val {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .b6-sum-val b {
+    font: 700 26px/1 var(--font-mono);
+    color: var(--navy-900);
+  }
+  .b6-sum-val span { font-size: 12.5px; color: var(--ink-500); font-weight: 600; }
+
+  /* Multi-zone weight gauge: Glacier -> Blue -> Ember (ZERO banned colors) */
+  .b6-weight-track {
+    position: relative;
+    height: 12px;
+    border-radius: 99px;
+    background: var(--ice-100);
+    overflow: hidden;
+  }
+  .b6-weight-fill {
+    height: 100%;
+    width: 84%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--glacier-400) 0%, var(--glacier-500) 48%, var(--blue-500) 72%, var(--ember-500) 100%);
+  }
+  .b6-weight-ticks {
+    display: flex;
+    justify-content: space-between;
+    font: 600 10.5px/1 var(--font-mono);
+    color: var(--ink-400);
+  }
+  .b6-season-pills {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+  }
+  .b6-season-pill {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: var(--r-pill);
+    font: 700 11.5px/1 var(--font-sans);
+    color: var(--ink-500);
+    white-space: nowrap;
+  }
+  .b6-season-pill.is-active {
+    background: var(--navy-900);
+    color: var(--white);
+    box-shadow: var(--sh-1);
+  }
+  .b6-actions-col {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* ---- Rental Roll-up Strip ---- */
+  .b6-rental-bar {
+    margin-top: 20px;
+    padding: 15px 22px;
+    border-radius: var(--r-xl);
+    background: var(--glacier-100);
+    border: 1px solid var(--ok-bd);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  /* ---- Main Two-Column Packing Body ---- */
+  .b6-layout {
+    display: grid;
+    grid-template-columns: 292px 1fr;
+    gap: 32px;
+    align-items: start;
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+
+  /* Left Rail */
+  .b6-rail { display: flex; flex-direction: column; gap: 18px; }
+  .b6-cat-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .b6-cat-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    font: 600 13.5px/1.2 var(--font-sans);
+    color: var(--ink-700);
+  }
+  .b6-cat-link.is-active {
+    background: var(--navy-900);
+    color: var(--white);
+  }
+  .b6-cat-link .mono {
+    font-size: 11.5px;
+    padding: 3px 7px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    color: var(--ink-500);
+  }
+  .b6-cat-link.is-active .mono {
+    background: rgb(255 255 255 / .16);
+    color: var(--glacier-200);
+  }
+  .b6-wbar-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 60px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .b6-wbar-row .mono { white-space: nowrap; }
+  .b6-wbar {
+    height: 7px;
+    border-radius: 99px;
+    background: var(--ice-100);
+    overflow: hidden;
+  }
+  .b6-wbar > i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--blue-500);
+  }
+  .b6-wbar--heavy > i { background: var(--ember-500); }
+
+  /* Packing Category Cards */
+  .b6-sections { display: flex; flex-direction: column; gap: 22px; }
+  .b6-cat-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--sh-1);
+  }
+  .b6-cat-head {
+    padding: 18px 24px;
+    background: var(--snow);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .b6-cat-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--blue-600);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .b6-col-hdr {
+    display: grid;
+    grid-template-columns: 28px 1fr 74px 76px 246px;
+    gap: 14px;
+    padding: 10px 24px;
+    font: 700 10.5px/1 var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-400);
+    border-bottom: 1px solid var(--line);
+    background: var(--white);
+  }
+  .b6-item {
+    display: grid;
+    grid-template-columns: 28px 1fr 74px 76px 246px;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 24px;
+    border-bottom: 1px dashed var(--line);
+    background: var(--white);
+  }
+  .b6-item:last-child { border-bottom: 0; }
+  .b6-item--rent { background: rgb(230 247 252 / .42); }
+  .b6-item-name {
+    font: 700 14px/1.3 var(--font-sans);
+    color: var(--navy-900);
+  }
+  .b6-item-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-top: 3px;
+  }
+  .b6-loc-tag {
+    font: 700 10px/1 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--ice-100);
+    color: var(--navy-700);
+  }
+  .b6-loc-tag--day {
+    background: var(--rhodo-100);
+    color: var(--rhodo-600);
+  }
+  .b6-qty {
+    font: 600 12.5px/1 var(--font-mono);
+    color: var(--ink-700);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: 5px 8px;
+    text-align: center;
+    justify-self: start;
+  }
+  .b6-wt {
+    font: 700 13px/1 var(--font-mono);
+    color: var(--navy-900);
+    text-align: end;
+  }
+
+  /* Segmented Bring mine vs Rent in Thamel Chips */
+  .b6-mode-seg {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    gap: 2px;
+    justify-self: end;
+  }
+  .b6-mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: var(--r-pill);
+    font: 600 11px/1 var(--font-sans);
+    color: var(--ink-500);
+    white-space: nowrap;
+  }
+  .b6-mode-chip.is-bring {
+    background: var(--navy-900);
+    color: var(--white);
+  }
+  .b6-mode-chip.is-rent {
+    background: var(--glacier-500);
+    color: var(--navy-950);
+    font-weight: 700;
+  }
+  .b6-static-mode {
+    font: 600 11.5px/1 var(--font-sans);
+    color: var(--ink-500);
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .b6-static-mode--inc {
+    background: var(--glacier-100);
+    border-color: var(--ok-bd);
+    color: var(--blue-600);
+  }
+
+  /* ---- What NOT to Bring Card ---- */
+  .b6-not-card {
+    border-radius: var(--r-2xl);
+    background: var(--grad-night);
+    color: var(--white);
+    padding: 40px 44px;
+    box-shadow: var(--sh-3);
+  }
+  .b6-not-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .b6-not-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 18px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .06);
+    border: 1px solid rgb(255 255 255 / .12);
+  }
+  .b6-not-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(232 96 60 / .2);
+    color: var(--ember-400);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .footer { padding-bottom: 56px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="B6">
+<!-- PSYCH: P12, P7, P1, P2, P6 -->
+<div class="sample-tag"><b>B6</b> · Interactive Packing List · Sample content</div>
+
+<!-- ================= LIGHT NAV + HEADER ================= -->
+<header class="b6-header">
+  <nav class="nav nav--light">
+    <a class="nav__brand" style="background:transparent; padding-inline:4px 12px" href="#">
+      <img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+    </a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a class="is-active">Packing list</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--outline btn--sm">BK-2027-0891</a>
+      <a class="btn btn--primary btn--sm">My Portal</a>
+    </div>
+  </nav>
+
+  <div class="container b6-hero-grid">
+    <div class="stack" style="gap:16px">
+      <div class="row" style="gap:10px">
+        <span class="eyebrow">Free gear planner · No signup needed</span>
+        <span class="badge badge--ok">EBC Classic · 14 days</span>
+      </div>
+      <h1 class="h1" style="font-size:54px; line-height:1.05">
+        Pack light. Your porter — <span class="italic-accent">and your knees</span> — will thank you.
+      </h1>
+      <p class="lead" style="max-width:600px">
+        Every line is weighed against the <strong>10.0 kg Khumbu porter duffel limit</strong>. Toggle what you already own versus what to rent in Thamel, and print your checklist free.
+      </p>
+      <div class="row xs muted" style="gap:18px">
+        <span class="row" style="gap:6px"><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg> Duffel weight auto-calculated</span>
+        <span class="row" style="gap:6px"><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg> Free Thamel hotel luggage storage</span>
+        <span class="row" style="gap:6px"><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg> Illustrative weights &amp; shop rates</span>
+      </div>
+    </div>
+
+    <div class="b6-hero-visual">
+      <img src="../../assets/img/trek-pack-gear.png" alt="3D illustration of daypack and alpine trek gear">
+      <div class="row row--between" style="width:100%; padding-inline:6px; gap:10px">
+        <span class="xs muted" style="white-space:nowrap">Porter cap: <strong class="mono" style="color:var(--navy-900)">10.0 kg</strong></span>
+        <span class="xs muted" style="white-space:nowrap">Daypack: <strong class="mono" style="color:var(--navy-900)">~4.8 kg w/ water</strong></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= TOP SUMMARY STRIP ================= -->
+<div class="container b6-summary-dock">
+  <div class="b6-summary">
+    <!-- Overall Packed -->
+    <div class="b6-sum-seg">
+      <div class="b6-sum-label">
+        <span>Overall packed</span>
+        <span style="color:var(--blue-600)">53%</span>
+      </div>
+      <div class="b6-sum-val">
+        <b>18 / 34</b>
+        <span>items checked</span>
+      </div>
+      <div class="progress" style="height:10px"><span style="width:53%"></span></div>
+      <span class="xs muted">16 items left · synced across tabs</span>
+    </div>
+
+    <!-- Duffel Weight Meter -->
+    <div class="b6-sum-seg">
+      <div class="b6-sum-label">
+        <span>Duffel weight meter</span>
+        <span class="badge badge--warn" style="height:20px; font-size:10px; padding-inline:7px">1.6 kg margin left</span>
+      </div>
+      <div class="b6-sum-val">
+        <b>8.4 <small style="font-size:17px; color:var(--ink-500)">/ 10.0 kg</small></b>
+        <span>porter limit</span>
+      </div>
+      <div class="b6-weight-track">
+        <div class="b6-weight-fill"></div>
+      </div>
+      <div class="b6-weight-ticks">
+        <span>0 kg (light)</span>
+        <span style="color:var(--blue-600)">7.0 kg ideal</span>
+        <span style="color:var(--ember-600)">10.0 kg max</span>
+      </div>
+    </div>
+
+    <!-- Season Toggle Pill -->
+    <div class="b6-sum-seg">
+      <div class="b6-sum-label"><span>Season preset</span></div>
+      <div class="b6-season-pills" role="group" aria-label="Trek season">
+        <span class="b6-season-pill is-active">Autumn Oct–Nov</span>
+        <span class="b6-season-pill">Spring</span>
+        <span class="b6-season-pill">Winter</span>
+      </div>
+      <span class="xs muted">Clear days · Gorakshep −8°C nights</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="b6-actions-col">
+      <a class="btn btn--outline btn--sm" style="height:40px; padding-inline:14px">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print Checklist
+      </a>
+      <a class="btn btn--navy btn--sm" style="height:40px; padding-inline:14px">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+        PDF
+      </a>
+      <a class="btn btn--ghost btn--sm" style="height:40px; padding-inline:10px; color:var(--ink-500)">Reset</a>
+    </div>
+  </div>
+
+  <!-- Transparent Rental Roll-up Strip -->
+  <div class="b6-rental-bar">
+    <div class="row" style="gap:12px">
+      <span class="trust-item__icon" style="width:38px; height:38px; background:var(--white); border:1px solid var(--ok-bd)">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>
+      </span>
+      <div>
+        <b class="small" style="color:var(--navy-900)">4 items toggled to “Rent in Thamel” — saves 3.16 kg in airline luggage</b>
+        <div class="xs muted">Down jacket ($42) + −15°C sleeping bag ($49) + poles ($21) + microspikes ($21). Rented items still count toward your 8.4 kg porter duffel on trail.</div>
+      </div>
+    </div>
+    <div style="text-align:end; flex:none">
+      <div class="mono" style="font-size:20px; font-weight:700; color:var(--navy-900)">~$133 <small style="font:600 12px/1 var(--font-sans); color:var(--ink-500)">/ 14 days</small></div>
+      <div class="xs" style="color:var(--blue-600); font-weight:600">Illustrative shop rate · paid at fitting</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MAIN PACKING LAYOUT ================= -->
+<main class="container b6-layout">
+  <!-- Sticky Left Rail -->
+  <aside class="b6-rail">
+    <div class="card card--pad stack" style="gap:12px">
+      <span class="spec-label">Categories · 18 / 34</span>
+      <nav class="b6-cat-nav">
+        <a class="b6-cat-link is-active"><span>Clothing &amp; Layering</span><span class="mono">5/8</span></a>
+        <a class="b6-cat-link"><span>Footwear</span><span class="mono">3/4</span></a>
+        <a class="b6-cat-link"><span>Sleeping &amp; Shelter</span><span class="mono">1/3</span></a>
+        <a class="b6-cat-link"><span>Gear &amp; Trekking Poles</span><span class="mono">3/5</span></a>
+        <a class="b6-cat-link"><span>Electronics &amp; Power</span><span class="mono">2/5</span></a>
+        <a class="b6-cat-link"><span>Toiletries &amp; First-Aid</span><span class="mono">2/5</span></a>
+        <a class="b6-cat-link"><span>Documents &amp; Cash</span><span class="mono">2/4</span></a>
+      </nav>
+    </div>
+
+    <!-- Weight Breakdown Mini Bars -->
+    <div class="card card--pad stack" style="gap:11px">
+      <div class="row row--between">
+        <span class="spec-label">Duffel breakdown</span>
+        <span class="mono xs" style="font-weight:700; color:var(--navy-900)">8,400 g</span>
+      </div>
+      <div class="b6-wbar-row"><span>Clothing</span><div class="b6-wbar b6-wbar--heavy"><i style="width:92%"></i></div><span class="mono xs" style="text-align:end">3,800 g</span></div>
+      <div class="b6-wbar-row"><span>Sleeping</span><div class="b6-wbar"><i style="width:45%"></i></div><span class="mono xs" style="text-align:end">1,730 g</span></div>
+      <div class="b6-wbar-row"><span>Footwear</span><div class="b6-wbar"><i style="width:24%"></i></div><span class="mono xs" style="text-align:end">860 g</span></div>
+      <div class="b6-wbar-row"><span>Gear</span><div class="b6-wbar"><i style="width:24%"></i></div><span class="mono xs" style="text-align:end">860 g</span></div>
+      <div class="b6-wbar-row"><span>First-Aid</span><div class="b6-wbar"><i style="width:20%"></i></div><span class="mono xs" style="text-align:end">750 g</span></div>
+      <div class="b6-wbar-row"><span>Electronics</span><div class="b6-wbar"><i style="width:12%"></i></div><span class="mono xs" style="text-align:end">400 g</span></div>
+      <div class="b6-wbar-row"><span>Documents</span><div class="b6-wbar"><i style="width:2%"></i></div><span class="mono xs" style="text-align:end">0 g</span></div>
+      <p class="xs muted" style="padding-top:8px; border-top:1px dashed var(--line)">Worn boots (1.1 kg) &amp; daypack items (2.79 kg dry) don’t count toward the duffel limit.</p>
+    </div>
+
+    <!-- Porter Welfare Card -->
+    <div class="card card--tint card--pad stack" style="gap:10px">
+      <div class="row" style="gap:8px">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+        <b class="small" style="color:var(--navy-900)">Why 10.0 kg per trekker?</b>
+      </div>
+      <p class="xs muted" style="line-height:1.5">Each Shalom Treks porter carries at most <strong>20 kg total</strong> (2 trekkers × 10 kg) — never overstuffed loads on icy suspension bridges or high passes.</p>
+      <a class="xs" style="font-weight:700; color:var(--blue-600)">Read our porter welfare commitment →</a>
+    </div>
+
+    <!-- Guide Tip -->
+    <div class="card card--pad stack" style="gap:10px">
+      <div class="row" style="gap:10px">
+        <img class="avatar" style="width:38px; height:38px; object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S. illustrative">
+        <div><b class="xs" style="display:block; color:var(--navy-900)">Pemba S. · Guide tip</b><span class="xs muted">Illustrative</span></div>
+      </div>
+      <p class="xs muted" style="font-style:italic; line-height:1.5">“Skip buying a heavy parka just for Nepal unless you live somewhere snowy. Thamel rentals are clean, warm, and leave room in your bag for yak cheese on the way home.”</p>
+    </div>
+  </aside>
+
+  <!-- Right Column: 7 Categorized Packing Sections -->
+  <div class="b6-sections">
+
+    <!-- 1. Clothing & Layering System (5/8) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20.4 3.5 16 2l-4 3-4-3-4.4 1.5L2 8l3 1v11h14V9l3-1z"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">1. Clothing &amp; Layering System</h2><span class="xs muted">Duffel subtotal: <strong class="mono">3,800 g</strong> · Onion-style layering for −8°C to +16°C</span></div>
+        </div>
+        <span class="badge badge--ok mono">5 / 8 packed</span>
+      </div>
+      <div class="b6-col-hdr"><span></span><span>Item &amp; notes</span><span>Qty</span><span style="text-align:end">Weight</span><span style="text-align:end">Bring vs. Rent (illustrative)</span></div>
+
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Merino wool base layer tops (200 gsm)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Long sleeve · odour-resistant</div></div>
+        <span class="b6-qty">×3</span><span class="b6-wt">600 g</span>
+        <span class="b6-static-mode">Bring mine · hygiene item</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Thermal base leggings (merino / synthetic)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> 1 trail pair + 1 clean sleep pair</div></div>
+        <span class="b6-qty">×2</span><span class="b6-wt">360 g</span>
+        <span class="b6-static-mode">Bring mine · hygiene item</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Mid-layer grid fleece / hoodie</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Active warmth above 3,000 m</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">340 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$1.50/d</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Synthetic insulated puffer jacket / vest</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Packs small for breezy ridges</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">420 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$2/d</span></div>
+      </div>
+      <div class="b6-item b6-item--rent">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Heavy down jacket (−15°C rated, 800-fill)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Essential at Lobuche, Gorakshep &amp; Kala Patthar</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">850 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip">Bring mine</span><span class="b6-mode-chip is-rent">Rent ~$3/day</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Waterproof breathable hardshell jacket</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Wind-block &amp; afternoon squall cover</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">410 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$2.50/d</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Softshell trekking trousers</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Quick-dry stretch · zero cotton</div></div>
+        <span class="b6-qty">×2</span><span class="b6-wt">580 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$22 ea</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Warm beanie, neck buff &amp; insulated gloves</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Add thin liner gloves for camera use</div></div>
+        <span class="b6-qty">×1 set</span><span class="b6-wt">240 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$18 set</span>
+      </div>
+    </section>
+
+    <!-- 2. Footwear (3/4) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 17h16v3H4zM6 17V9l5 3h4l3 2v3"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">2. Footwear</h2><span class="xs muted">Duffel subtotal: <strong class="mono">860 g</strong> · Boots are worn on trail</span></div>
+        </div>
+        <span class="badge badge--ok mono">3 / 4 packed</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Mid-cut waterproof trekking boots (broken in)</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Worn</span> Don’t rent stiff boots — bring your own</div></div>
+        <span class="b6-qty">×1 pr</span><span class="b6-wt">1,100 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$3/d</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Cushioned merino hiking socks</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> 3 trail pairs + 1 warm sleep pair</div></div>
+        <span class="b6-qty">×4 pr</span><span class="b6-wt">320 g</span>
+        <span class="b6-static-mode">Bring mine · hygiene item</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Camp shoes / insulated down booties</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Huge relief in teahouse dining halls</div></div>
+        <span class="b6-qty">×1 pr</span><span class="b6-wt">380 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$1/d</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Low ankle gaiters</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Blocks yak dust &amp; early October frost</div></div>
+        <span class="b6-qty">×1 pr</span><span class="b6-wt">160 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$1/d</span></div>
+      </div>
+    </section>
+
+    <!-- 3. Sleeping & Shelter (1/3) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">3. Sleeping &amp; Shelter</h2><span class="xs muted">Duffel subtotal: <strong class="mono">1,730 g</strong> · Unheated teahouse bedrooms</span></div>
+        </div>
+        <span class="badge badge--pend mono">1 / 3 packed</span>
+      </div>
+      <div class="b6-item b6-item--rent">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Four-season down sleeping bag (−15°C comfort)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Sanitized &amp; loft-checked in Thamel</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">1,450 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip">Bring mine</span><span class="b6-mode-chip is-rent">Rent ~$3.50/day</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Silk / microfleece sleeping bag liner</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Adds ~3°C warmth &amp; extra hygiene</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">160 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$12</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Inflatable camp pillow + foam earplugs</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Thin teahouse walls · yak bells at dawn</div></div>
+        <span class="b6-qty">×1 set</span><span class="b6-wt">120 g</span>
+        <span class="b6-static-mode">Bring mine · personal</span>
+      </div>
+    </section>
+
+    <!-- 4. Gear & Trekking Poles (3/5) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m14 4-4 16M19 4l-4 16M5 9h14"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">4. Gear &amp; Trekking Poles</h2><span class="xs muted">Duffel subtotal: <strong class="mono">860 g</strong> · Free Shalom duffel provided</span></div>
+        </div>
+        <span class="badge badge--ok mono">3 / 5 packed</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">65–80L waterproof expedition duffel</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Provided at Day 1 briefing (returned after trek)</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">0 g</span>
+        <span class="b6-static-mode b6-static-mode--inc">✓ Included free</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Daypack (28–32L) with waterproof rain cover</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Carried by you: layers, water &amp; docs</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">950 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$2/d</span></div>
+      </div>
+      <div class="b6-item b6-item--rent">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Adjustable trekking poles (pair, twist/flick-lock)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Saves ~25% knee strain on Namche descents</div></div>
+        <span class="b6-qty">×1 pr</span><span class="b6-wt">520 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip">Bring mine</span><span class="b6-mode-chip is-rent">Rent ~$1.50/day</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Wide-mouth water bottles (1L, heat-safe)</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Doubles as bedtime hot-water bottle</div></div>
+        <span class="b6-qty">×2</span><span class="b6-wt">360 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$10 ea</span>
+      </div>
+      <div class="b6-item b6-item--rent">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Light microspikes (traction cleats)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Peace of mind for icy morning trails</div></div>
+        <span class="b6-qty">×1 pr</span><span class="b6-wt">340 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip">Bring mine</span><span class="b6-mode-chip is-rent">Rent ~$1.50/day</span></div>
+      </div>
+    </section>
+
+    <!-- 5. Electronics & Power (2/5) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">5. Electronics &amp; Power</h2><span class="xs muted">Duffel subtotal: <strong class="mono">400 g</strong> · Keep lithium batteries in daypack</span></div>
+        </div>
+        <span class="badge badge--pend mono">2 / 5 packed</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Headlamp (300+ lumens) + spare batteries</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Essential for Kala Patthar pre-dawn start</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">110 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$1/d</span></div>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Power bank (20,000 mAh, airline carry-on)</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Sleep with it inside your bag to hold charge</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">380 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$32</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Universal adapter (Type C / D / M) + cables</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Teahouse charging costs ~NPR 300–600</div></div>
+        <span class="b6-qty">×1 set</span><span class="b6-wt">190 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$8</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Phone + offline trail maps + compact camera</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Download maps before Lukla flight</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">420 g</span>
+        <span class="b6-static-mode">Bring mine · personal</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Foldable solar trickle panel (optional)</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Clips onto daypack for sunny climbs</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">210 g</span>
+        <div class="b6-mode-seg"><span class="b6-mode-chip is-bring">Bring mine</span><span class="b6-mode-chip">Rent ~$1/d</span></div>
+      </div>
+    </section>
+
+    <!-- 6. Toiletries, First-Aid & Meds (2/5) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">6. Toiletries, First-Aid &amp; Meds</h2><span class="xs muted">Duffel subtotal: <strong class="mono">750 g</strong> · Guide carries group SpO₂ &amp; first-aid kit</span></div>
+        </div>
+        <span class="badge badge--pend mono">2 / 5 packed</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Personal blister &amp; first-aid pouch</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Leukotape, Compeed, ibuprofen, antiseptic</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">240 g</span>
+        <span class="b6-static-mode">Bring mine · personal</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">High-altitude sunscreen SPF 50+ &amp; lip balm</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> UV radiation spikes fast above 3,500 m</div></div>
+        <span class="b6-qty">×1 set</span><span class="b6-wt">110 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$11</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Water purification drops / filter / UV pen</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Cuts single-use plastic across Khumbu</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">150 g</span>
+        <span class="b6-static-mode">Bring mine · Buy ~$16</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Toiletries, bio wet wipes &amp; quick-dry towel</div><div class="b6-item-note"><span class="b6-loc-tag">Duffel</span> Add hand sanitizer &amp; toilet roll zip-bag</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">510 g</span>
+        <span class="b6-static-mode">Bring mine · hygiene item</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Doctor-prescribed meds &amp; electrolyte salts</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Discuss altitude options (e.g., acetazolamide) w/ GP</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">130 g</span>
+        <span class="b6-static-mode">Bring mine · Rx only</span>
+      </div>
+    </section>
+
+    <!-- 7. Documents & Cash (2/4) -->
+    <section class="b6-cat-card">
+      <div class="b6-cat-head">
+        <div class="row" style="gap:12px">
+          <span class="b6-cat-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <div><h2 class="h4" style="font-size:17px">7. Documents &amp; Cash</h2><span class="xs muted">Duffel subtotal: <strong class="mono">0 g</strong> · Always carry in waterproof daypack sleeve</span></div>
+        </div>
+        <span class="badge badge--pend mono">2 / 4 packed</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Passport + 4 printed passport photos</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> ≥ 6 months validity required on entry</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">90 g</span>
+        <span class="b6-static-mode">Bring mine · essential</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox is-on"></span>
+        <div><div class="b6-item-name">Printed high-altitude rescue insurance policy</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Must cover ≥ 6,000 m heli evacuation</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">20 g</span>
+        <span class="b6-static-mode">Bring mine · essential</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Permit copies (SNP + Khumbu) &amp; Lukla e-ticket</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> Handed to you at Day 1 KTM briefing</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">30 g</span>
+        <span class="b6-static-mode b6-static-mode--inc">✓ Provided Day 1</span>
+      </div>
+      <div class="b6-item">
+        <span class="checkbox"></span>
+        <div><div class="b6-item-name">Crisp USD notes + Nepali Rupees (NPR)</div><div class="b6-item-note"><span class="b6-loc-tag b6-loc-tag--day">Daypack</span> ATMs above Namche are unreliable</div></div>
+        <span class="b6-qty">×1</span><span class="b6-wt">40 g</span>
+        <span class="b6-static-mode">Bring mine · withdraw KTM</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= BOTTOM REMINDER: WHAT NOT TO BRING ================= -->
+<section class="container" style="padding-bottom:80px">
+  <div class="b6-not-card">
+    <div class="row row--between" style="align-items:end; gap:24px">
+      <div>
+        <span class="eyebrow" style="color:var(--ember-400)">Leave it in Kathmandu (or at home)</span>
+        <h2 class="h2" style="color:var(--white); margin-top:10px">What <span class="italic-accent" style="color:var(--ember-400)">not</span> to bring on trail.</h2>
+        <p class="small" style="color:rgb(255 255 255 / .74); margin-top:8px">City clothes, laptops, and extra luggage stay locked free at our Thamel hotel until your return flight.</p>
+      </div>
+      <span class="badge" style="background:rgb(79 195 224 / .16); color:var(--glacier-200); border-color:rgb(79 195 224 / .35); height:30px; padding-inline:14px">Free hotel locker · zero fee</span>
+    </div>
+
+    <div class="b6-not-grid">
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Cotton jeans &amp; hoodies</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">Absorb sweat, never dry in cold teahouses, and chill you rapidly at altitude.</div></div>
+      </div>
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Hard-shell rolling suitcases</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">Impossible to balance on trail; pack only soft expedition duffels (we supply one).</div></div>
+      </div>
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Single-use plastic bottles</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">Keep Khumbu clean — use boiled teahouse refills plus purification drops/filter.</div></div>
+      </div>
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Hair dryers &amp; curling irons</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">High-watt appliances trip limited solar systems across entire villages.</div></div>
+      </div>
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Unpermitted drones</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">National park rules require prior Civil Aviation Authority approval — confiscated without it.</div></div>
+      </div>
+      <div class="b6-not-item">
+        <span class="b6-not-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+        <div><b class="small" style="color:var(--white)">Brand-new unbroken boots</b><div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">No. 1 reason for Day 3 blisters. Break in boots for 30+ km before departure.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER (matches D1) ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr; gap:40px">
+      <div class="stack">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px; width:auto">
+        <p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p>
+        <p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p>
+      </div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1); margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getGuidesContent } from "@/features/content/guides-content";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { fetchPublicGuidesFromRust } from "@/server/data/rust-catalog-adapter";
 import { resolvePageSeoMetadata } from "@/server/db/repositories/seo-repository";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { photoUrl } from "@/features/home/home-images";
@@ -46,7 +48,15 @@ export default async function GuidesPage({
 
   const validLocale = locale as Locale;
   const messages = getMessages(validLocale);
-  const content = getGuidesContent(validLocale);
+  let content = getGuidesContent(validLocale);
+  if (isBackendApiEnabled()) {
+    try {
+      content = await fetchPublicGuidesFromRust(validLocale);
+    } catch {
+      // Keep static fallback guides if backend guides endpoint is unavailable.
+      content = getGuidesContent(validLocale);
+    }
+  }
   const isHe = validLocale === "he";
   const guidesSeo = await resolvePageSeoMetadata({
     routeKey: "guides",
@@ -71,6 +81,16 @@ export default async function GuidesPage({
           { label: messages.navHome, href: `/${validLocale}` },
           { label: messages.navGuides },
         ]}
+        actions={
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href="#guides-directory" className="sd-btn sd-btn--ember sd-btn--sm">
+              {isHe ? "צוות המדריכים" : "Meet the Guides"}
+            </a>
+            <a href="#kosher" className="sd-btn sd-btn--glass sd-btn--sm">
+              {isHe ? "כשרות ושבת" : "Kosher & Shabbat"}
+            </a>
+          </div>
+        }
       >
         <div className="mb-2 flex justify-center">
           <div className="inline-flex items-center gap-3 rounded-full border border-[var(--glacier-highlight)]/25 bg-[var(--navy)]/55 px-4 py-1.5 backdrop-blur-md">

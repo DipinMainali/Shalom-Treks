@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>S2 · Typography &amp; Numerals — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  .board-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .board-nav img { height: 48px; width: auto; }
+  .board-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .board-pill {
+    font: 700 12px/1 var(--font-mono); padding: 8px 12px; border-radius: var(--r-pill);
+    border: 1px solid rgb(255 255 255 / .18); color: rgb(255 255 255 / .72);
+    background: rgb(255 255 255 / .05);
+  }
+  .board-pill.is-here { background: var(--ember-500); border-color: var(--ember-500); color: var(--white); }
+  .board-head__grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: end; }
+  .board-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .board-stat { padding: 16px 18px; border-radius: var(--r-lg); background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); }
+  .board-stat b { display: block; font: 700 28px/1 var(--font-display); color: var(--white); margin-bottom: 4px; }
+  .board-stat span { font-size: 12.5px; color: rgb(255 255 255 / .68); }
+
+  .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 24px; }
+  .sec-head__copy { display: flex; flex-direction: column; gap: 10px; max-width: 700px; }
+  .sec-head > .spec-label, .sec-head > .badge { flex: none; white-space: nowrap; }
+  .bidi-tok { white-space: nowrap; }
+
+  .fam-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 12px; }
+  .fam-card__glyph { font-size: 64px; line-height: 1; color: var(--navy-900); }
+  .fam-card__glyph--he { font-family: "Frank Ruhl Libre", serif; font-weight: 700; }
+  .fam-card__glyph--heebo { font-family: "Heebo", sans-serif; font-weight: 700; }
+  .fam-card__weights { font: 500 11.5px/1.4 var(--font-mono); color: var(--ink-500); padding-top: 10px; border-top: 1px dashed var(--line); margin-top: auto; }
+  .mono-banner {
+    background: var(--navy-900); color: var(--white); border-radius: var(--r-xl);
+    padding: 26px 32px; display: grid; grid-template-columns: 320px 1fr; gap: 32px; align-items: center;
+    box-shadow: var(--sh-2);
+  }
+  .mono-banner__glyph { font: 700 44px/1.05 var(--font-mono); color: var(--glacier-400); font-variant-numeric: tabular-nums; }
+
+  .scale-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); }
+  .scale-row {
+    display: grid; grid-template-columns: 230px 1fr; gap: 28px; align-items: center;
+    padding: 22px 28px; border-bottom: 1px solid var(--line);
+  }
+  .scale-row:last-child { border-bottom: 0; }
+  .scale-row:nth-child(even) { background: var(--paper); }
+  .scale-meta { display: flex; flex-direction: column; gap: 5px; }
+  .scale-meta b { font: 700 13.5px/1.2 var(--font-sans); color: var(--navy-900); }
+  .scale-meta span { font: 500 11.5px/1.4 var(--font-mono); color: var(--ink-500); }
+  .scale-meta .role { font-family: var(--font-sans); color: var(--blue-600); font-size: 11.5px; font-weight: 600; }
+  .s-2xs { font: 700 11px/1.4 var(--font-sans); letter-spacing: .04em; color: var(--ink-500); }
+
+  .rtl-shell { border-radius: var(--r-2xl); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--sh-3); display: grid; grid-template-columns: 1.15fr .85fr; }
+  .rtl-light { background: var(--white); padding: 40px 44px; display: flex; flex-direction: column; gap: 20px; }
+  .rtl-dark { background: var(--grad-night); color: var(--white); padding: 40px; display: flex; flex-direction: column; gap: 18px; }
+  .bidi-pair { border-radius: var(--r-lg); padding: 14px 16px; border: 1px solid; font-family: "Heebo", sans-serif; font-size: 15px; line-height: 1.6; }
+  .bidi-pair--ok { background: rgb(79 195 224 / .12); border-color: rgb(127 214 236 / .4); color: var(--white); }
+  .bidi-pair--bad { background: rgb(161 29 43 / .22); border-color: rgb(243 193 198 / .4); color: var(--white); }
+  .bidi-label { font: 700 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .rtl-rule-box { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); border-radius: var(--r-md); padding: 14px 16px; font: 500 11.5px/1.55 var(--font-mono); color: var(--glacier-200); }
+
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .num-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 22px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 12px; }
+  .num-list { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .num-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+  .num-row .mono { font-size: 14px; font-weight: 700; color: var(--navy-900); }
+  .align-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .align-box { border-radius: var(--r-xl); padding: 22px 24px; border: 1px solid; }
+  .align-box--tab { background: var(--white); border-color: var(--glacier-200); box-shadow: var(--sh-1); }
+  .align-box--prop { background: var(--snow); border-color: var(--line); }
+  .align-cols { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .align-line { display: flex; justify-content: space-between; font-size: 14.5px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .align-line:last-child { border-bottom: 0; }
+
+  .voice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .voice-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 20px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 12px; }
+  .voice-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .voice-pair .do, .voice-pair .dont { font-size: 13px; line-height: 1.5; display: block; }
+  .voice-tag { display: block; font: 800 10px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .micro-rules { background: var(--navy-900); color: var(--white); border-radius: var(--r-xl); padding: 28px 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .micro-rule { display: flex; flex-direction: column; gap: 6px; }
+  .micro-rule b { font-size: 14px; color: var(--glacier-400); }
+  .micro-rule p { font-size: 12.5px; color: rgb(255 255 255 / .74); line-height: 1.5; }
+
+  .board-foot { background: var(--navy-950); color: rgb(255 255 255 / .72); padding: 36px var(--gutter) 64px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+</style>
+</head>
+<body class="artboard artboard--board" data-frame="S2">
+<!-- PSYCH: P1, P2, P9, P15 -->
+<div class="sample-tag"><b>S2</b> · Typography &amp; Numerals · Sample content</div>
+
+<!-- ================= BOARD HEADER ================= -->
+<header class="board-head on-dark">
+  <div class="board-nav">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <div class="board-pills">
+      <span class="board-pill">S0 · Cover</span>
+      <span class="board-pill">S1 · Colour</span>
+      <span class="board-pill is-here">S2 · Type</span>
+      <span class="board-pill">S3 · Core UI</span>
+      <span class="board-pill">S4 · Trek UI</span>
+      <span class="board-pill">S5 · Motion</span>
+    </div>
+  </div>
+  <div class="board-head__grid">
+    <div class="stack" style="gap:16px">
+      <span class="eyebrow">Design System v2 · Board 02</span>
+      <h1 class="h1">Typography, RTL &amp; <span class="italic-accent" style="color:var(--ember-400)">Numerals.</span></h1>
+      <p class="lead" style="max-width:650px">Editorial serif headings carry the warmth of a teahouse story; crisp sans-serif keeps permits and safety steps effortless; JetBrains Mono aligns every dollar, metre, and quote reference to the pixel.</p>
+    </div>
+    <div class="board-stats">
+      <div class="board-stat"><b>5</b><span>typefaces (EN + HE + Mono)</span></div>
+      <div class="board-stat"><b>11</b><span>scale steps (88px → 11px)</span></div>
+      <div class="board-stat"><b>RTL</b><span>first-class Hebrew swap</span></div>
+      <div class="board-stat"><b style="color:var(--glacier-400)">tnum</b><span>aligned prices &amp; altitudes</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="board-body">
+
+  <!-- ================= 1. TYPE FAMILIES ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">01 · Typeface pairing</span>
+        <h2 class="h2">Two scripts, one editorial voice</h2>
+        <p class="small muted">Switching <code class="mono">dir="rtl"</code> automatically swaps <code class="mono">--font-display</code> and <code class="mono">--font-sans</code> to native Hebrew faces with matched stroke contrast and calmer letter-spacing.</p>
+      </div>
+      <span class="spec-label">Google Fonts · tokens.css</span>
+    </div>
+    <div class="grid g-4">
+      <div class="fam-card">
+        <span class="spec-label">Display · EN</span>
+        <div class="fam-card__glyph" style="font-family:var(--font-display);font-weight:600">Aa <span class="italic-accent" style="font-weight:500">Em</span></div>
+        <b class="h4" style="font-size:16px">Fraunces</b>
+        <p class="xs muted">Warm optical serif with soft terminals. Used for hero, section headings, quotes, and big readiness stats.</p>
+        <div class="fam-card__weights">opsz 9..144 · wght 400–800<br>var(--font-display) · LTR</div>
+      </div>
+      <div class="fam-card">
+        <span class="spec-label">UI &amp; Body · EN</span>
+        <div class="fam-card__glyph" style="font-family:var(--font-sans);font-weight:700">Aa 09</div>
+        <b class="h4" style="font-size:16px">Plus Jakarta Sans</b>
+        <p class="xs muted">Geometric yet human grotesque with open counters. Carries nav, buttons, body prose, forms, and receipts.</p>
+        <div class="fam-card__weights">wght 400 · 500 · 600 · 700 · 800<br>var(--font-sans) · LTR</div>
+      </div>
+      <div class="fam-card" dir="rtl" lang="he">
+        <span class="spec-label" style="direction:ltr;text-align:end">Display · HE</span>
+        <div class="fam-card__glyph fam-card__glyph--he">אב <span style="color:var(--ember-500)">שחר</span></div>
+        <b class="h4" style="font-size:16px;font-family:'Heebo',sans-serif">Frank Ruhl Libre</b>
+        <p class="xs muted" style="font-family:'Heebo',sans-serif">סריף ישראלי קלאסי ועכשווי לכותרות הראשיות ולציטוטים של המטיילים.</p>
+        <div class="fam-card__weights" style="direction:ltr;text-align:start">wght 500 · 700 · 800<br>var(--font-display) · [dir="rtl"]</div>
+      </div>
+      <div class="fam-card" dir="rtl" lang="he">
+        <span class="spec-label" style="direction:ltr;text-align:end">UI &amp; Body · HE</span>
+        <div class="fam-card__glyph fam-card__glyph--heebo">אב 12</div>
+        <b class="h4" style="font-size:16px;font-family:'Heebo',sans-serif">Heebo</b>
+        <p class="xs muted" style="font-family:'Heebo',sans-serif">אות נקייה וקריאה לממשק, טפסים, תפריטים והערות לוגיסטיות בגובה.</p>
+        <div class="fam-card__weights" style="direction:ltr;text-align:start">wght 400 · 500 · 600 · 700 · 800<br>var(--font-sans) · [dir="rtl"]</div>
+      </div>
+    </div>
+    <div class="mono-banner" style="margin-top:16px">
+      <div>
+        <span class="spec-label" style="color:var(--glacier-400)">Data &amp; Numerals · EN + HE</span>
+        <div class="mono-banner__glyph">$1,890</div>
+        <div class="xs" style="color:rgb(255 255 255 / .68);margin-top:6px">JetBrains Mono · wght 500, 700 · tabular-nums</div>
+      </div>
+      <div class="stack" style="gap:10px">
+        <b class="h4" style="font-size:18px;color:var(--white)">Reserved for verifiable numbers, never body prose.</b>
+        <p class="small" style="color:rgb(255 255 255 / .76)">All prices, altitudes, departure dates, booking quotes, licence placeholders, SpO₂ readings, and seat counts use <code class="mono" style="color:var(--glacier-400)">.mono</code> so columns align honestly and users can scan totals without hunting decimals.</p>
+        <div class="row" style="gap:16px;flex-wrap:wrap;font:700 13px/1 var(--font-mono);color:var(--glacier-200)">
+          <span>5,416 m</span><span>·</span><span>ST-2027-0412</span><span>·</span><span>12 Oct 2027</span><span>·</span><span>SpO₂ 91%</span><span>·</span><span>4/12 seats</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. TYPE SCALE ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">02 · Type scale</span>
+        <h2 class="h2">Display 88px down to 2xs 11px</h2>
+        <p class="small muted">Every step maps directly to CSS custom properties in <code class="mono">tokens.css</code>. Keep body measure between 58–70 characters and limit <code class="mono">.italic-accent</code> to one short emotional phrase per heading.</p>
+      </div>
+      <span class="spec-label">11 specimens · live CSS</span>
+    </div>
+    <div class="scale-box">
+      <div class="scale-row">
+        <div class="scale-meta"><b>Display · <span class="mono">.display</span></b><span>Fraunces · 88px / 0.98<br>wght 700 · track -0.025em</span><span class="role">Hero cover headline</span></div>
+        <div class="display" style="font-size:88px;line-height:0.98">Summit <span class="italic-accent" style="font-weight:500">dawn</span></div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>H1 · <span class="mono">.h1</span></b><span>Fraunces · 60px / 1.04<br>wght 600 · track -0.025em</span><span class="role">Page &amp; board title</span></div>
+        <div class="h1">Your Himalaya, <span class="italic-accent" style="font-weight:500">explained.</span></div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>H2 · <span class="mono">.h2</span></b><span>Fraunces · 44px / 1.08<br>wght 600 · track -0.025em</span><span class="role">Major section heading</span></div>
+        <div class="h2">Sleep at Namche (3,440 m) twice.</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>H3 · <span class="mono">.h3</span></b><span>Fraunces · 28px / 1.18<br>wght 600 · track -0.025em</span><span class="role">Card title, itinerary day</span></div>
+        <div class="h3">Day 4 · Acclimatisation walk to Khumjung &amp; SpO₂ check</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>H4 · <span class="mono">.h4</span></b><span>Plus Jakarta Sans · 20px / 1.30<br>wght 700 · track -0.01em</span><span class="role">Feature &amp; modal heading</span></div>
+        <div class="h4">Sagarmatha NP + Khumbu Rural Municipality permits included</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>Lead · <span class="mono">.lead / --fs-lg</span></b><span>Plus Jakarta Sans · 18px / 1.60<br>wght 400 · track 0em</span><span class="role">Section intro, hero deck</span></div>
+        <div class="lead" style="max-width:740px">Since 2023 foreign trekkers in most Nepali national parks must hire a licensed guide through a registered agency — so we show the team, permits, and all-in price upfront.</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>Body · <span class="mono">--fs-md</span></b><span>Plus Jakarta Sans · 16px / 1.55<br>wght 400 · track 0em</span><span class="role">Default prose, FAQ answers</span></div>
+        <p style="max-width:740px;color:var(--ink-900)">Above 3,000 m, our standard pacing caps sleeping-altitude gain near 300–500 m per day with an acclimatisation rest day every ~1,000 m. If Lake Louise symptoms worsen, the rule is descend first, ask questions later.</p>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>Small · <span class="mono">.small / --fs-sm</span></b><span>Plus Jakarta Sans · 14px / 1.50<br>wght 400–600 · track 0em</span><span class="role">Card text, tables, toasts</span></div>
+        <p class="small" style="color:var(--ink-700)">Includes 14-day licensed guide, 1:2 porter wage + insurance, domestic flights Kathmandu ⇄ Lukla, teahouse lodging, and daily oximeter readings logged to your trip portal.</p>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>XS · <span class="mono">.xs / --fs-xs</span></b><span>Plus Jakarta Sans · 12.5px / 1.45<br>wght 500 · track 0em</span><span class="role">Helper copy, metadata, captions</span></div>
+        <p class="xs muted">Peak trekking seasons: Mar–May &amp; late Sep–Nov · Monsoon: Jun–Sep · Winter: Dec–Feb · DoT licence <span class="placeholder-val">[to supply]</span></p>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>2XS · <span class="mono">--fs-2xs</span></b><span>Plus Jakarta Sans · 11px / 1.40<br>wght 700 · track +0.04em</span><span class="role">Tabbar labels, legal footnotes</span></div>
+        <p class="s-2xs">ILLUSTRATIVE SAMPLE DATA · ALL PERMIT &amp; FLIGHT COSTS VERIFIED AGAINST FINAL QUOTE BEFORE DEPOSIT</p>
+      </div>
+      <div class="scale-row">
+        <div class="scale-meta"><b>Eyebrow · <span class="mono">.eyebrow</span></b><span>Plus Jakarta Sans · 12px / 1.00<br>wght 700 · track +0.16em</span><span class="role">Upper section anchor + Ember rule</span></div>
+        <div class="row" style="gap:28px"><span class="eyebrow">Altitude &amp; safety center</span><span class="eyebrow">Everest · Khumbu · 5,364 m</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. HEBREW RTL SPECIMEN ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">03 · Hebrew RTL native pairing</span>
+        <h2 class="h2">Mirrored layouts, zero cramped tracking</h2>
+        <p class="small muted">Every user-facing frame ships an RTL twin using logical CSS properties (<code class="mono">inset-inline-start</code>, <code class="mono">padding-inline</code>, <code class="mono">margin-inline</code>). Wrap every LTR token — prices, metres, dates, quote IDs — in <code class="mono">&lt;bdi dir="ltr"&gt;</code> so punctuation never flips.</p>
+      </div>
+      <span class="badge badge--ok">dir="rtl" lang="he"</span>
+    </div>
+    <div class="rtl-shell">
+      <div class="rtl-light" dir="rtl" lang="he">
+        <div class="row row--between">
+          <span class="eyebrow">למטיילים מישראל</span>
+          <span class="badge badge--verified" style="font-family:'Heebo',sans-serif">תמיכה מלאה בעברית</span>
+        </div>
+        <div class="h1" style="font-size:48px;line-height:1.1">מרגישים בבית, גם בגובה <span class="bidi-tok" style="color:var(--ember-500)"><bdi dir="ltr">5,416&nbsp;m</bdi></span>.</div>
+        <p class="lead">טרק באנאפורנה או באוורסט בקצב שמותאם לשבת, תיאום כשרות מראש, ותדריך בטיחות ברור בעברית — בלי אותיות קטנות ובלי הפתעות בקטמנדו.</p>
+        <div class="divider" style="margin:6px 0"></div>
+        <div class="stack" style="gap:10px">
+          <div class="row row--between"><span class="h3" style="font-size:24px">מעבר ת׳ורונג לה — יום שיא</span><span class="spec-label" style="direction:ltr">Frank Ruhl Libre · 24px</span></div>
+          <p class="small" style="color:var(--ink-700)">יציאה קרובה בתאריך <b class="mono bidi-tok"><bdi dir="ltr">12 Oct 2027</bdi></b> במחיר שקוף של <b class="mono bidi-tok"><bdi dir="ltr">$1,890</bdi></b> לאדם. מספר הזמנה לדוגמה: <b class="mono bidi-tok"><bdi dir="ltr">ST-2027-0412</bdi></b> · רישיון DoT: <span class="placeholder-val">[to supply]</span>.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">
+            <span class="chip chip--active">כשרות בתיאום</span>
+            <span class="chip">שבת על השביל</span>
+            <span class="chip">פסח וסוכות</span>
+            <span class="proposed-flag">מעקב למשפחה · Proposed</span>
+          </div>
+          <div class="row" style="gap:12px;margin-top:10px">
+            <a class="btn btn--primary btn--sm">לבדיקת מוכנות ←</a>
+            <a class="btn btn--outline btn--sm">צפייה במסלול המלא</a>
+          </div>
+        </div>
+      </div>
+      <div class="rtl-dark">
+        <span class="eyebrow" style="color:var(--glacier-400)">Mixed BiDi discipline</span>
+        <b class="h3" style="font-size:22px;color:var(--white)">Why <code class="mono" style="color:var(--glacier-400)">&lt;bdi&gt;</code> matters</b>
+        <p class="xs" style="color:rgb(255 255 255 / .74);line-height:1.55">Without directional isolation, the Unicode BiDi algorithm reorders minus signs, dollar signs, hyphens, and metric units inside Hebrew paragraphs.</p>
+
+        <div class="bidi-pair bidi-pair--ok" dir="rtl" lang="he">
+          <div class="bidi-label" style="direction:ltr;color:var(--glacier-400)">✓ CORRECT · Wrapped in &lt;bdi dir="ltr"&gt;</div>
+          <div>סה״כ שקוף: <b class="mono bidi-tok" style="color:var(--glacier-200)"><bdi dir="ltr">$1,890</bdi></b> · שיא גובה: <b class="mono bidi-tok" style="color:var(--glacier-200)"><bdi dir="ltr">5,416&nbsp;m</bdi></b> · הזמנה <b class="mono bidi-tok" style="color:var(--glacier-200)"><bdi dir="ltr">ST-2027-0412</bdi></b></div>
+        </div>
+        <div class="bidi-pair bidi-pair--bad" dir="rtl" lang="he">
+          <div class="bidi-label" style="direction:ltr;color:var(--err-bd)">✕ BROKEN · Unwrapped LTR tokens</div>
+          <div>סה״כ שקוף: 1,890$ · שיא גובה: m 5,416 · הזמנה 0412-2027-ST</div>
+        </div>
+
+        <div class="rtl-rule-box">
+          [dir="rtl"] {<br>
+          &nbsp;&nbsp;--font-display: "Frank Ruhl Libre", ...;<br>
+          &nbsp;&nbsp;--font-sans: "Heebo", ...;<br>
+          &nbsp;&nbsp;--tracking-display: -0.01em;<br>
+          &nbsp;&nbsp;--tracking-eyebrow: 0.04em;<br>
+          }
+        </div>
+        <p class="xs" style="color:rgb(255 255 255 / .68);margin-top:auto">Never apply uppercase wide tracking (+0.16em) to Hebrew eyebrows — Hebrew has no uppercase glyph forms and wide spacing disconnects words.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. TABULAR NUMERALS SHOWCASE ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">04 · Tabular numerals</span>
+        <h2 class="h2">Every price, metre &amp; code aligns vertically</h2>
+        <p class="small muted">Use <code class="mono">font-family: var(--font-mono); font-variant-numeric: tabular-nums;</code> (<code class="mono">.mono</code>) whenever numbers appear in lists, receipts, altimeters, departure rows, or admin tables.</p>
+      </div>
+      <span class="spec-label">JetBrains Mono · tnum</span>
+    </div>
+    <div class="num-grid">
+      <div class="num-card">
+        <span class="eyebrow" style="font-size:11px">Prices (USD)</span>
+        <div class="mono" style="font-size:34px;font-weight:700;color:var(--navy-900);line-height:1">$1,890</div>
+        <div class="num-list">
+          <div class="num-row"><span class="muted">EBC Classic</span><span class="mono">$1,890</span></div>
+          <div class="num-row"><span class="muted">Annapurna BC</span><span class="mono">$1,140</span></div>
+          <div class="num-row"><span class="muted">Langtang Valley</span><span class="mono">$860</span></div>
+          <div class="num-row"><span class="muted">Lukla return</span><span class="mono">$436</span></div>
+          <div class="num-row"><span class="muted">Private room</span><span class="mono">+$140</span></div>
+          <div class="num-row"><span class="muted">Khumbu permits</span><span class="mono">$50</span></div>
+        </div>
+      </div>
+      <div class="num-card">
+        <span class="eyebrow" style="font-size:11px">Altitudes (m)</span>
+        <div class="mono" style="font-size:34px;font-weight:700;color:var(--navy-900);line-height:1">5,416 m</div>
+        <div class="num-list">
+          <div class="num-row"><span class="muted">Kala Patthar</span><span class="mono">5,644 m</span></div>
+          <div class="num-row"><span class="muted">Thorong La</span><span class="mono">5,416 m</span></div>
+          <div class="num-row"><span class="muted">Everest BC</span><span class="mono">5,364 m</span></div>
+          <div class="num-row"><span class="muted">Gokyo Ri</span><span class="mono">5,357 m</span></div>
+          <div class="num-row"><span class="muted">Kyanjin Ri</span><span class="mono">4,773 m</span></div>
+          <div class="num-row"><span class="muted">Namche Bazaar</span><span class="mono">3,440 m</span></div>
+        </div>
+      </div>
+      <div class="num-card">
+        <span class="eyebrow" style="font-size:11px">Dates &amp; windows</span>
+        <div class="mono" style="font-size:26px;font-weight:700;color:var(--navy-900);line-height:1.3">12 Oct 2027</div>
+        <div class="num-list">
+          <div class="num-row"><span class="muted">Spring peak</span><span class="mono">Mar–May</span></div>
+          <div class="num-row"><span class="muted">Autumn peak</span><span class="mono">Sep–Nov</span></div>
+          <div class="num-row"><span class="muted">Monsoon</span><span class="mono">Jun–Sep</span></div>
+          <div class="num-row"><span class="muted">Winter</span><span class="mono">Dec–Feb</span></div>
+          <div class="num-row"><span class="muted">Post-Pesach</span><span class="mono">04 May 2027</span></div>
+          <div class="num-row"><span class="muted">Quote lock</span><span class="mono">14 days</span></div>
+        </div>
+      </div>
+      <div class="num-card">
+        <span class="eyebrow" style="font-size:11px">References &amp; codes</span>
+        <div class="mono" style="font-size:24px;font-weight:700;color:var(--blue-600);line-height:1.4">ST-2027-0412</div>
+        <div class="num-list">
+          <div class="num-row"><span class="muted">Quote ref</span><span class="mono">ST-2027-0412</span></div>
+          <div class="num-row"><span class="muted">Permit</span><span class="mono">ACAP + e-TIMS</span></div>
+          <div class="num-row"><span class="muted">SpO₂ check</span><span class="mono">91% · LL 1</span></div>
+          <div class="num-row"><span class="muted">Live seats</span><span class="mono">4 / 12 left</span></div>
+          <div class="num-row"><span class="muted">Peak deposit</span><span class="mono">~$500 ref.</span></div>
+          <div class="num-row"><span class="muted">DoT licence</span><span class="placeholder-val" style="font-size:10.5px">[to supply]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="align-compare" style="margin-top:18px">
+      <div class="align-box align-box--tab">
+        <div class="row row--between"><span class="badge badge--ok">✓ Use .mono (tabular)</span><span class="mono xs" style="color:var(--blue-600)">font-variant-numeric: tabular-nums</span></div>
+        <div class="align-cols">
+          <div class="align-line"><span>Guided acclimatisation &amp; porter</span><span class="mono" style="font-weight:700">$1,111.00</span></div>
+          <div class="align-line"><span>Kathmandu ⇄ Lukla flights</span><span class="mono" style="font-weight:700">$436.00</span></div>
+          <div class="align-line"><span>Khumbu + Sagarmatha permits</span><span class="mono" style="font-weight:700">$50.00</span></div>
+          <div class="align-line"><b>Total locked quote</b><b class="mono" style="color:var(--navy-900)">$1,597.00</b></div>
+        </div>
+      </div>
+      <div class="align-box align-box--prop">
+        <div class="row row--between"><span class="badge badge--err">✕ Avoid proportional in ledgers</span><span class="mono xs muted">misaligned decimal columns</span></div>
+        <div class="align-cols" style="opacity:.78">
+          <div class="align-line"><span>Guided acclimatisation &amp; porter</span><span style="font-family:var(--font-sans);font-weight:600">$1,111.00</span></div>
+          <div class="align-line"><span>Kathmandu ⇄ Lukla flights</span><span style="font-family:var(--font-sans);font-weight:600">$436.00</span></div>
+          <div class="align-line"><span>Khumbu + Sagarmatha permits</span><span style="font-family:var(--font-sans);font-weight:600">$50.00</span></div>
+          <div class="align-line"><b>Total locked quote</b><b style="font-family:var(--font-sans)">$1,597.00</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. VOICE & EDITORIAL DO / DON'T ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">05 · Voice &amp; editorial rules</span>
+        <h2 class="h2">Sound like a trusted guide at a teahouse table</h2>
+        <p class="small muted">Direct, specific, warm, never shouting. Every sentence trades brochure adjectives for concrete trekking facts, altitudes, or honest boundaries.</p>
+      </div>
+      <span class="spec-label">6 editorial pairs</span>
+    </div>
+    <div class="voice-grid">
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">1 · Specific altitude &amp; acclimatisation</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span>"You sleep at Namche (3,440 m) two nights. The second is for your lungs, not our schedule."</div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span>"Experience the breathtaking majesty of the mighty towering Himalayas!!"</div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">2 · Honest price transparency</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span>"All-in $1,890 includes Lukla flights, both Khumbu permits &amp; porter wage. Tips ~$150 optional."</div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span>"From $999! Was $2,400 — book now! (permits, flights &amp; meals paid locally)."</div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">3 · Reassurance without bravado</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span>"Worried about Thorong La? Turning back 200 m early is smart guiding, never failure."</div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span>"Conquer the ultimate extreme bucket-list challenge if you're tough enough."</div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">4 · Honest live scarcity</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span>"4 of 12 seats left on the 12 Oct 2027 departure (live roster count)."</div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span>"HURRY! Only 02:14:55 left to lock this deal! 19 people viewing now!"</div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">5 · Native Hebrew warmth</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span><div dir="rtl" lang="he" style="font-family:'Heebo',sans-serif">"מרגישים בבית, גם בגובה <span class="bidi-tok"><bdi dir="ltr">5,000&nbsp;m</bdi></span>. תדריך בעברית וקצב שבת."</div></div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span><div dir="rtl" lang="he" style="font-family:'Heebo',sans-serif">"חוו את הרפתקת חייכם המטורפת בפסגות נפאל המרהיבות עכשיו!!"</div></div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <b class="h4" style="font-size:15px">6 · Credential honesty (AGENTS.md)</b>
+        <div class="voice-pair">
+          <div class="do"><span class="voice-tag" style="color:var(--blue-600)">✓ Do</span>"DoT licence <span class="placeholder-val">[to supply]</span> · TAAN member <span class="placeholder-val">[to supply]</span>."</div>
+          <div class="dont"><span class="voice-tag" style="color:var(--err-fg)">✕ Don't</span>"Voted #1 Best Nepal Agency 2026 · Licence #NPL-88421 · Award Winner."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-rules" style="margin-top:18px">
+      <div class="micro-rule"><b>Italic accent cap</b><p>Use <code class="mono">.italic-accent</code> on <b>one</b> short phrase per heading — max 2–4 words.</p></div>
+      <div class="micro-rule"><b>Sentence case UI</b><p>Keep buttons, cards, and tabs in sentence case. Only <code class="mono">.eyebrow</code> and badge tags go uppercase.</p></div>
+      <div class="micro-rule"><b>BiDi wrapping</b><p>Wrap prices, altitudes, dates, and codes inside Hebrew prose with <code class="mono">&lt;bdi dir="ltr"&gt;</code>.</p></div>
+      <div class="micro-rule"><b>Reading measure</b><p>Cap long-form prose at <b>62–70ch</b> (<code class="mono">max-width: 720px</code>) so high-density safety copy stays effortless.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-foot">
+  <div class="row" style="gap:20px"><img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:42px;width:auto"><span>S2 · Typography &amp; Numerals · Summit Dawn Design System v2</span></div>
+  <span class="mono xs">DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+</footer>
+</body>
+</html>

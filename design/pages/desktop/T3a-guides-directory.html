@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>T3a · Meet the Guides Directory — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Editorial Light Hero ---- */
+  .t3a-top { background: var(--paper); padding-bottom: 56px; position: relative; }
+  .t3a-hero {
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 52px;
+  }
+  .t3a-hero h1.h1 { font-size: 62px; line-height: 1.03; }
+  .t3a-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+    padding-top: 22px;
+    border-top: 1px solid var(--stone-200);
+  }
+  .t3a-hero-stats b { display: block; font: 700 28px/1 var(--font-display); color: var(--navy-900); }
+  .t3a-hero-stats span { font-size: 12px; color: var(--ink-500); display: block; margin-top: 6px; }
+
+  .t3a-mosaic {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    grid-template-rows: 210px 210px;
+    gap: 14px;
+  }
+  .t3a-tile {
+    position: relative;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--navy-800);
+    box-shadow: var(--sh-2);
+  }
+  .t3a-tile:first-child { grid-row: span 2; }
+  .t3a-tile img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+  .t3a-tile__tag {
+    position: absolute;
+    inset-inline-start: 14px;
+    inset-block-end: 14px;
+    background: rgb(7 15 29 / .78);
+    color: var(--white);
+    border: 1px solid rgb(255 255 255 / .22);
+    backdrop-filter: var(--blur);
+    border-radius: var(--r-pill);
+    padding: 6px 12px;
+    font: 700 11.5px/1 var(--font-sans);
+  }
+
+  /* ---- Disclaimer Banner ---- */
+  .disclaimer-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 22px;
+    border-radius: var(--r-lg);
+    background: var(--ember-100);
+    border: 1px solid var(--warn-bd);
+    color: var(--ink-900);
+    margin-bottom: 24px;
+  }
+  .disclaimer-banner__ico {
+    width: 38px; height: 38px; border-radius: 12px; flex: none;
+    background: var(--white); color: var(--ember-600);
+    display: grid; place-items: center;
+    border: 1px solid var(--warn-bd);
+  }
+
+  /* ---- Filter Bar ---- */
+  .filter-bar {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 20px 24px;
+    box-shadow: var(--sh-2);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .filter-label {
+    font: 800 10.5px/1 var(--font-sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-400);
+    margin-inline-end: 4px;
+  }
+  .chip--sm { height: 32px; padding-inline: 12px; font-size: 12.5px; }
+  .filter-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 13px;
+    color: var(--ink-500);
+  }
+
+  /* ---- Guide Cards ---- */
+  .guides-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .gcard {
+    background: var(--white);
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .gcard__photo { position: relative; height: 280px; background: var(--ice-100); }
+  .gcard__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .gcard__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .22) 0%, transparent 35%, rgb(7 15 29 / .72) 100%); }
+  .gcard__top {
+    position: absolute;
+    inset-inline: 14px;
+    inset-block-start: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .gcard__bottom {
+    position: absolute;
+    inset-inline: 16px;
+    inset-block-end: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    color: var(--white);
+  }
+  .gcard__name { font-family: var(--font-display); font-size: 25px; line-height: 1.05; font-weight: 600; }
+  .gcard__region { font-size: 12px; color: rgb(255 255 255 / .84); margin-top: 4px; }
+  .gcard__body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .gcard__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+  .gcard__stats b { display: block; font: 700 14.5px/1.15 var(--font-mono); color: var(--navy-900); }
+  .gcard__stats span { font-size: 11px; color: var(--ink-500); }
+  .gcard__pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding-inline: 9px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    border: 1px solid var(--stone-200);
+    font: 600 11.5px/1 var(--font-sans);
+    color: var(--ink-700);
+  }
+  .lang-pill--he { background: var(--glacier-100); border-color: var(--ok-bd); color: var(--blue-600); }
+  .gcard__lic {
+    font-size: 12px;
+    color: var(--ink-500);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .gcard__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 6px; }
+
+  /* ---- 4-step Hiring Strip ---- */
+  .hire-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .hire-card {
+    padding: 26px 24px;
+    border-radius: var(--r-xl);
+    background: rgb(255 255 255 / .06);
+    border: 1px solid rgb(255 255 255 / .12);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hire-card__num { font: 700 12px/1 var(--font-mono); color: var(--ember-400); letter-spacing: .12em; }
+  .hire-card__ico {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: rgb(79 195 224 / .16); color: var(--glacier-400);
+    display: grid; place-items: center;
+  }
+  .hire-card p { font-size: 14px; color: rgb(255 255 255 / .74); line-height: 1.5; }
+
+  /* ---- Porter Welfare Banner ---- */
+  .impact-banner {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-3);
+  }
+  .impact-banner__media { position: relative; min-height: 360px; }
+  .impact-banner__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .impact-banner__body { padding: 48px 52px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .impact-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="T3a">
+<!-- PSYCH: P3 (Real Faces), P4 (People Like Me), P9 (Belonging), P10 (Authority Proof) -->
+<div class="sample-tag"><b>T3a</b> · Meet the Guides Directory · Sample content</div>
+
+<!-- ================= TOP / EDITORIAL HERO ================= -->
+<div class="t3a-top">
+  <nav class="nav nav--light">
+    <a class="nav__brand" href="#" style="background:rgb(11 22 40 / .05)"><img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a>Find my trek</a><a>Safety</a><a class="is-active">Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--outline btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <header class="container t3a-hero">
+    <div class="stack-lg">
+      <span class="eyebrow">Our Team · Kathmandu &amp; Khumbu</span>
+      <h1 class="h1">The people who know <span class="italic-accent">every switchback.</span></h1>
+      <p class="lead" style="max-width:540px">No anonymous freelancers handed off at arrivals. Filter by region, language, experience, and certification—then book a free 15-minute video call with the guide who will actually walk with you.</p>
+      <div class="row" style="gap:12px">
+        <a class="btn btn--navy btn--lg">Browse the roster <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        <a class="btn btn--outline btn--lg">How we hire &amp; retain</a>
+      </div>
+      <div class="t3a-hero-stats">
+        <div><b>11 yrs</b><span>avg. years guiding*</span></div>
+        <div><b>100%</b><span>first-aid trained*</span></div>
+        <div><b>3</b><span>Hebrew-capable*</span></div>
+        <div><b>2</b><span>female guides*</span></div>
+      </div>
+      <span class="xs muted">*Illustrative roster metrics until verified staff data is supplied.</span>
+    </div>
+
+    <div class="t3a-mosaic">
+      <div class="t3a-tile">
+        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=75" alt="Illustrative lead guide portrait">
+        <span class="t3a-tile__tag">Pemba S. · Everest · Illustrative</span>
+      </div>
+      <div class="t3a-tile">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=700&q=75" alt="Illustrative female guide portrait">
+        <span class="t3a-tile__tag">Sita G. · Annapurna</span>
+      </div>
+      <div class="t3a-tile">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=700&q=75" alt="High mountain ridge trail">
+        <span class="t3a-tile__tag">Khumbu · Annapurna · Langtang</span>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- ================= DIRECTORY ================= -->
+<section class="section section--sunk" style="padding-top:44px">
+  <div class="container">
+    <!-- Mandatory Illustrative Disclaimer Banner -->
+    <div class="disclaimer-banner">
+      <div class="row" style="gap:14px">
+        <span class="disclaimer-banner__ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span>
+        <div class="small"><b>Illustrative staff roster:</b> All guide names, portraits, trek counts, ratings, and certifications below are <b>illustrative placeholders</b> until verified Shalom Treks staff profiles and licence numbers are supplied.</div>
+      </div>
+      <span class="proposed-flag" style="white-space:nowrap">Placeholder Data</span>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-group">
+          <span class="filter-label">Region</span>
+          <span class="chip chip--sm chip--active">All regions</span>
+          <span class="chip chip--sm">Everest</span>
+          <span class="chip chip--sm">Annapurna</span>
+          <span class="chip chip--sm">Langtang</span>
+          <span class="chip chip--sm">Manaslu</span>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Language</span>
+          <span class="chip chip--sm chip--active">Any</span>
+          <span class="chip chip--sm">English</span>
+          <span class="chip chip--sm">Hebrew (עברית)</span>
+          <span class="chip chip--sm">Nepali</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-group">
+          <span class="filter-label">Experience &amp; Match</span>
+          <span class="chip chip--sm">Female guides <span class="proposed-flag" style="font-size:9px;padding:2px 6px;margin-inline-start:2px">Proposed</span></span>
+          <span class="chip chip--sm">5+ years</span>
+          <span class="chip chip--sm">10+ years</span>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Certification</span>
+          <span class="chip chip--sm chip--active">All certs</span>
+          <span class="chip chip--sm">NMA Licensed</span>
+          <span class="chip chip--sm">WFR</span>
+          <span class="chip chip--sm">High-Altitude Rescue</span>
+        </div>
+      </div>
+      <div class="filter-meta">
+        <span>Showing <b>6 of 6</b> illustrative guide profiles · real staff booking opens after verification</span>
+        <span class="row" style="gap:8px"><span>Sort:</span> <b style="color:var(--navy-900)">Experience (high–low) ▾</b></span>
+      </div>
+    </div>
+
+    <!-- 6 Illustrative Guide Cards (3 x 2 balanced grid) -->
+    <div class="guides-grid">
+      <!-- Guide 1: Pemba S. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Pemba S.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 4.9 · 42 reviews</span>
+            <span class="badge badge--dark">Lead Guide</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Pemba S.</div><div class="gcard__region">Everest · Gokyo · Three Passes</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>14 yrs</b><span>Experience</span></div>
+            <div><b>68</b><span>Treks led</span></div>
+            <div><b>5,644 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill">Nepali</span>
+            <span class="lang-pill lang-pill--he">עברית basics</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">NMA Licensed</span>
+            <span class="badge badge--pend">WFR</span>
+            <span class="badge badge--pend">High-Alt FA</span>
+          </div>
+          <p class="xs muted">Calm acclimatisation calls, Shabbat-friendly pacing, and daily oximeter discipline between Lukla and Kala Patthar.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Guide 2: Sita G. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Sita G.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 4.9 · 31 reviews</span>
+            <span class="badge badge--dark" style="background:var(--rhodo-600);border-color:var(--rhodo-600)">Female Guide</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Sita G.</div><div class="gcard__region">Annapurna · ABC · Mardi Himal</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>9 yrs</b><span>Experience</span></div>
+            <div><b>52</b><span>Treks led</span></div>
+            <div><b>5,416 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill">Nepali</span>
+            <span class="lang-pill">Hindi</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">Govt. Licensed</span>
+            <span class="badge badge--pend">WFR</span>
+            <span class="badge badge--pend">LNT Trainer</span>
+          </div>
+          <p class="xs muted">First-timer &amp; solo-woman specialist focusing on steady pacing, teahouse comfort, and village cultural stories.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Guide 3: Ang D. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Ang D.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 5.0 · 58 reviews</span>
+            <span class="badge badge--dark">Expedition</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Ang D.</div><div class="gcard__region">High Passes · Manaslu · Island Peak</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>17 yrs</b><span>Experience</span></div>
+            <div><b>94</b><span>Treks led</span></div>
+            <div><b>6,189 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill lang-pill--he">עברית fluent</span>
+            <span class="lang-pill">Nepali</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">NMA Licensed</span>
+            <span class="badge badge--pend">Rescue Cert</span>
+            <span class="badge badge--pend">WFR</span>
+          </div>
+          <p class="xs muted">Leads technical high passes, post-army Israeli departures, and NMA trekking peaks with satellite check-in protocols.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Guide 4: Ram T. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Ram T.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 4.9 · 27 reviews</span>
+            <span class="badge badge--dark">Cultural Lead</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Ram T.</div><div class="gcard__region">Langtang · Helambu · Gosainkunda</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>8 yrs</b><span>Experience</span></div>
+            <div><b>44</b><span>Treks led</span></div>
+            <div><b>4,984 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill">Nepali</span>
+            <span class="lang-pill">Tamang</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">Govt. Licensed</span>
+            <span class="badge badge--pend">High-Alt FA</span>
+          </div>
+          <p class="xs muted">Raised along the Langtang valley trail—brings deep Tamang heritage, monastery etiquette, and road-access flexibility.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Guide 5: Doma L. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Doma L.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 4.8 · 19 reviews</span>
+            <span class="badge badge--dark" style="background:var(--rhodo-600);border-color:var(--rhodo-600)">Female Guide</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Doma L.</div><div class="gcard__region">Everest · Poon Hill · Langtang</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>6 yrs</b><span>Experience</span></div>
+            <div><b>34</b><span>Treks led</span></div>
+            <div><b>5,364 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill lang-pill--he">עברית conversational</span>
+            <span class="lang-pill">Nepali</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">Govt. Licensed</span>
+            <span class="badge badge--pend">WFR</span>
+          </div>
+          <p class="xs muted">Leads family and beginner-friendly itineraries with clear evening briefings and zero rush on steep acclimatisation days.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Guide 6: Tenzing K. -->
+      <article class="gcard">
+        <div class="gcard__photo">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=800&q=75" alt="Illustrative portrait of Tenzing K.">
+          <div class="gcard__scrim"></div>
+          <div class="gcard__top">
+            <span class="badge badge--verified">★ 4.9 · 38 reviews</span>
+            <span class="badge badge--dark">Circuit Lead</span>
+          </div>
+          <div class="gcard__bottom">
+            <div><div class="gcard__name">Tenzing K.</div><div class="gcard__region">Annapurna Circuit · Manaslu</div></div>
+            <span class="mono xs" style="background:rgb(255 255 255 / .18);padding:4px 8px;border-radius:var(--r-pill)">Illustrative</span>
+          </div>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__stats">
+            <div><b>12 yrs</b><span>Experience</span></div>
+            <div><b>61</b><span>Treks led</span></div>
+            <div><b>5,416 m</b><span>Max regular</span></div>
+          </div>
+          <div class="gcard__pills">
+            <span class="lang-pill">English</span>
+            <span class="lang-pill">Nepali</span>
+            <span class="lang-pill">Hindi</span>
+          </div>
+          <div class="gcard__pills">
+            <span class="badge badge--ok">NMA Licensed</span>
+            <span class="badge badge--pend">Rescue Cert</span>
+          </div>
+          <p class="xs muted">Multi-week circuit specialist experienced with Thorong La winter starts, weather reroutes, and 50+ trekker pacing.</p>
+          <div class="gcard__lic"><span>Licence ID</span><span class="placeholder-val">[to supply]</span></div>
+          <div class="gcard__actions">
+            <a class="btn btn--navy btn--sm">View profile</a>
+            <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg> Video call</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW WE HIRE, TRAIN & RETAIN ================= -->
+<section class="section section--dark">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0;max-width:660px">
+        <span class="eyebrow">How We Hire, Train &amp; Retain</span>
+        <h2 class="h2">No hand-off to a stranger at Tribhuvan arrivals.</h2>
+        <p class="lead">Four operating rules designed so experienced mountain professionals stay with us season after season.</p>
+      </div>
+      <span class="badge badge--dark" style="border-color:rgb(255 255 255 / .24);padding:8px 14px;height:auto">Staffing terms confirmed pre-launch</span>
+    </div>
+
+    <div class="hire-grid">
+      <div class="hire-card">
+        <div class="row row--between">
+          <span class="hire-card__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="hire-card__num">STEP 01</span>
+        </div>
+        <b class="h4" style="font-size:18px">No unvetted freelancers</b>
+        <p>Every lead guide holds verified DoT / NMA licensing, trail references, and an internal safety check before appearing on our roster.</p>
+      </div>
+      <div class="hire-card">
+        <div class="row row--between">
+          <span class="hire-card__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+          <span class="hire-card__num">STEP 02</span>
+        </div>
+        <b class="h4" style="font-size:18px">WFR &amp; altitude refreshers</b>
+        <p>Hands-on Wilderness First Responder recertification, AMS decision drills, oximeter checks, and satellite SOS practice before peak seasons.</p>
+      </div>
+      <div class="hire-card">
+        <div class="row row--between">
+          <span class="hire-card__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="hire-card__num">STEP 03</span>
+        </div>
+        <b class="h4" style="font-size:18px">Fair pay &amp; retention</b>
+        <p>Transparent daily wages above local minimums, full accident insurance, cold-weather kit allowance, and off-season skill upgrades.</p>
+      </div>
+      <div class="hire-card">
+        <div class="row row--between">
+          <span class="hire-card__ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2Z"/></svg></span>
+          <span class="hire-card__num">STEP 04</span>
+        </div>
+        <b class="h4" style="font-size:18px">Direct pre-trip comms</b>
+        <p>You speak directly with your assigned guide on video call or WhatsApp before your final balance—eliminating the sales-to-ops disconnect.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PORTER WELFARE & IMPACT BANNER (C4) ================= -->
+<section class="section">
+  <div class="container">
+    <div class="impact-banner">
+      <div class="impact-banner__media">
+        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=75" alt="Trekking team walking along a high mountain trail">
+      </div>
+      <div class="impact-banner__body">
+        <span class="eyebrow">Porter Welfare &amp; Impact · Frame C4</span>
+        <h2 class="h2">No trek runs on one pair of boots.</h2>
+        <p class="lead">Guides lead the route—porters carry the duffel, read the weather, and keep the mountain moving. Inspect how wages, load caps, gear kits, and insurance appear right on your price receipt.</p>
+        <div class="impact-facts">
+          <span class="chip chip--sm">Load limit <span class="placeholder-val" style="margin-inline-start:4px">[kg to confirm]</span></span>
+          <span class="chip chip--sm">Porter wage &amp; insurance itemised</span>
+          <span class="chip chip--sm">Community fund <span class="proposed-flag" style="font-size:9px;padding:2px 6px;margin-inline-start:4px">Proposed</span></span>
+        </div>
+        <div class="row" style="gap:12px;margin-top:6px">
+          <a class="btn btn--navy">Read Porter Welfare &amp; Impact →</a>
+          <a class="btn btn--ghost">See Sample Price Receipt</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:58px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

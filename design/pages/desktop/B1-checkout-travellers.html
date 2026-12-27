@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>B1 · Checkout — Travellers — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Focused Checkout Chrome ---------- */
+  .checkout-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--sh-1);
+    position: relative;
+    z-index: 40;
+  }
+  .checkout-header__inner {
+    height: 84px;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 28px;
+  }
+  .checkout-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .checkout-brand img {
+    height: 44px;
+    width: auto;
+  }
+  .checkout-stepper {
+    justify-content: center;
+    max-width: 720px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .checkout-stepper .stepper__item {
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .checkout-stepper .stepper__num {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    flex: none;
+  }
+  .checkout-stepper .stepper__line {
+    min-width: 18px;
+  }
+  .help-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 42px;
+    padding-inline: 14px 16px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    color: var(--navy-900);
+    font: 700 13px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .help-pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--glacier-500);
+    box-shadow: 0 0 0 3px rgb(79 195 224 / .24);
+  }
+  .checkout-subbar {
+    background: var(--snow);
+    border-bottom: 1px solid var(--line);
+  }
+  .checkout-subbar__inner {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-500);
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: var(--navy-900);
+  }
+
+  /* ---------- Checkout Workspace ---------- */
+  .checkout-section {
+    padding-block: 36px 84px;
+    background: linear-gradient(180deg, var(--paper) 0%, #f5f2ec 100%);
+  }
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 36px;
+    align-items: start;
+  }
+  .checkout-main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .checkout-rail {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Page Title ---------- */
+  .step-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .step-intro .h1 {
+    font-size: 42px;
+    line-height: 1.08;
+  }
+
+  /* ---------- Trip Summary Mini Bar ---------- */
+  .trip-mini {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-2);
+    padding: 14px 18px 14px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .trip-mini__left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .trip-mini__thumb {
+    width: 96px;
+    height: 70px;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    flex: none;
+    background: var(--navy-800);
+  }
+  .trip-mini__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .trip-mini__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-500);
+  }
+  .trip-mini__meta .mono {
+    color: var(--navy-900);
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .trip-mini__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    flex: none;
+  }
+
+  /* ---------- Form Cards ---------- */
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-2);
+    overflow: hidden;
+  }
+  .form-card__head {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--snow);
+  }
+  .form-card__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .traveller-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--navy-900);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    font: 700 14px/1 var(--font-mono);
+    flex: none;
+  }
+  .traveller-num--soft {
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    border: 1px solid var(--glacier-200);
+  }
+  .form-card__body {
+    padding: 24px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 16px;
+  }
+  .input {
+    justify-content: space-between;
+    font-weight: 500;
+  }
+  .input__inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .input .ico {
+    width: 17px;
+    height: 17px;
+    color: var(--ink-400);
+  }
+  .input--readonly {
+    background: var(--paper);
+    border-style: dashed;
+  }
+  .input--textarea {
+    height: auto;
+    min-height: 92px;
+    align-items: flex-start;
+    padding: 13px 16px;
+    line-height: 1.5;
+    font-size: 14.5px;
+    color: var(--ink-700);
+  }
+  .passport-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--r-md);
+    background: var(--glacier-100);
+    border: 1px solid var(--glacier-200);
+    font-size: 13px;
+    color: var(--navy-900);
+  }
+  .passport-note .ico {
+    width: 17px;
+    height: 17px;
+    color: var(--blue-600);
+  }
+  .req-star {
+    color: var(--ember-600);
+    margin-inline-start: 2px;
+  }
+
+  /* ---------- Segmented Language Control ---------- */
+  .lang-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--snow);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 4px;
+    gap: 4px;
+    height: 52px;
+  }
+  .lang-seg__opt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: var(--r-sm);
+    font: 700 14px/1 var(--font-sans);
+    color: var(--ink-500);
+  }
+  .lang-seg__opt.is-active {
+    background: var(--navy-900);
+    color: var(--white);
+    box-shadow: var(--sh-1);
+  }
+
+  /* ---------- Dietary Choice Grid ---------- */
+  .diet-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .diet-pill {
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 12px;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+  .diet-pill b {
+    font-size: 13.5px;
+    color: var(--navy-900);
+  }
+  .diet-pill span {
+    font-size: 11.5px;
+    color: var(--ink-500);
+    line-height: 1.3;
+  }
+  .diet-pill.is-selected {
+    border-color: var(--navy-900);
+    background: var(--snow);
+    box-shadow: 0 0 0 3px rgb(11 22 40 / .07);
+  }
+  .diet-pill.is-selected::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--glacier-500);
+  }
+  .diet-note {
+    padding: 11px 14px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    border: 1px dashed var(--stone-300);
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--ink-700);
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .diet-note .ico {
+    width: 16px;
+    height: 16px;
+    color: var(--blue-600);
+    margin-top: 2px;
+  }
+
+  /* ---------- Companion Traveller Collapse Trigger ---------- */
+  .collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: var(--r-pill);
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--ink-700);
+    font: 600 12px/1 var(--font-sans);
+  }
+  .add-traveller-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-radius: var(--r-lg);
+    border: 1.5px dashed var(--stone-300);
+    background: rgb(255 255 255 / .65);
+    color: var(--ink-700);
+    font-size: 13.5px;
+  }
+
+  /* ---------- Toggle Rows (Family Updates) ---------- */
+  .pref-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px 18px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .pref-row--tint {
+    background: var(--rhodo-100);
+    border-color: #efb9cb;
+  }
+  .pref-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .pref-row__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font: 700 14.5px/1.3 var(--font-sans);
+    color: var(--navy-900);
+  }
+  .pref-row p {
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.48;
+  }
+
+  /* ---------- Bottom Action Bar ---------- */
+  .checkout-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 8px;
+  }
+  .checkout-actions__right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .action-sub {
+    font-size: 12px;
+    color: var(--ink-500);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* ---------- Sticky Right Receipt & Reassurance ---------- */
+  .receipt__head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .receipt__head .lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding-inline: 9px;
+    border-radius: var(--r-pill);
+    background: rgb(79 195 224 / .18);
+    border: 1px solid rgb(127 214 236 / .35);
+    color: var(--glacier-400);
+    font: 700 10.5px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .receipt__line {
+    font-size: 13.5px;
+    padding: 8px 0;
+  }
+  .receipt__toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-block: 8px 6px;
+    border-radius: var(--r-md);
+    background: var(--snow);
+    border: 1px solid var(--line);
+  }
+  .receipt__total {
+    align-items: center;
+  }
+  .receipt__total .mono {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .receipt__total > .mono {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .reassure-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-1);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .reassure-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .reassure-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .reassure-item b {
+    display: block;
+    font-size: 13.5px;
+    color: var(--navy-900);
+    line-height: 1.3;
+  }
+  .reassure-item > div > span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-top: 2px;
+    line-height: 1.45;
+  }
+
+  /* ---------- Minimal Focused Footer ---------- */
+  .checkout-footer {
+    background: var(--navy-950);
+    color: rgb(255 255 255 / .72);
+    padding-block: 36px 28px;
+    font-size: 13px;
+  }
+  .checkout-footer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgb(255 255 255 / .1);
+  }
+  .checkout-footer__links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .checkout-footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 18px;
+    padding-inline-end: 340px;
+    font-size: 12px;
+    color: rgb(255 255 255 / .56);
+  }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="B1">
+<!-- PSYCH: P1 (Anxiety Reducer — passport/privacy micro-copy & no charge yet), P2 (Honest Price Receipt — itemised $1,890 x 2 = $3,780 USD locked 14d), P3 (Real Faces — meet Pemba S. on video before deposit), P7 (Progress Commitment — 4-step stepper 1 of 4), P13 (Proxy Reassurance — emergency contact & Proposed O2 family check-ins), P14 (Honest Scarcity — live 4 of 12 seats left, zero countdown timers) -->
+<div class="sample-tag"><b>B1</b> · Checkout — Travellers · Sample content</div>
+
+<!-- ================= FOCUSED CHECKOUT HEADER ================= -->
+<header class="checkout-header">
+  <div class="container checkout-header__inner">
+    <a class="checkout-brand" href="#">
+      <img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks">
+    </a>
+
+    <nav class="stepper checkout-stepper" aria-label="Checkout progress">
+      <div class="stepper__item is-current">
+        <span class="stepper__num">1</span>
+        <span>Travellers</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item">
+        <span class="stepper__num">2</span>
+        <span>Safety &amp; Insurance</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item">
+        <span class="stepper__num">3</span>
+        <span>Payment Plan</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__item">
+        <span class="stepper__num">4</span>
+        <span>Confirmed</span>
+      </div>
+    </nav>
+
+    <a class="help-pill" href="#">
+      <span class="help-pill__dot"></span>
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+      <span>Need help? WhatsApp</span>
+    </a>
+  </div>
+</header>
+
+<!-- Subbar -->
+<div class="checkout-subbar">
+  <div class="container checkout-subbar__inner">
+    <a class="back-link" href="#">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to Everest Base Camp Classic</span>
+    </a>
+    <div class="row" style="gap:16px">
+      <span class="mono xs">QUOTE REF: <b style="color:var(--navy-900)">ST-2027-EBC-04</b></span>
+      <span>·</span>
+      <span class="xs">Nothing charged today — review payment options in Step 3</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHECKOUT BODY ================= -->
+<main class="checkout-section">
+  <div class="container">
+    <div class="checkout-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="checkout-main">
+
+        <div class="step-intro">
+          <span class="eyebrow">Step 1 of 4 · Traveller Details</span>
+          <h1 class="h1">Who is <span class="italic-accent">walking with us?</span></h1>
+          <p class="lead">Enter names exactly as printed on passports so Kathmandu ops can reserve Lukla flights and Khumbu permits without re-issue fees.</p>
+        </div>
+
+        <!-- Trip Summary Mini Bar -->
+        <div class="trip-mini">
+          <div class="trip-mini__left">
+            <div class="trip-mini__thumb">
+              <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=360&q=75" alt="Everest Base Camp prayer flags">
+            </div>
+            <div>
+              <div class="row" style="gap:10px; flex-wrap:wrap">
+                <b class="h4" style="font-size:17px; color:var(--navy-900)">Everest Base Camp Classic · 14 days</b>
+                <span class="badge badge--verified" style="height:22px; font-size:10.5px">Max 5,364 m</span>
+              </div>
+              <div class="trip-mini__meta">
+                <span class="row" style="gap:5px"><svg class="ico ico-sm" style="width:14px;height:14px;color:var(--blue-600)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="mono">12–25 Oct 2027</span></span>
+                <span>·</span>
+                <span class="row" style="gap:5px"><svg class="ico ico-sm" style="width:14px;height:14px;color:var(--blue-600)" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg><b style="color:var(--navy-900)">2 travellers</b></span>
+                <span>·</span>
+                <span>Standard Teahouse</span>
+              </div>
+            </div>
+          </div>
+          <div class="trip-mini__right">
+            <span class="badge badge--warn">4 of 12 seats left</span>
+            <a class="xs" style="font-weight:700; color:var(--blue-600)">Change dates</a>
+          </div>
+        </div>
+
+        <!-- Lead Traveller (Traveller 1) -->
+        <section class="form-card">
+          <div class="form-card__head">
+            <div class="form-card__title-wrap">
+              <span class="traveller-num">01</span>
+              <div>
+                <b class="h4" style="font-size:18px; color:var(--navy-900)">Lead Traveller</b>
+                <div class="xs muted">Primary contact for permits, guide video call &amp; booking receipt</div>
+              </div>
+            </div>
+            <span class="badge badge--ok">In progress</span>
+          </div>
+
+          <div class="form-card__body">
+            <div class="passport-note">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+              <span><b>Why we ask:</b> Exact passport spelling is required by Tara/Summit Air Lukla manifests and Sagarmatha NP permits. We do not collect card details or passport scans on this step.</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <span class="label">Given name(s) as in passport <span class="req-star">*</span></span>
+                <div class="input input--focus">
+                  <span class="input__inner">Daniel</span>
+                  <svg class="ico" style="color:var(--glacier-500)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <span class="help">Include middle name if printed on your photo page</span>
+              </div>
+              <div class="field">
+                <span class="label">Surname as in passport <span class="req-star">*</span></span>
+                <div class="input">
+                  <span class="input__inner">Shapiro</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <span class="label">Email address <span class="req-star">*</span></span>
+                <div class="input">
+                  <span class="input__inner"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>daniel.shapiro@example.com</span>
+                </div>
+                <span class="help">Booking receipt &amp; My Trip portal link go here</span>
+              </div>
+              <div class="field">
+                <span class="label">Phone / WhatsApp <span class="req-star">*</span></span>
+                <div class="input">
+                  <span class="input__inner"><span class="mono" style="font-size:13px; color:var(--ink-500); border-inline-end:1px solid var(--line); padding-inline-end:10px">IL +972</span><span class="mono">50-000-0142</span></span>
+                  <span class="badge badge--ok" style="height:20px; font-size:10px; padding-inline:7px">WhatsApp</span>
+                </div>
+                <span class="help">Used by Kathmandu ops for flight updates — zero marketing</span>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <span class="label">Nationality (passport) <span class="req-star">*</span></span>
+                <div class="input">
+                  <span class="input__inner"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Israel</span>
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">Date of birth <span class="req-star">*</span></span>
+                <div class="input">
+                  <span class="input__inner mono">14 / 05 / 1991</span>
+                  <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">Preferred language</span>
+                <div class="lang-seg">
+                  <span class="lang-seg__opt is-active">English</span>
+                  <span class="lang-seg__opt" lang="he" dir="rtl" style="font-family:Heebo">עברית</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dietary Preference -->
+            <div class="field" style="gap:10px">
+              <div class="row row--between">
+                <span class="label">Dietary preference on the trail</span>
+                <span class="xs muted">Pre-notified to lodges before Day 1</span>
+              </div>
+              <div class="diet-grid">
+                <div class="diet-pill is-selected">
+                  <b>Kosher-style</b>
+                  <span>No pork/shellfish, separated prep request</span>
+                </div>
+                <div class="diet-pill">
+                  <b>Strict kosher enquiry</b>
+                  <span>Sealed dry-pack options (+$180/person)</span>
+                </div>
+                <div class="diet-pill">
+                  <b>Vegetarian</b>
+                  <span>Dal bhat, eggs, rice, pasta &amp; soups</span>
+                </div>
+                <div class="diet-pill">
+                  <b>Gluten-free</b>
+                  <span>Rice &amp; potato staples flagged to cook</span>
+                </div>
+              </div>
+              <div class="diet-note">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <span><b>Honest kitchen note:</b> Fresh supervised kosher meat isn't sold on the Khumbu trail. For strict kosher observance, ops can help coordinate sealed dry meals &amp; Chabad Kathmandu Shabbat pickups separately — no silent surcharges added here.</span>
+              </div>
+            </div>
+
+            <!-- Medical & Allergy Notes -->
+            <div class="field">
+              <div class="row row--between">
+                <span class="label">Medical conditions, medications &amp; allergies</span>
+                <span class="xs muted">Confidential · guide &amp; ops safety only</span>
+              </div>
+              <div class="input input--textarea">Mild seasonal pollen sensitivity; carries personal antihistamine in daypack. No known food or drug allergies. Comfortable hiking 5 hrs uphill.</div>
+              <span class="help">Examples: asthma, knee surgery, penicillin allergy, Diamox use, or dietary cross-contact risk.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Companion Traveller 2 (Open, compact with collapse control) -->
+        <section class="form-card">
+          <div class="form-card__head">
+            <div class="form-card__title-wrap">
+              <span class="traveller-num traveller-num--soft">02</span>
+              <div>
+                <div class="row" style="gap:8px">
+                  <b class="h4" style="font-size:18px; color:var(--navy-900)">Traveller 2 · Yael Shapiro</b>
+                  <span class="badge badge--ok" style="height:20px; font-size:10px">Required for Lukla</span>
+                </div>
+                <div class="xs muted">Israel · DOB <span class="mono">22/11/1992</span> · Vegetarian · Hebrew preferred</div>
+              </div>
+            </div>
+            <div class="row" style="gap:10px">
+              <div class="row" style="gap:7px">
+                <span class="toggle"></span>
+                <span class="xs muted">Use Traveller 1 contact</span>
+              </div>
+              <span class="collapse-btn">
+                <span>Hide</span>
+                <svg class="ico ico-sm" style="width:14px;height:14px" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-card__body" style="padding:20px 28px 24px; gap:16px">
+            <div class="form-grid-2">
+              <div class="field">
+                <span class="label">Full name as in passport <span class="req-star">*</span></span>
+                <div class="input"><span class="input__inner">Yael Shapiro</span></div>
+              </div>
+              <div class="field">
+                <span class="label">Email &amp; WhatsApp</span>
+                <div class="input"><span class="input__inner">yael.shapiro@example.com · <span class="mono xs">50-000-0143</span></span></div>
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <div class="field">
+                <span class="label">Nationality</span>
+                <div class="input"><span class="input__inner">Israel</span><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+              </div>
+              <div class="field">
+                <span class="label">Date of birth</span>
+                <div class="input"><span class="input__inner mono">22 / 11 / 1992</span><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+              </div>
+              <div class="field">
+                <span class="label">Preferred language</span>
+                <div class="lang-seg">
+                  <span class="lang-seg__opt">English</span>
+                  <span class="lang-seg__opt is-active" lang="he" dir="rtl" style="font-family:Heebo">עברית</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <span class="label">Dietary preference</span>
+                <div class="input"><span class="input__inner">Vegetarian (no seafood / no pork)</span><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+              </div>
+              <div class="field">
+                <span class="label">Medical / allergy note</span>
+                <div class="input input--readonly"><span class="muted" style="font-size:14px">None declared (can update in portal anytime)</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add traveller dashed row -->
+        <div class="add-traveller-bar">
+          <div class="row" style="gap:10px">
+            <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span><b>Adding a friend later?</b> Two more seats are open on <span class="mono">12 Oct 2027</span> (4 of 12 left live).</span>
+          </div>
+          <a class="btn btn--outline btn--sm" style="height:36px">+ Add traveller 3</a>
+        </div>
+
+        <!-- Emergency Contact & Family Updates -->
+        <section class="form-card">
+          <div class="form-card__head">
+            <div class="form-card__title-wrap">
+              <span class="traveller-num traveller-num--soft">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div>
+                <b class="h4" style="font-size:18px; color:var(--navy-900)">Emergency Contact &amp; Family Updates</b>
+                <div class="xs muted">So the people who love you can breathe easy while signal is patchy</div>
+              </div>
+            </div>
+            <span class="badge badge--pend">Shared with ops only</span>
+          </div>
+
+          <div class="form-card__body">
+            <div class="form-grid-3">
+              <div class="field">
+                <span class="label">Emergency contact name <span class="req-star">*</span></span>
+                <div class="input"><span class="input__inner">Ruth Shapiro</span></div>
+              </div>
+              <div class="field">
+                <span class="label">Relationship <span class="req-star">*</span></span>
+                <div class="input"><span class="input__inner">Mother / Parent</span><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+              </div>
+              <div class="field">
+                <span class="label">Phone / WhatsApp <span class="req-star">*</span></span>
+                <div class="input"><span class="input__inner mono">+972 52-000-0198</span></div>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:10px; margin-top:4px">
+              <div class="pref-row">
+                <div class="pref-row__text">
+                  <div class="pref-row__title">
+                    <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+                    <span>Emergency-only ops alert (HE / EN)</span>
+                    <span class="badge badge--ok" style="height:20px; font-size:10px">Standard</span>
+                  </div>
+                  <p>Always active: if a guide triggers medical descent or helicopter evacuation, Kathmandu ops contacts Ruth Shapiro directly in Hebrew within the hour.</p>
+                </div>
+                <span class="toggle is-on"></span>
+              </div>
+
+              <div class="pref-row pref-row--tint">
+                <div class="pref-row__text">
+                  <div class="pref-row__title">
+                    <svg class="ico ico-sm" style="color:var(--rhodo-600)" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
+                    <span>O2 Family Share Check-ins</span>
+                    <span class="proposed-flag">Proposed</span>
+                  </div>
+                  <p>Opt-in evening village check-in link (e.g., <i>"Reached Namche 3,440 m · all well"</i>) with zero public visibility. You decide who sees it and can revoke access anytime.</p>
+                </div>
+                <span class="toggle is-on"></span>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row__text">
+                  <div class="pref-row__title">
+                    <span>Include daily SpO₂ oxygen notes in family link</span>
+                    <span class="proposed-flag">Proposed</span>
+                  </div>
+                  <p>Leave off to send simple arrival check-ins only, or turn on before departure inside My Trip Portal once O2 rollout is confirmed.</p>
+                </div>
+                <span class="toggle"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Action Bar -->
+        <div class="checkout-actions">
+          <div class="row" style="gap:16px">
+            <a class="btn btn--outline btn--sm">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span>Back to trip</span>
+            </a>
+            <a class="btn btn--ghost btn--sm">Save draft &amp; finish later</a>
+          </div>
+          <div class="checkout-actions__right">
+            <div class="action-sub">
+              <b>Next: Safety &amp; Insurance</b>
+              <div>No payment asked until Step 3</div>
+            </div>
+            <a class="btn btn--primary btn--lg">
+              <span>Continue to Safety</span>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT STICKY COLUMN: HONEST PRICE RECEIPT + REASSURANCE RAIL -->
+      <aside class="checkout-rail">
+        <div class="receipt">
+          <div class="receipt__head">
+            <div>
+              <b style="font-size:15px">Honest Price Receipt</b>
+              <div class="xs" style="color:rgb(255 255 255 / .68); margin-top:3px">EBC Classic · 2 travellers · USD</div>
+            </div>
+            <span class="lock-pill">
+              <svg class="ico ico-sm" style="width:12px;height:12px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Locked 14d
+            </span>
+          </div>
+
+          <div class="receipt__body">
+            <div class="receipt__group">Base all-in · $1,890 × 2</div>
+            <div class="receipt__line receipt__line--inc"><span>Licensed guide (14d · 1:6 cap)</span><span class="mono">$840</span></div>
+            <div class="receipt__line receipt__line--inc"><span>Porter (1:2 ratio · wage + ins.)</span><span class="mono">$380</span></div>
+            <div class="receipt__line receipt__line--inc"><span>Kathmandu ⇄ Lukla flights</span><span class="mono">$872</span></div>
+            <div class="receipt__line receipt__line--inc"><span>Sagarmatha NP + Khumbu fees</span><span class="mono">$100</span></div>
+            <div class="receipt__line receipt__line--inc"><span>Teahouses (12n) + 3 meals/day</span><span class="mono">$1,368</span></div>
+            <div class="receipt__line receipt__line--inc"><span>SpO₂, first-aid &amp; sat-messenger</span><span class="mono">$220</span></div>
+
+            <div class="receipt__group">Optional upgrade</div>
+            <div class="receipt__toggle-row">
+              <div>
+                <b class="xs" style="display:block; color:var(--navy-900)">Private room upgrade</b>
+                <span class="xs muted">+$140 × 2 = <span class="mono">+$280</span> where available</span>
+              </div>
+              <span class="toggle"></span>
+            </div>
+
+            <div class="receipt__group">Guidance only (not billed)</div>
+            <div class="receipt__line receipt__line--opt" style="border-bottom:0"><span>Suggested team tips (×2)</span><span class="mono">~$300</span></div>
+          </div>
+
+          <div class="receipt__total">
+            <div>
+              <b style="font-size:15px">Total (USD authoritative)</b>
+              <div class="xs muted">Deposit option in Step 3: <span class="mono" style="color:var(--blue-600); font-weight:700">$756</span> now</div>
+            </div>
+            <span class="mono">$3,780</span>
+          </div>
+          <div class="receipt__edge"></div>
+        </div>
+
+        <!-- Reassurance Rail -->
+        <div class="reassure-card">
+          <div class="row row--between">
+            <span class="eyebrow" style="font-size:10.5px">Why travellers trust us</span>
+            <span class="xs muted">No spam</span>
+          </div>
+
+          <div class="reassure-item">
+            <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt="Pemba S. illustrative guide" style="width:36px;height:36px">
+            <div>
+              <b>Meet your guide before deposit</b>
+              <span>15-min video call with Pemba S. (illustrative profile) — no hand-offs.</span>
+            </div>
+          </div>
+
+          <div class="reassure-item">
+            <span class="reassure-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></span>
+            <div>
+              <b>Zero hidden permits or flights</b>
+              <span>Lukla flights, Khumbu &amp; NP permits, and porter insurance are inside <span class="mono">$3,780</span>.</span>
+            </div>
+          </div>
+
+          <div class="reassure-item">
+            <span class="reassure-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+            <div>
+              <b>Free date-change policy</b>
+              <span>Exact window &amp; rules <span class="placeholder-val" style="font-size:10.5px; padding:0 5px">[Terms to confirm]</span></span>
+            </div>
+          </div>
+
+          <div class="reassure-item">
+            <span class="reassure-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+            <div>
+              <b>Human support online now</b>
+              <span>EN &amp; <span lang="he" dir="rtl" style="font-family:Heebo">עברית</span> · replies 7am–11pm NPT via WhatsApp.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</main>
+
+<!-- ================= MINIMAL CHECKOUT FOOTER ================= -->
+<footer class="checkout-footer">
+  <div class="container">
+    <div class="checkout-footer__top">
+      <div class="row" style="gap:18px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:36px;width:auto">
+        <span class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+      </div>
+      <div class="checkout-footer__links">
+        <a href="#">Honest pricing</a>
+        <a href="#">Altitude &amp; Safety</a>
+        <a href="#">Cancellation policy</a>
+        <a href="#">WhatsApp support</a>
+      </div>
+    </div>
+    <div class="checkout-footer__bottom">
+      <span>© 2027 Shalom Treks · Design mockup — synthetic traveller names, phone numbers, and quote references</span>
+      <span>English · <span lang="he" dir="rtl" style="font-family:Heebo">עברית</span> · USD authoritative</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

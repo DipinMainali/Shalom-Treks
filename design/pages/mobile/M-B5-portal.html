@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-B5 · Mobile Traveler Portal v2 — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body.mb5-body {
+    background: var(--snow);
+    padding-bottom: 108px;
+  }
+
+  /* ---- Dark Himalayan Hero Shell ---- */
+  .mb5-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--grad-night);
+    color: var(--white);
+    padding-bottom: 22px;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+    box-shadow: var(--sh-3);
+  }
+  .mb5-hero__bg {
+    position: absolute; inset: 0; opacity: .24; pointer-events: none;
+  }
+  .mb5-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .mb5-hero__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgb(7 15 29 / .78) 0%, rgb(11 22 40 / .88) 60%, rgb(11 22 40 / .96) 100%);
+  }
+  .mb5-hero__inner { position: relative; z-index: 2; }
+  .m-status { color: var(--white); }
+  .m-status__icons { display: inline-flex; align-items: center; gap: 6px; }
+
+  .mb5-topbar {
+    height: 52px; padding-inline: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mb5-topbar img { height: 26px; width: auto; }
+  .mb5-ref {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 28px; padding-inline: 10px; border-radius: var(--r-pill);
+    background: rgb(79 195 224 / .16); border: 1px solid rgb(127 214 236 / .38);
+    color: var(--glacier-400); font: 700 10.5px/1 var(--font-mono); white-space: nowrap;
+  }
+
+  /* Welcome + countdown ring */
+  .mb5-welcome {
+    padding: 12px 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mb5-welcome__copy { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .mb5-welcome__eyebrow {
+    font: 700 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--glacier-400);
+  }
+  .mb5-welcome h1 {
+    font-family: var(--font-display);
+    font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; color: var(--white);
+  }
+  .mb5-welcome__sub { font-size: 12.5px; color: rgb(255 255 255 / .76); line-height: 1.4; }
+  .mb5-ring {
+    position: relative; width: 98px; height: 98px; flex: none;
+    display: grid; place-items: center;
+  }
+  .mb5-ring svg { position: absolute; inset: 0; width: 98px; height: 98px; transform: rotate(-90deg); }
+  .mb5-ring__text { text-align: center; position: relative; z-index: 2; }
+  .mb5-ring__text b { display: block; font: 700 28px/0.95 var(--font-display); color: var(--white); font-variant-numeric: tabular-nums; }
+  .mb5-ring__text span { display: block; font: 700 9.5px/1.1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--glacier-400); margin-top: 4px; }
+
+  /* Readiness glass card */
+  .mb5-ready-card {
+    margin-inline: 16px;
+    padding: 15px 16px;
+    border-radius: var(--r-xl);
+    background: rgb(255 255 255 / .09);
+    border: 1px solid rgb(255 255 255 / .2);
+    backdrop-filter: var(--blur);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .mb5-ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .mb5-ready-head b { font: 700 24px/1 var(--font-display); color: var(--white); }
+  .mb5-ready-head b small { font: 500 13px/1 var(--font-sans); color: rgb(255 255 255 / .75); margin-inline-start: 4px; }
+  .mb5-ready-chips {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .mb5-rchip {
+    background: rgb(7 15 29 / .44); border: 1px solid rgb(255 255 255 / .12);
+    border-radius: 10px; padding: 7px 6px; text-align: center;
+  }
+  .mb5-rchip span { display: block; font-size: 10px; color: rgb(255 255 255 / .68); line-height: 1.2; }
+  .mb5-rchip b { display: block; font: 700 11.5px/1.2 var(--font-mono); color: var(--white); margin-top: 2px; }
+  .mb5-rchip--warn b { color: var(--ember-400); }
+  .mb5-rchip--ok b { color: var(--glacier-400); }
+
+  /* ---- Horizontal Quick-Action Tiles ---- */
+  .mb5-quick-wrap { padding-top: 18px; }
+  .mb5-section-lbl {
+    padding-inline: 16px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .mb5-section-lbl b { font: 700 12px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-500); }
+  .mb5-quick-rail {
+    display: flex; gap: 10px;
+    overflow-x: auto; scrollbar-width: none;
+    padding-inline: 16px; padding-bottom: 4px;
+    max-width: 390px;
+  }
+  .mb5-quick-rail::-webkit-scrollbar { display: none; }
+  .mb5-tile {
+    flex: 0 0 98px;
+    min-height: 96px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px 10px;
+    box-shadow: var(--sh-1);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .mb5-tile--ember { background: var(--ember-100); border-color: var(--warn-bd); }
+  .mb5-tile__ico {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+    background: var(--glacier-100); color: var(--blue-600);
+  }
+  .mb5-tile--ember .mb5-tile__ico { background: var(--white); color: var(--ember-600); }
+  .mb5-tile b { display: block; font-size: 12.5px; line-height: 1.15; color: var(--navy-900); }
+  .mb5-tile span { display: block; font-size: 10.5px; color: var(--ink-500); margin-top: 2px; }
+  .mb5-tile--ember span { color: var(--ember-600); font-weight: 700; }
+
+  /* ---- Main Dashboard Stack ---- */
+  .mb5-main {
+    padding: 16px 16px 12px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .mb5-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 16px;
+    box-shadow: var(--sh-1);
+    display: flex; flex-direction: column; gap: 13px;
+  }
+  .mb5-card__head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .mb5-card__title {
+    display: flex; align-items: center; gap: 8px;
+    font: 700 15.5px/1.2 var(--font-sans); color: var(--navy-900);
+  }
+
+  /* ---- Checklist Cards ---- */
+  .mb5-check-list { display: flex; flex-direction: column; gap: 9px; }
+  .mb5-check-card {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    background: var(--snow);
+    min-height: 58px;
+  }
+  .mb5-check-card--urgent {
+    background: var(--ember-100);
+    border-color: #f6c3b3;
+  }
+  .mb5-check-card__body { flex: 1; min-width: 0; }
+  .mb5-check-card__body b { display: block; font-size: 13px; line-height: 1.25; color: var(--navy-900); }
+  .mb5-check-card__body span { display: block; font-size: 11.5px; color: var(--ink-500); margin-top: 2px; line-height: 1.3; }
+  .mb5-check-card--urgent .mb5-check-card__body span { color: var(--ember-600); }
+  .mb5-mini-btn {
+    min-height: 36px; padding-inline: 12px; font-size: 12px; flex: none;
+  }
+  .mb5-done-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: var(--r-md);
+    background: var(--glacier-100); border: 1px solid var(--glacier-200);
+    font-size: 12px; color: var(--blue-600); font-weight: 600;
+  }
+
+  /* ---- Payment Status ---- */
+  .mb5-pay-track {
+    display: flex; height: 11px; border-radius: 99px; overflow: hidden;
+    background: var(--ice-100); gap: 3px;
+  }
+  .mb5-pay-track .paid { width: 20%; background: var(--grad-glacier); border-radius: 99px; }
+  .mb5-pay-track .due { flex: 1; background: var(--navy-800); opacity: .16; border-radius: 99px; }
+  .mb5-pay-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 13px; border-radius: var(--r-md);
+    background: var(--snow); border: 1px solid var(--line);
+  }
+  .mb5-pay-row--paid { background: var(--glacier-100); border-color: var(--ok-bd); }
+  .mb5-pay-row b.small { display: block; color: var(--navy-900); font-size: 13px; }
+  .mb5-pay-row .mono { font-size: 16.5px; font-weight: 700; color: var(--navy-900); flex: none; }
+  .mb5-pay-row--paid .mono { color: var(--blue-600); }
+
+  /* ---- Guide Chat Preview ---- */
+  .mb5-chat-thread {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px; border-radius: var(--r-lg);
+    background: var(--snow); border: 1px solid var(--line);
+  }
+  .mb5-chat-thread .bubble { max-width: 88%; padding: 10px 12px; font-size: 13px; }
+  .mb5-chat-thread .bubble--me { display: inline-block; width: fit-content; max-width: 88%; }
+  .mb5-chat-meta { font: 500 10px/1 var(--font-mono); color: var(--ink-400); margin-top: 3px; }
+  .mb5-chat-input {
+    height: 44px; padding-inline: 14px 6px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--stone-300);
+    background: var(--white);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-400);
+  }
+  .mb5-send {
+    width: 34px; height: 34px; border-radius: 50%; flex: none; margin-inline-start: auto;
+    background: var(--navy-900); color: var(--white); display: grid; place-items: center;
+  }
+
+  /* ---- Documents Vault ---- */
+  .mb5-doc {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 12px; border-radius: var(--r-lg);
+    border: 1px solid var(--line); background: var(--snow);
+  }
+  .mb5-doc--upload { border: 1.5px dashed var(--ember-500); background: var(--ember-100); }
+  .mb5-doc__ico {
+    width: 36px; height: 36px; border-radius: 10px; flex: none;
+    background: var(--white); border: 1px solid var(--line); color: var(--blue-600);
+    display: grid; place-items: center;
+  }
+  .mb5-doc--upload .mb5-doc__ico { border-color: #f6c3b3; color: var(--ember-600); }
+  .mb5-doc__body { flex: 1; min-width: 0; }
+  .mb5-doc__body b { display: block; font-size: 13px; color: var(--navy-900); line-height: 1.25; }
+  .mb5-doc__body span { display: block; font-size: 11.5px; color: var(--ink-500); margin-top: 2px; }
+  .mb5-doc--upload .mb5-doc__body span { color: var(--ember-600); }
+
+  /* ---- Family Share Proposed Card ---- */
+  .mb5-share-card {
+    border-color: #efb9cb;
+    background: linear-gradient(180deg, var(--white) 0%, var(--rhodo-100) 100%);
+  }
+  .mb5-share-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: var(--r-md);
+    background: var(--white); border: 1px dashed var(--blue-500);
+    font: 600 11.5px/1.2 var(--font-mono); color: var(--blue-600);
+    min-height: 44px;
+  }
+  .mb5-share-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---- Seasonal Avg mini grid ---- */
+  .mb5-wx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mb5-wx-cell {
+    background: var(--snow); border: 1px solid var(--line); border-radius: var(--r-md);
+    padding: 10px 11px;
+  }
+  .mb5-wx-cell span { display: block; font-size: 11px; color: var(--ink-500); }
+  .mb5-wx-cell b { display: block; font: 700 14px/1.2 var(--font-mono); color: var(--navy-900); margin-top: 2px; }
+  .mb5-wx-cell small { display: block; font-size: 10.5px; color: var(--blue-600); margin-top: 2px; }
+
+  .placeholder-val { white-space: normal; font-size: 10.5px; }
+
+  /* ---- Inline sample-tag above tabbar ---- */
+  .mb5-sample-wrap { display: flex; justify-content: center; padding: 4px 16px 0; }
+  .sample-tag {
+    position: static; inset: auto; display: inline-flex;
+    font-size: 9.5px; padding: 5px 10px;
+  }
+
+  /* ---- Tabbar touch target sizing ---- */
+  .m-tabbar a { min-width: 56px; min-height: 48px; justify-content: center; }
+</style>
+</head>
+<body class="artboard artboard--mobile mb5-body" data-frame="M-B5">
+<!-- PSYCH: P1 (Anxiety Reducer — readiness & seasonal averages clearly labeled), P3 (Real Faces — Pemba S. guide chat continuity), P5 (Safety Net — insurance & permit tracking), P7 (Progress Commitment — 118-day countdown ring & 62% bar), P12 (Reciprocity — Nepal visa & packing guidance), P13 (Proxy Reassurance — Family Share Proposed toggle), P16 (Pain-of-Paying Reduction — clear 20/80 split status) -->
+
+<!-- ================= DARK HERO HEADER ================= -->
+<header class="mb5-hero">
+  <div class="mb5-hero__bg">
+    <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=900&q=75" alt="">
+  </div>
+  <div class="mb5-hero__scrim"></div>
+
+  <div class="mb5-hero__inner">
+    <div class="m-status">
+      <span>9:41</span>
+      <span class="m-status__icons" aria-hidden="true">
+        <svg class="ico ico-sm" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <svg class="ico ico-sm" style="width:18px;height:15px" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+      </span>
+    </div>
+
+    <div class="mb5-topbar">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <div class="row" style="gap:8px">
+        <span class="mb5-ref"><span class="dot dot--live" style="width:6px;height:6px"></span> BK-2027-0891</span>
+        <span class="avatar avatar-initials" style="width:32px;height:32px;font-size:11px;border-width:1.5px">MK</span>
+      </div>
+    </div>
+
+    <div class="mb5-welcome">
+      <div class="mb5-welcome__copy">
+        <span class="mb5-welcome__eyebrow">Traveler Portal · v2</span>
+        <h1>Shalom, Maya</h1>
+        <p class="mb5-welcome__sub">EBC Classic · 14 days<br>Kathmandu briefing <b class="mono" style="color:var(--white)">12 Oct 2027</b></p>
+      </div>
+
+      <!-- 118-Day Countdown Ring -->
+      <div class="mb5-ring" role="img" aria-label="118 days left until departure">
+        <svg viewBox="0 0 98 98">
+          <defs>
+            <linearGradient id="cdRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4fc3e0"/>
+              <stop offset="100%" stop-color="#e8603c"/>
+            </linearGradient>
+          </defs>
+          <circle cx="49" cy="49" r="42" fill="rgb(7 15 29 / .48)" stroke="rgb(255 255 255 / .14)" stroke-width="7"/>
+          <circle cx="49" cy="49" r="42" fill="none" stroke="url(#cdRing)" stroke-width="7" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="100"/>
+        </svg>
+        <div class="mb5-ring__text">
+          <b>118</b>
+          <span>days left</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Readiness 62% Card -->
+    <div class="mb5-ready-card">
+      <div class="mb5-ready-head">
+        <div>
+          <span style="font:700 10.5px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--glacier-400)">Overall readiness</span>
+          <div style="margin-top:4px"><b class="mono">62%<small>complete</small></b></div>
+        </div>
+        <span class="badge" style="background:rgb(232 96 60 / .24);color:#fde8e1;border-color:rgb(240 133 102 / .45);font-size:10px;height:22px">1 priority</span>
+      </div>
+      <div class="progress" style="height:9px;background:rgb(255 255 255 / .14)"><span style="width:62%"></span></div>
+      <div class="mb5-ready-chips">
+        <div class="mb5-rchip"><span>Docs</span><b>2/4</b></div>
+        <div class="mb5-rchip mb5-rchip--warn"><span>Insurance</span><b>Due</b></div>
+        <div class="mb5-rchip mb5-rchip--ok"><span>Deposit</span><b>Paid</b></div>
+        <div class="mb5-rchip"><span>Packing</span><b>45%</b></div>
+      </div>
+      <a class="btn btn--primary btn--block" style="height:44px;font-size:13.5px" href="#">Upload insurance PDF →</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HORIZONTAL QUICK-ACTION TILES ================= -->
+<section class="mb5-quick-wrap" aria-label="Quick actions">
+  <div class="mb5-section-lbl">
+    <b>Quick actions</b>
+    <span class="xs muted">Swipe →</span>
+  </div>
+  <div class="mb5-quick-rail">
+    <a class="mb5-tile mb5-tile--ember" href="#">
+      <span class="mb5-tile__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <div><b>Upload PDF</b><span>Insurance</span></div>
+    </a>
+    <a class="mb5-tile" href="#">
+      <span class="mb5-tile__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></span>
+      <div><b>Guide chat</b><span>1 new msg</span></div>
+    </a>
+    <a class="mb5-tile" href="#">
+      <span class="mb5-tile__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span>
+      <div><b>Packing</b><span>45% ready</span></div>
+    </a>
+    <a class="mb5-tile" href="#">
+      <span class="mb5-tile__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+      <div><b>Itinerary</b><span>14 days</span></div>
+    </a>
+    <a class="mb5-tile" href="#">
+      <span class="mb5-tile__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
+      <div><b>Vault</b><span>2/4 docs</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD CARDS ================= -->
+<main class="mb5-main">
+
+  <!-- Checklist Cards -->
+  <section class="mb5-card">
+    <div class="mb5-card__head">
+      <h2 class="mb5-card__title">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+        Readiness checklist
+      </h2>
+      <span class="badge badge--pend" style="height:22px;font-size:10.5px">2 done · 4 left</span>
+    </div>
+
+    <div class="mb5-check-list">
+      <div class="mb5-check-card mb5-check-card--urgent">
+        <span class="checkbox" style="border-color:var(--ember-500)"></span>
+        <div class="mb5-check-card__body">
+          <b>High-altitude insurance</b>
+          <span>Heli rescue ≥ 6,000 m · Due 12 Sep</span>
+        </div>
+        <a class="btn btn--primary btn--sm mb5-mini-btn" href="#">Upload</a>
+      </div>
+
+      <div class="mb5-check-card">
+        <span class="checkbox"></span>
+        <div class="mb5-check-card__body">
+          <b>Invite companion (2 of 2)</b>
+          <span>Needed for Lukla flight &amp; permits</span>
+        </div>
+        <a class="btn btn--outline btn--sm mb5-mini-btn" href="#">Invite</a>
+      </div>
+
+      <div class="mb5-check-card">
+        <span class="checkbox"></span>
+        <div class="mb5-check-card__body">
+          <b>Kosher &amp; Shabbat prefs</b>
+          <span>2 min · shared with Pemba</span>
+        </div>
+        <a class="btn btn--outline btn--sm mb5-mini-btn" href="#">Set</a>
+      </div>
+
+      <div class="mb5-check-card">
+        <span class="checkbox"></span>
+        <div class="mb5-check-card__body">
+          <b>Gear &amp; Thamel rentals</b>
+          <span>45% packed · 10 kg duffel cap</span>
+        </div>
+        <a class="btn btn--navy btn--sm mb5-mini-btn" href="#">Gear</a>
+      </div>
+
+      <div class="mb5-done-bar">
+        <span class="row" style="gap:7px">
+          <svg class="ico ico-sm" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          2 done: Deposit paid · Passport verified
+        </span>
+        <span class="mono xs">100%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment Status Card -->
+  <section class="mb5-card">
+    <div class="mb5-card__head">
+      <h2 class="mb5-card__title">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Payment status
+      </h2>
+      <span class="badge badge--ok" style="height:22px;font-size:10.5px">20% Paid</span>
+    </div>
+
+    <div>
+      <div class="row row--between xs" style="margin-bottom:6px;font-weight:700">
+        <span style="color:var(--blue-600)">Deposit paid</span>
+        <span class="muted">80% due 12 Sep</span>
+      </div>
+      <div class="mb5-pay-track">
+        <span class="paid"></span>
+        <span class="due"></span>
+      </div>
+    </div>
+
+    <div class="stack" style="gap:8px">
+      <div class="mb5-pay-row mb5-pay-row--paid">
+        <div><b class="small">Deposit (20%) · Paid</b><span class="xs muted">16 Jun 2027 · •••• 4242</span></div>
+        <span class="mono">$756</span>
+      </div>
+      <div class="mb5-pay-row">
+        <div><b class="small">Balance (80%) · Scheduled</b><span class="xs muted">Due 12 Sep · 14d reminder</span></div>
+        <span class="mono">$3,024</span>
+      </div>
+    </div>
+
+    <div class="row row--between" style="padding-top:8px;border-top:1px dashed var(--line)">
+      <span class="xs muted">All-in total · 2 travellers</span>
+      <b class="mono" style="font-size:18px;color:var(--navy-900)">$3,780 USD</b>
+    </div>
+
+    <div class="row" style="gap:8px">
+      <a class="btn btn--outline" style="flex:1;height:44px;font-size:13px" href="#">Receipt</a>
+      <a class="btn btn--navy" style="flex:1;height:44px;font-size:13px" href="#">Pay balance</a>
+    </div>
+  </section>
+
+  <!-- Guide Chat Preview Card -->
+  <section class="mb5-card">
+    <div class="mb5-card__head">
+      <div class="row" style="gap:10px;min-width:0">
+        <img class="avatar" style="width:44px;height:44px;object-position:center 20%" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=70" alt="Pemba S. illustrative guide">
+        <div style="min-width:0">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <b style="font-size:15px;color:var(--navy-900)">Pemba S.</b>
+            <span class="badge badge--ok" style="height:20px;font-size:9.5px;padding-inline:6px"><span class="dot" style="width:6px;height:6px"></span> Online</span>
+          </div>
+          <div class="xs muted">14 yrs Khumbu · NMA <span class="placeholder-val" style="padding:0 4px">[to supply]</span></div>
+        </div>
+      </div>
+      <a class="btn btn--outline btn--sm mb5-mini-btn" href="#">Call</a>
+    </div>
+
+    <div class="mb5-chat-thread">
+      <div>
+        <div class="bubble bubble--them">Namaste Maya! Rent the −15°C down jacket in Thamel — saves ~$280 upfront and pack bulk. I’ll book a fitting over masala tea.</div>
+        <div class="mb5-chat-meta">Pemba S. · 09:48 NPT · WhatsApp sync</div>
+      </div>
+      <div style="text-align:end">
+        <div class="bubble bubble--me" style="text-align:start">Perfect! Let’s fit it on Day 1.</div>
+        <div class="mb5-chat-meta">Maya K. · 09:51 NPT</div>
+      </div>
+    </div>
+
+    <div class="mb5-chat-input">
+      <span>Message Pemba…</span>
+      <span class="mb5-send" aria-hidden="true">
+        <svg class="ico ico-sm" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      </span>
+    </div>
+  </section>
+
+  <!-- Documents Vault Status -->
+  <section class="mb5-card">
+    <div class="mb5-card__head">
+      <h2 class="mb5-card__title">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+        Documents vault
+      </h2>
+      <span class="badge badge--pend mono" style="height:22px;font-size:10.5px">2 / 4 ready</span>
+    </div>
+
+    <div class="stack" style="gap:8px">
+      <div class="mb5-doc">
+        <span class="mb5-doc__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/></svg></span>
+        <div class="mb5-doc__body"><b>Passport · Maya K.</b><span>Exp 2033 · encrypted PDF</span></div>
+        <span class="badge badge--ok" style="height:22px;font-size:10px">Ready</span>
+      </div>
+      <div class="mb5-doc">
+        <span class="mb5-doc__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+        <div class="mb5-doc__body"><b>Nepal Visa Guide</b><span>Crisp USD + photos checklist</span></div>
+        <span class="badge badge--ok" style="height:22px;font-size:10px">PDF</span>
+      </div>
+      <div class="mb5-doc">
+        <span class="mb5-doc__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2L4 19l8-4 8 4z"/></svg></span>
+        <div class="mb5-doc__body"><b>e-Permits (SNP + Khumbu)</b><span>Issued after balance &amp; slot 2</span></div>
+        <span class="badge badge--pend" style="height:22px;font-size:10px">Pending</span>
+      </div>
+      <div class="mb5-doc mb5-doc--upload">
+        <span class="mb5-doc__ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+        <div class="mb5-doc__body"><b>High-altitude insurance</b><span>Must cover ≥ 6,000 m rescue</span></div>
+        <a class="btn btn--primary btn--sm mb5-mini-btn" href="#">Upload</a>
+      </div>
+    </div>
+    <p class="xs muted">Verified broker partner: <span class="placeholder-val">[partner to supply]</span></p>
+  </section>
+
+  <!-- Family Share Proposed Toggle -->
+  <section class="mb5-card mb5-share-card">
+    <div class="mb5-card__head">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <h2 class="mb5-card__title" style="font-size:15px">Family Share</h2>
+        <span class="proposed-flag">Proposed</span>
+      </div>
+      <span class="toggle is-on" aria-label="Family Share enabled in preview"></span>
+    </div>
+    <p class="xs" style="color:var(--ink-700);line-height:1.5">
+      Evening village check-ins shared with Mom &amp; Dad (camp name &amp; OK status — never live GPS unless you opt in). Revoke anytime.
+    </p>
+    <div class="mb5-share-link">
+      <span>shalomtreks.example/f/maya-ebc-9k2</span>
+      <a class="row" style="gap:4px;color:var(--navy-900);font-family:var(--font-sans);font-size:11.5px;font-weight:700;flex:none" href="#">
+        <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy
+      </a>
+    </div>
+    <div class="row row--between">
+      <span class="chip" style="height:28px;font-size:11px">Mom &amp; Dad · WhatsApp</span>
+      <a class="small" style="font-weight:700;color:var(--blue-600)" href="#">Preview →</a>
+    </div>
+  </section>
+
+  <!-- Typical Seasonal Weather (honest average) -->
+  <section class="mb5-card">
+    <div class="mb5-card__head">
+      <b style="font-size:13.5px;color:var(--navy-900)">Khumbu · Oct typical avg.</b>
+      <span class="xs mono muted">Illustrative</span>
+    </div>
+    <div class="mb5-wx-grid">
+      <div class="mb5-wx-cell"><span>Lukla · 2,860 m</span><b>6° / 16°C</b><small>Clear AM</small></div>
+      <div class="mb5-wx-cell"><span>Namche · 3,440 m</span><b>2° / 12°C</b><small>Crisp breeze</small></div>
+      <div class="mb5-wx-cell"><span>Dingboche · 4,410 m</span><b>−3° / 8°C</b><small>Light frost</small></div>
+      <div class="mb5-wx-cell"><span>Gorakshep · 5,164 m</span><b>−8° / 4°C</b><small>Cold nights</small></div>
+    </div>
+  </section>
+
+  <div class="mb5-sample-wrap">
+    <div class="sample-tag"><b>M-B5</b> · Mobile Traveler Portal · Sample content</div>
+  </div>
+</main>
+
+<!-- ================= MOBILE TABBAR (Portal active) ================= -->
+<nav class="m-tabbar" aria-label="Primary navigation">
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20l6-12 4 6 3-4 5 10z"/></svg>
+    <span>Treks</span>
+  </a>
+  <a class="is-active" href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+    <span>Portal</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span>Tracker</span>
+  </a>
+  <a href="#">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+    <span>Help</span>
+  </a>
+</nav>
+</body>
+</html>

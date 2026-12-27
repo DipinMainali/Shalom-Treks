@@ -1,0 +1,330 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<title>S0 · Cover &amp; Brand Story — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css">
+<style>
+  .cover { position: relative; min-height: 940px; color: var(--white); overflow: hidden; }
+  .cover__media { position: absolute; inset: 0; }
+  .cover__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .cover__scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 15 29 / .9) 0%, rgb(7 15 29 / .55) 48%, rgb(7 15 29 / .1) 100%), linear-gradient(180deg, rgb(7 15 29 / .55) 0%, transparent 32%, rgb(7 15 29 / .85) 100%); }
+  .cover__top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 40px var(--gutter) 0; }
+  .cover__top img { height: 58px; width: auto; }
+  .cover__meta { display: flex; gap: 10px; }
+  .cover__body { position: relative; z-index: 2; padding: 120px var(--gutter) 0; display: grid; grid-template-columns: 1fr 400px; gap: 64px; align-items: end; }
+  .cover h1 { font-family: var(--font-display); font-size: 148px; line-height: .92; letter-spacing: -0.035em; font-weight: 700; }
+  .cover h1 em { font-style: italic; font-weight: 500; color: var(--ember-400); }
+  .cover .positioning { font-family: var(--font-display); font-size: 34px; line-height: 1.2; font-weight: 500; letter-spacing: -0.015em; max-width: 720px; margin-top: 28px; }
+  .cover .positioning span { color: var(--glacier-400); }
+  .index-card { padding: 26px; }
+  .index-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid rgb(255 255 255 / .1); font-size: 14px; }
+  .index-row:last-child { border-bottom: 0; }
+  .index-row .mono { color: var(--glacier-400); font-size: 12.5px; font-weight: 700; }
+  .index-row.is-here { color: var(--white); }
+  .index-row.is-here .mono { color: var(--ember-400); }
+  .cover__strip { position: relative; z-index: 2; margin: 72px var(--gutter) 0; padding: 22px 0 40px; border-top: 1px solid rgb(255 255 255 / .16); display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .cover__strip b { display: block; font: 700 30px/1 var(--font-display); letter-spacing: -0.02em; }
+  .cover__strip span { font-size: 13px; color: rgb(255 255 255 / .66); }
+
+  .story { display: grid; grid-template-columns: 1.05fr .95fr; gap: 72px; align-items: start; }
+  .story p + p { margin-top: 16px; }
+  .ribbon { display: grid; grid-template-columns: 2.2fr 1.4fr 1fr .8fr .7fr .6fr; height: 120px; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-2); }
+  .ribbon div { padding: 12px; display: flex; align-items: flex-end; font: 700 11px/1.2 var(--font-mono); color: var(--white); }
+  .pairing { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .pairing .card { padding: 20px; }
+  .pairing .big { font-family: var(--font-display); font-size: 54px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+  .pairing .big-he { font-family: "Frank Ruhl Libre", serif; font-size: 54px; line-height: 1; font-weight: 700; }
+  .voice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+
+  .principle { position: relative; padding: 28px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 12px; min-height: 300px; overflow: hidden; }
+  .principle__num { font: 700 64px/1 var(--font-display); color: var(--ice-100); position: absolute; inset-block-start: 18px; inset-inline-end: 24px; letter-spacing: -0.04em; }
+  .principle__ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--glacier-100); color: var(--blue-600); }
+  .principle--dark { background: var(--navy-900); color: var(--white); border-color: transparent; }
+  .principle--dark .principle__num { color: rgb(255 255 255 / .08); }
+  .principle--dark .principle__ico { background: rgb(232 96 60 / .18); color: var(--ember-400); }
+  .principle--dark .muted { color: rgb(255 255 255 / .68); }
+  .principle .practice { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 13px; }
+  .principle--dark .practice { border-top-color: rgb(255 255 255 / .14); }
+
+  .personas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .persona { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); display: flex; flex-direction: column; }
+  .persona__photo { height: 230px; position: relative; background: var(--navy-800); }
+  .persona__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .persona__photo .split { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+  .persona__photo .photo-card__scrim { background: linear-gradient(180deg, transparent 45%, rgb(7 15 29 / .85) 100%); }
+  .persona__name { position: absolute; inset-inline: 16px; inset-block-end: 14px; color: var(--white); }
+  .persona__name b { display: block; font: 600 22px/1.1 var(--font-display); letter-spacing: -0.015em; }
+  .persona__name span { font-size: 12px; opacity: .8; }
+  .persona__initials { height: 100%; display: grid; place-items: center; background: var(--grad-dawn); }
+  .persona__initials span { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; font: 700 38px/1 var(--font-display); color: var(--white); border: 2px solid rgb(255 255 255 / .5); background: rgb(255 255 255 / .1); }
+  .persona__body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .persona__quote { font-family: var(--font-display); font-size: 15.5px; line-height: 1.4; font-style: italic; color: var(--ink-700); }
+  .fd { border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+  .fd b { display: block; font: 800 10px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px; }
+  .fd--fear { background: var(--ember-100); color: var(--ink-900); }
+  .fd--fear b { color: var(--ember-600); }
+  .fd--desire { background: var(--glacier-100); color: var(--ink-900); }
+  .fd--desire b { color: var(--blue-600); }
+  .persona__foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .tag { font: 700 10.5px/1 var(--font-mono); padding: 5px 7px; border-radius: 6px; background: var(--snow); border: 1px solid var(--line); color: var(--ink-700); }
+  .tag--p { background: var(--navy-900); color: var(--white); border-color: var(--navy-900); }
+
+  .gap-table { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-2); }
+  .gap-table .table td { font-size: 13.5px; padding: 12px 16px; }
+  .gap-table .table td:first-child { font: 700 12.5px/1 var(--font-mono); color: var(--ember-600); width: 60px; }
+  .gap-table .table tr:last-child td { border-bottom: 0; }
+  .gap-table .table tr:nth-child(even) td { background: var(--paper); }
+  .mx { display: inline-flex; gap: 4px; }
+  .mx i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--blue-500); display: block; }
+  .mx i.f { background: var(--blue-500); }
+  .mx i.h { background: linear-gradient(90deg, var(--blue-500) 50%, transparent 50%); }
+  .mx i.us { border-color: var(--ember-500); background: var(--ember-500); }
+
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; align-items: stretch; border-radius: var(--r-xl); overflow: hidden; }
+  .flow > div { padding: 28px; }
+  .board-foot { background: var(--navy-950); color: rgb(255 255 255 / .7); padding: 36px var(--gutter) 64px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+</style></head>
+<body class="artboard artboard--board" data-frame="S0">
+<!-- PSYCH: P15, P10, P3, P1 -->
+<div class="sample-tag"><b>S0</b> · Cover &amp; Brand Story · Sample content</div>
+
+<!-- ================= COVER ================= -->
+<header class="cover on-dark">
+  <div class="cover__media"><img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=2200&q=75" alt=""></div>
+  <div class="cover__scrim"></div>
+  <div class="cover__top">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <div class="cover__meta">
+      <span class="chip chip--glass"><span class="dot dot--live"></span> Design System v2.0</span>
+      <span class="chip chip--glass mono" style="font-size:12px">DEC 2026 · 53 FRAMES · 6 BOARDS</span>
+      <span class="chip chip--glass">EN · עברית</span>
+    </div>
+  </div>
+  <div class="cover__body">
+    <div>
+      <span class="eyebrow" style="color:var(--glacier-400)">Shalom Treks · Product design language</span>
+      <h1 style="margin-top:22px">Summit<br><em>Dawn.</em></h1>
+      <p class="positioning">The Nepal trek you can <span>trust</span> before you land.</p>
+      <p class="lead" style="max-width:600px;margin-top:20px">A design system for a Kathmandu agency that wins on proof, not scenery: named guides, itemised prices, altitude plans and a Hebrew experience that feels native, not translated.</p>
+    </div>
+    <div class="card--glass index-card">
+      <div class="row row--between" style="margin-bottom:8px"><span class="eyebrow">In this system</span><span class="badge badge--dark">6 boards</span></div>
+      <div class="index-row is-here"><span class="mono">S0</span><span><b>Cover &amp; brand story</b></span><span class="xs" style="opacity:.6">you are here</span></div>
+      <div class="index-row"><span class="mono">S1</span><span>Colour, status &amp; contrast</span><span class="xs" style="opacity:.6">24 tokens</span></div>
+      <div class="index-row"><span class="mono">S2</span><span>Typography · EN + HE</span><span class="xs" style="opacity:.6">4 families</span></div>
+      <div class="index-row"><span class="mono">S3</span><span>Core components</span><span class="xs" style="opacity:.6">16 groups</span></div>
+      <div class="index-row"><span class="mono">S4</span><span>Trekking domain components</span><span class="xs" style="opacity:.6">14 parts</span></div>
+      <div class="index-row"><span class="mono">S5</span><span>Psychology patterns &amp; motion</span><span class="xs" style="opacity:.6">P1–P16</span></div>
+    </div>
+  </div>
+  <div class="cover__strip">
+    <div><b>15 gaps</b><span>found in the Nepal trekking market, each mapped to a feature</span></div>
+    <div><b>16 patterns</b><span>from behavioural psychology, each with an ethics guard</span></div>
+    <div><b>5 personas</b><span>from post-army Israelis to the parent at home</span></div>
+    <div><b>0 yellow</b><span>no amber, gold, green or teal, anywhere, ever</span></div>
+  </div>
+</header>
+
+<main class="board-body">
+
+  <!-- ================= BRAND STORY ================= -->
+  <section class="story">
+    <div class="stack-lg">
+      <span class="eyebrow">Brand story</span>
+      <h2 class="h1">Every agency shows the mountain. <span class="italic-accent">We show the people, the numbers and the plan.</span></h2>
+      <div class="lead">
+        <p>Since 2023 every foreign trekker in most of Nepal's parks has to book a licensed guide through a registered agency. That turned a price decision into a trust decision, and most agency sites still answer it with the same stock panorama and a WhatsApp number.</p>
+        <p>Summit Dawn is named for the hour on Kala Patthar (5,644 m) when navy sky turns coral over Everest. Navy is our calm: the facts, the permits, the oximeter readings. Ember is the dawn: we save it for the moments that matter, a booking, a summit, a "you can do this".</p>
+      </div>
+      <div class="row" style="gap:12px">
+        <span class="badge badge--ok">CONFIRMED · Brand anchors kept from v1</span>
+        <span class="proposed-flag">Proposed · Ember &amp; Rhododendron accents</span>
+      </div>
+    </div>
+    <div>
+      <div class="spec-label" style="margin-bottom:10px">Colour proportion · the dawn ribbon</div>
+      <div class="ribbon">
+        <div style="background:var(--navy-900)">Navy 900 · 40%</div>
+        <div style="background:var(--paper);color:var(--ink-700)">Paper · 25%</div>
+        <div style="background:var(--blue-600)">Blue 600</div>
+        <div style="background:var(--glacier-500);color:var(--navy-900)">Glacier</div>
+        <div style="background:var(--rhodo-500)">Rhodo</div>
+        <div style="background:var(--ember-500)">Ember</div>
+      </div>
+      <div class="pairing">
+        <div class="card"><div class="spec-label">Display · Fraunces</div><div class="big" style="margin-top:12px">Aa <span class="italic-accent" style="font-weight:500">Dawn</span></div><div class="xs muted" style="margin-top:10px">Editorial, warm, a little old-world: the voice of a story told at a teahouse table.</div></div>
+        <div class="card" dir="rtl" lang="he"><div class="spec-label" style="direction:ltr;text-align:end">Hebrew · Frank Ruhl Libre</div><div class="big-he" style="margin-top:12px">שחר <span style="color:var(--ember-500)">בפסגה</span></div><div class="xs muted" style="margin-top:10px;font-family:Heebo">אותו קול, באותה רמה. לא תרגום, אלא שפת אם.</div></div>
+      </div>
+      <div class="voice">
+        <div class="do"><b>Our voice</b><br>"You'll sleep at Namche (3,440 m) two nights. The second is for your lungs, not for us."</div>
+        <div class="dont"><b>Not our voice</b><br>"Experience the breathtaking majesty of the mighty Himalayas!!"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRINCIPLES ================= -->
+  <section>
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Six design principles</span><h2 class="h2">Rules we use to settle every design argument</h2></div>
+      <p class="small muted" style="max-width:360px">When two good ideas conflict, the lower-numbered principle wins. Safety facts beat aesthetics; honesty beats conversion.</p>
+    </div>
+    <div class="grid g-3">
+      <div class="principle principle--dark">
+        <span class="principle__num">01</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3 class="h3">Proof over scenery</h3>
+        <p class="small muted">Every hero earns its photo with a fact beside it: a licence placeholder, a guide's name, an altitude, a real seat count.</p>
+        <div class="practice"><b>In practice:</b> trust strip sits directly under every hero. <span class="mono" style="color:var(--glacier-400)">G2 · P10</span></div>
+      </div>
+      <div class="principle">
+        <span class="principle__num">02</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></span>
+        <h3 class="h3">Name the fear</h3>
+        <p class="small muted">Say the scary thing out loud ("Worried about altitude?") and answer it on the same screen, with ops-reviewed facts.</p>
+        <div class="practice"><b>In practice:</b> fear-FAQ blocks sit next to every itinerary day above 3,000 m. <span class="mono" style="color:var(--blue-600)">G4 · P1</span></div>
+      </div>
+      <div class="principle">
+        <span class="principle__num">03</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+        <h3 class="h3">Every dollar visible</h3>
+        <p class="small muted">Permits, Lukla flights, porter wages and suggested tips are itemised before anyone asks for an email address.</p>
+        <div class="practice"><b>In practice:</b> receipt component on trip, builder and checkout. No strike-through prices. <span class="mono" style="color:var(--blue-600)">G1 · P2</span></div>
+      </div>
+      <div class="principle">
+        <span class="principle__num">04</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/></svg></span>
+        <h3 class="h3">Faces, not logos</h3>
+        <p class="small muted">The guide who answers WhatsApp is the guide on the trail. Show the person, their languages and years, early and often.</p>
+        <div class="practice"><b>In practice:</b> "Your guide" card on trip page, checkout and portal. <span class="mono" style="color:var(--blue-600)">G6 · P3</span></div>
+      </div>
+      <div class="principle">
+        <span class="principle__num">05</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 4v3M4.9 7.9l2 2M19.1 7.9l-2 2"/></svg></span>
+        <h3 class="h3">Calm by default, warm at the peaks</h3>
+        <p class="small muted">Navy and paper carry 90% of every screen. Ember appears once per view, on the primary action or the emotional high point.</p>
+        <div class="practice"><b>In practice:</b> one <code class="mono xs">.btn--primary</code> per viewport; one italic accent per heading. <span class="mono" style="color:var(--blue-600)">P11 · P15</span></div>
+      </div>
+      <div class="principle">
+        <span class="principle__num">06</span>
+        <span class="principle__ico"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M6 5c0 4 2.5 7 6 8M10 5c-.5 3-2.5 6-6 8"/><path d="m13 21 4-9 4 9M14.5 18h5"/></svg></span>
+        <h3 class="h3">Two languages, one product</h3>
+        <p class="small muted">Hebrew is designed, not translated: mirrored layouts via logical properties, Frank Ruhl and Heebo, Shabbat and kosher as first-class filters.</p>
+        <div class="practice"><b>In practice:</b> every user-facing frame ships an RTL twin. <span class="mono" style="color:var(--blue-600)">G11 · P9</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PERSONAS ================= -->
+  <section>
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Who we design for</span><h2 class="h2">Five people, five different <span class="italic-accent">3 a.m. worries</span></h2></div>
+      <div class="row" style="gap:8px"><span class="badge badge--pend">Research-based archetypes</span><span class="badge badge--verified">Source: psychology-principles.md</span></div>
+    </div>
+    <div class="personas">
+      <article class="persona">
+        <div class="persona__photo"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=70" alt=""><div class="photo-card__scrim"></div><div class="persona__name"><b>Noa, 23</b><span>Post-army · Tel Aviv · HE first</span></div></div>
+        <div class="persona__body">
+          <p class="persona__quote">"Me and three friends from the unit, Annapurna, right after Pesach. My mum wants a phone number that actually answers."</p>
+          <div class="fd fd--fear"><b>Core fear</b>Being lost or stuck with a bad agency; parents worrying back home.</div>
+          <div class="fd fd--desire"><b>Core desire</b>Adventure with friends, Hebrew help, Shabbat and kosher flexibility.</div>
+          <div class="persona__foot"><span class="tag">C1</span><span class="tag">C2</span><span class="tag">O2</span><span class="tag tag--p">P9</span><span class="tag tag--p">P13</span></div>
+        </div>
+      </article>
+      <article class="persona">
+        <div class="persona__photo"><div class="split"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=70" alt=""><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=70" alt=""></div><div class="photo-card__scrim"></div><div class="persona__name"><b>David &amp; Ruth, 54</b><span>First trek · Tel Aviv / London</span></div></div>
+        <div class="persona__body">
+          <p class="persona__quote">"We walk 8 km on Saturdays. Is that enough for 4,000 metres, or are we kidding ourselves?"</p>
+          <div class="fd fd--fear"><b>Core fear</b>"Can we do it?" Altitude, comfort, holding a group back.</div>
+          <div class="fd fd--desire"><b>Core desire</b>Safe, well-paced days and comfortable lodges with a private room.</div>
+          <div class="persona__foot"><span class="tag">D3</span><span class="tag">T2</span><span class="tag">D5</span><span class="tag tag--p">P6</span><span class="tag tag--p">P1</span></div>
+        </div>
+      </article>
+      <article class="persona">
+        <div class="persona__photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=70" alt=""><div class="photo-card__scrim"></div><div class="persona__name"><b>Maya, 31</b><span>Solo female traveller · EN</span></div></div>
+        <div class="persona__body">
+          <p class="persona__quote">"I want to go alone but not be alone. And I want to know who I'm sharing a teahouse corridor with."</p>
+          <div class="fd fd--fear"><b>Core fear</b>Personal safety on the trail and loneliness in the evenings.</div>
+          <div class="fd fd--desire"><b>Core desire</b>A vetted group, and a female-guide option <span class="proposed-flag" style="padding:3px 6px;font-size:9px">Open decision</span></div>
+          <div class="persona__foot"><span class="tag">C2</span><span class="tag">T3</span><span class="tag">T4</span><span class="tag tag--p">P4</span><span class="tag tag--p">P9</span></div>
+        </div>
+      </article>
+      <article class="persona">
+        <div class="persona__photo"><img src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=600&q=70" alt=""><div class="photo-card__scrim"></div><div class="persona__name"><b>Arjun, 38</b><span>Experienced climber · Bengaluru</span></div></div>
+        <div class="persona__body">
+          <p class="persona__quote">"Island Peak after the Three Passes. Just tell me the permit, the garbage deposit and who carries the rope."</p>
+          <div class="fd fd--fear"><b>Core fear</b>Sloppy logistics; permit and deposit hassle eating summit days.</div>
+          <div class="fd fd--desire"><b>Core desire</b>A peak expedition with clear rules, kit lists and refund terms.</div>
+          <div class="persona__foot"><span class="tag">T6</span><span class="tag">D6</span><span class="tag tag--p">P10</span><span class="tag tag--p">P2</span></div>
+        </div>
+      </article>
+      <article class="persona">
+        <div class="persona__photo"><div class="persona__initials"><span>SB</span></div><div class="photo-card__scrim"></div><div class="persona__name"><b>Shira, 56</b><span>Noa's mother · at home in Haifa</span></div></div>
+        <div class="persona__body">
+          <p class="persona__quote">"She said there's no signal after Chhomrong. Three days. How am I supposed to sleep?"</p>
+          <div class="fd fd--fear"><b>Core fear</b>No news for days, and nobody to call who knows where her daughter is.</div>
+          <div class="fd fd--desire"><b>Core desire</b>Reassurance: a daily "all good" she can trust, in Hebrew.</div>
+          <div class="persona__foot"><span class="tag">O2</span><span class="tag tag--p">P13</span><span class="tag tag--p">P5</span><span class="proposed-flag" style="padding:3px 6px;font-size:9px">Proposed</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= GAP → FEATURE ================= -->
+  <section>
+    <div class="row row--between" style="align-items:end;margin-bottom:28px">
+      <div class="section-head" style="margin:0"><span class="eyebrow">Gap → feature map</span><h2 class="h2">What the market gets wrong, and what we ship instead</h2></div>
+      <div class="row xs muted" style="gap:16px">
+        <span class="row" style="gap:6px"><span class="mx"><i class="f"></i></span>strong</span>
+        <span class="row" style="gap:6px"><span class="mx"><i class="h"></i></span>partial</span>
+        <span class="row" style="gap:6px"><span class="mx"><i></i></span>absent</span>
+        <span class="row" style="gap:6px"><span class="mx"><i class="us"></i></span>Shalom v2 target</span>
+      </div>
+    </div>
+    <div class="gap-table">
+      <table class="table">
+        <thead><tr><th>Gap</th><th>Traveller pain</th><th>Summit Dawn feature</th><th>Local · Global · Market</th><th>Frames</th><th>Patterns</th></tr></thead>
+        <tbody>
+          <tr><td>G1</td><td><b>Hidden costs</b> after the deposit</td><td>Itemised price receipt · "no surprises" wording <span class="proposed-flag" style="padding:3px 6px;font-size:9px">Open decision</span></td><td><span class="mx"><i></i><i class="h"></i><i class="h"></i><i class="us"></i></span></td><td class="mono xs">D5 · T5 · B3</td><td class="mono xs">P2 · P16</td></tr>
+          <tr><td>G2</td><td><b>"Is this agency real?"</b></td><td>Credentials hub, licence &amp; TAAN <span class="placeholder-val">[to supply]</span></td><td><span class="mx"><i class="h"></i><i class="f"></i><i class="h"></i><i class="us"></i></span></td><td class="mono xs">T1</td><td class="mono xs">P10</td></tr>
+          <tr><td>G3</td><td><b>Text-wall itineraries</b></td><td>Modular day cards: altitude, hours, teahouse, meals</td><td><span class="mx"><i class="h"></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">D5 · D4</td><td class="mono xs">P1 · P8</td></tr>
+          <tr><td>G4</td><td><b>"Can I physically do this?"</b></td><td>Readiness check + 8-week training plan</td><td><span class="mx"><i></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">D3</td><td class="mono xs">P6 · P12</td></tr>
+          <tr><td>G5</td><td><b>Safety &amp; rescue</b> unclear</td><td>Altitude &amp; Safety Center · insurance step in checkout</td><td><span class="mx"><i class="h"></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">T2 · B2</td><td class="mono xs">P5 · P1</td></tr>
+          <tr><td>G6</td><td><b>Anonymous guides</b>, sales hand-off</td><td>Guide directory &amp; "Your guide" continuity</td><td><span class="mx"><i></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">T3 · D5 · B5</td><td class="mono xs">P3</td></tr>
+          <tr><td>G7</td><td><b>Fake-feeling reviews</b></td><td>Verified reviews with trip/date badge + persona filter</td><td><span class="mx"><i></i><i class="f"></i><i class="f"></i><i class="us"></i></span></td><td class="mono xs">T4</td><td class="mono xs">P4</td></tr>
+          <tr><td>G8</td><td><b>Loneliness</b> as a solo traveller</td><td>Join a group · traveller-mix chips (with consent)</td><td><span class="mx"><i></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">C2</td><td class="mono xs">P9 · P14</td></tr>
+          <tr><td>G9</td><td><b>Pre-trip uncertainty</b></td><td>"What happens next", portal, packing list</td><td><span class="mx"><i></i><i class="h"></i><i class="h"></i><i class="us"></i></span></td><td class="mono xs">B4 · B5 · B6</td><td class="mono xs">P7 · P12</td></tr>
+          <tr><td>G10</td><td><b>Family worry</b>, days without signal</td><td>Check-in tracker &amp; family share link <span class="proposed-flag" style="padding:3px 6px;font-size:9px">Proposed</span></td><td><span class="mx"><i></i><i></i><i></i><i class="us"></i></span></td><td class="mono xs">O1 · O2</td><td class="mono xs">P13</td></tr>
+          <tr><td>G11</td><td><b>Identity</b> ignored</td><td>Israeli Traveller Hub, native Hebrew RTL</td><td><span class="mx"><i class="h"></i><i></i><i></i><i class="us"></i></span></td><td class="mono xs">C1</td><td class="mono xs">P9 · P15</td></tr>
+          <tr><td>G12</td><td><b>Ethics</b> claimed, not shown</td><td>"Where your money goes" · porter welfare</td><td><span class="mx"><i class="h"></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">C4 · T5</td><td class="mono xs">P2 · P10</td></tr>
+          <tr><td>G13</td><td><b>Choice overload</b>, 24+ routes</td><td>Find-My-Trek quiz · compare max 3 · season planner</td><td><span class="mx"><i></i><i class="h"></i><i class="h"></i><i class="us"></i></span></td><td class="mono xs">D2 · D6 · D7</td><td class="mono xs">P8</td></tr>
+          <tr><td>G14</td><td><b>No closure</b> after the trip</td><td>Summit certificate, story, review, referral</td><td><span class="mx"><i></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">O3</td><td class="mono xs">P11 · P15</td></tr>
+          <tr><td>G15</td><td><b>Rule confusion</b>: TIMS, permits, deposits</td><td>Nepal Trekking Rules explainer (no signup wall)</td><td><span class="mx"><i></i><i class="h"></i><i></i><i class="us"></i></span></td><td class="mono xs">T6 · D8</td><td class="mono xs">P10 · P12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="xs muted" style="margin-top:12px">Capability ratings are a desk assessment (market-gap-report.md §3) and must be re-checked against live competitor sites before launch.</p>
+  </section>
+
+  <!-- ================= ONE-LINE SYSTEM ================= -->
+  <section class="flow" style="box-shadow:var(--sh-3)">
+    <div style="background:var(--navy-900);color:var(--white)" class="stack">
+      <span class="mono xs" style="color:var(--glacier-400)">01 · BEFORE THEY TRUST</span>
+      <b class="h3">Prove it.</b>
+      <p class="small" style="color:rgb(255 255 255 / .7)">Licence placeholders, real faces, itemised receipts, day-by-day altitude. Navy-dominant, calm, factual.</p>
+    </div>
+    <div style="background:var(--navy-700);color:var(--white)" class="stack">
+      <span class="mono xs" style="color:var(--glacier-400)">02 · WHILE THEY DECIDE</span>
+      <b class="h3">Guide it.</b>
+      <p class="small" style="color:rgb(255 255 255 / .7)">Three matches, not thirty. Steppers, readiness, honest seat counts from real departures.</p>
+    </div>
+    <div style="background:var(--grad-ember);color:var(--white)" class="stack">
+      <span class="mono xs" style="color:var(--white);opacity:.85">03 · WHEN THEY ARRIVE</span>
+      <b class="h3">Celebrate it.</b>
+      <p class="small" style="color:rgb(255 255 255 / .85)">Ember dawn moments: booking confirmed, summit reached, certificate in hand.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="board-foot">
+  <div class="row" style="gap:20px"><img src="../assets/img/shalom_treks_logo_light.svg" alt="" style="height:44px;width:auto"><span>Summit Dawn · Design System v2 · Design-only artefact, not imported by the app</span></div>
+  <span class="mono xs">DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+</footer>
+</body></html>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
 import { getQuoteByReference } from "@/server/db/repositories/quote-repository";
 import { createMoney, formatMoney, CurrencyCode } from "@/lib/money/currency";
 import { photoUrl } from "@/features/home/home-images";
@@ -17,6 +18,7 @@ import {
   User,
   FileText,
   Clock,
+  Lock,
 } from "lucide-react";
 
 interface QuotePageProps {
@@ -24,15 +26,20 @@ interface QuotePageProps {
     locale: string;
     reference: string;
   }>;
+  searchParams: Promise<{
+    token?: string;
+  }>;
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: QuotePageProps): Promise<Metadata> {
   const { locale, reference } = await params;
+  const { token } = await searchParams;
   if (!isValidLocale(locale)) return {};
 
-  const quote = await getQuoteByReference(reference);
+  const quote = await getQuoteByReference(reference, token);
   if (!quote) {
     return {
       title: "Quote Not Found | Shalom Treks",
@@ -45,8 +52,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function QuotePage({ params }: QuotePageProps) {
+export default async function QuotePage({ params, searchParams }: QuotePageProps) {
   const { locale: rawLocale, reference } = await params;
+  const { token } = await searchParams;
 
   if (!isValidLocale(rawLocale)) {
     notFound();
@@ -54,7 +62,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
 
   const locale = rawLocale as Locale;
   const messages = getMessages(locale);
-  const quote = await getQuoteByReference(reference);
+  const quote = await getQuoteByReference(reference, token);
 
   if (!quote) {
     notFound();
@@ -81,7 +89,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
   }).format(quote.createdAt);
 
   return (
-    <div className="transaction-page min-h-screen pb-16 print:bg-white print:pb-0">
+    <div className="min-h-screen bg-[var(--paper)] pb-16 print:bg-white print:pb-0">
       <div className="print:hidden">
         <PageIntro
           compact
@@ -109,29 +117,32 @@ export default async function QuotePage({ params }: QuotePageProps) {
 
       <div className="relative z-10 mx-auto -mt-6 max-w-5xl px-4 sm:px-6 lg:px-8 print:mt-0">
         {/* Printable Formal Document Container */}
-        <div className="surface-card relative overflow-hidden p-6 sm:p-10 print:border-none print:p-0 print:shadow-none">
+        <div className="sd-card relative overflow-hidden p-6 sm:p-10 print:border-none print:p-0 print:shadow-none">
           {/* Header Banner */}
-          <div className="border-border/70 flex flex-col justify-between gap-6 border-b pb-8 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-center">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-[var(--navy)] to-[var(--mountain-blue)] shadow-md">
-                  <Mountain className="size-6 text-[var(--glacier-highlight)]" />
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-[var(--navy-900)] to-[var(--blue-600)] shadow-md">
+                  <Mountain className="size-6 text-[var(--glacier-400)]" />
                 </div>
                 <div>
-                  <h1 className="editorial-heading text-2xl font-semibold tracking-tight text-[var(--navy)]">
+                  <h1 className="sd-h3 text-[var(--navy-900)]">
                     {messages.brand}
                   </h1>
-                  <p className="text-foreground/60 text-xs font-medium">
-                    {isHe
-                      ? "קטמנדו, נפאל • סוכנות מורשית TAAN & NTB #7842"
-                      : "Kathmandu, Nepal • TAAN & NTB Licensed Operator #7842"}
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--ink-500)]">
+                    <span>
+                      {isHe
+                        ? "קטמנדו, נפאל • רישיון מפעיל DoT / TAAN / NTB"
+                        : "Kathmandu, Nepal • DoT / TAAN / NTB Licence"}
+                    </span>
+                    <span className="sd-placeholder">[to supply]</span>
                   </p>
                 </div>
               </div>
-              <h2 className="text-foreground pt-2 text-xl font-bold tracking-tight sm:text-2xl">
+              <h2 className="pt-2 text-xl font-bold tracking-tight text-[var(--ink-900)] sm:text-2xl">
                 {messages.quoteDetailsTitle}
               </h2>
-              <p className="text-foreground/70 text-xs">
+              <p className="text-xs text-[var(--ink-500)]">
                 {messages.quoteSubtitle}
               </p>
             </div>
@@ -139,15 +150,15 @@ export default async function QuotePage({ params }: QuotePageProps) {
             {/* Reference & Status */}
             <div className="flex flex-col items-start gap-2 sm:items-end">
               <div className="flex items-center gap-2">
-                <span className="text-foreground/70 font-mono text-sm font-semibold">
+                <span className="sd-mono text-sm font-semibold text-[var(--ink-500)]">
                   {messages.quoteReference}:
                 </span>
-                <span
+                <bdi
                   dir="ltr"
-                  className="font-mono text-lg font-black text-[var(--mountain-blue)]"
+                  className="sd-mono text-lg font-bold text-[var(--blue-600)]"
                 >
                   {quote.reference}
-                </span>
+                </bdi>
                 <Badge variant="outline" className="text-xs">
                   {messages.quoteVersion} {quote.version}
                 </Badge>
@@ -155,7 +166,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
 
               <div className="flex items-center gap-2">
                 {quote.status === "ACCEPTED" ? (
-                  <Badge className="border-[var(--status-confirmed-border)] bg-[var(--navy)] text-[var(--glacier-highlight)]">
+                  <Badge variant="ok">
                     <CheckCircle2 className="size-3.5 ltr:mr-1 rtl:ml-1" />
                     {messages.quoteStatusAccepted}
                   </Badge>
@@ -169,7 +180,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
                     {isHe ? "הוחלפה בגרסה חדשה" : "Superseded"}
                   </Badge>
                 ) : quote.status === "CHANGES_REQUESTED" ? (
-                  <Badge variant="accent">
+                  <Badge variant="pend">
                     {isHe ? "התבקשו שינויים" : "Changes Requested"}
                   </Badge>
                 ) : isExpired ? (
@@ -178,22 +189,25 @@ export default async function QuotePage({ params }: QuotePageProps) {
                     {messages.quoteStatusExpired}
                   </Badge>
                 ) : (
-                  <Badge className="border-[var(--mountain-blue)]/30 bg-[var(--mountain-blue)] text-white">
-                    <ShieldCheck className="size-3.5 ltr:mr-1 rtl:ml-1" />
+                  <Badge variant="navy">
+                    <ShieldCheck className="size-3.5 ltr:mr-1 rtl:ml-1 text-[var(--glacier-400)]" />
                     {messages.quoteStatusIssued}
                   </Badge>
                 )}
               </div>
 
-              <div className="text-foreground/60 text-xs">
+              <div className="text-xs text-[var(--ink-500)]">
                 <span>{messages.quoteValidUntil}: </span>
                 <strong
-                  className={isExpired ? "text-rose-700" : "text-foreground"}
+                  className={isExpired ? "text-[var(--err-fg)]" : "text-[var(--ink-900)]"}
                 >
-                  {validUntilFormatted}
+                  <bdi dir="ltr">{validUntilFormatted}</bdi>
                 </strong>
                 <span className="mx-2">•</span>
-                <span>{isHe ? "הונפקה:" : "Issued:"} {createdAtFormatted}</span>
+                <span>
+                  {isHe ? "הונפקה:" : "Issued:"}{" "}
+                  <bdi dir="ltr">{createdAtFormatted}</bdi>
+                </span>
               </div>
             </div>
           </div>
@@ -306,160 +320,177 @@ export default async function QuotePage({ params }: QuotePageProps) {
             </Card>
           </div>
 
-          {/* Itemized Price Breakdown Table */}
+          {/* Summit Dawn Honest Price Receipt Breakdown */}
           <div className="mt-8 space-y-4">
-            <h3 className="text-foreground flex items-center gap-2 text-lg font-bold">
-              <FileText className="size-5 text-[var(--mountain-blue)]" />
-              {messages.quoteItemizedBreakdown}
-            </h3>
+            <div className="sd-receipt">
+              <div className="sd-receipt__head">
+                <div className="flex items-center gap-2">
+                  <FileText className="size-4 text-[var(--glacier-400)]" />
+                  <h3 className="text-base font-bold text-white">
+                    {messages.quoteItemizedBreakdown}
+                  </h3>
+                </div>
+                <span className="sd-badge sd-badge--verified">
+                  <Lock className="size-3" />
+                  <bdi dir="ltr">{currency}</bdi> ·{" "}
+                  {isHe ? "נעול ל-14 יום" : "Locked 14d"}
+                </span>
+              </div>
 
-            <div className="border-border/70 overflow-x-auto rounded-2xl border">
-              <table className="w-full text-left text-sm rtl:text-right">
-                <thead className="border-border/70 bg-muted/50 text-foreground/75 border-b text-xs font-semibold tracking-wider uppercase">
-                  <tr>
-                    <th scope="col" className="px-5 py-3.5">
-                      {messages.quoteItemDescription}
-                    </th>
-                    <th scope="col" className="px-4 py-3.5 text-center">
-                      {isHe ? "סוג" : "Type"}
-                    </th>
-                    <th scope="col" className="px-4 py-3.5 text-center">
-                      {messages.quoteItemQty}
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-5 py-3.5 text-right rtl:text-left"
-                    >
-                      {messages.quoteItemUnitPrice}
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-5 py-3.5 text-right rtl:text-left"
-                    >
-                      {messages.quoteItemTotal}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-border/60 divide-y">
-                  {quote.lineItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-muted/20">
-                      <td className="text-foreground px-5 py-3.5 font-medium">
-                        {item.label}
-                      </td>
-                      <td className="px-4 py-3.5 text-center">
-                        <span className="bg-muted text-foreground/70 rounded-md px-2 py-0.5 font-mono text-[11px]">
-                          {item.type}
-                        </span>
-                      </td>
-                      <td className="text-foreground/80 px-4 py-3.5 text-center font-mono">
-                        {item.quantity}
-                      </td>
-                      <td className="text-foreground/80 px-5 py-3.5 text-right font-mono rtl:text-left">
-                        {formatMoney(
-                          createMoney(item.unitPriceCents, currency),
-                          locale,
-                        )}
-                      </td>
-                      <td className="text-foreground px-5 py-3.5 text-right font-mono font-semibold rtl:text-left">
-                        {formatMoney(
-                          createMoney(item.totalPriceCents, currency),
-                          locale,
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Calculations & Totals Card */}
-            <div className="flex justify-end pt-2">
-              <div className="border-border/70 bg-muted/30 w-full max-w-md space-y-2.5 rounded-2xl border p-5 text-sm">
-                <div className="text-foreground/75 flex justify-between">
-                  <span>{messages.basePrice}:</span>
-                  <span className="font-mono">
-                    {formatMoney(
-                      createMoney(quote.baseSubtotalCents, currency),
-                      locale,
-                    )}
-                  </span>
+              <div className="sd-receipt__body">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-start text-sm">
+                    <thead className="border-b border-[var(--line)] text-xs font-semibold tracking-wider uppercase text-[var(--ink-500)]">
+                      <tr>
+                        <th scope="col" className="py-3 pe-4 text-start">
+                          {messages.quoteItemDescription}
+                        </th>
+                        <th scope="col" className="px-3 py-3 text-center">
+                          {isHe ? "סוג" : "Type"}
+                        </th>
+                        <th scope="col" className="px-3 py-3 text-center">
+                          {messages.quoteItemQty}
+                        </th>
+                        <th scope="col" className="px-3 py-3 text-end">
+                          {messages.quoteItemUnitPrice}
+                        </th>
+                        <th scope="col" className="py-3 ps-4 text-end">
+                          {messages.quoteItemTotal}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--line)]">
+                      {quote.lineItems.map((item) => (
+                        <tr key={item.id}>
+                          <td className="py-3.5 pe-4 font-medium text-[var(--navy-900)]">
+                            {item.label}
+                          </td>
+                          <td className="px-3 py-3.5 text-center">
+                            <span className="sd-mono rounded-md bg-[var(--snow)] px-2 py-0.5 text-[11px] text-[var(--ink-500)]">
+                              {item.type}
+                            </span>
+                          </td>
+                          <td className="sd-mono px-3 py-3.5 text-center text-[var(--ink-700)]">
+                            {item.quantity}
+                          </td>
+                          <td className="sd-mono px-3 py-3.5 text-end text-[var(--ink-700)]">
+                            <bdi dir="ltr">
+                              {formatMoney(
+                                createMoney(item.unitPriceCents, currency),
+                                locale,
+                              )}
+                            </bdi>
+                          </td>
+                          <td className="sd-mono py-3.5 ps-4 text-end font-semibold text-[var(--blue-600)]">
+                            <bdi dir="ltr">
+                              {formatMoney(
+                                createMoney(item.totalPriceCents, currency),
+                                locale,
+                              )}
+                            </bdi>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
 
-                {quote.addonsSubtotalCents > 0 && (
-                  <div className="text-foreground/75 flex justify-between">
-                    <span>{messages.addonsPrice}:</span>
-                    <span className="font-mono">
+                <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-4 text-sm">
+                  <div className="flex justify-between text-[var(--ink-500)]">
+                    <span>{messages.basePrice}:</span>
+                    <bdi dir="ltr" className="sd-mono font-semibold text-[var(--navy-900)]">
                       {formatMoney(
-                        createMoney(quote.addonsSubtotalCents, currency),
+                        createMoney(quote.baseSubtotalCents, currency),
                         locale,
                       )}
-                    </span>
+                    </bdi>
                   </div>
-                )}
 
-                {quote.discountAmountCents > 0 && (
-                  <div className="flex justify-between font-medium text-[var(--mountain-blue)]">
-                    <span>
-                      {messages.quoteGroupDiscount} ({quote.discountPercent}%):
-                    </span>
-                    <span className="font-mono">
-                      -
-                      {formatMoney(
-                        createMoney(quote.discountAmountCents, currency),
-                        locale,
-                      )}
-                    </span>
-                  </div>
-                )}
+                  {quote.addonsSubtotalCents > 0 && (
+                    <div className="flex justify-between text-[var(--ink-500)]">
+                      <span>{messages.addonsPrice}:</span>
+                      <bdi dir="ltr" className="sd-mono font-semibold text-[var(--navy-900)]">
+                        {formatMoney(
+                          createMoney(quote.addonsSubtotalCents, currency),
+                          locale,
+                        )}
+                      </bdi>
+                    </div>
+                  )}
 
-                {quote.customAdjustmentCents !== 0 && (
-                  <div className="flex justify-between font-medium text-[var(--deep-ocean)]">
-                    <span>{messages.quoteCustomAdjustment}:</span>
-                    <span className="font-mono">
-                      {quote.customAdjustmentCents > 0 ? "+" : ""}
-                      {formatMoney(
-                        createMoney(quote.customAdjustmentCents, currency),
-                        locale,
-                      )}
-                    </span>
-                  </div>
-                )}
+                  {quote.discountAmountCents > 0 && (
+                    <div className="flex justify-between font-medium text-[var(--blue-600)]">
+                      <span>
+                        {messages.quoteGroupDiscount} ({quote.discountPercent}%):
+                      </span>
+                      <bdi dir="ltr" className="sd-mono">
+                        -
+                        {formatMoney(
+                          createMoney(quote.discountAmountCents, currency),
+                          locale,
+                        )}
+                      </bdi>
+                    </div>
+                  )}
 
-                <div className="border-border/70 text-foreground flex justify-between border-t pt-3 text-base font-bold">
-                  <span>{messages.quoteTotalPayable}:</span>
-                  <span className="font-mono text-xl text-[var(--navy)]">
-                    {formatMoney(
-                      createMoney(quote.netTotalCents, currency),
-                      locale,
-                    )}
-                  </span>
+                  {quote.customAdjustmentCents !== 0 && (
+                    <div className="flex justify-between font-medium text-[var(--navy-700)]">
+                      <span>{messages.quoteCustomAdjustment}:</span>
+                      <bdi dir="ltr" className="sd-mono">
+                        {quote.customAdjustmentCents > 0 ? "+" : ""}
+                        {formatMoney(
+                          createMoney(quote.customAdjustmentCents, currency),
+                          locale,
+                        )}
+                      </bdi>
+                    </div>
+                  )}
                 </div>
+              </div>
 
-                <div className="text-foreground/65 flex justify-between text-xs">
-                  <span>{messages.quotePerPersonRate}:</span>
-                  <span className="font-mono font-semibold">
-                    {formatMoney(
-                      createMoney(quote.perPersonCents, currency),
-                      locale,
-                    )}{" "}
+              <div className="sd-receipt__total">
+                <div>
+                  <span className="block text-base font-bold text-[var(--navy-900)]">
+                    {messages.quoteTotalPayable}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[var(--ink-500)]">
+                    {messages.quotePerPersonRate}:{" "}
+                    <bdi dir="ltr" className="sd-mono font-semibold">
+                      {formatMoney(
+                        createMoney(quote.perPersonCents, currency),
+                        locale,
+                      )}
+                    </bdi>{" "}
                     {isHe ? "לאדם" : "/ pax"}
                   </span>
                 </div>
+                <bdi dir="ltr" className="sd-mono">
+                  {formatMoney(createMoney(quote.netTotalCents, currency), locale)}
+                </bdi>
               </div>
+              <div className="sd-receipt__edge" />
             </div>
           </div>
 
-          {/* Terms & Notes */}
-          <div className="border-border/70 bg-muted/20 mt-8 space-y-4 rounded-2xl border p-6">
-            <h4 className="text-foreground text-sm font-bold tracking-wide uppercase">
+          {/* Terms & Notes + Honesty Disclosures */}
+          <div className="mt-8 space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--snow)] p-6">
+            <h4 className="text-sm font-bold tracking-wide uppercase text-[var(--navy-900)]">
               {messages.quoteTermsTitle}
             </h4>
-            <p className="text-foreground/80 text-xs leading-relaxed">
+            <p className="text-xs leading-relaxed text-[var(--ink-700)]">
               {quote.terms ||
                 (isHe
-                  ? "תמחור נעול ומובטח למשך 14 יום. מקדמה של 20% מאשרת הנפקת אישורי הטרק ושריון המדריך."
-                  : "Guaranteed locked pricing valid for 14 days. 20% deposit confirms mountain permit issuance and guide allocation.")}
+                  ? "תמחור נעול ומובטח בדולר ארה״ב (USD) למשך 14 יום. מקדמה של 20% מאשרת הנפקת אישורי הטרק ושריון המדריך."
+                  : "Guaranteed locked USD pricing valid for 14 days. 20% deposit confirms mountain permit issuance and guide allocation.")}
             </p>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-500)]">
+              <span>
+                {isHe
+                  ? "מדיניות המרת מטבע (ILS/NPR) ותנאי ביטול סופיים:"
+                  : "FX display rate & full cancellation terms:"}
+              </span>
+              <span className="sd-placeholder">[Terms to confirm]</span>
+            </div>
             {quote.notes && (
               <div className="border-border/50 border-t pt-3">
                 <span className="text-foreground/60 block text-xs font-semibold">
@@ -489,6 +520,8 @@ export default async function QuotePage({ params }: QuotePageProps) {
               locale={locale}
               tripTitle={quote.tripTitle}
               customerName={quote.customer.name}
+              quoteToken={token}
+              hasPdfEndpoint={isBackendApiEnabled()}
               messages={{
                 quoteAcceptBtn: messages.quoteAcceptBtn,
                 quoteAccepting: messages.quoteAccepting,

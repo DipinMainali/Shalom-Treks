@@ -75,7 +75,7 @@ export default async function PortalPage({
   );
 
   return (
-    <main className="transaction-page min-h-screen pb-16">
+    <main className="min-h-screen bg-[var(--paper)] pb-16">
       <JsonLdScript data={portalSeo.jsonLd} />
       <PageIntro
         compact
@@ -149,61 +149,77 @@ export default async function PortalPage({
 
         {/* Help & Quick Links Strip */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="surface-card p-6">
-            <MessageCircle className="size-5 text-[var(--mountain-blue)]" />
-            <h3 className="text-foreground mt-3 text-base font-bold">
+          <div className="sd-card p-6">
+            <MessageCircle className="size-5 text-[var(--blue-600)]" />
+            <h3 className="mt-3 text-base font-bold text-[var(--navy-900)]">
               {messages.portalHelpTitle}
             </h3>
-            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-500)]">
               {messages.portalHelpDesc}
             </p>
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)] underline hover:text-[var(--navy-900)]"
             >
               <span>{messages.portalHelpWhatsapp}</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" />
             </a>
           </div>
 
-          <div className="surface-card p-6">
-            <Sliders className="size-5 text-[var(--mountain-blue)]" />
-            <h3 className="text-foreground mt-3 text-base font-bold">
+          <div className="sd-card p-6">
+            <Sliders className="size-5 text-[var(--blue-600)]" />
+            <h3 className="mt-3 text-base font-bold text-[var(--navy-900)]">
               {isHe ? "צריכים הצעה חדשה?" : "Start a New Estimate"}
             </h3>
-            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-500)]">
               {isHe
                 ? "בנו מסלול מותאם אישית וקבלו הצעת מחיר רשמית תוך דקות."
                 : "Configure party size, departure format, and add-ons to request a fresh locked quotation."}
             </p>
             <Link
               href={`/${validLocale}/trip-builder`}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)] underline hover:text-[var(--navy-900)]"
             >
               <span>{messages.navTripBuilder}</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" />
             </Link>
           </div>
 
-          <div className="surface-card p-6">
-            <Compass className="size-5 text-[var(--mountain-blue)]" />
-            <h3 className="text-foreground mt-3 text-base font-bold">
+          <div className="sd-card p-6">
+            <Compass className="size-5 text-[var(--blue-600)]" />
+            <h3 className="mt-3 text-base font-bold text-[var(--navy-900)]">
               {isHe ? "היערכות ומידע למטיילים" : "Preparation & Guides"}
             </h3>
-            <p className="text-foreground/70 mt-1.5 text-xs leading-relaxed">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-500)]">
               {isHe
-                ? "קראו על אזורי הטרקים, אישורי TIMS ו-ACAP, בטיחות בגובה וציוד."
-                : "Review regional comparisons, TIMS & national park permits, altitude pacing, and packing tips."}
+                ? "קראו על אזורי הטרקים, אישורי שמורה, בטיחות בגובה ורשימת ציוד."
+                : "Review regional comparisons, permit rules, altitude pacing, and packing tips."}
             </p>
-            <Link
-              href={`/${validLocale}/guides`}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--mountain-blue)] underline hover:text-[var(--navy)]"
-            >
-              <span>{messages.navGuides}</span>
-              <ArrowRight className="size-3.5 rtl:rotate-180" />
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href={`/${validLocale}/guides`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)] underline hover:text-[var(--navy-900)]"
+              >
+                <span>{messages.navGuides}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+              <Link
+                href={`/${validLocale}/packing-list`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)] underline hover:text-[var(--navy-900)]"
+              >
+                <span>{isHe ? "רשימת ציוד" : "Packing List"}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+              <Link
+                href={`/${validLocale}/readiness`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)] underline hover:text-[var(--navy-900)]"
+              >
+                <span>{isHe ? "בדיקת מוכנות" : "Readiness"}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

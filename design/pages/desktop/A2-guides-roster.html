@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>A2 · Guides &amp; Staff Roster — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Shared Admin Shell Refinements ---------- */
+  .admin { min-height: 1180px; background: var(--snow); }
+  .admin__side {
+    padding: 22px 16px 20px; gap: 2px;
+    border-inline-end: 1px solid rgb(255 255 255 / .06);
+  }
+  .admin__brand {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px 18px; margin-bottom: 6px;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+  }
+  .admin__brand img { height: 34px; width: auto; }
+  .admin__env {
+    font: 700 9.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--glacier-400); background: rgb(79 195 224 / .14);
+    border: 1px solid rgb(79 195 224 / .3); border-radius: var(--r-pill); padding: 4px 8px;
+  }
+  .admin__side a {
+    justify-content: space-between; padding: 10px 12px; border-radius: 10px;
+    color: rgb(255 255 255 / .74); font-size: 13.5px;
+  }
+  .admin__side a .nav-l { display: flex; align-items: center; gap: 11px; }
+  .admin__side a.is-active { background: rgb(79 195 224 / .14); color: var(--white); box-shadow: inset 3px 0 0 var(--glacier-500); }
+  .side-pill {
+    font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .86);
+  }
+  .side-pill--ember { background: var(--ember-500); color: var(--white); }
+  .side-pill--glacier { background: rgb(79 195 224 / .2); color: var(--glacier-400); }
+  .side-pill--rhodo { background: rgb(194 65 107 / .28); color: var(--rhodo-100); }
+  .admin__sidefoot {
+    margin-top: auto; padding: 14px 12px; border-radius: var(--r-md);
+    background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin__sidefoot .avatar { width: 36px; height: 36px; border-color: rgb(255 255 255 / .25); }
+  .admin__main { padding: 24px 28px 64px; gap: 18px; background: #eef1f6; }
+
+  /* ---------- Header & Filters ---------- */
+  .ops-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .ops-title { font-family: var(--font-display); font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--navy-900); }
+  .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .filter-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .flt-select {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding-inline: 13px;
+    background: var(--white); border: 1px solid var(--line); border-radius: 10px;
+    font: 600 12.5px/1 var(--font-sans); color: var(--navy-900); box-shadow: var(--sh-1);
+  }
+  .flt-select .lbl { color: var(--ink-400); font-weight: 600; }
+  .flt-select--active { border-color: var(--glacier-500); background: var(--glacier-100); color: var(--blue-600); }
+
+  /* ---------- Cert Expiry Alert Banner ---------- */
+  .cert-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 13px 18px; border-radius: var(--r-lg);
+    background: linear-gradient(90deg, var(--ember-100) 0%, #fff7f4 100%);
+    border: 1px solid var(--warn-bd); border-inline-start: 4px solid var(--ember-500);
+  }
+  .cert-ico {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--ember-500);
+    color: var(--white); display: grid; place-items: center; flex: none;
+  }
+
+  /* ---------- Split Workspace (Gantt + Open Side Drawer) ---------- */
+  .roster-split { display: grid; grid-template-columns: minmax(0, 1fr) 374px; gap: 20px; align-items: start; }
+  .roster-left { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panel {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    box-shadow: var(--sh-1); overflow: hidden;
+  }
+  .panel__head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  .panel__title { font: 700 15px/1.2 var(--font-sans); color: var(--navy-900); display: flex; align-items: center; gap: 8px; }
+
+  /* ---------- Visual Gantt Calendar ---------- */
+  .gantt-grid { position: relative; }
+  .gantt-head {
+    display: grid; grid-template-columns: 188px repeat(4, 1fr);
+    background: var(--snow); border-bottom: 1px solid var(--line);
+  }
+  .gantt-head > div {
+    padding: 10px 10px; font: 700 10.5px/1.2 var(--font-sans);
+    text-transform: uppercase; letter-spacing: .07em; color: var(--ink-500);
+    border-inline-end: 1px solid var(--line);
+  }
+  .gantt-head > div:last-child { border-inline-end: 0; }
+  .gantt-head small { display: block; font: 600 10px/1 var(--font-mono); color: var(--ink-400); margin-top: 3px; text-transform: none; }
+  .gantt-row {
+    display: grid; grid-template-columns: 188px 1fr;
+    border-bottom: 1px solid var(--line); min-height: 58px; align-items: stretch;
+  }
+  .gantt-row:last-child { border-bottom: 0; }
+  .gantt-row.is-focus { background: rgb(230 247 252 / .42); }
+  .gantt-guide {
+    padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    border-inline-end: 1px solid var(--line); min-width: 0;
+  }
+  .gantt-guide .avatar { width: 32px; height: 32px; border: 0; }
+  .gantt-guide__name { font: 700 12.5px/1.15 var(--font-sans); color: var(--navy-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gantt-guide__meta { font: 600 10.5px/1.2 var(--font-sans); color: var(--ink-500); margin-top: 2px; white-space: nowrap; }
+  .gantt-track {
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+    align-items: center; padding-block: 10px;
+  }
+  .gantt-track::before {
+    /* subtle today indicator line on Tue 12 Oct (~41% across 4 weeks) */
+    content: ""; position: absolute; inset-block: 0; inset-inline-start: 41%;
+    width: 1.5px; background: var(--ember-500); opacity: .55; z-index: 1; pointer-events: none;
+  }
+  .gantt-col-line { position: absolute; inset-block: 0; width: 1px; background: var(--line); pointer-events: none; }
+  .bar {
+    position: absolute; height: 32px; border-radius: 8px; padding-inline: 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font: 700 10.5px/1 var(--font-mono); white-space: nowrap; z-index: 2;
+    overflow: hidden;
+  }
+  .bar--trek { background: var(--navy-900); color: var(--white); }
+  .bar--active { background: var(--blue-600); color: var(--white); }
+  .bar--alert { background: var(--ember-500); color: var(--white); box-shadow: 0 4px 12px -4px rgb(232 96 60 / .6); }
+  .bar--proposed {
+    background: var(--glacier-100); color: var(--blue-600);
+    border: 1.5px dashed var(--glacier-500);
+  }
+  .bar--rest {
+    background: var(--ice-100); color: var(--ink-500); height: 22px; font-size: 9.5px; padding-inline: 6px;
+    justify-content: center; font-family: var(--font-sans); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .bar--unavail {
+    background: repeating-linear-gradient(-45deg, var(--snow), var(--snow) 5px, var(--stone-200) 5px, var(--stone-200) 10px);
+    color: var(--ink-500); border: 1px solid var(--stone-300);
+    font-family: var(--font-sans); font-size: 10px;
+  }
+  .bar--wfr {
+    background: var(--ember-100); color: var(--ember-600); border: 1px dashed var(--ember-500);
+    font-family: var(--font-sans); font-size: 10px;
+  }
+  .bar--guard {
+    background: var(--rhodo-100); color: var(--rhodo-600); border: 1.5px solid var(--rhodo-500);
+    height: 24px; font-family: var(--font-sans); font-size: 9.5px; padding-inline: 6px;
+    z-index: 3;
+  }
+  .gantt-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: var(--snow); border-top: 1px solid var(--line);
+    font-size: 11px; color: var(--ink-500);
+  }
+  .gl-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-700); }
+  .gl-swatch { width: 12px; height: 8px; border-radius: 3px; display: inline-block; }
+
+  /* ---------- Guide Quick Cards Below Gantt ---------- */
+  .guide-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .g-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 17px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-1);
+  }
+  .g-card--selected { border-color: var(--glacier-500); box-shadow: 0 0 0 3px rgb(79 195 224 / .16); }
+  .g-card .avatar { width: 42px; height: 42px; border: 0; }
+  .g-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 8px 10px; border-radius: 10px; background: var(--snow); border: 1px solid var(--line);
+  }
+  .g-stats > div > span { display: block; font: 700 9px/1 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-400); }
+  .g-stats > div > b { display: block; font: 700 12.5px/1.2 var(--font-mono); color: var(--navy-900); margin-top: 4px; }
+  .tiny-tag {
+    display: inline-flex; align-items: center; height: 21px; padding-inline: 8px;
+    border-radius: var(--r-pill); font: 700 10.5px/1 var(--font-sans);
+    background: var(--snow); border: 1px solid var(--line); color: var(--ink-700);
+  }
+  .tiny-tag--ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+  .tiny-tag--warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+  .tiny-tag--navy { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+
+  /* ---------- Open Assign Guide Side Drawer ---------- */
+  .drawer {
+    background: var(--white); border-radius: var(--r-xl);
+    border: 1px solid var(--glacier-200);
+    border-inline-start: 3px solid var(--glacier-500);
+    box-shadow: var(--sh-3); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .drawer__head {
+    padding: 16px 18px; background: var(--navy-900); color: var(--white);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .drawer__close {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: rgb(255 255 255 / .12); color: var(--white); border: 1px solid rgb(255 255 255 / .18);
+  }
+  .drawer__summary {
+    padding: 12px 18px; background: var(--snow); border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11.5px;
+  }
+  .drawer__summary b { display: block; font: 700 12px/1.2 var(--font-mono); color: var(--navy-900); margin-top: 2px; }
+  .drawer__summary span { color: var(--ink-500); font-weight: 600; font-size: 10.5px; }
+  .drawer__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cand {
+    border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 12px;
+    display: flex; flex-direction: column; gap: 9px; background: var(--white);
+  }
+  .cand--selected { border-color: var(--navy-900); background: rgb(230 247 252 / .28); box-shadow: 0 0 0 3px rgb(11 22 40 / .06); }
+  .cand--blocked { border-color: var(--warn-bd); background: rgb(253 232 225 / .4); }
+  .cand .avatar { width: 38px; height: 38px; border: 0; }
+  .score-ring {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--glacier-500) 0 96%, var(--ice-100) 96% 100%);
+    position: relative; flex: none;
+  }
+  .score-ring--mid { background: conic-gradient(var(--blue-500) 0 74%, var(--ice-100) 74% 100%); }
+  .score-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--white); }
+  .score-ring b { position: relative; z-index: 2; font: 700 12px/1 var(--font-mono); color: var(--navy-900); }
+  .chk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .chk-item {
+    font: 600 10.5px/1.2 var(--font-sans); padding: 5px 7px; border-radius: 7px;
+    background: var(--glacier-100); color: var(--blue-600);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chk-item--muted { background: var(--snow); color: var(--ink-500); border: 1px solid var(--line); }
+  .chk-item--warn { background: var(--ember-100); color: var(--ember-600); }
+  .score-break { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; background: var(--snow); border-radius: 12px; border: 1px solid var(--line); }
+  .sb-row { display: grid; grid-template-columns: 96px 1fr 40px; gap: 8px; align-items: center; font-size: 11px; }
+  .sb-bar { height: 6px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .sb-bar > span { display: block; height: 100%; background: var(--glacier-500); border-radius: inherit; }
+  .note-box {
+    border: 1px solid var(--stone-300); border-radius: 10px; padding: 10px 12px;
+    font-size: 12px; line-height: 1.45; color: var(--ink-700); background: var(--white);
+  }
+  .drawer__foot {
+    padding: 13px 16px; background: var(--snow); border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* ---------- Placeholder Notice ---------- */
+  .ph-notice {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 11px 16px; border-radius: var(--r-md);
+    background: var(--white); border: 1px dashed var(--glacier-500); font-size: 12px; color: var(--ink-700);
+  }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="A2">
+<!-- PSYCH: P3, P5, P10 -->
+<div class="sample-tag"><b>A2</b> · Guides &amp; Staff Roster · Sample content</div>
+
+<div class="admin">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="admin__side">
+    <div class="admin__brand">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <span class="admin__env">OPS v2</span>
+    </div>
+
+    <div class="grp">Operations</div>
+    <a href="A1-ops-command.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Ops Command</span>
+      <span class="side-pill side-pill--ember">1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Departures</span>
+      <span class="side-pill">9</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Live Check-ins</span>
+      <span class="side-pill side-pill--rhodo">O1</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.3.8 5.2 2.9-2.8 2.8-2.2-.4-.6.6 2.8 1.5 1.5 2.8.6-.6-.4-2.2 2.8-2.8 2.9 5.2.8-.3c.5-.2.8-.6.7-1.1z"/></svg>Lukla &amp; Weather</span>
+    </a>
+
+    <div class="grp">Team &amp; Fleet</div>
+    <a class="is-active" href="A2-guides-roster.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>Guides &amp; Roster</span>
+      <span class="side-pill side-pill--ember">2</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Porters &amp; Welfare</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Permits &amp; Insurance</span>
+    </a>
+
+    <div class="grp">Travellers</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Bookings &amp; Quotes</span>
+    </a>
+    <a href="A3-reviews-moderation.html">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Reviews &amp; UGC</span>
+      <span class="side-pill side-pill--glacier">5</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>WhatsApp Desk</span>
+    </a>
+
+    <div class="grp">System</div>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing &amp; Rules</span>
+    </a>
+    <a href="#">
+      <span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span>
+    </a>
+
+    <div class="admin__sidefoot">
+      <img class="avatar" src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=120&q=70" alt="Bikram R.">
+      <div style="min-width:0">
+        <div style="font:700 12.5px/1.2 var(--font-sans); color:var(--white)">Bikram R.</div>
+        <div style="font:500 11px/1.2 var(--font-mono); color:rgb(255 255 255 / .52); margin-top:2px">Thamel HQ · UTC+5:45</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="admin__main">
+    <!-- Top Header -->
+    <header class="ops-top">
+      <div>
+        <div class="row" style="gap:10px">
+          <h1 class="ops-title">Guides &amp; Staff Roster</h1>
+          <span class="badge badge--verified" style="height:24px">8 active guides · 4 Hebrew-speaking</span>
+        </div>
+        <p class="xs muted" style="margin-top:4px">Assignment calendar, WFR/licence compliance &amp; double-booking guard · Oct 2027</p>
+      </div>
+      <div class="row" style="gap:10px">
+        <span class="chip" style="height:38px;font-size:12.5px"><span class="dot dot--live" style="width:7px;height:7px"></span> Double-booking guard ON</span>
+        <a class="btn btn--primary btn--sm" style="height:38px;padding-inline:16px">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add guide
+        </a>
+      </div>
+    </header>
+
+    <!-- Filters Bar -->
+    <div class="filter-bar">
+      <div class="filter-pills">
+        <div class="flt-select"><span class="lbl">Region:</span> All regions ▾</div>
+        <div class="flt-select flt-select--active"><span class="lbl" style="color:var(--blue-500)">Language:</span> Hebrew + English ▾</div>
+        <div class="flt-select"><span class="lbl">Cert status:</span> All (2 expiring) ▾</div>
+        <div class="flt-select mono" style="font-size:12px"><span class="lbl" style="font-family:var(--font-sans)">Month:</span> Oct 2027 ▾</div>
+      </div>
+      <div class="row" style="gap:8px">
+        <span class="xs muted">Showing 8 guides ·</span>
+        <span class="tiny-tag tiny-tag--warn">1 unassigned: EBC-12OCT</span>
+      </div>
+    </div>
+
+    <!-- Certification Expiry Alert Banner -->
+    <div class="cert-banner">
+      <div class="row" style="gap:12px">
+        <div class="cert-ico">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
+        </div>
+        <div>
+          <b style="font-size:13.5px;color:var(--navy-900)">2 guides have Wilderness First Responder (WFR) renewals due within 45 days</b>
+          <div class="xs" style="color:var(--ink-700);margin-top:2px">
+            <b>Ram T.</b> <span class="mono" style="color:var(--ember-600)">(due 09 Nov 2027 · 28 days)</span> · <b>Dawa L.</b> <span class="mono" style="color:var(--ember-600)">(due 23 Nov 2027 · 42 days)</span> — automatic block after expiry.
+          </div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;flex:none">
+        <button class="btn btn--outline btn--sm" style="height:34px;padding-inline:13px;font-size:12px;background:var(--white)">View certs</button>
+        <button class="btn btn--primary btn--sm" style="height:34px;padding-inline:14px;font-size:12px">Schedule renewal cohort</button>
+      </div>
+    </div>
+
+    <!-- Split Workspace: Left Gantt + Quick Cards | Right Open Assign Drawer -->
+    <div class="roster-split">
+      <!-- LEFT -->
+      <div class="roster-left">
+        <!-- 8 x 4 Visual Gantt Calendar -->
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">
+              <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Assignment Calendar · Oct 2027
+            </div>
+            <div class="row" style="gap:6px">
+              <span class="mono xs" style="color:var(--ember-600);font-weight:700">| Today: Tue 12 Oct</span>
+              <span class="badge badge--ok" style="height:21px;font-size:10px">Min 48h rest rule</span>
+            </div>
+          </div>
+
+          <div class="gantt-grid">
+            <div class="gantt-head">
+              <div>Guide · Specialty</div>
+              <div>Wk 1<small>01–07 Oct</small></div>
+              <div>Wk 2<small>08–14 Oct</small></div>
+              <div>Wk 3<small>15–21 Oct</small></div>
+              <div>Wk 4<small>22–28 Oct</small></div>
+            </div>
+
+            <!-- Row 1: Pemba S. -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Pemba S.</div>
+                  <div class="gantt-guide__meta">Khumbu · HE basics</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--alert" style="inset-inline-start:14%;width:48%"><span>EBC-05OCT</span><span>Overdue</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:63%;width:12%">Rest</div>
+                <div class="bar bar--trek" style="inset-inline-start:78%;width:20%"><span>EBC-24</span></div>
+              </div>
+            </div>
+
+            <!-- Row 2: Ang D. (Highlighted candidate for EBC-12OCT) -->
+            <div class="gantt-row is-focus">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Ang D. <span style="color:var(--blue-600);font-size:10px">★</span></div>
+                  <div class="gantt-guide__meta">Khumbu · <b>HE fluent</b></div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--active" style="inset-inline-start:2%;width:24%"><span>GKY-01</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:27%;width:12%">4d OK</div>
+                <div class="bar bar--proposed" style="inset-inline-start:40%;width:49%"><span>EBC-12OCT · Proposed</span><span>96%</span></div>
+              </div>
+            </div>
+
+            <!-- Row 3: Sita G. -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Sita G.</div>
+                  <div class="gantt-guide__meta">Annapurna · EN/NP</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--active" style="inset-inline-start:28%;width:34%"><span>ABC-09OCT</span><span>10d</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:63%;width:10%">3d</div>
+                <div class="bar bar--unavail" style="inset-inline-start:75%;width:23%">Personal leave</div>
+              </div>
+            </div>
+
+            <!-- Row 4: Ram T. (WFR expiring 28d) -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Ram T.</div>
+                  <div class="gantt-guide__meta" style="color:var(--ember-600)">WFR due 28d · Langtang</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--active" style="inset-inline-start:32%;width:28%"><span>LNG-10OCT</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:61%;width:10%">2d</div>
+                <div class="bar bar--wfr" style="inset-inline-start:74%;width:24%">WFR Renewal</div>
+              </div>
+            </div>
+
+            <!-- Row 5: Tashi N. (Blocked by Double-booking guard) -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Tashi N.</div>
+                  <div class="gantt-guide__meta">Khumbu · <b>HE fluent</b></div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--trek" style="inset-inline-start:25%;width:49%;justify-content:flex-start"><span>EBC-08</span></div>
+                <div class="bar bar--guard" style="inset-inline-start:42%;width:31%;justify-content:center">Guard: Overlap</div>
+                <div class="bar bar--rest" style="inset-inline-start:76%;width:14%">Rest 3d</div>
+              </div>
+            </div>
+
+            <!-- Row 6: Dawa L. (WFR expiring 42d) -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Dawa L.</div>
+                  <div class="gantt-guide__meta" style="color:var(--ember-600)">WFR due 42d · Circuit</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--trek" style="inset-inline-start:11%;width:55%"><span>ACT-04OCT · Annapurna Circuit</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:67%;width:11%">3d</div>
+              </div>
+            </div>
+
+            <!-- Row 7: Pema Y. -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Pema Y.</div>
+                  <div class="gantt-guide__meta">ABC/LNG · HE basics</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--unavail" style="inset-inline-start:2%;width:21%">First-aid lab</div>
+                <div class="bar bar--trek" style="inset-inline-start:64%;width:34%"><span>ABC-19OCT · 10d</span></div>
+              </div>
+            </div>
+
+            <!-- Row 8: Lakpa T. -->
+            <div class="gantt-row">
+              <div class="gantt-guide">
+                <img class="avatar" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=90&q=70" alt="">
+                <div style="min-width:0">
+                  <div class="gantt-guide__name">Lakpa T.</div>
+                  <div class="gantt-guide__meta">High Passes · EN/DE</div>
+                </div>
+              </div>
+              <div class="gantt-track">
+                <span class="gantt-col-line" style="inset-inline-start:25%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:50%"></span>
+                <span class="gantt-col-line" style="inset-inline-start:75%"></span>
+                <div class="bar bar--active" style="inset-inline-start:36%;width:38%"><span>GKY-11OCT · Hold</span></div>
+                <div class="bar bar--rest" style="inset-inline-start:75%;width:12%">Rest 3d</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gantt-legend">
+            <div class="row" style="gap:12px;flex-wrap:wrap">
+              <span class="gl-item"><i class="gl-swatch" style="background:var(--navy-900)"></i> Assigned</span>
+              <span class="gl-item"><i class="gl-swatch" style="background:var(--ember-500)"></i> Alert</span>
+              <span class="gl-item"><i class="gl-swatch" style="background:var(--glacier-100);border:1.5px dashed var(--glacier-500)"></i> Proposed slot</span>
+              <span class="gl-item"><i class="gl-swatch" style="background:var(--ice-100)"></i> Rest buffer</span>
+              <span class="gl-item"><i class="gl-swatch" style="background:var(--rhodo-100);border:1px solid var(--rhodo-500)"></i> Conflict guard</span>
+            </div>
+            <span class="mono" style="font-size:10px">W1–W4 · Oct 2027</span>
+          </div>
+        </section>
+
+        <!-- Guide Detail Quick Cards -->
+        <div>
+          <div class="row row--between" style="margin-bottom:10px">
+            <b style="font-size:14px;color:var(--navy-900)">Guide Detail Quick Cards</b>
+            <span class="xs muted">4 of 8 shown · click to inspect certifications</span>
+          </div>
+          <div class="guide-mini-grid">
+            <div class="g-card g-card--selected">
+              <div class="row row--between">
+                <div class="row" style="gap:10px">
+                  <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=70" alt="">
+                  <div>
+                    <div style="font:700 13.5px/1.2 var(--font-sans);color:var(--navy-900)">Ang D.</div>
+                    <div class="xs muted" style="font-size:11px">High Passes · 17 yrs · HE fluent</div>
+                  </div>
+                </div>
+                <span class="tiny-tag tiny-tag--ok">Open Wk2</span>
+              </div>
+              <div class="g-stats">
+                <div><span>NMA Lic</span><b><span class="placeholder-val" style="font-size:9.5px;padding:1px 5px">[to supply]</span></b></div>
+                <div><span>WFR Valid</span><b>Aug 2028</b></div>
+                <div><span>Rating</span><b>4.94</b></div>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span class="tiny-tag tiny-tag--navy">Lead matched: EBC-12</span>
+                <span class="tiny-tag">Khumbu cert</span>
+              </div>
+            </div>
+
+            <div class="g-card">
+              <div class="row row--between">
+                <div class="row" style="gap:10px">
+                  <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=70" alt="">
+                  <div>
+                    <div style="font:700 13.5px/1.2 var(--font-sans);color:var(--navy-900)">Pemba S.</div>
+                    <div class="xs muted" style="font-size:11px">Everest · 14 yrs · HE basics</div>
+                  </div>
+                </div>
+                <span class="tiny-tag tiny-tag--warn">On trail</span>
+              </div>
+              <div class="g-stats">
+                <div><span>DoT Lic</span><b><span class="placeholder-val" style="font-size:9.5px;padding:1px 5px">[to supply]</span></b></div>
+                <div><span>WFR Valid</span><b>May 2028</b></div>
+                <div><span>Rating</span><b>4.91</b></div>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span class="tiny-tag tiny-tag--warn">Check-in overdue</span>
+                <span class="tiny-tag">Next open 21 Oct</span>
+              </div>
+            </div>
+
+            <div class="g-card">
+              <div class="row row--between">
+                <div class="row" style="gap:10px">
+                  <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=70" alt="">
+                  <div>
+                    <div style="font:700 13.5px/1.2 var(--font-sans);color:var(--navy-900)">Sita G.</div>
+                    <div class="xs muted" style="font-size:11px">Annapurna · 9 yrs · EN/NP</div>
+                  </div>
+                </div>
+                <span class="proposed-flag" style="padding:3px 7px;font-size:9px">Proposed</span>
+              </div>
+              <div class="g-stats">
+                <div><span>DoT Lic</span><b><span class="placeholder-val" style="font-size:9.5px;padding:1px 5px">[to supply]</span></b></div>
+                <div><span>First Aid</span><b>Mar 2028</b></div>
+                <div><span>Rating</span><b>4.89</b></div>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span class="tiny-tag">Female guide option</span>
+                <span class="tiny-tag">ABC-09OCT</span>
+              </div>
+            </div>
+
+            <div class="g-card">
+              <div class="row row--between">
+                <div class="row" style="gap:10px">
+                  <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=70" alt="">
+                  <div>
+                    <div style="font:700 13.5px/1.2 var(--font-sans);color:var(--navy-900)">Ram T.</div>
+                    <div class="xs muted" style="font-size:11px">Langtang · 8 yrs · EN/NP</div>
+                  </div>
+                </div>
+                <span class="tiny-tag tiny-tag--warn">WFR 28d</span>
+              </div>
+              <div class="g-stats">
+                <div><span>DoT Lic</span><b><span class="placeholder-val" style="font-size:9.5px;padding:1px 5px">[to supply]</span></b></div>
+                <div><span>WFR Exp</span><b style="color:var(--ember-600)">09 Nov 27</b></div>
+                <div><span>Rating</span><b>4.85</b></div>
+              </div>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span class="tiny-tag tiny-tag--warn">Renewal scheduled</span>
+                <span class="tiny-tag">LNG-10OCT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff Placeholder Notice -->
+        <div class="ph-notice" style="padding:14px 16px">
+          <div><b>Illustrative staff records:</b> Names, portraits, ratings &amp; renewal dates are synthetic sample data. DoT/NMA licence IDs <span class="placeholder-val">[to supply]</span> must be verified before publishing.</div>
+          <span class="proposed-flag">Placeholder</span>
+        </div>
+
+        <div class="panel" style="padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div class="row" style="gap:10px">
+            <span class="badge badge--ok" style="height:22px;font-size:10.5px;white-space:nowrap;flex:none">Continuity Policy</span>
+            <span class="xs" style="color:var(--ink-700)">Assigned guide stays on video call, briefing &amp; trail — no freelance swap without ops + client sign-off.</span>
+          </div>
+          <span class="mono xs muted" style="white-space:nowrap">P3 · Guard v2</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: OPEN "ASSIGN GUIDE" SIDE DRAWER -->
+      <aside class="drawer">
+        <div class="drawer__head">
+          <div>
+            <div class="mono" style="font-size:10px;letter-spacing:.1em;color:var(--glacier-400);font-weight:700">DRAWER OPEN · ASSIGN GUIDE</div>
+            <h2 style="font:600 20px/1.15 var(--font-display);margin-top:4px">EBC-12OCT · Lead Guide</h2>
+            <div class="xs" style="color:rgb(255 255 255 / .72);margin-top:3px">Everest Base Camp Classic · Guaranteed</div>
+          </div>
+          <button class="drawer__close" aria-label="Close drawer">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="drawer__summary">
+          <div><span>Window</span><b>12–25 Oct (14d)</b></div>
+          <div><span>Party size</span><b>10 / 12 seats · HE</b></div>
+          <div><span>Requirements</span><b>Khumbu · WFR valid</b></div>
+          <div><span>Language</span><b>Fluent Hebrew pref.</b></div>
+        </div>
+
+        <div class="drawer__body">
+          <div class="row row--between">
+            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-500)">Ranked Candidates (3)</b>
+            <span class="xs muted">Scored vs departure rules</span>
+          </div>
+
+          <!-- Candidate 1: Selected Ang D. -->
+          <div class="cand cand--selected">
+            <div class="row row--between" style="align-items:flex-start">
+              <div class="row" style="gap:10px">
+                <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=90&q=70" alt="">
+                <div>
+                  <div class="row" style="gap:6px"><b style="font-size:14px;color:var(--navy-900)">Ang D.</b><span class="badge badge--dark" style="height:18px;font-size:9.5px;padding-inline:6px">Selected</span></div>
+                  <div class="xs muted" style="font-size:11px">17 yrs · Video call done ✓</div>
+                </div>
+              </div>
+              <div class="score-ring"><b>96</b></div>
+            </div>
+            <div class="chk-grid">
+              <div class="chk-item">✓ Hebrew fluent</div>
+              <div class="chk-item">✓ Khumbu certified</div>
+              <div class="chk-item">✓ WFR valid 2028</div>
+              <div class="chk-item">✓ 4d rest buffer OK</div>
+            </div>
+          </div>
+
+          <!-- Candidate 2: Pema Y. -->
+          <div class="cand">
+            <div class="row row--between" style="align-items:flex-start">
+              <div class="row" style="gap:10px">
+                <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=90&q=70" alt="">
+                <div>
+                  <div class="row" style="gap:6px"><b style="font-size:13.5px;color:var(--navy-900)">Pema Y.</b><span class="proposed-flag" style="padding:2px 6px;font-size:8.5px">Proposed · F</span></div>
+                  <div class="xs muted" style="font-size:11px">7 yrs · Asst. lead available</div>
+                </div>
+              </div>
+              <div class="score-ring score-ring--mid"><b>74</b></div>
+            </div>
+            <div class="chk-grid">
+              <div class="chk-item chk-item--muted">HE basics only</div>
+              <div class="chk-item chk-item--muted">Khumbu refresh req.</div>
+              <div class="chk-item">✓ WFR valid 2028</div>
+              <div class="chk-item">✓ 6d rest buffer OK</div>
+            </div>
+          </div>
+
+          <!-- Candidate 3: Tashi N. Blocked -->
+          <div class="cand cand--blocked">
+            <div class="row row--between" style="align-items:center">
+              <div class="row" style="gap:10px">
+                <img class="avatar" style="opacity:.75" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=90&q=70" alt="">
+                <div>
+                  <b style="font-size:13px;color:var(--navy-900)">Tashi N.</b>
+                  <div class="xs" style="font-size:10.5px;color:var(--ember-600);font-weight:700">Double-booking guard blocked</div>
+                </div>
+              </div>
+              <span class="badge badge--warn" style="height:20px;font-size:9.5px">Conflict</span>
+            </div>
+            <div class="chk-item chk-item--warn">✕ Assigned EBC-08OCT (08–21 Oct · 10d overlap)</div>
+          </div>
+
+          <!-- Score Breakdown -->
+          <div class="score-break">
+            <div class="row row--between" style="margin-bottom:2px">
+              <b style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy-900)">Ang D. Match Breakdown</b>
+              <span class="mono" style="font-size:11px;font-weight:700;color:var(--blue-600)">96 / 100</span>
+            </div>
+            <div class="sb-row"><span>Hebrew fluency</span><div class="sb-bar"><span style="width:100%"></span></div><span class="mono" style="text-align:end">30/30</span></div>
+            <div class="sb-row"><span>Khumbu cert</span><div class="sb-bar"><span style="width:100%"></span></div><span class="mono" style="text-align:end">25/25</span></div>
+            <div class="sb-row"><span>WFR &amp; licence</span><div class="sb-bar"><span style="width:100%"></span></div><span class="mono" style="text-align:end">25/25</span></div>
+            <div class="sb-row"><span>Rest &amp; fatigue</span><div class="sb-bar"><span style="width:80%"></span></div><span class="mono" style="text-align:end">16/20</span></div>
+          </div>
+
+          <!-- Handoff Note -->
+          <div class="field" style="gap:5px">
+            <span class="label" style="font-size:11.5px">Handoff note (continuity check)</span>
+            <div class="note-box">Ang D. briefed on Shabbat rest stop at Namche Bazaar (Fri 15 Oct). Portal intro + licence <span class="placeholder-val" style="font-size:10px">[to supply]</span> queued for 10 booked travellers.</div>
+          </div>
+        </div>
+
+        <div class="drawer__foot">
+          <div class="row" style="gap:8px">
+            <button class="btn btn--outline btn--sm" style="height:42px;flex:0.8">Save draft</button>
+            <button class="btn btn--primary btn--sm" style="height:42px;flex:1.4">Confirm Assignment</button>
+          </div>
+          <div class="xs muted" style="text-align:center;font-size:10.5px">Updates roster, locks dates &amp; queues guide intro card in traveller portal.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

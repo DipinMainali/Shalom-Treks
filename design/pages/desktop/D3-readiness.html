@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D3 · Trek Readiness &amp; 8-Week Plan — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---------- Encouraging Summit Dawn hero ---------- */
+  .hero--ready { min-height: 650px; }
+  .hero--ready .hero__scrim {
+    background:
+      linear-gradient(100deg, rgb(7 15 29 / .92) 0%, rgb(11 22 40 / .72) 52%, rgb(163 48 79 / .28) 100%),
+      linear-gradient(180deg, rgb(7 15 29 / .44) 0%, transparent 45%, rgb(7 15 29 / .92) 100%);
+  }
+  .ready-hero {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 148px;
+    padding-bottom: 84px;
+  }
+  .ready-hero h1.h1 { font-size: 56px; line-height: 1.05; }
+  .gauge-panel { padding: 32px; display: flex; flex-direction: column; gap: 20px; align-items: center; text-align: center; }
+  .gauge-wrap { position: relative; width: 224px; height: 224px; display: grid; place-items: center; }
+  .gauge-svg { width: 224px; height: 224px; transform: rotate(-90deg); }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .gauge-center b { font: 700 64px/0.92 var(--font-display); color: var(--white); letter-spacing: -0.03em; }
+  .gauge-center span { font: 700 11.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--glacier-400); }
+  .gauge-center small { font-size: 12px; color: rgb(255 255 255 / .68); }
+  .gauge-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font-size: 12px; color: rgb(255 255 255 / .76); }
+  .gauge-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; vertical-align: -1px; }
+
+  /* ---------- 4-pillar breakdown ---------- */
+  .pillar { padding: 28px; display: flex; flex-direction: column; gap: 16px; border-radius: var(--r-xl); }
+  .pillar__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pillar__ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+  .pillar__ico--ok { background: var(--glacier-100); color: var(--blue-600); }
+  .pillar__ico--focus { background: var(--ember-100); color: var(--ember-600); }
+  .pillar__ico--alt { background: var(--pend-bg); color: var(--navy-700); }
+  .pillar__score { font: 700 32px/1 var(--font-mono); color: var(--navy-900); }
+  .pillar__score small { font: 600 14px/1 var(--font-mono); color: var(--ink-400); }
+  .pillar__bar { height: 10px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .pillar__bar > span { display: block; height: 100%; border-radius: inherit; }
+  .pillar__foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+
+  /* ---------- Capability Ladder ---------- */
+  .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: end; padding-top: 24px; }
+  .rung {
+    border-radius: var(--r-xl); padding: 22px 20px; background: var(--white);
+    border: 1.5px solid var(--line); box-shadow: var(--sh-1);
+    display: flex; flex-direction: column; gap: 12px; position: relative;
+  }
+  .rung--1 { min-height: 230px; border-top: 4px solid var(--diff-1); }
+  .rung--2 { min-height: 280px; border: 2px solid var(--navy-900); border-top: 5px solid var(--ember-500); box-shadow: var(--sh-3); background: linear-gradient(180deg, var(--white) 0%, var(--glacier-100) 100%); }
+  .rung--3 { min-height: 320px; border-top: 4px solid var(--diff-3); }
+  .rung--4 { min-height: 360px; border-top: 4px solid var(--diff-4); opacity: .94; }
+  .rung--5 { min-height: 400px; border-top: 4px solid var(--diff-5); opacity: .9; }
+  .rung__lvl { font: 700 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-400); }
+  .rung__alt { font: 700 13px/1 var(--font-mono); color: var(--blue-600); }
+  .rung__score { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .ladder-base { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; border-radius: var(--r-lg); background: var(--white); border: 1px solid var(--line); }
+
+  /* ---------- Pack weight progression ---------- */
+  .pack-strip { padding: 22px 26px; border-radius: var(--r-xl); background: var(--snow); border: 1px solid var(--line); margin-bottom: 24px; }
+  .pack-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; align-items: end; margin-top: 16px; height: 96px; }
+  .p-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .p-bar { width: 100%; max-width: 68px; border-radius: 10px 10px 4px 4px; background: var(--grad-glacier); display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; font: 700 11.5px/1 var(--font-mono); color: var(--navy-900); }
+  .p-bar--peak { background: var(--grad-ember); color: var(--white); }
+  .p-bar--taper { background: var(--ice-100); color: var(--blue-600); border: 1px dashed var(--blue-500); }
+  .p-lbl { font: 700 11px/1 var(--font-mono); color: var(--ink-500); }
+
+  /* ---------- 8-week calendar grid ---------- */
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-700); align-items: center; }
+  .cal-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; }
+  .weeks-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .week-card { background: var(--white); border-radius: var(--r-xl); border: 1px solid var(--line); box-shadow: var(--sh-1); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .week-card--peak { border-color: var(--ember-400); box-shadow: 0 0 0 3px rgb(232 96 60 / .1), var(--sh-2); }
+  .week-card--taper { background: linear-gradient(180deg, var(--glacier-100) 0%, var(--white) 55%); border-color: var(--glacier-200); }
+  .wk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .wk-num { font: 700 11px/1 var(--font-mono); letter-spacing: .1em; color: var(--ember-600); }
+  .wk-title { font: 700 15.5px/1.2 var(--font-sans); color: var(--navy-900); margin-top: 4px; }
+  .wk-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .wk-days { display: flex; flex-direction: column; gap: 6px; }
+  .d-row { display: grid; grid-template-columns: 36px 10px 1fr; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.3; }
+  .d-row .dn { font: 700 11px/1 var(--font-mono); color: var(--ink-400); text-transform: uppercase; }
+  .d-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .d-dot--cardio { background: var(--glacier-500); }
+  .d-dot--stairs { background: var(--ember-500); }
+  .d-dot--pack { background: var(--navy-900); }
+  .d-dot--rest { background: var(--ice-100); border: 1.5px solid var(--stone-300); }
+  .d-row.is-rest span:last-child { color: var(--ink-400); }
+  .wk-win { margin-top: auto; padding: 10px 12px; border-radius: var(--r-md); background: var(--snow); border: 1px dashed var(--stone-300); font-size: 12px; line-height: 1.35; display: flex; align-items: flex-start; gap: 8px; }
+  .wk-win .ico { width: 14px; height: 14px; color: var(--blue-600); margin-top: 1px; flex: none; }
+  .week-card--peak .wk-win { background: var(--ember-100); border-color: var(--ember-400); }
+  .week-card--peak .wk-win .ico { color: var(--ember-600); }
+  .week-card--taper .wk-win { background: var(--glacier-100); border-color: var(--glacier-500); }
+
+  /* ---------- Download PDF Card (no email wall) ---------- */
+  .pdf-card {
+    display: grid; grid-template-columns: 1.12fr .88fr;
+    border-radius: var(--r-2xl); overflow: hidden;
+    background: var(--grad-night); color: var(--white); box-shadow: var(--sh-3);
+  }
+  .pdf-card__body { padding: 54px; display: flex; flex-direction: column; gap: 22px; }
+  .pdf-card__visual { position: relative; padding: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 60% 40%, rgb(79 195 224 / .22), transparent 65%); }
+  .pdf-sheet {
+    position: relative; z-index: 2; width: 290px; background: var(--white); color: var(--navy-900);
+    border-radius: var(--r-lg); padding: 22px; box-shadow: 0 30px 60px -18px rgb(0 0 0 / .6);
+    transform: rotate(-3deg); display: flex; flex-direction: column; gap: 12px;
+  }
+  .pdf-sheet__bar { height: 6px; border-radius: 99px; background: var(--ice-100); }
+  .pdf-sheet__bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad-glacier); }
+  .pdf-pack-art { position: absolute; inset-inline-end: -20px; inset-block-end: -18px; width: 170px; opacity: .95; z-index: 3; }
+
+  /* ---------- Medical disclaimer ---------- */
+  .med-card { display: grid; grid-template-columns: 60px 1fr auto; gap: 24px; align-items: center; padding: 28px 32px; border-radius: var(--r-xl); background: var(--glacier-100); border: 1.5px solid var(--glacier-200); }
+  .med-card__ico { width: 60px; height: 60px; border-radius: 18px; background: var(--white); border: 1px solid var(--glacier-200); display: grid; place-items: center; color: var(--blue-600); }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D3">
+<!-- PSYCH: P6, P1, P12, P4, P7, P15 -->
+<div class="sample-tag"><b>D3</b> · Trek Readiness &amp; 8-Week Plan · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero hero--ready">
+  <div class="hero__media">
+    <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=2000&q=75" alt="Hiker walking along a Himalayan ridge">
+  </div>
+  <div class="hero__scrim"></div>
+  <nav class="nav">
+    <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a class="is-active">Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--glass btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <div class="container hero__content ready-hero">
+    <div class="stack-lg">
+      <span class="chip chip--glass" style="align-self:flex-start"><span class="dot dot--live"></span> Readiness check complete · No email required</span>
+      <h1 class="h1">You're 72% ready for Annapurna Base Camp — and <span class="italic-accent" style="color:var(--ember-400)">8 weeks closes the gap.</span></h1>
+      <p class="lead" style="max-width:600px">You don't need to be a runner to walk into the Sanctuary. Your cardio base is already solid; steady stair sessions and light daypack walks will make the climb feel calm and repeatable.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <span class="chip chip--glass">Target: ABC · 4,130 m · 10 days</span>
+        <span class="chip chip--glass">3–4 short workouts / week</span>
+        <span class="chip chip--glass">Estimated Oct readiness: 88%</span>
+      </div>
+      <div class="row" style="gap:12px;margin-top:4px">
+        <a class="btn btn--primary btn--lg"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Download free 8-week PDF</a>
+        <a class="btn btn--glass btn--lg">Change target trek</a>
+      </div>
+    </div>
+
+    <div class="card--glass gauge-panel">
+      <div class="row row--between" style="width:100%">
+        <span class="eyebrow">Your score today</span>
+        <span class="badge badge--dark">Target: 85%</span>
+      </div>
+      <div class="gauge-wrap">
+        <!-- SVG radial gauge: r=92, circumference ≈ 578.05; 72% = 416.2; 85% marker -->
+        <svg class="gauge-svg" viewBox="0 0 224 224" aria-label="72 percent ready">
+          <defs>
+            <linearGradient id="readyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4fc3e0"/>
+              <stop offset="100%" stop-color="#7fd6ec"/>
+            </linearGradient>
+          </defs>
+          <circle cx="112" cy="112" r="92" fill="none" stroke="rgb(255 255 255 / .14)" stroke-width="18"/>
+          <circle cx="112" cy="112" r="92" fill="none" stroke="url(#readyGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="416.2 578.1"/>
+          <!-- Target tick at 85% (306 deg) -->
+          <circle cx="112" cy="112" r="92" fill="none" stroke="#e8603c" stroke-width="22" stroke-dasharray="4 574.1" stroke-dashoffset="-491.3"/>
+        </svg>
+        <div class="gauge-center">
+          <b>72%</b>
+          <span>Strong base</span>
+          <small>+16 pts projected</small>
+        </div>
+      </div>
+      <div class="gauge-legend">
+        <span><i style="background:var(--glacier-500)"></i>Today: 72%</span>
+        <span><i style="background:var(--ember-500)"></i>Comfortable goal: 85%</span>
+      </div>
+      <p class="xs muted" style="max-width:290px">Self-reported planning score based on 6 answers — not a medical clearance. See altitude disclaimer below.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 4-PILLAR BREAKDOWN ================= -->
+<section class="section">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">4-pillar breakdown</span>
+        <h2 class="h2">Two strong pillars. <span class="italic-accent">Two easy upgrades.</span></h2>
+        <p class="lead">Plain-English feedback so you know exactly what to focus on — and what you can relax about.</p>
+      </div>
+      <a class="btn btn--outline btn--sm">Edit my 6 answers</a>
+    </div>
+
+    <div class="grid g-2" style="gap:24px">
+      <!-- Pillar 1 -->
+      <div class="card pillar">
+        <div class="pillar__top">
+          <div class="row" style="gap:14px">
+            <span class="pillar__ico pillar__ico--ok"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            <div>
+              <b class="h4">Cardio base</b>
+              <div class="xs muted">Walking endurance &amp; recovery</div>
+            </div>
+          </div>
+          <div class="pillar__score">82<small>/100</small></div>
+        </div>
+        <div class="pillar__bar"><span style="width:82%;background:var(--grad-glacier)"></span></div>
+        <p class="small muted" style="line-height:1.55">Walking 30–40 min three times a week puts you ahead of most first-time trekkers. Add one brisk 60–90 min hill walk each weekend and breathing uphill above 3,000 m will feel steady and unhurried.</p>
+        <div class="pillar__foot">
+          <span class="badge badge--ok">Strong foundation</span>
+          <span class="mono xs" style="color:var(--blue-600);font-weight:700">Maintain + 1 long walk / wk</span>
+        </div>
+      </div>
+
+      <!-- Pillar 2 -->
+      <div class="card pillar" style="border-color:var(--ember-400)">
+        <div class="pillar__top">
+          <div class="row" style="gap:14px">
+            <span class="pillar__ico pillar__ico--focus"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4V4"/></svg></span>
+            <div>
+              <b class="h4">Stair &amp; leg strength</b>
+              <div class="xs muted">Uphill power &amp; knee-safe descents</div>
+            </div>
+          </div>
+          <div class="pillar__score" style="color:var(--ember-600)">61<small>/100</small></div>
+        </div>
+        <div class="pillar__bar"><span style="width:61%;background:var(--grad-ember)"></span></div>
+        <p class="small muted" style="line-height:1.55">ABC has roughly 3,200 stone steps — and walking down loads your knees more than walking up. Two short sessions of stair climbs, slow step-downs, and lunges each week closes almost this entire gap.</p>
+        <div class="pillar__foot">
+          <span class="badge badge--warn">Biggest gain · Priority</span>
+          <span class="mono xs" style="color:var(--ember-600);font-weight:700">+2× stair sessions / wk</span>
+        </div>
+      </div>
+
+      <!-- Pillar 3 -->
+      <div class="card pillar">
+        <div class="pillar__top">
+          <div class="row" style="gap:14px">
+            <span class="pillar__ico pillar__ico--alt"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg></span>
+            <div>
+              <b class="h4">Altitude history</b>
+              <div class="xs muted">Past nights above 2,500 m</div>
+            </div>
+          </div>
+          <div class="pillar__score">70<small>/100</small></div>
+        </div>
+        <div class="pillar__bar"><span style="width:70%;background:var(--blue-500)"></span></div>
+        <p class="small muted" style="line-height:1.55">You've slept near 2,400 m with no trouble, which helps confidence — though nobody can train out Acute Mountain Sickness. Every Shalom Treks route caps sleep gain at ~300–500 m/day above 3,000 m with evening SpO₂ logs.</p>
+        <div class="pillar__foot">
+          <span class="badge badge--pend">Managed by pacing</span>
+          <span class="mono xs" style="color:var(--navy-700);font-weight:700">SpO₂ + Lake Louise logged</span>
+        </div>
+      </div>
+
+      <!-- Pillar 4 -->
+      <div class="card pillar">
+        <div class="pillar__top">
+          <div class="row" style="gap:14px">
+            <span class="pillar__ico pillar__ico--ok"><svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M6 20V8a4 4 0 0 1 8 0v12M6 12h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6"/><path d="M9 4h6"/></svg></span>
+            <div>
+              <b class="h4">Pack weight comfort</b>
+              <div class="xs muted">5–7 kg daypack tolerance</div>
+            </div>
+          </div>
+          <div class="pillar__score">75<small>/100</small></div>
+        </div>
+        <div class="pillar__bar"><span style="width:75%;background:var(--grad-glacier)"></span></div>
+        <p class="small muted" style="line-height:1.55">Good news: you never carry your full luggage (our porter carries up to 12 kg per trekker, 1:2 ratio). Walking with 4 L of water from Week 3 and building to 7 kg eliminates shoulder soreness before you land in Nepal.</p>
+        <div class="pillar__foot">
+          <span class="badge badge--ok">Quick win</span>
+          <span class="mono xs" style="color:var(--blue-600);font-weight:700">Build daypack 4 → 7 kg</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CAPABILITY LADDER ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Capability ladder</span>
+      <h2 class="h2">Every rung is a real adventure. <span class="italic-accent">No shaming.</span></h2>
+      <p class="lead">Where you stand today unlocks plenty of Himalaya immediately — and shows the exact step to reach higher trails safely.</p>
+    </div>
+
+    <div class="ladder">
+      <!-- Rung 1 -->
+      <div class="rung rung--1">
+        <span class="badge badge--ok" style="align-self:flex-start">Ready now</span>
+        <div class="rung__lvl">Level 1 · Easy</div>
+        <b class="h4" style="font-size:17px">Poon Hill &amp; Ghorepani</b>
+        <div class="rung__alt">5 days · 3,210 m</div>
+        <p class="xs muted">Big Annapurna sunrise views, rhododendron forest, warm lodges. Walk next week comfortably.</p>
+        <div class="rung__score"><span class="diff" data-level="1"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--blue-600)">92% ready</b></div>
+      </div>
+
+      <!-- Rung 2 (Target) -->
+      <div class="rung rung--2">
+        <span class="badge badge--dark" style="align-self:flex-start">Ready in 8 wks · Goal</span>
+        <div class="rung__lvl" style="color:var(--ember-600)">Level 2 · Moderate</div>
+        <b class="h4" style="font-size:18px">Annapurna Base Camp</b>
+        <div class="rung__alt">10 days · 4,130 m</div>
+        <p class="xs muted">Your sweet-spot stretch goal. The 8-week plan below lifts your score from 72% to ~88%.</p>
+        <div class="rung__score"><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--ember-600)">72% → 88%</b></div>
+      </div>
+
+      <!-- Rung 3 -->
+      <div class="rung rung--3">
+        <span class="badge badge--pend" style="align-self:flex-start">Ready in 10–12 wks</span>
+        <div class="rung__lvl">Level 3 · Challenging</div>
+        <b class="h4" style="font-size:17px">Langtang &amp; Kyanjin Ri</b>
+        <div class="rung__alt">10 days · 4,773 m</div>
+        <p class="xs muted">Steeper ridge climb above 4,500 m. Add 2–4 extra weeks of weekend hill hikes.</p>
+        <div class="rung__score"><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono" style="color:var(--navy-700)">64% today</b></div>
+      </div>
+
+      <!-- Rung 4 -->
+      <div class="rung rung--4">
+        <span class="badge badge--pend" style="align-self:flex-start">Build up to later</span>
+        <div class="rung__lvl">Level 4 · Strenuous</div>
+        <b class="h4" style="font-size:17px">Everest Base Camp Classic</b>
+        <div class="rung__alt">14 days · 5,364 m</div>
+        <p class="xs muted">Longer, colder days sleeping above 5,000 m. Great 2028 target after testing 4,100 m first.</p>
+        <div class="rung__score"><span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono muted">51% today</b></div>
+      </div>
+
+      <!-- Rung 5 -->
+      <div class="rung rung--5">
+        <span class="badge badge--pend" style="align-self:flex-start">Build up to later</span>
+        <div class="rung__lvl">Level 5 · Expedition</div>
+        <b class="h4" style="font-size:17px">Island Peak (Imja Tse)</b>
+        <div class="rung__alt">18 days · 6,189 m</div>
+        <p class="xs muted">Needs prior 5,000 m+ experience, basic crampon skills &amp; USD 500 refundable peak garbage deposit.</p>
+        <div class="rung__score"><span class="diff" data-level="5"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span><b class="mono muted">Next season</b></div>
+      </div>
+    </div>
+
+    <div class="ladder-base">
+      <div class="row" style="gap:10px">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:var(--blue-600)"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span class="small muted">Want an easier first win? You can always switch your goal down to <b>Poon Hill</b> — zero shame, same licensed guides.</span>
+      </div>
+      <a class="btn btn--ghost btn--sm">Compare Poon Hill vs. ABC →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8-WEEK TRAINING CALENDAR ================= -->
+<section class="section">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:24px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">8-week training calendar</span>
+        <h2 class="h2">Concrete workouts. <span class="italic-accent">Real small wins.</span></h2>
+        <p class="lead">3–4 hours a week, no gym membership required. Swap Friday/Saturday freely to fit Shabbat and work.</p>
+      </div>
+      <div class="cal-legend">
+        <span><i style="background:var(--glacier-500)"></i>Cardio walk</span>
+        <span><i style="background:var(--ember-500)"></i>Stairs / legs</span>
+        <span><i style="background:var(--navy-900)"></i>Daypack hike</span>
+        <span><i style="background:var(--ice-100);border:1.5px solid var(--stone-300)"></i>Rest / stretch</span>
+      </div>
+    </div>
+
+    <!-- Daypack weight progression -->
+    <div class="pack-strip">
+      <div class="row row--between">
+        <b class="small">Daypack weight progression (water bottles / books)</b>
+        <span class="xs mono muted">TARGET TREK DAYPACK: 5–7 KG · PORTER CARRIES MAIN DUFFLE</span>
+      </div>
+      <div class="pack-bars">
+        <div class="p-col"><div class="p-bar" style="height:22%;background:var(--ice-100);color:var(--ink-500)">0 kg</div><span class="p-lbl">W1</span></div>
+        <div class="p-col"><div class="p-bar" style="height:40%">3 kg</div><span class="p-lbl">W2</span></div>
+        <div class="p-col"><div class="p-bar" style="height:52%">4 kg</div><span class="p-lbl">W3</span></div>
+        <div class="p-col"><div class="p-bar" style="height:52%">4 kg</div><span class="p-lbl">W4</span></div>
+        <div class="p-col"><div class="p-bar" style="height:66%">5 kg</div><span class="p-lbl">W5</span></div>
+        <div class="p-col"><div class="p-bar" style="height:80%">6 kg</div><span class="p-lbl">W6</span></div>
+        <div class="p-col"><div class="p-bar p-bar--peak" style="height:96%">7 kg</div><span class="p-lbl">W7</span></div>
+        <div class="p-col"><div class="p-bar p-bar--taper" style="height:36%">2 kg</div><span class="p-lbl">W8</span></div>
+      </div>
+    </div>
+
+    <!-- 4x2 Week cards -->
+    <div class="weeks-grid">
+      <!-- W1 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 1 · PHASE 1</div><div class="wk-title">Wake up the legs</div></div>
+          <div class="wk-meta"><span class="badge badge--pend">~2.5 hrs</span><span class="xs mono muted">0 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest / light stroll</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--cardio"></i><span>35 min brisk walk</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--stairs"></i><span>10× slow step-downs + core</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--cardio"></i><span>30 min walk + 5 min incline</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest / Shabbat prep</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--cardio"></i><span>60 min park or trail walk</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>15 min hip &amp; calf stretch</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> 3 walks done — the habit has started.</span></div>
+      </div>
+
+      <!-- W2 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 2 · PHASE 1</div><div class="wk-title">First stairs block</div></div>
+          <div class="wk-meta"><span class="badge badge--pend">~3.0 hrs</span><span class="xs mono muted">3 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--stairs"></i><span>20 min building stairs (slow down)</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--cardio"></i><span>40 min brisk walk</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--stairs"></i><span>2×12 lunges + wall sit 45 s</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>75 min walk w/ 3 kg pack</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>15 min ankle mobility</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> First ~250 m stair gain without rushing.</span></div>
+      </div>
+
+      <!-- W3 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 3 · PHASE 2</div><div class="wk-title">Introduce the pack</div></div>
+          <div class="wk-meta"><span class="badge badge--ok">~3.5 hrs</span><span class="xs mono muted">4 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--stairs"></i><span>25 min stairs w/ 4 kg pack</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--cardio"></i><span>45 min hills or treadmill 6%</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--stairs"></i><span>3×10 slow step-downs + plank</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>90 min trail hike w/ 4 kg</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>20 min foam roll / stretch</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> Test your actual trek boots for hot spots.</span></div>
+      </div>
+
+      <!-- W4 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 4 · PHASE 2</div><div class="wk-title">Consolidate &amp; check</div></div>
+          <div class="wk-meta"><span class="badge badge--ok">~3.5 hrs</span><span class="xs mono muted">4 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--cardio"></i><span>45 min steady zone-2 walk</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--stairs"></i><span>25 min stairs (poles optional)</span></div>
+          <div class="d-row is-rest"><span class="dn">Thu</span><i class="d-dot d-dot--rest"></i><span>Rest / mobility</span></div>
+          <div class="d-row"><span class="dn">Fri</span><i class="d-dot d-dot--cardio"></i><span>30 min easy flat walk</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>2 hr hilly hike w/ 4 kg pack</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>Check boots &amp; socks</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Halfway win:</b> 2 continuous hours on hills feels good!</span></div>
+      </div>
+
+      <!-- W5 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 5 · PHASE 3</div><div class="wk-title">Ulleri step prep</div></div>
+          <div class="wk-meta"><span class="badge badge--ok">~4.0 hrs</span><span class="xs mono muted">5 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--stairs"></i><span>35 min stairs w/ 5 kg pack</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--cardio"></i><span>50 min brisk incline walk</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--stairs"></i><span>3×12 split squats + calves</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>2.5 hr hike w/ 5 kg &amp; poles</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>Easy recovery stroll</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> 600 steps non-stop at talking pace.</span></div>
+      </div>
+
+      <!-- W6 -->
+      <div class="week-card">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 6 · PHASE 3</div><div class="wk-title">Back-to-back days</div></div>
+          <div class="wk-meta"><span class="badge badge--ok">~4.5 hrs</span><span class="xs mono muted">6 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--stairs"></i><span>35 min stairs w/ 6 kg pack</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--cardio"></i><span>45 min easy walk</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--stairs"></i><span>Slow eccentric step-downs</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>3 hr hike w/ 6 kg pack</span></div>
+          <div class="d-row"><span class="dn">Sun</span><i class="d-dot d-dot--pack"></i><span>90 min tired-legs walk</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Small win:</b> You proved you can walk two days in a row.</span></div>
+      </div>
+
+      <!-- W7 (Peak) -->
+      <div class="week-card week-card--peak">
+        <div class="wk-head">
+          <div><div class="wk-num">WEEK 7 · PEAK WEEK</div><div class="wk-title">Dress rehearsal</div></div>
+          <div class="wk-meta"><span class="badge badge--warn">~5.0 hrs</span><span class="xs mono" style="color:var(--ember-600);font-weight:700">7 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--stairs"></i><span>40 min stairs (full layers)</span></div>
+          <div class="d-row"><span class="dn">Wed</span><i class="d-dot d-dot--cardio"></i><span>45 min brisk walk</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--stairs"></i><span>3×12 lunges + core circuit</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Rest &amp; hydrate</span></div>
+          <div class="d-row"><span class="dn">Sat</span><i class="d-dot d-dot--pack"></i><span>4 hr hike · 7 kg · trek boots</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>Stretch &amp; celebrate</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Peak win:</b> 88% ready — full ABC dress rehearsal done!</span></div>
+      </div>
+
+      <!-- W8 (Taper) -->
+      <div class="week-card week-card--taper">
+        <div class="wk-head">
+          <div><div class="wk-num" style="color:var(--blue-600)">WEEK 8 · TAPER</div><div class="wk-title">Rest &amp; fly fresh</div></div>
+          <div class="wk-meta"><span class="badge badge--ok">~1.5 hrs</span><span class="xs mono muted">2 kg</span></div>
+        </div>
+        <div class="wk-days">
+          <div class="d-row is-rest"><span class="dn">Mon</span><i class="d-dot d-dot--rest"></i><span>Rest</span></div>
+          <div class="d-row"><span class="dn">Tue</span><i class="d-dot d-dot--cardio"></i><span>30 min light walk</span></div>
+          <div class="d-row is-rest"><span class="dn">Wed</span><i class="d-dot d-dot--rest"></i><span>Pack duffle (max 12 kg)</span></div>
+          <div class="d-row"><span class="dn">Thu</span><i class="d-dot d-dot--cardio"></i><span>20 min easy stretch walk</span></div>
+          <div class="d-row is-rest"><span class="dn">Fri</span><i class="d-dot d-dot--rest"></i><span>Travel day / sleep early</span></div>
+          <div class="d-row is-rest"><span class="dn">Sat</span><i class="d-dot d-dot--rest"></i><span>Fly to Kathmandu</span></div>
+          <div class="d-row is-rest"><span class="dn">Sun</span><i class="d-dot d-dot--rest"></i><span>Tea &amp; guide briefing</span></div>
+        </div>
+        <div class="wk-win"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg><span><b>Final win:</b> Fresh legs ready for Day 1.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FREE PDF DOWNLOAD (NO EMAIL WALL) ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="pdf-card">
+      <div class="pdf-card__body on-dark">
+        <div class="row" style="gap:10px">
+          <span class="badge badge--ok"><span class="dot dot--live"></span> Free · No email wall</span>
+          <span class="xs muted">Reciprocity pledge: useful first, booking later</span>
+        </div>
+        <h2 class="h2">Print the 8-week plan.<br><span class="italic-accent" style="color:var(--ember-400)">Stick it on the fridge.</span></h2>
+        <p class="lead">One clean 6-page PDF with checkboxes, knee-friendly stair alternatives, boot break-in tips, and a packing checklist — available instantly without handing over your email.</p>
+        <div class="grid g-2" style="gap:10px;font-size:13.5px;color:rgb(255 255 255 / .86)">
+          <span>✓ Mon–Sun printable tick grid</span>
+          <span>✓ Knee-safe downhill cues</span>
+          <span>✓ Daypack gear checklist</span>
+          <span>✓ Lake Louise AMS pocket card</span>
+        </div>
+        <div class="row" style="gap:12px;margin-top:6px;flex-wrap:wrap">
+          <a class="btn btn--primary btn--lg"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Download PDF · English (1.8 MB)</a>
+          <a class="btn btn--glass" style="font-family:Heebo" dir="rtl" lang="he">הורדה בעברית (PDF)</a>
+        </div>
+        <span class="xs muted">No pop-up, no newsletter, no login required.</span>
+      </div>
+
+      <div class="pdf-card__visual">
+        <div class="pdf-sheet">
+          <div class="row row--between">
+            <span class="mono" style="font-size:10px;font-weight:700;color:var(--ember-600)">SHALOM TREKS · PDF GUIDE</span>
+            <span class="mono" style="font-size:10px;color:var(--ink-400)">6 PAGES</span>
+          </div>
+          <b style="font-family:var(--font-display);font-size:21px;line-height:1.1">8 Weeks to Annapurna Base Camp</b>
+          <div class="xs muted">Printable plan · 4,130 m · no gym needed</div>
+          <div class="stack" style="gap:8px;margin-top:4px">
+            <div class="row row--between xs"><span>W1–2 Habit</span><span class="mono">0–3 kg</span></div>
+            <div class="pdf-sheet__bar"><i style="width:28%"></i></div>
+            <div class="row row--between xs"><span>W3–4 Stairs + load</span><span class="mono">4 kg</span></div>
+            <div class="pdf-sheet__bar"><i style="width:54%"></i></div>
+            <div class="row row--between xs"><span>W5–7 Peak + back-to-back</span><span class="mono">5–7 kg</span></div>
+            <div class="pdf-sheet__bar"><i style="width:88%;background:var(--grad-ember)"></i></div>
+          </div>
+          <div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--glacier-100);font-size:11px;color:var(--blue-600);font-weight:700;white-space:nowrap">Includes Lake Louise pocket card →</div>
+        </div>
+        <img class="pdf-pack-art" src="../../assets/img/trek-pack-gear.png" alt="Trekking pack illustration">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIRST-TIMER STORIES ================= -->
+<section class="section">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">People like you</span>
+        <h2 class="h2">“I hadn't hiked in 3 years.”</h2>
+      </div>
+      <div class="row" style="gap:8px">
+        <span class="chip chip--active">First trek</span>
+        <span class="chip">50+</span>
+        <span class="chip">Knee worry</span>
+        <span class="chip">Post-army</span>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <div class="review-card">
+        <div class="row row--between" style="gap:8px">
+          <span class="badge badge--ok" style="white-space:nowrap;font-size:11px;padding-inline:9px">Started: 64%</span>
+          <span class="badge badge--verified" style="white-space:nowrap;font-size:11px;padding-inline:9px">✓ Sample · ABC · Oct '26</span>
+        </div>
+        <p class="quote">“Week 1 felt embarrassingly easy — just walking 35 minutes around my street. By Week 6 those stone steps at Ulleri felt familiar instead of intimidating.”</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials">EM</span>
+          <div><b class="small">Eli M., 48</b><div class="xs muted">Jerusalem · hadn't hiked in 3 yrs</div></div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="row row--between" style="gap:8px">
+          <span class="badge badge--ok" style="white-space:nowrap;font-size:11px;padding-inline:9px">Started: 68%</span>
+          <span class="badge badge--verified" style="white-space:nowrap;font-size:11px;padding-inline:9px">✓ Sample · ABC · Apr '26</span>
+        </div>
+        <p class="quote">“I have a grumpy right knee. Doing the slow step-down drills twice a week plus borrowing poles in Kathmandu saved the whole descent from Chhomrong.”</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials" style="background:var(--blue-600)">SR</span>
+          <div><b class="small">Sophie R., 56</b><div class="xs muted">Manchester · first trek</div></div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="row row--between" style="gap:8px">
+          <span class="badge badge--ok" style="white-space:nowrap;font-size:11px;padding-inline:9px">Started: 76%</span>
+          <span class="badge badge--verified" style="white-space:nowrap;font-size:11px;padding-inline:9px">✓ Sample · Langtang · Nov '26</span>
+        </div>
+        <p class="quote">“We laughed at putting water bottles in a backpack. Climbing to Kyanjin Ri at 4,773 m we stopped laughing and thanked the Week 6 back-to-back hike.”</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials" style="background:var(--rhodo-600)">YG</span>
+          <div><b class="small">Yonatan &amp; Gal, 24</b><div class="xs muted">Tel Aviv · post-army trip</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="xs muted" style="margin-top:16px">Reviewer stories above are illustrative sample content for design review — live site displays verified bookings only.</p>
+  </div>
+</section>
+
+<!-- ================= ALTITUDE & MEDICAL DISCLAIMER ================= -->
+<section class="section--tight section--sunk">
+  <div class="container">
+    <div class="med-card">
+      <div class="med-card__ico">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v4M12 16h.01"/></svg>
+      </div>
+      <div class="stack" style="gap:6px">
+        <b class="h4">An honest note about altitude &amp; your doctor</b>
+        <p class="small muted" style="line-height:1.55">This readiness score and 8-week plan are <b>general fitness guidance, not medical advice</b>. Physical fitness reduces leg fatigue but cannot prevent Acute Mountain Sickness (AMS). Please <b>consult a doctor before flying</b> if you have heart, lung, blood pressure, or joint conditions, take regular medication, or are considering altitude medication. Evacuation insurance valid above your maximum trek elevation is required — <span class="placeholder-val">[Partner insurer to supply]</span>.</p>
+      </div>
+      <a class="btn btn--navy btn--sm">Altitude &amp; Safety Center →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:64px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

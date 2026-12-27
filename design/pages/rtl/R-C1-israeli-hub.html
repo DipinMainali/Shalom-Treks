@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>R-C1 · מרכז המטיילים הישראלי — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* R-C1 Israeli Traveller Hub — logical properties throughout, tokens only */
+  .section { padding-block: 44px; }
+  .section-head { margin-bottom: 20px; }
+  .stack-lg { gap: 18px; }
+  .trip-card__media { height: 196px; }
+  .trip-card__body { padding: 16px 20px 20px; gap: 10px; }
+  .hero--israel {
+    min-height: 0;
+    background: var(--navy-950);
+    overflow: visible;
+  }
+  .hero--israel__upper {
+    position: relative;
+    overflow: hidden;
+    padding-top: 118px;
+    padding-bottom: 36px;
+  }
+  .hero--israel__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(270deg, rgb(7 15 29 / .92) 0%, rgb(11 22 40 / .72) 52%, rgb(11 22 40 / .48) 100%),
+      linear-gradient(180deg, rgb(7 15 29 / .62) 0%, rgb(7 15 29 / .22) 55%, rgb(7 15 29 / .9) 100%);
+  }
+  .hero--israel__grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.18fr .82fr;
+    gap: 52px;
+    align-items: end;
+  }
+  .hero--israel h1.display {
+    font-size: 74px;
+    line-height: 1.03;
+    font-weight: 800;
+  }
+  .hero--israel__panostage {
+    position: relative;
+    z-index: 3;
+    background: var(--white);
+    border-top: 1px solid rgb(255 255 255 / .12);
+    border-bottom: 1px solid var(--line);
+    padding-block: 10px 50px;
+  }
+  .hero--israel__panowrap {
+    position: relative;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+  .hero--israel__panowrap img {
+    width: 100%;
+    height: 224px;
+    object-fit: cover;
+    object-position: center 62%;
+    border-radius: var(--r-xl);
+  }
+  .pano-caption {
+    position: absolute;
+    inset-block-start: 18px;
+    inset-inline-start: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .92);
+    border: 1px solid var(--glacier-200);
+    color: var(--navy-900);
+    font: 700 12px/1 var(--font-sans);
+    box-shadow: var(--sh-2);
+  }
+  .hero-summary-card {
+    padding: 26px 28px;
+  }
+  .hero-summary-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 11px;
+    border-bottom: 1px solid rgb(255 255 255 / .1);
+  }
+  .hero-summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .hero-summary-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: rgb(79 195 224 / .18);
+    color: var(--glacier-400);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  /* Briefing dock overlapping panorama */
+  .briefing-dock {
+    position: relative;
+    z-index: 6;
+    margin-top: -54px;
+  }
+  .briefing-dock__card {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    align-items: center;
+    padding: 12px;
+    border-radius: 28px;
+    gap: 0;
+  }
+  .briefing-seg {
+    padding: 12px 20px;
+    border-inline-end: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .briefing-seg:nth-child(4) { border-inline-end: 0; }
+  .briefing-seg__num {
+    font: 700 11px/1 var(--font-mono);
+    color: var(--ember-600);
+    letter-spacing: .06em;
+  }
+  .briefing-seg b { font-size: 14.5px; color: var(--navy-900); }
+  .briefing-seg span { font-size: 12.5px; color: var(--ink-500); }
+
+  /* Kosher split */
+  .kosher-grid {
+    display: grid;
+    grid-template-columns: .95fr 1.05fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .kosher-tier {
+    display: flex;
+    gap: 16px;
+    padding: 15px 18px;
+    border-radius: var(--r-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    align-items: flex-start;
+  }
+  .kosher-tier__ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: var(--glacier-100);
+    color: var(--blue-600);
+    flex: none;
+  }
+  .kosher-tier__ico--ember {
+    background: var(--ember-100);
+    color: var(--ember-600);
+  }
+  .kosher-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 18px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 13.5px;
+    color: var(--ink-700);
+  }
+
+  /* Shabbat pacing */
+  .shabbat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .shabbat-day {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: var(--sh-2);
+    position: relative;
+  }
+  .shabbat-day--rest {
+    background: var(--navy-900);
+    color: var(--white);
+    border-color: transparent;
+  }
+  .shabbat-day--rest .muted { color: rgb(255 255 255 / .72); }
+  .shabbat-day__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .shabbat-day__tag {
+    font: 700 11.5px/1 var(--font-mono);
+    letter-spacing: .04em;
+    color: var(--ember-600);
+    background: var(--ember-100);
+    padding: 6px 10px;
+    border-radius: var(--r-pill);
+  }
+  .shabbat-day--rest .shabbat-day__tag {
+    color: var(--navy-900);
+    background: var(--glacier-400);
+  }
+  .shabbat-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .shabbat-day--rest .shabbat-step { border-top-color: rgb(255 255 255 / .14); }
+  .shabbat-time {
+    font: 700 12px/1.3 var(--font-mono);
+    color: var(--blue-600);
+    min-width: 52px;
+    flex: none;
+  }
+  .shabbat-day--rest .shabbat-time { color: var(--glacier-400); }
+
+  /* Chabad factual cards */
+  .chabad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr .82fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .disclaimer-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: var(--r-md);
+    background: var(--glacier-100);
+    border: 1px solid var(--glacier-200);
+    color: var(--navy-900);
+    font-size: 13.5px;
+    margin-bottom: 24px;
+  }
+
+  /* Post-army section */
+  .army-grid {
+    display: grid;
+    grid-template-columns: .96fr 1.04fr;
+    gap: 44px;
+    align-items: stretch;
+  }
+  .army-photo {
+    position: relative;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    min-height: 360px;
+    box-shadow: var(--sh-3);
+  }
+  .army-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .army-photo__overlay {
+    position: absolute;
+    inset-inline: 24px;
+    inset-block-end: 24px;
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: var(--glass-dark);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+    color: var(--white);
+  }
+  .army-feat {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--sh-1);
+  }
+
+  /* Guides dark band */
+  .guides-he-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .guide-he-card {
+    background: rgb(255 255 255 / .06);
+    border: 1px solid rgb(255 255 255 / .12);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .guide-he-card__img {
+    height: 168px;
+    position: relative;
+    overflow: hidden;
+  }
+  .guide-he-card__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+  }
+  .guide-he-card__body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  /* Family reassurance teaser */
+  .family-card {
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    gap: 36px;
+    align-items: center;
+    padding: 28px 34px;
+    border-radius: var(--r-2xl);
+    background: var(--white);
+    border: 1px solid var(--glacier-200);
+    box-shadow: var(--sh-3);
+  }
+  .checkin-mock {
+    background: var(--snow);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--sh-2);
+  }
+  .checkin-mock__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .checkin-metric {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .checkin-metric b {
+    display: block;
+    font: 700 20px/1.1 var(--font-mono);
+    color: var(--navy-900);
+  }
+  .checkin-metric span { font-size: 11.5px; color: var(--ink-500); }
+
+  /* Reviews RTL initials */
+  .avatar-he {
+    width: 50px;
+    height: 50px;
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+
+  /* CTA banner */
+  .cta-he {
+    position: relative;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    min-height: 296px;
+    display: flex;
+    align-items: center;
+  }
+  .cta-he__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(270deg, rgb(7 15 29 / .92) 0%, rgb(7 15 29 / .62) 55%, rgb(7 15 29 / .24) 100%);
+  }
+
+  /* Footer RTL polish */
+  .footer { padding: 40px 0 48px; }
+  .footer .placeholder-val {
+    background: rgb(79 195 224 / .14);
+    color: var(--glacier-200);
+    border-color: rgb(127 214 236 / .45);
+    font-size: 11.5px;
+  }
+  .sample-tag {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .nav__brand img { height: 40px; width: auto; }
+  .nav__links a { white-space: nowrap; }
+  .trip-card__media img { object-position: center; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="R-C1">
+<!-- PSYCH: P1, P3, P4, P5, P9, P10, P12, P13, P14, P15 -->
+<div class="sample-tag"><b>R-C1</b> · Israeli Traveller Hub · Sample content</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero hero--israel">
+  <div class="hero--israel__upper">
+    <div class="hero__media">
+      <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=75" alt="פסגות ההימלאיה בשקיעה">
+    </div>
+    <div class="hero--israel__scrim"></div>
+
+    <nav class="nav">
+      <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+      <div class="nav__links">
+        <a href="#">טרקים</a>
+        <a href="#">התאמת מסלול</a>
+        <a href="#">בטיחות</a>
+        <a href="#">מדריכים</a>
+        <a href="#">יציאות קבוצתיות</a>
+        <a href="#">סיפורים</a>
+        <a class="is-active" href="#">ישראלים</a>
+        <a href="#"><bdi dir="ltr">EN</bdi></a>
+      </div>
+      <div class="nav__actions">
+        <a class="btn btn--glass btn--sm" href="#">הטרק שלי</a>
+        <a class="btn btn--primary btn--sm" href="#">דברו איתנו בעברית</a>
+      </div>
+    </nav>
+
+    <div class="container hero--israel__grid">
+      <div class="stack-lg">
+        <span class="chip chip--glass"><span class="dot dot--live"></span> הצוות בקטמנדו זמין עכשיו · מענה בעברית בוואטסאפ · <bdi dir="ltr">07:00–23:00 NPT</bdi></span>
+        <h1 class="display">ההימלאיה שלכם.<br><span class="italic-accent" style="color:var(--glacier-400)">בלי לנחש, ובקצב שלכם.</span></h1>
+        <p class="lead" style="max-width:590px">תדריך מלא בעברית לפני הטיסה, תיאום מציאותי לאוכל כשר ולשבת על השביל, מחיר סופי ושקוף עוד לפני מקדמה, ומדריכים שנשארים איתכם מההודעה הראשונה ועד החזרה לקטמנדו.</p>
+        <div class="row" style="gap:14px">
+          <a class="btn btn--primary btn--lg" href="#">
+            שלחו הודעה בעברית
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </a>
+          <a class="btn btn--glass btn--lg" href="#">יציאות פסח וסוכות</a>
+        </div>
+        <div class="row" style="gap:10px; flex-wrap:wrap">
+          <span class="chip chip--glass" style="height:32px;font-size:12.5px">כשרות בתיאום שקוף</span>
+          <span class="chip chip--glass" style="height:32px;font-size:12.5px">קצב מותאם לשבת</span>
+          <span class="chip chip--glass" style="height:32px;font-size:12.5px">אחרי צבא · קבוצות וזוגות</span>
+          <span class="chip chip--glass" style="height:32px;font-size:12.5px">קרבה גיאוגרפית לבית חב״ד</span>
+        </div>
+      </div>
+
+      <div class="card--glass hero-summary-card">
+        <div class="row row--between" style="margin-bottom:10px">
+          <span class="eyebrow">במבט אחד</span>
+          <span class="badge badge--dark">שפה: עברית</span>
+        </div>
+        <div class="hero-summary-row">
+          <span class="hero-summary-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <div><b class="small">תדריך בעברית לפני הטרק</b><div class="xs muted">בזום מהארץ ופגישת פנים מול פנים בטאמל</div></div>
+        </div>
+        <div class="hero-summary-row">
+          <span class="hero-summary-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+          <div><b class="small">בדיקת חמצן יומית בגובה</b><div class="xs muted">מד סטורציה <bdi dir="ltr">SpO₂</bdi> + מדד <bdi dir="ltr">Lake Louise</bdi> כל ערב</div></div>
+        </div>
+        <div class="hero-summary-row">
+          <span class="hero-summary-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+          <div><b class="small">אפס הפתעות במחיר</b><div class="xs muted">אישורים, טיסות פנים ושכר סבלים מוצגים מראש</div></div>
+        </div>
+        <div class="hero-summary-row">
+          <span class="hero-summary-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
+          <div>
+            <div class="row" style="gap:8px"><b class="small">עדכון שקט להורים בבית</b><span class="proposed-flag" style="padding:3px 7px;font-size:9.5px">Proposed</span></div>
+            <div class="xs muted">קישור שיתוף ערב בשליטת המטייל (<bdi dir="ltr">O2</bdi>)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panoramic Israel ↔ Nepal bridge banner inside hero -->
+  <div class="hero--israel__panostage">
+    <div class="hero--israel__panowrap">
+      <img src="../../assets/img/israel-nepal-flag-panorama.png" alt="נוף ההימלאיה עם דגל ישראל ודגלי תפילה נפאליים">
+      <span class="pano-caption"><span class="dot"></span> מתל אביב לטאמל ולגובה <bdi dir="ltr">5,364 m</bdi> · צוות מקומי שמבין ישראלים</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HEBREW PRE-TREK BRIEFING STRIP ================= -->
+<div class="container briefing-dock">
+  <div class="card card--raised briefing-dock__card">
+    <div class="briefing-seg">
+      <span class="briefing-seg__num">01 · זום מהארץ</span>
+      <b>תדריך בעברית מהארץ</b>
+      <span><bdi dir="ltr">30</bdi> דקות על מסלול, כושר, ציוד וביטוח</span>
+    </div>
+    <div class="briefing-seg">
+      <span class="briefing-seg__num">02 · קטמנדו</span>
+      <b>קפה והיכרות בטאמל</b>
+      <span>פגישה עם המדריך וחלוקת תיקי דאפל</span>
+    </div>
+    <div class="briefing-seg">
+      <span class="briefing-seg__num">03 · ציוד ובטיחות</span>
+      <b>בדיקת ציוד וכיסוי חילוץ</b>
+      <span>אימות פוליסה מעל <bdi dir="ltr">5,000 m</bdi> והשכרות</span>
+    </div>
+    <div class="briefing-seg">
+      <span class="briefing-seg__num">04 · שבת וכשרות</span>
+      <b>התאמת שבת ואוכל כשר</b>
+      <span>חלוקת מצרכים וקצב שישי מוקדם</span>
+    </div>
+    <a class="btn btn--navy btn--lg" style="height:64px;border-radius:20px" href="#">קבעו תדריך</a>
+  </div>
+</div>
+
+<!-- ================= KOSHER MEAL COORDINATION ================= -->
+<section class="section" style="padding-top:46px">
+  <div class="container kosher-grid">
+    <div class="stack-lg">
+      <span class="eyebrow">כשרות ותזונה על השביל</span>
+      <h2 class="h2">אוכל כשר בגובה <bdi dir="ltr">4,000 m</bdi> — <span class="italic-accent">בתיאום אמיתי, בלי הבטחות שווא.</span></h2>
+      <p class="lead">בבתי התה בהרים אין תעודת כשרות או מטבח נפרד — ולכן חשוב לנו להגיד את זה ישר. במקום להבטיח ״כשר למהדרין״ לא מציאותי, אנחנו מתאמים מראש פתרונות מעשיים לפי רמת ההקפדה של כל מטייל.</p>
+      <div class="card card--ember-tint card--pad stack" style="gap:10px">
+        <div class="row" style="gap:8px">
+          <svg class="ico ico-sm" style="color:var(--ember-600)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <b class="small" style="color:var(--ember-600)">שקיפות מלאה לגבי כשרות</b>
+        </div>
+        <p class="small" style="color:var(--ink-700)">אנו <strong>איננו</strong> מספקים השגחה רבנית או תעודת גלאט בבתי התה (טי-האוס). המטבחים לאורך המסלולים משותפים לכלל המטיילים. אנו מסייעים בבחירת מנות צמחוניות פשוטות, ברכישת מצרכים ארוזים בקטמנדו ובתיאום מול צוות המטבח המקומי.</p>
+      </div>
+      <div class="row" style="gap:10px; flex-wrap:wrap">
+        <span class="badge badge--ok">צמחוני / טבעוני זמין בכל תחנה</span>
+        <span class="badge badge--pend">תיאום כלים אישיים</span>
+        <span class="badge badge--pend">דבש / חטיפים / שימורים מהעיר</span>
+      </div>
+    </div>
+
+    <div class="stack" style="gap:16px">
+      <div class="kosher-tier">
+        <span class="kosher-tier__ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11h16a7 7 0 0 1-14 0H4z"/><path d="M6 19h12M9 7V5M12 7V4M15 7V5"/></svg></span>
+        <div style="flex:1">
+          <div class="row row--between">
+            <b class="h4" style="font-size:18px">1. מה אוכלים בפועל בבתי התה?</b>
+            <span class="badge badge--ok">זמין בכל מסלול</span>
+          </div>
+          <p class="xs muted" style="margin-top:4px">מנות פשוטות, טריות ומבושלות לפי הזמנה — ללא בשר או מוצרי חלב לא מזוהים.</p>
+          <div class="kosher-list">
+            <span>• דאל באט (עדשים, אורז וירקות)</span>
+            <span>• תפוחי אדמה מאודים / צלויים</span>
+            <span>• שיבולת שועל, פנקייק פשוט וריבה</span>
+            <span>• ביצים קשות, אורז לבן ומרק ירקות</span>
+            <span>• מים רתוחים, תה ג׳ינג׳ר ונענע</span>
+            <span>• פירות טריים (תפוחים בנמוכים)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kosher-tier">
+        <span class="kosher-tier__ico"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 6V4h8v2M4 11h16"/></svg></span>
+        <div style="flex:1">
+          <div class="row row--between">
+            <b class="h4" style="font-size:18px">2. מצרכים משלימים מהארץ או מקטמנדו</b>
+            <span class="badge badge--pend">בסיוע התדריך</span>
+          </div>
+          <p class="xs muted" style="margin-top:4px">אורזים את זה בתיק הדאפל שנושא הסבל (עד <bdi dir="ltr">10 kg</bdi> למטייל יחד עם הציוד).</p>
+          <div class="kosher-list">
+            <span>• טונה, סרדינים ושימורי ירקות</span>
+            <span>• פריכיות, קרקרים ומנות חמות</span>
+            <span>• חטיפי אנרגיה, אגוזים ופירות יבשים</span>
+            <span>• כלים חד-פעמיים / סיר אישי קטן</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kosher-tier">
+        <span class="kosher-tier__ico kosher-tier__ico--ember"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 15h10"/></svg></span>
+        <div style="flex:1">
+          <div class="row row--between">
+            <b class="h4" style="font-size:18px">3. רמת הקפדה גבוהה / פסח</b>
+            <span class="badge badge--warn">תיאום מוקדם</span>
+          </div>
+          <p class="xs muted" style="margin-top:4px">עוברים יחד על תפריט חלופי, גזייה אישית בתיאום (היכן שמותר בתקנות הפארק) ורכישות פסח מרוכזות בקטמנדו — עם הבהרה מה זמין ומה כדאי להביא מהבית.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHABBAT ON THE TRAIL ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:36px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">שבת על השביל</span>
+        <h2 class="h2">לא רצים בשישי, <span class="italic-accent">ונחים כמו שצריך בשבת.</span></h2>
+        <p class="lead" style="max-width:680px">במסלולים כמו אוורסט או אנאפורנה ממילא צריך ימי התאקלמות. אנחנו מצמידים את יום המנוחה הטבעי לשבת — בנמצ׳ה בזאר (<bdi dir="ltr">3,440 m</bdi>), במאנאנג (<bdi dir="ltr">3,540 m</bdi>) או בנקודה מוסדרת מראש.</p>
+      </div>
+      <span class="badge badge--ok" style="height:32px;padding-inline:14px">ללא תוספת ימים מלאכותית ברוב המסלולים</span>
+    </div>
+
+    <div class="shabbat-grid">
+      <article class="shabbat-day">
+        <div class="shabbat-day__top">
+          <span class="shabbat-day__tag">שישי · כניסה מוקדמת</span>
+          <svg class="ico" style="color:var(--ember-500)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+        </div>
+        <h3 class="h3" style="font-size:24px">מגיעים מוקדם, סוגרים פינות לפני שקיעה</h3>
+        <p class="small muted">יום הליכה קצר יותר כדי להימנע מהלחץ של כניסת שבת ולהספיק להתמקם בנחת.</p>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">13:30</bdi></span><span>הגעה לבית התה בנמצ׳ה או במאנאנג וקבלת החדרים.</span></div>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">15:00</bdi></span><span>מקלחת חמה, התארגנות ומילוי תרמוסים מראש.</span></div>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">16:30</bdi></span><span>תיאום ארוחת ערב חמה פשוטה (מרק, אורז, דאל באט) לפני כניסת שבת לפי זמני השקיעה המקומיים.</span></div>
+      </article>
+
+      <article class="shabbat-day shabbat-day--rest">
+        <div class="shabbat-day__top">
+          <span class="shabbat-day__tag">שבת · יום מנוחה והתאקלמות</span>
+          <svg class="ico" style="color:var(--glacier-400)" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </div>
+        <h3 class="h3" style="font-size:24px">עוצרים בגובה — ונותנים לגוף להתרגל</h3>
+        <p class="small muted">אין הליכת מעבר עם תיקים ואין העפלה. השבת עובדת לטובת הגוף ולטובת הרוגע של כל הקבוצה.</p>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">09:30</bdi></span><span>בוקר רגוע ואוכל שהוכן / הותאם מראש (מנות קרות, קרקרים, טונה או סיר שהוכן בתיאום).</span></div>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">12:00</bdi></span><span>שיטוט רגלי קצר בכפר ללא ציוד או ישיבה עם נוף לפסגות בחצר בית התה.</span></div>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">18:00</bdi></span><span>הבדלה ושקט — ללא ציפיות לא מתאימות לחימום שבת או שעוני שבת בגובה.</span></div>
+      </article>
+
+      <article class="shabbat-day">
+        <div class="shabbat-day__top">
+          <span class="shabbat-day__tag">מוצ״ש וראשון · ממשיכים חזק</span>
+          <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="m3 20 7-12 4 6 3-4 4 10H3z"/></svg>
+        </div>
+        <h3 class="h3" style="font-size:24px">המדריך בודק מדדים ומזנקים ליום הבא</h3>
+        <p class="small muted">אחרי לילה שני באותו גובה, הקבוצה ממשיכה עם הרבה יותר כוח וחמצן.</p>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">19:00</bdi></span><span>בדיקת <bdi dir="ltr">SpO₂</bdi> ותדריך קצר על קטע ההליכה של מחר ומזג האוויר הצפוי.</span></div>
+        <div class="shabbat-step"><span class="shabbat-time"><bdi dir="ltr">07:00</bdi></span><span>ארוחת בוקר חמה ויציאה מוקדמת בשביל — רעננים אחרי מנוחת השבת.</span></div>
+        <div class="shabbat-step"><span class="shabbat-time">הערה</span><span>הזמנה לקבוצה סגורה או פרטית מאפשרת לתכנן כל שבת במסלול מראש.</span></div>
+      </article>
+    </div>
+
+    <div class="card card--pad row row--between" style="margin-top:24px;border-style:dashed;border-color:var(--stone-300)">
+      <div class="row" style="gap:14px">
+        <svg class="ico" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="small"><b>תיאום ציפיות ריאלי:</b> ברוב בתי התה אין עירוב, אין פלטות/שעוני שבת, ותאורת החשמל מבוססת סולאר ומוגבלת בחורף. אנחנו עוברים איתכם על כל הפרטים לפני סגירת המסלול.</div>
+      </div>
+      <span class="badge badge--pend">ללא הבטחות שווא</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHABAD PROXIMITY (FACTUAL ONLY) ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">קהילה ושורשים בנפאל</span>
+      <h2 class="h2">מיקום ביחס לבית חב״ד <span class="italic-accent">בקטמנדו ובפוקרה.</span></h2>
+      <p class="lead">למטיילים רבים בית חב״ד הוא עוגן של ארוחות שבת וחגים, קהילה ישראלית ומפגש חברתי לפני ואחרי הטרק. ריכזנו מידע גיאוגרפי עובדתי בלבד.</p>
+    </div>
+
+    <div class="disclaimer-bar">
+      <svg class="ico ico-sm" style="color:var(--blue-600);flex:none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span><b>הבהרה חשובה:</b> ל-<bdi dir="ltr">Shalom Treks</bdi> אין שותפות רשמית, ייצוג או חסות מטעם בית חב״ד. כל הרשמה לארוחות שבת, סדר פסח או שירותים של חב״ד מתבצעת ישירות מולם. זמני הליכה וכתובות עדכניות: <span class="placeholder-val">[to verify]</span>.</span>
+    </div>
+
+    <div class="chabad-grid">
+      <article class="card card--pad-lg stack" style="gap:14px">
+        <div class="row row--between">
+          <span class="eyebrow" style="font-size:11px">קטמנדו · טאמל</span>
+          <span class="badge badge--pend">מידע מיקומי</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">בית חב״ד קטמנדו (אזור טאמל)</h3>
+        <p class="small muted">שוכן במרכז אזור טאמל, שם נמצא גם המשרד שלנו לתדריכים ולחלוקת ציוד. נוח במיוחד להגיע רגלית לערב שבת או לפני טיסת הבוקר ללוקלה.</p>
+        <div class="receipt__line" style="font-size:13.5px"><span>מרחק מהמשרד בטאמל</span><span class="placeholder-val">[to supply]</span></div>
+        <div class="receipt__line" style="font-size:13.5px"><span>מלונות קרובים בתיאום</span><span>זמינים באזור טאמל</span></div>
+        <div class="receipt__line" style="font-size:13.5px;border:0"><span>כתובת ושעות פתיחה</span><span class="placeholder-val">[Check directly]</span></div>
+      </article>
+
+      <article class="card card--pad-lg stack" style="gap:14px">
+        <div class="row row--between">
+          <span class="eyebrow" style="font-size:11px">פוקרה · לייקסייד</span>
+          <span class="badge badge--pend">מידע מיקומי</span>
+        </div>
+        <h3 class="h3" style="font-size:24px">בית חב״ד פוקרה (לייקסייד)</h3>
+        <p class="small muted">רלוונטי למטיילי אנאפורנה בייס קמפ, פוּן היל ומעגל אנאפורנה — נקודת עצירה רגועה אחרי הירידה מההר וסמוך לרצועת המלונות ליד האגם.</p>
+        <div class="receipt__line" style="font-size:13.5px"><span>אזור מלונות מומלץ</span><span>סביב לייקסייד</span></div>
+        <div class="receipt__line" style="font-size:13.5px"><span>אחסון מזוודות / חפצים</span><span>מול המלון או חב״ד ישירות</span></div>
+        <div class="receipt__line" style="font-size:13.5px;border:0"><span>זמני חגים וסעודות</span><span class="placeholder-val">[Check directly]</span></div>
+      </article>
+
+      <article class="card card--tint card--pad-lg stack" style="gap:12px">
+        <b class="h4" style="font-size:18px">מה כדאי לבדוק מראש בעצמכם?</b>
+        <p class="small muted">במיוחד בשיא עונת פסח וסוכות:</p>
+        <div class="small stack" style="gap:10px">
+          <span>• הרשמה מוקדמת לסעודות שבת או ליל הסדר</span>
+          <span>• אם אתם צריכים אחסון ציוד אישי בעיר</span>
+          <span>• מועדי תפילות וזמני פעילות בימי חג</span>
+          <span>• מספרי חירום רפואיים וביטוח ישראלי עדכניים</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PASSOVER & SUKKOT DEPARTURES ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">יציאות קבוצתיות בחגים</span>
+        <h2 class="h2">קבוצות פסח וסוכות <bdi dir="ltr">2027</bdi></h2>
+        <p class="lead">קצב מותאם לשבתות, תדריך בעברית ומחיר מלא שמוצג מראש. מספר המקומות משקף נתוני יציאה לדוגמה — ללא טיימר לחץ מלאכותי.</p>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <span class="chip chip--active">הכל</span>
+        <span class="chip">פסח <bdi dir="ltr">2027</bdi></span>
+        <span class="chip">סוכות <bdi dir="ltr">2027</bdi></span>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <article class="trip-card">
+        <div class="trip-card__media">
+          <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=900&q=75" alt="אוורסט בייס קמפ">
+          <div class="photo-card__top">
+            <span class="badge badge--dark">פסח <bdi dir="ltr">2027</bdi></span>
+            <span class="badge badge--warn">נותרו <bdi dir="ltr">4 / 12</bdi> מקומות</span>
+          </div>
+        </div>
+        <div class="trip-card__body">
+          <div class="row row--between">
+            <span class="eyebrow" style="font-size:11px">ח׳ומבו · אוורסט</span>
+            <span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>מאתגר</span>
+          </div>
+          <h3 class="h3" style="font-size:23px">אוורסט בייס קמפ — פסח</h3>
+          <div class="trip-card__meta">
+            <span><bdi dir="ltr">14</bdi> ימים</span>
+            <span>· <bdi dir="ltr">5,364 m</bdi></span>
+            <span>· <bdi dir="ltr">18 Apr – 1 May</bdi></span>
+          </div>
+          <p class="small muted">כולל טיסות ללוקלה, שתי שבתות מנוחה מתוכננות, סבל <bdi dir="ltr">1:2</bdi>, אישורי ח׳ומבו ובדיקות חמצן יומיות.</p>
+          <div class="trip-card__foot">
+            <div><small class="xs muted">מחיר כולל למשתתף</small><div class="price"><bdi dir="ltr">$1,940</bdi></div></div>
+            <a class="btn btn--navy btn--sm" href="#">למסלול המלא</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="trip-card">
+        <div class="trip-card__media">
+          <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=900&q=75" alt="אנאפורנה בייס קמפ">
+          <div class="photo-card__top">
+            <span class="badge badge--dark">סוכות <bdi dir="ltr">2027</bdi></span>
+            <span class="badge badge--ok">נותרו <bdi dir="ltr">7 / 14</bdi> מקומות</span>
+          </div>
+        </div>
+        <div class="trip-card__body">
+          <div class="row row--between">
+            <span class="eyebrow" style="font-size:11px">אנאפורנה</span>
+            <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני</span>
+          </div>
+          <h3 class="h3" style="font-size:23px">אנאפורנה בייס קמפ — סוכות</h3>
+          <div class="trip-card__meta">
+            <span><bdi dir="ltr">10</bdi> ימים</span>
+            <span>· <bdi dir="ltr">4,130 m</bdi></span>
+            <span>· <bdi dir="ltr">15 – 24 Oct</bdi></span>
+          </div>
+          <p class="small muted">מעולה לטרק ראשון! כולל ג׳יפ מפוקרה, אישור <bdi dir="ltr" style="white-space:nowrap">ACAP + e-TIMS</bdi>, מעיינות חמים ושבת מנוחה בדרך.</p>
+          <div class="trip-card__foot">
+            <div><small class="xs muted">מחיר כולל למשתתף</small><div class="price"><bdi dir="ltr">$1,180</bdi></div></div>
+            <a class="btn btn--navy btn--sm" href="#">למסלול המלא</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="trip-card">
+        <div class="trip-card__media">
+          <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=900&q=75" alt="לאנגטנג וקיאנג׳ין רי">
+          <div class="photo-card__top">
+            <span class="badge badge--dark">סוכות <bdi dir="ltr">2027</bdi></span>
+            <span class="badge badge--warn">נותרו <bdi dir="ltr">3 / 10</bdi> מקומות</span>
+          </div>
+        </div>
+        <div class="trip-card__body">
+          <div class="row row--between">
+            <span class="eyebrow" style="font-size:11px">לאנגטנג</span>
+            <span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>בינוני+</span>
+          </div>
+          <h3 class="h3" style="font-size:23px">עמק לאנגטנג וקיאנג׳ין רי</h3>
+          <div class="trip-card__meta">
+            <span><bdi dir="ltr">8</bdi> ימים</span>
+            <span>· <bdi dir="ltr">4,773 m</bdi></span>
+            <span>· <bdi dir="ltr">12 – 19 Oct</bdi></span>
+          </div>
+          <p class="small muted">בלי טיסות פנים ובלי עומס תיירים. שבת שקטה בקיאנג׳ין גומפה עם נוף קרחונים ישיר ואישור <bdi dir="ltr">e-TIMS</bdi>.</p>
+          <div class="trip-card__foot">
+            <div><small class="xs muted">מחיר כולל למשתתף</small><div class="price"><bdi dir="ltr">$890</bdi></div></div>
+            <a class="btn btn--navy btn--sm" href="#">למסלול המלא</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="xs muted" style="margin-top:16px">נתוני הזמינות והמחירים מוצגים להמחשה. מסלול סופי ושעות יציאה מאושרים מול הקבוצה לפני פתיחת תשלום.</p>
+  </div>
+</section>
+
+<!-- ================= POST-ARMY BIG TRIP ================= -->
+<section class="section">
+  <div class="container army-grid">
+    <div class="army-photo">
+      <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=75" alt="חברים בטרק בנפאל">
+      <div class="army-photo__overlay stack" style="gap:8px">
+        <span class="eyebrow" style="color:var(--glacier-400)">אחרי צבא · הטיול הגדול</span>
+        <b class="h4" style="font-size:19px">באים עם חברים מהשירות או לבד ומצטרפים לקבוצה?</b>
+        <p class="xs" style="color:rgb(255 255 255 / .78)">תאריכים גמישים, חלוקת חדרים הוגנת, ואפס בלבול על מה לשכור בקטמנדו ומה להביא מהארץ.</p>
+      </div>
+    </div>
+
+    <div class="stack-lg">
+      <span class="eyebrow">בנוי למוצ׳ילרים ישראלים</span>
+      <h2 class="h2">הטרק הגדול — <span class="italic-accent">חכם בתקציב, בלי להתפשר על בטיחות.</span></h2>
+      <p class="lead">לא צריך לקחת סיכון עם סוכנות לא מוכרת כדי לעמוד בתקציב של אחרי צבא. הכל בנוי פשוט, גמיש ושקוף.</p>
+      <div class="grid g-2" style="gap:16px">
+        <div class="army-feat">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <b class="h4" style="font-size:17px">תאריכים גמישים</b>
+          <p class="small muted">טיסה התעכבה או חבר מצטרף באיחור? מסבירים מראש את מדיניות שינוי התאריך לפני הפקת אישורי הפארק.</p>
+        </div>
+        <div class="army-feat">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <b class="h4" style="font-size:17px">חדר משותף עם חברים</b>
+          <p class="small muted">חלוקה לחדרי זוגות או שלישיות בבתי התה מוזילה משמעותית את המחיר לאדם — הכל רשום בחשבונית.</p>
+        </div>
+        <div class="army-feat">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18"/></svg></span>
+          <b class="h4" style="font-size:17px">השכרת ציוד בטאמל</b>
+          <p class="small muted">אל תסחבו מהבית מעיל פוך ושק שינה ענק. עושים יחד רשימה: מה חובה מהארץ (נעליים גמורות!) ומה שוכרים כאן.</p>
+        </div>
+        <div class="army-feat">
+          <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <b class="h4" style="font-size:17px">פיצול תשלום נוח</b>
+          <p class="small muted">כל חבר בקבוצה משלם את החלק שלו בנפרד בקישור ברור — לא צריך לרדוף אחרי החזרי ביט ופייבוקס.</p>
+        </div>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <a class="btn btn--outline btn--sm" href="#">רשימת ציוד למוצ׳ילר (חינם)</a>
+        <a class="btn btn--ghost btn--sm" href="#">מצאו קבוצת גילאים זהה ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HEBREW-SPEAKING GUIDES ================= -->
+<section class="section section--dark">
+  <div class="container guides-he-grid">
+    <div class="stack-lg">
+      <span class="eyebrow">פנים אמיתיות, לא לוגו</span>
+      <h2 class="h2">מדריכים שמדברים את השפה — <span class="italic-accent" style="color:var(--ember-400)">וגם את הראש הישראלי.</span></h2>
+      <p class="lead">אין העברת מקל לסוכן זול או מדריך אנונימי בשדה התעופה. פוגשים את המדריך בשיחת וידאו לפני התשלום.</p>
+      <div class="row" style="gap:24px">
+        <div class="stat"><b><bdi dir="ltr">4</bdi></b><span>מדריכים דוברי עברית</span></div>
+        <div class="stat"><b><bdi dir="ltr">100%</bdi></b><span>הכשרת עזרה ראשונה</span></div>
+      </div>
+      <a class="btn btn--glacier" style="align-self:flex-start" href="#">לכל המדריכים</a>
+    </div>
+
+    <div class="stack" style="gap:16px">
+      <div class="grid g-3" style="gap:18px">
+        <article class="guide-he-card">
+          <div class="guide-he-card__img">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=75" alt="אנג ד.">
+          </div>
+          <div class="guide-he-card__body">
+            <div class="row row--between">
+              <b class="h4" style="font-size:17px">אנג ד. (<bdi dir="ltr">Ang D.</bdi>)</b>
+            </div>
+            <span class="xs muted"><bdi dir="ltr">17</bdi> שנות ניסיון · מעברים גבוהים</span>
+            <p class="xs" style="color:rgb(255 255 255 / .76)">עברית שוטפת! מתמחה באוורסט, שלושה מעברים ושבתות מתוכננות בנמצ׳ה.</p>
+            <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:auto">
+              <span class="badge badge--ok">עברית שוטפת</span>
+              <span class="badge badge--pend"><bdi dir="ltr">NMA</bdi></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="guide-he-card">
+          <div class="guide-he-card__img">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=75" alt="פמבה ס.">
+          </div>
+          <div class="guide-he-card__body">
+            <b class="h4" style="font-size:17px">פמבה ס. (<bdi dir="ltr">Pemba S.</bdi>)</b>
+            <span class="xs muted"><bdi dir="ltr">14</bdi> שנות ניסיון · ח׳ומבו</span>
+            <p class="xs" style="color:rgb(255 255 255 / .76)">עברית בסיסית-שימושית, הומור של שלג, וסופר קפדן על מדדי <bdi dir="ltr">SpO₂</bdi> כל ערב.</p>
+            <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:auto">
+              <span class="badge badge--ok">עברית בסיסית</span>
+              <span class="badge badge--pend"><bdi dir="ltr">WFR</bdi></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="guide-he-card">
+          <div class="guide-he-card__img">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=75" alt="סיטה ג.">
+          </div>
+          <div class="guide-he-card__body">
+            <b class="h4" style="font-size:17px">סיטה ג. (<bdi dir="ltr">Sita G.</bdi>)</b>
+            <span class="xs muted"><bdi dir="ltr">9</bdi> שנות ניסיון · אנאפורנה ולאנגטנג</span>
+            <p class="xs" style="color:rgb(255 255 255 / .76)">אנגלית מצוינת ומילים בסיסיות בעברית. מדריכה מובילה לטרק ראשון ולקבוצות נשים.</p>
+            <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:auto">
+              <span class="badge badge--ok">מדריכה אישה</span>
+              <span class="proposed-flag" style="font-size:9.5px;padding:3px 7px">Proposed</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="card--glass" style="padding:13px 18px;border-radius:16px">
+        <div class="row row--between" style="gap:12px">
+          <span class="xs" style="color:rgb(255 255 255 / .8)">שמות, תמונות ורמות שפה להמחשה בלבד עד לאספקת פרופילים מאומתים. יציאות ייעודיות לנשים בלבד: <span style="white-space:nowrap"><span class="proposed-flag" style="font-size:9.5px;padding:2px 6px">Proposed</span>.</span></span>
+          <span class="placeholder-val" style="background:rgb(79 195 224 / .15);color:var(--glacier-200);border-color:rgb(127 214 236 / .45)">[to supply]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARENT / FAMILY REASSURANCE (PROPOSED O2) ================= -->
+<section class="section">
+  <div class="container">
+    <div class="family-card">
+      <div class="stack-lg">
+        <div class="row" style="gap:10px">
+          <span class="eyebrow">שקט להורים בבית</span>
+          <span class="proposed-flag">Proposed</span>
+        </div>
+        <h2 class="h2">אין קליטה שלושה ימים? <span class="italic-accent">ההורים עדיין ישנים בלילה.</span></h2>
+        <p class="lead">אנו בוחנים השקה של קישור שיתוף משפחות (<bdi dir="ltr">O2 Family Share</bdi>) — דף פרטי בעברית ובאנגלית שמתעדכן כשיש קליטה או מסר לווייני, בשליטה מלאה של המטייל.</p>
+        <div class="grid g-2" style="gap:12px">
+          <div class="do">✓ סימון ״הגענו לבית התה״ בסוף היום</div>
+          <div class="do">✓ שם התחנה וגובה השינה (כאשר יש עדכון)</div>
+          <div class="do">✓ קו וואטסאפ של חדר המצב בקטמנדו</div>
+          <div class="do">✓ המטייל בוחר את מי לשתף ומתי לכבות</div>
+        </div>
+        <div class="row" style="gap:12px">
+          <a class="btn btn--navy" href="#">לתצוגה מקדימה של <bdi dir="ltr">O2</bdi> ←</a>
+          <span class="xs muted">פיצ׳ר מוצע בשלב תכנון — עדיין לא זמין לכל הטרקים</span>
+        </div>
+      </div>
+
+      <div class="checkin-mock">
+        <div class="checkin-mock__top">
+          <div class="row" style="gap:10px">
+            <span class="dot dot--live"></span>
+            <div>
+              <b class="small">צ׳ק-אין ערב · קבוצת <bdi dir="ltr">ABC</bdi></b>
+              <div class="xs muted">מופעל בהסכמת המטיילת · מאנאנג</div>
+            </div>
+          </div>
+          <span class="proposed-flag" style="font-size:9.5px;padding:3px 7px">Proposed</span>
+        </div>
+        <div class="grid g-3" style="gap:10px">
+          <div class="checkin-metric"><b><bdi dir="ltr">3,540m</bdi></b><span>גובה שינה</span></div>
+          <div class="checkin-metric"><b><bdi dir="ltr">91%</bdi></b><span><bdi dir="ltr">SpO₂</bdi> ערב</span></div>
+          <div class="checkin-metric"><b><bdi dir="ltr">18:40</bdi></b><span>עדכון אחרון</span></div>
+        </div>
+        <div class="card card--pad" style="padding:14px 16px;background:var(--white);box-shadow:none">
+          <p class="small"><b>הודעה מהמדריך:</b> ״כולם הגיעו בריאים ושלמים לפני השקיעה. אכלו מרק ואורז, מחר יום התאקלמות שקט בשבת.״</p>
+        </div>
+        <div class="row row--between xs muted">
+          <span>איש קשר בבית: אמא (דפנה)</span>
+          <span>מסך הדגמה · <bdi dir="ltr">O2</bdi></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ISRAELI VERIFIED REVIEWS ================= -->
+<section class="section section--stone">
+  <div class="container">
+    <div class="row row--between" style="align-items:end;margin-bottom:32px">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow">ביקורות מטיילים מישראל</span>
+        <h2 class="h2">מה אמרו חבר׳ה שכבר חזרו מהגובה</h2>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <span class="chip chip--active">הכל</span>
+        <span class="chip">אחרי צבא</span>
+        <span class="chip">שומרי שבת</span>
+        <span class="chip">טרק ראשון</span>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <article class="review-card">
+        <div class="row row--between">
+          <span class="stars">★★★★★</span>
+          <span class="badge badge--verified">✓ מאומת · <bdi dir="ltr">EBC · Oct 2026</bdi></span>
+        </div>
+        <p class="quote">״בדיוק כמו שהבטיחו בתדריך — שום הפתעה בכסף ושום ויכוח על סבלים. עזרו לי לשכור שק שינה פצצה בטאמל בחצי מחיר.״</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials avatar-he">איל</span>
+          <div>
+            <b class="small">איל ג., <bdi dir="ltr">24</bdi></b>
+            <div class="xs muted">תל אביב · אחרי צבא · עם 2 חברים</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="review-card">
+        <div class="row row--between">
+          <span class="stars">★★★★★</span>
+          <span class="badge badge--verified">✓ מאומת · <bdi dir="ltr">ABC · Apr 2026</bdi></span>
+        </div>
+        <p class="quote">״הגענו ביום שישי מוקדם בדיוק כמו שתוכנן. אמרו מראש מה כן ומה לא אפשרי לגבי כשרות בהר, ובזכות זה לא היו שום אכזבות.״</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials avatar-he">נועה</span>
+          <div>
+            <b class="small">נועה ב., <bdi dir="ltr">23</bdi></b>
+            <div class="xs muted">הרצליה · קבוצת חברות · שומרות מסורת</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="review-card">
+        <div class="row row--between">
+          <span class="stars">★★★★★</span>
+          <span class="badge badge--verified">✓ מאומת · <bdi dir="ltr">Langtang · Nov 2026</bdi></span>
+        </div>
+        <p class="quote">״זה היה הטרק הראשון שלי בגובה <bdi dir="ltr">4,700</bdi> מטר ופחדתי לעכב את הקבוצה. המדריך מדד לי חמצן כל ערב והחזיר לי את הביטחון.״</p>
+        <div class="row" style="margin-top:auto">
+          <span class="avatar avatar-initials avatar-he">עידו</span>
+          <div>
+            <b class="small">עידו ש., <bdi dir="ltr">51</bdi></b>
+            <div class="xs muted">חיפה · טרק ראשון</div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="xs muted" style="margin-top:16px">ביקורות להמחשה בלבד (תוכן לדוגמה). בייצור יפורסמו ביקורות מהזמנות מאומתות בלבד.</p>
+  </div>
+</section>
+
+<!-- ================= DIRECT HEBREW WHATSAPP CTA ================= -->
+<section class="section">
+  <div class="container">
+    <div class="cta-he">
+      <img class="cover" src="../../assets/img/himalayan-trekking-panorama.png" alt="נוף הרים בנפאל" style="position:absolute;inset:0">
+      <div class="cta-he__scrim"></div>
+      <div class="on-dark stack-lg" style="position:relative;padding:34px 46px;max-width:650px;color:#fff">
+        <span class="eyebrow">בלי בוטים, בלי לחץ</span>
+        <h2 class="h1">עדיין מתלבטים? <span class="italic-accent" style="color:var(--ember-400)">מעולה.</span></h2>
+        <p class="lead">שאלו אותנו בעברית כל שאלה — על כשרות, על קליטה סלולרית, על ביטוח חילוץ או על האם יש סיכוי שתשברו את הרגליים בעליות. מתכנן אמיתי בקטמנדו עונה תוך שעתיים בשעות הפעילות.</p>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <a class="btn btn--primary btn--lg" href="#">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>
+            וואטסאפ ישיר בעברית
+          </a>
+          <a class="btn btn--glass btn--lg" href="#">שיחת זום קצרה · <bdi dir="ltr">15</bdi> דק׳</a>
+        </div>
+        <span class="xs" style="color:rgb(255 255 255 / .72)">מספר וואטסאפ ישראלי/נפאלי: <span class="placeholder-val" style="background:rgb(79 195 224 / .16);color:var(--glacier-200);border-color:rgb(127 214 236 / .45)">[to supply]</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HEBREW FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack" style="gap:14px">
+        <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start">
+        <p class="small">סוכנות טרקים מקומית בקטמנדו למטיילים שמחפשים ודאות, שקיפות וליווי אנושי לפני ואחרי ההרפתקה.</p>
+        <p class="xs" style="line-height:1.9">טאמל, קטמנדו<br>רישיון <bdi dir="ltr">DoT</bdi> <span class="placeholder-val">[No. to supply]</span> · <bdi dir="ltr">TAAN</bdi> <span class="placeholder-val">[No. to supply]</span></p>
+      </div>
+      <div>
+        <h5>תכנון</h5>
+        <a href="#">כל הטרקים</a>
+        <a href="#">התאמת מסלול</a>
+        <a href="#">בדיקת מוכנות</a>
+        <a href="#">מתכנן עונות</a>
+        <a href="#">בניית מסלול אישי</a>
+      </div>
+      <div>
+        <h5>אמון ושקיפות</h5>
+        <a href="#">רישיונות והסמכות</a>
+        <a href="#">מרכז בטיחות וגובה</a>
+        <a href="#">מחיר שקוף והוגן</a>
+        <a href="#">ביקורות מאומתות</a>
+        <a href="#">כללי טרקים בנפאל</a>
+      </div>
+      <div>
+        <h5>קהילה</h5>
+        <a href="#">מרכז המטיילים הישראלי</a>
+        <a href="#">יציאות קבוצתיות</a>
+        <a href="#">סיפורים וגלריה</a>
+        <a href="#">השפעה ורווחת סבלים</a>
+      </div>
+      <div>
+        <h5>עזרה</h5>
+        <a href="#">אזור אישי · הטרק שלי</a>
+        <a href="#">וואטסאפ בעברית</a>
+        <a href="#">יצירת קשר</a>
+        <a href="#">מדיניות וביטולים</a>
+      </div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:28px">
+    <div class="row row--between xs">
+      <span><bdi dir="ltr">© 2027 Shalom Treks</bdi> · כל הזכויות שמורות</span>
+      <span>עברית · <bdi dir="ltr">English · USD</bdi></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

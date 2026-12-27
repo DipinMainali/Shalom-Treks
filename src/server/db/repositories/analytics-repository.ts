@@ -1,5 +1,14 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { trackAnalyticsEventToRust } from "@/server/data/rust-public-adapter";
+import {
+  fetchAdminAddonsReportFromRust,
+  fetchAdminFinancialReportFromRust,
+  fetchAdminFunnelReportFromRust,
+  fetchAdminTripsReportFromRust,
+} from "@/server/data/rust-admin-adapter";
 import type { RoutePerformanceItem } from "@/features/analytics/types";
 
 export type { RoutePerformanceItem };
@@ -22,6 +31,27 @@ export interface RecordAnalyticsEventInput {
 }
 
 export async function recordAnalyticsEvent(input: RecordAnalyticsEventInput) {
+  if (isBackendApiEnabled()) {
+    const res = await trackAnalyticsEventToRust({
+      eventName: input.eventName,
+      sessionId: input.sessionId,
+      tripSlug: input.tripSlug,
+      locale: input.locale,
+      metadata: input.metadata,
+      consented: true,
+    });
+    return {
+      id: res.id ?? `evt-${input.sessionId}`,
+      eventName: input.eventName,
+      tripSlug: input.tripSlug || null,
+      locale: input.locale || "en",
+      currency: input.currency || "USD",
+      valueCents: input.valueCents || null,
+      metadata: input.metadata ? JSON.stringify(input.metadata) : null,
+      sessionId: input.sessionId,
+      createdAt: new Date(),
+    };
+  }
   return prisma.analyticsEvent.create({
     data: {
       eventName: input.eventName,
@@ -52,6 +82,11 @@ function getRangeCutoff(range?: AnalyticsRange): Date | undefined {
 export async function getFunnelMetrics(
   range?: AnalyticsRange,
 ): Promise<FunnelStep[]> {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminFunnelReportFromRust(token, range ?? "all");
+  }
   const since = getRangeCutoff(range);
   const createdFilter = since ? { createdAt: { gte: since } } : {};
 
@@ -122,6 +157,11 @@ export async function getFunnelMetrics(
 }
 
 export async function getOperationalFinancialSummary(range?: AnalyticsRange) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminFinancialReportFromRust(token, range ?? "all");
+  }
   const since = getRangeCutoff(range);
   const createdFilter = since ? { createdAt: { gte: since } } : {};
 
@@ -161,6 +201,11 @@ export async function getOperationalFinancialSummary(range?: AnalyticsRange) {
 export async function getTripPerformanceReport(
   range?: AnalyticsRange,
 ): Promise<RoutePerformanceItem[]> {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminTripsReportFromRust(token, range ?? "all");
+  }
   const since = getRangeCutoff(range);
   const createdFilter = since ? { createdAt: { gte: since } } : {};
 
@@ -231,6 +276,11 @@ export interface AddonPopularityItem {
 export async function getAddonUsageReport(
   range?: AnalyticsRange,
 ): Promise<AddonPopularityItem[]> {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminAddonsReportFromRust(token, range ?? "all");
+  }
   const since = getRangeCutoff(range);
   const lineItems = await prisma.quoteLineItem.findMany({
     where: {

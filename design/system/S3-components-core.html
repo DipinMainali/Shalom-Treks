@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>S3 · Core UI Components — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  .board-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .board-nav img { height: 48px; width: auto; }
+  .board-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .board-pill {
+    font: 700 12px/1 var(--font-mono); padding: 8px 12px; border-radius: var(--r-pill);
+    border: 1px solid rgb(255 255 255 / .18); color: rgb(255 255 255 / .72);
+    background: rgb(255 255 255 / .05);
+  }
+  .board-pill.is-here { background: var(--ember-500); border-color: var(--ember-500); color: var(--white); }
+  .board-head__grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: end; }
+  .board-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .board-stat { padding: 16px 18px; border-radius: var(--r-lg); background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); }
+  .board-stat b { display: block; font: 700 28px/1 var(--font-display); color: var(--white); margin-bottom: 4px; }
+  .board-stat span { font-size: 12.5px; color: rgb(255 255 255 / .68); }
+
+  .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 22px; }
+  .sec-head__copy { display: flex; flex-direction: column; gap: 8px; max-width: 700px; }
+  .sec-head > .spec-label, .sec-head > .badge { flex: none; white-space: nowrap; }
+  .specimen { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 26px 28px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 18px; }
+  .specimen--dark-photo {
+    position: relative; border-radius: var(--r-xl); overflow: hidden; padding: 26px 28px; color: var(--white);
+    display: flex; flex-direction: column; gap: 14px; box-shadow: var(--sh-2);
+  }
+  .specimen--dark-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+  .specimen--dark-photo__scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 15 29 / .78) 0%, rgb(7 15 29 / .46) 60%, rgb(7 15 29 / .62) 100%); }
+  .specimen--dark-photo > :not(img):not(.specimen--dark-photo__scrim) { position: relative; z-index: 2; }
+
+  .btn-is-disabled { opacity: .45; box-shadow: none; pointer-events: none; }
+  .btn-is-hover { background: var(--ember-600); color: var(--white); box-shadow: var(--sh-ember); }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgb(255 255 255 / .35); border-top-color: var(--white); border-radius: 50%; flex: none; }
+
+  .input--error { border-color: var(--err-fg); background: var(--err-bg); box-shadow: 0 0 0 4px rgb(161 29 43 / .10); }
+  .input--disabled { background: var(--snow); border-color: var(--line); color: var(--ink-400); }
+  .textarea {
+    min-height: 98px; border-radius: var(--r-md); border: 1px solid var(--stone-300); background: var(--white);
+    padding: 14px 16px; font-size: 14.5px; color: var(--ink-900); line-height: 1.5;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1.5px solid var(--line); }
+  .tab {
+    padding: 12px 18px; font: 600 14px/1 var(--font-sans); color: var(--ink-500);
+    border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; display: inline-flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .tab.is-active { color: var(--navy-900); border-bottom-color: var(--ember-500); font-weight: 700; }
+  .seg-tabs { display: inline-flex; padding: 5px; border-radius: var(--r-pill); background: var(--navy-900); gap: 4px; }
+  .seg-tab { padding: 9px 16px; border-radius: var(--r-pill); font: 600 13px/1 var(--font-sans); color: rgb(255 255 255 / .72); }
+  .seg-tab.is-active { background: var(--white); color: var(--navy-900); }
+
+  .nav-stage { position: relative; border-radius: var(--r-2xl); overflow: hidden; height: 148px; box-shadow: var(--sh-2); border: 1px solid var(--line); }
+  .nav-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .nav-stage__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .58), rgb(7 15 29 / .22)); }
+  .nav-stage--light { background: linear-gradient(135deg, var(--paper) 0%, var(--glacier-100) 55%, var(--stone-200) 100%); display: flex; flex-direction: column; justify-content: center; }
+  .nav-stage .nav { inset-inline: 24px; inset-block-start: 38px; }
+  .nav-stage--light .nav--light { margin: 0 24px; position: relative; inset: auto; }
+  .nav-stage__caption { position: absolute; inset-inline-start: 28px; inset-block-end: 12px; z-index: 6; font: 700 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .82); }
+  .nav-stage--light .nav-stage__caption { color: var(--blue-600); }
+
+  .chat-box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .chat-meta { font: 500 11px/1 var(--font-mono); color: var(--ink-400); margin-top: 4px; }
+  .modal-stage {
+    position: relative; border-radius: var(--r-xl); overflow: hidden; padding: 36px;
+    background: linear-gradient(135deg, rgb(11 22 40 / .84), rgb(28 51 82 / .78));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal {
+    width: 100%; max-width: 520px; background: var(--white); border-radius: var(--r-2xl);
+    padding: 28px; box-shadow: var(--sh-3); display: flex; flex-direction: column; gap: 18px;
+  }
+  .modal__plan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .plan-box { padding: 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--snow); }
+
+  .tooltip-wrap { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .tooltip {
+    position: relative; max-width: 290px; background: var(--navy-900); color: var(--white);
+    border-radius: var(--r-md); padding: 12px 14px; font-size: 12.5px; line-height: 1.45; box-shadow: var(--sh-3);
+  }
+  .tooltip::after {
+    content: ""; position: absolute; inset-block-end: -6px; inset-inline-start: 18px;
+    width: 12px; height: 12px; background: var(--navy-900); transform: rotate(45deg); border-radius: 2px;
+  }
+  .tooltip--light { background: var(--white); color: var(--ink-900); border: 1px solid var(--line); }
+  .tooltip--light::after { background: var(--white); border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .board-foot { background: var(--navy-950); color: rgb(255 255 255 / .72); padding: 36px var(--gutter) 64px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+</style>
+</head>
+<body class="artboard artboard--board" data-frame="S3">
+<!-- PSYCH: P1, P7, P8, P10 -->
+<div class="sample-tag"><b>S3</b> · Core UI Components · Sample content</div>
+
+<!-- ================= BOARD HEADER ================= -->
+<header class="board-head on-dark">
+  <div class="board-nav">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <div class="board-pills">
+      <span class="board-pill">S0 · Cover</span>
+      <span class="board-pill">S1 · Colour</span>
+      <span class="board-pill">S2 · Type</span>
+      <span class="board-pill is-here">S3 · Core UI</span>
+      <span class="board-pill">S4 · Trek UI</span>
+      <span class="board-pill">S5 · Motion</span>
+    </div>
+  </div>
+  <div class="board-head__grid">
+    <div class="stack" style="gap:16px">
+      <span class="eyebrow">Design System v2 · Board 03</span>
+      <h1 class="h1" style="color:var(--white)">Core UI <span class="italic-accent" style="color:var(--ember-400)">Components.</span></h1>
+      <p class="lead" style="max-width:650px">Reusable primitives powered by <code class="mono" style="color:var(--glacier-400)">components.css</code> and logical CSS properties — every control mirrors cleanly in Hebrew RTL and carries realistic trekking labels and states.</p>
+    </div>
+    <div class="board-stats">
+      <div class="board-stat"><b>16</b><span>component families</span></div>
+      <div class="board-stat"><b>3</b><span>button sizes (40/52/60)</span></div>
+      <div class="board-stat"><b>8</b><span>badge &amp; governance tags</span></div>
+      <div class="board-stat"><b style="color:var(--glacier-400)">RTL</b><span>100% logical properties</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="board-body">
+
+  <!-- ================= 1. BUTTONS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">01 · Buttons &amp; actions</span>
+        <h2 class="h2">Variants, sizes, icons &amp; states</h2>
+        <p class="small muted">Use <b>one</b> <code class="mono">.btn--primary</code> (Ember) per viewport for the focal commitment. Pair secondary actions with Navy, Glacier (on dark), or Outline.</p>
+      </div>
+      <span class="spec-label">sm 40px · md 52px · lg 60px</span>
+    </div>
+    <div class="specimen">
+      <div>
+        <div class="spec-label" style="margin-bottom:12px">Light surface variants (md · 52px default)</div>
+        <div class="row" style="flex-wrap:wrap;gap:12px">
+          <a class="btn btn--primary">Check my readiness <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--navy">See day-by-day</a>
+          <a class="btn btn--glacier">Take readiness check</a>
+          <a class="btn btn--outline">Download packing list</a>
+          <a class="btn btn--ghost">Where your money goes →</a>
+        </div>
+      </div>
+      <hr class="divider" style="margin:2px 0">
+      <div class="grid" style="grid-template-columns:1.28fr .72fr;gap:28px">
+        <div class="stack" style="gap:12px">
+          <div class="spec-label">Sizes &amp; icon buttons</div>
+          <div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
+            <a class="btn btn--navy btn--lg">Large · 60px</a>
+            <a class="btn btn--navy">Medium · 52px</a>
+            <a class="btn btn--navy btn--sm">Small · 40px</a>
+            <span style="width:1px;height:28px;background:var(--line);margin-inline:2px"></span>
+            <button class="icon-btn" aria-label="Search"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+            <button class="icon-btn" aria-label="Share"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+            <button class="icon-btn" style="background:var(--navy-900);border-color:var(--navy-900);color:var(--white)" aria-label="Message"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.1-3.6C3.4 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg></button>
+          </div>
+        </div>
+        <div class="stack" style="gap:12px">
+          <div class="spec-label">Interactive states (hover · disabled · loading)</div>
+          <div class="row" style="flex-wrap:wrap;gap:12px;align-items:center">
+            <a class="btn btn-is-hover">Hover · Ember 600</a>
+            <a class="btn btn--navy btn-is-disabled">Disabled · sold out</a>
+            <a class="btn btn--navy"><span class="spinner"></span> Saving quote…</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="specimen--dark-photo" style="margin-top:16px">
+      <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=1500&q=75" alt="Himalayan snow peak">
+      <div class="specimen--dark-photo__scrim"></div>
+      <span class="spec-label" style="color:var(--glacier-400)">On dark photography · .btn--glass</span>
+      <div class="row" style="flex-wrap:wrap;gap:14px">
+        <a class="btn btn--primary btn--lg">Plan with a human</a>
+        <a class="btn btn--glass btn--lg"><svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg> Watch route brief</a>
+        <a class="btn btn--glacier">Browse 24 treks</a>
+        <a class="btn btn--glass btn--sm">My trip</a>
+        <button class="icon-btn" style="background:rgb(255 255 255 / .12);border-color:var(--glass-border);color:var(--white);backdrop-filter:var(--blur)" aria-label="Save"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. FORM INPUTS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">02 · Form inputs &amp; controls</span>
+        <h2 class="h2">Calm inputs with plain-language feedback</h2>
+        <p class="small muted">52px tap-friendly height, generous 4px glacier focus ring, and non-blaming validation messages telling the traveller exactly how to fix an issue.</p>
+      </div>
+      <span class="spec-label">height 52px · --r-md 14px</span>
+    </div>
+    <div class="specimen">
+      <div class="grid g-3" style="gap:20px">
+        <div class="field">
+          <span class="label">Default · Full name (as on passport)</span>
+          <div class="input"><span class="muted">e.g. Dana Levi</span></div>
+          <span class="help">Used only to register e-TIMS &amp; park permits.</span>
+        </div>
+        <div class="field">
+          <span class="label">Focus · Preferred departure date</span>
+          <div class="input input--focus"><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="mono" style="font-size:14.5px">12 Oct 2027</span></div>
+          <span class="help" style="color:var(--blue-600)">Flexible ±7 days for Lukla flight buffer.</span>
+        </div>
+        <div class="field">
+          <span class="label" style="color:var(--err-fg)">Error · Emergency policy ceiling</span>
+          <div class="input input--error"><svg class="ico ico-sm" style="color:var(--err-fg)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span class="mono" style="font-size:14.5px;color:var(--err-fg)">3,500 m</span></div>
+          <span class="help" style="color:var(--err-fg)">Must cover evacuation up to 5,500 m for EBC Classic.</span>
+        </div>
+        <div class="field">
+          <span class="label">With icons · Search routes</span>
+          <div class="input"><svg class="ico ico-sm" style="color:var(--ink-400)" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Annapurna Base Camp</span><span class="mono xs muted" style="margin-inline-start:auto">10d</span></div>
+          <span class="help">Matches route name, region, or peak altitude.</span>
+        </div>
+        <div class="field">
+          <span class="label">Select · Trekking region</span>
+          <div class="input" style="justify-content:space-between"><span class="row" style="gap:8px"><svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Everest · Khumbu</span><svg class="ico ico-sm" style="color:var(--ink-500)" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+          <span class="help">24 routes across 4 Nepali trekking regions.</span>
+        </div>
+        <div class="field">
+          <span class="label">Disabled · Assigned quote lock</span>
+          <div class="input input--disabled"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="mono" style="font-size:14.5px">ST-2027-0412</span></div>
+          <span class="help">Locked automatically for 14 days once issued.</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="row row--between"><span class="label">Textarea · Dietary, kosher or pace notes</span><span class="mono xs muted">118 / 400</span></div>
+        <div class="textarea"><span>Prefer vegetarian meals above Namche and a Shabbat rest stop on Friday evening. First trek above 4,000 m so happy with slower mornings.</span><span class="xs muted" style="align-self:flex-end">Shared directly with your assigned guide.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. OPTION CARDS, TOGGLES, CHECKBOXES ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">03 · Selection controls</span>
+        <h2 class="h2">Option cards, toggles &amp; checkboxes</h2>
+        <p class="small muted">Selected option cards anchor visually with a crisp Navy border + checkmark badge — zero reliance on colour tint alone.</p>
+      </div>
+      <span class="spec-label">accessible choice architecture</span>
+    </div>
+    <div class="grid" style="grid-template-columns:1.25fr .75fr;gap:20px">
+      <div class="specimen">
+        <div class="spec-label">Option cards (unselected &amp; selected)</div>
+        <div class="stack" style="gap:12px">
+          <div class="option-card">
+            <span class="trust-item__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 22V12h6v10"/></svg></span>
+            <div class="stack" style="gap:4px;flex:1">
+              <div class="row row--between"><b class="h4" style="font-size:16px">Shared teahouse room</b><span class="mono" style="font-weight:700;color:var(--blue-600)">Included</span></div>
+              <p class="xs muted">Twin-share mountain lodge rooms along the trail. Best option for solo travellers joining a vetted group.</p>
+            </div>
+          </div>
+          <div class="option-card is-selected">
+            <span class="trust-item__icon" style="background:var(--navy-900);color:var(--white)"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span>
+            <div class="stack" style="gap:4px;flex:1;padding-inline-end:30px">
+              <div class="row row--between"><b class="h4" style="font-size:16px">Private room upgrade</b><span class="mono" style="font-weight:700;color:var(--navy-900)">+$140</span></div>
+              <p class="xs muted">Your own private room where teahouse capacity allows (excludes high camp at Gorak Shep 5,164&nbsp;m).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen">
+        <div class="spec-label">Toggles &amp; checkboxes</div>
+        <div class="stack" style="gap:14px">
+          <div class="row row--between">
+            <div><b class="small">Family check-in share <span class="proposed-flag" style="padding:3px 7px;font-size:9.5px;margin-inline-start:4px">Proposed</span></b><div class="xs muted">Send evening SpO₂ status link</div></div>
+            <span class="toggle is-on"></span>
+          </div>
+          <div class="row row--between">
+            <div><b class="small">Kosher meal coordination</b><div class="xs muted">Flagged in advance for teahouses</div></div>
+            <span class="toggle is-on"></span>
+          </div>
+          <div class="row row--between">
+            <div><b class="small muted">Newsletter updates</b><div class="xs muted">Off by default — no spam</div></div>
+            <span class="toggle"></span>
+          </div>
+          <hr class="divider" style="margin:2px 0">
+          <div class="row" style="gap:10px"><span class="checkbox is-on"></span><span class="small">Evacuation insurance covers 5,500 m+</span></div>
+          <div class="row" style="gap:10px"><span class="checkbox"></span><span class="small">Request video call with guide before paying</span></div>
+          <div class="row" style="gap:10px;opacity:.55"><span class="checkbox"></span><span class="small">Peak garbage deposit (NMA climbs only)</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. CHIPS & STATUS BADGES ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">04 · Chips, badges &amp; governance tags</span>
+        <h2 class="h2">Filter pills, status signals &amp; honesty markers</h2>
+        <p class="small muted">Governance tags (<code class="mono">.proposed-flag</code> and <code class="mono">.placeholder-val</code>) keep prototypes legally and operationally truthful across every artboard.</p>
+      </div>
+      <span class="spec-label">no emoji · SVG + text</span>
+    </div>
+    <div class="grid" style="grid-template-columns:1.1fr .9fr;gap:20px">
+      <div class="specimen">
+        <div class="spec-label">Status &amp; governance badges</div>
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <span class="badge badge--ok"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Permits issued</span>
+          <span class="badge badge--pend"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Quiet trail</span>
+          <span class="badge badge--warn">4 of 12 seats · 12 Oct</span>
+          <span class="badge badge--err">Insurance missing</span>
+          <span class="badge badge--dark">2 min check</span>
+          <span class="badge badge--verified"><svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/></svg> 4.9 · 212 verified</span>
+          <span class="proposed-flag">Proposed</span>
+          <span class="placeholder-val">[to supply]</span>
+        </div>
+        <hr class="divider" style="margin:2px 0">
+        <div class="spec-label">Live status dots &amp; light chips</div>
+        <div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
+          <span class="chip chip--active">All routes</span>
+          <span class="chip">First trek</span>
+          <span class="chip">Under 10 days</span>
+          <span class="chip">Shabbat-friendly</span>
+          <span class="row xs muted" style="gap:6px;margin-inline-start:8px"><span class="dot dot--live"></span> Online</span>
+          <span class="row xs muted" style="gap:6px"><span class="dot"></span> Normal</span>
+          <span class="row xs muted" style="gap:6px"><span class="dot dot--ember"></span> Action soon</span>
+        </div>
+      </div>
+
+      <div class="specimen--dark-photo">
+        <img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=1000&q=75" alt="Annapurna peaks">
+        <div class="specimen--dark-photo__scrim"></div>
+        <span class="spec-label" style="color:var(--glacier-400)">Glass chips on photography · .chip--glass</span>
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <span class="chip chip--glass"><span class="dot dot--live"></span> Kathmandu ops online</span>
+          <span class="chip chip--glass">Max 5,364 m</span>
+          <span class="chip chip--glass">3 rest days</span>
+          <span class="chip chip--glass">HE · EN guides</span>
+          <span class="chip chip--glass">+ 8-week plan</span>
+        </div>
+        <p class="xs" style="color:rgb(255 255 255 / .76);margin-top:auto">Used strictly inside heroes and photo headers. Never stack raw glass chips over plain white surfaces.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. TABS, STEPPER, PROGRESS BARS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">05 · Navigation &amp; progress</span>
+        <h2 class="h2">Tabs, booking stepper &amp; honest progress bars</h2>
+        <p class="small muted">Goal-gradient progress (P7) keeps complex preparation approachable without blocking backward navigation or inflating percentages.</p>
+      </div>
+      <span class="spec-label">done · current · pending</span>
+    </div>
+    <div class="specimen">
+      <div class="row row--between" style="flex-wrap:wrap;gap:18px;align-items:flex-end">
+        <div style="flex:1;min-width:520px">
+          <div class="spec-label" style="margin-bottom:10px">Underline tabs (trip detail sections)</div>
+          <div class="tabs">
+            <span class="tab is-active">Day-by-day itinerary</span>
+            <span class="tab">Altitude &amp; AMS</span>
+            <span class="tab">Price receipt <span class="mono xs" style="color:var(--ember-600)">$1,890</span></span>
+            <span class="tab">Your guide</span>
+            <span class="tab">Reviews (212)</span>
+          </div>
+        </div>
+        <div>
+          <div class="spec-label" style="margin-bottom:10px">Segmented dark control</div>
+          <div class="seg-tabs">
+            <span class="seg-tab is-active">USD</span>
+            <span class="seg-tab">ILS</span>
+            <span class="seg-tab">NPR</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" style="margin:4px 0">
+      <div>
+        <div class="spec-label" style="margin-bottom:16px">Horizontal booking stepper (4 steps · done / current / pending)</div>
+        <div class="stepper">
+          <div class="stepper__item is-done"><span class="stepper__num"><svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span>Route &amp; dates</span></div>
+          <div class="stepper__line is-done"></div>
+          <div class="stepper__item is-done"><span class="stepper__num"><svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span>Group &amp; pace</span></div>
+          <div class="stepper__line is-done"></div>
+          <div class="stepper__item is-current"><span class="stepper__num">3</span><span>Safety &amp; insurance</span></div>
+          <div class="stepper__line"></div>
+          <div class="stepper__item"><span class="stepper__num">4</span><span>Review &amp; deposit</span></div>
+        </div>
+      </div>
+
+      <hr class="divider" style="margin:4px 0">
+      <div class="grid g-3" style="gap:24px">
+        <div class="stack" style="gap:8px">
+          <div class="row row--between"><b class="small">Packing checklist</b><span class="mono xs" style="color:var(--blue-600);font-weight:700">15 / 22 · 68%</span></div>
+          <div class="progress"><span style="width:68%"></span></div>
+          <span class="xs muted">Sleeping bag rated −10 °C still open.</span>
+        </div>
+        <div class="stack" style="gap:8px">
+          <div class="row row--between"><b class="small">Acclimatisation pace score</b><span class="mono xs" style="color:var(--blue-600);font-weight:700">85% ready</span></div>
+          <div class="progress"><span style="width:85%"></span></div>
+          <span class="xs muted">3 built-in rest days above 3,000 m.</span>
+        </div>
+        <div class="stack" style="gap:8px">
+          <div class="row row--between"><b class="small">12 Oct departure roster</b><span class="mono xs" style="color:var(--ember-600);font-weight:700">8 / 12 filled</span></div>
+          <div class="progress progress--ember"><span style="width:67%"></span></div>
+          <span class="xs muted">Live departure count · 4 seats remaining.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. FLOATING GLASS NAV ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">06 · Floating glass navigation</span>
+        <h2 class="h2">Dark hero nav &amp; light editorial nav</h2>
+        <p class="small muted">72px pill chrome anchored with 22px top clearance. Switch cleanly to <code class="mono">.nav--light</code> + dark SVG wordmark on light pages so contrast never dips.</p>
+      </div>
+      <span class="spec-label">height 72px · --r-pill</span>
+    </div>
+    <div class="stack" style="gap:18px">
+      <div class="nav-stage">
+        <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=1600&q=75" alt="Everest prayer flags">
+        <div class="nav-stage__scrim"></div>
+        <nav class="nav">
+          <a class="nav__brand" href="#"><img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks"></a>
+          <div class="nav__links">
+            <a class="is-active">Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+          </div>
+          <div class="nav__actions">
+            <a class="btn btn--glass btn--sm">My trip</a>
+            <a class="btn btn--primary btn--sm">Plan with a human</a>
+          </div>
+        </nav>
+        <span class="nav-stage__caption">.nav · dark glass over hero photography · shalom_treks_logo_light.svg</span>
+      </div>
+
+      <div class="nav-stage nav-stage--light">
+        <nav class="nav nav--light">
+          <a class="nav__brand" href="#" style="background:rgb(11 22 40 / .05)"><img src="../assets/img/shalom_treks_logo.svg" alt="Shalom Treks"></a>
+          <div class="nav__links">
+            <a>Treks</a><a class="is-active">Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+          </div>
+          <div class="nav__actions">
+            <a class="btn btn--outline btn--sm">My trip</a>
+            <a class="btn btn--primary btn--sm">Plan with a human</a>
+          </div>
+        </nav>
+        <span class="nav-stage__caption">.nav--light · light glass over paper/stone · shalom_treks_logo.svg</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. TOASTS, CHAT, MODAL, TOOLTIP ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">07 · Feedback &amp; overlays</span>
+        <h2 class="h2">Toasts, chat bubbles, modal &amp; tooltips</h2>
+        <p class="small muted">Transient feedback stays compact and reassuring; high-stakes overlays like deposit confirmations show full upfront totals before any action.</p>
+      </div>
+      <span class="spec-label">4 overlay families</span>
+    </div>
+    <div class="grid g-2" style="gap:20px;margin-bottom:20px">
+      <div class="specimen">
+        <div class="spec-label">Toasts (.toast · 3 semantic contexts)</div>
+        <div class="stack" style="gap:12px">
+          <div class="toast"><span class="dot dot--live"></span><span style="flex:1">Quote <b class="mono">ST-2027-0412</b> saved — locked for 14 days.</span><span class="mono xs" style="color:var(--glacier-400)">View</span></div>
+          <div class="toast" style="background:var(--navy-800);border:1px solid var(--glacier-500)"><svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span style="flex:1">Packing checklist synced for offline trail access.</span></div>
+          <div class="toast" style="background:var(--ember-100);color:var(--navy-900);border:1px solid var(--warn-bd);box-shadow:var(--sh-2)"><svg class="ico ico-sm" style="color:var(--ember-600)" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span style="flex:1">Lukla flights on weather hold · built-in spare day active.</span></div>
+        </div>
+
+        <hr class="divider" style="margin:6px 0">
+        <div class="spec-label">Tooltips (dark on light · light on dark)</div>
+        <div class="grid g-2" style="gap:16px;align-items:end">
+          <div class="tooltip-wrap">
+            <div class="tooltip"><b>Lake Louise Score</b><br>Daily evening check covering headache, nausea, fatigue &amp; dizziness above 3,000&nbsp;m.</div>
+            <span class="row xs muted" style="gap:6px"><span class="icon-btn" style="width:28px;height:28px;font-size:12px;font-weight:800">?</span> Trigger on light surface</span>
+          </div>
+          <div style="background:var(--navy-950);padding:16px;border-radius:var(--r-lg)">
+            <div class="tooltip-wrap">
+              <div class="tooltip tooltip--light"><b>Khumbu Permit</b><br>Replaces e-TIMS inside the Everest region alongside the Sagarmatha NP pass.</div>
+              <span class="row xs" style="gap:6px;color:rgb(255 255 255 / .72)"><span class="dot dot--live"></span> Trigger on dark card</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen">
+        <div class="row row--between"><span class="spec-label">Chat bubbles (.bubble--them / .bubble--me)</span><span class="badge badge--ok">WhatsApp preview</span></div>
+        <div class="chat-box">
+          <div>
+            <div class="bubble bubble--them">Shalom! I'm Pemba from the Kathmandu team. Happy to answer altitude or Shabbat pacing questions before you decide anything.</div>
+            <div class="chat-meta">Pemba S. · Guide · 09:14 NPT</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            <div class="bubble bubble--me">Thanks! We're 2 first-timers. Is EBC realistic in October, or is Annapurna BC a calmer start?</div>
+            <div class="chat-meta">Maya · 09:17 NPT · Read</div>
+          </div>
+          <div>
+            <div class="bubble bubble--them">ABC (<span class="mono" style="white-space:nowrap">4,130&nbsp;m</span>) is kinder for a first high-altitude trek — fewer stairs above <span class="mono" style="white-space:nowrap">4,500&nbsp;m</span> and no Lukla flight risk. Want me to send both receipts side by side?</div>
+            <div class="chat-meta">Pemba S. · 09:19 NPT</div>
+          </div>
+        </div>
+        <div class="row row--between xs muted"><span>Direct guide handoff · replies in EN / עברית</span><span class="proposed-flag">Live tracker · Proposed</span></div>
+      </div>
+    </div>
+
+    <div class="modal-stage">
+      <div class="modal">
+        <div class="row row--between">
+          <div class="row" style="gap:10px"><span class="trust-item__icon" style="width:40px;height:40px"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div><b class="h4" style="font-size:18px">Confirm deposit schedule</b><div class="xs muted">Quote <span class="mono">ST-2027-0412</span> · EBC Classic</div></div></div>
+          <button class="icon-btn" style="width:36px;height:36px" aria-label="Close"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <p class="small muted">Split payment lowers the upfront commitment while locking your full all-in quote and seat on the 12 Oct 2027 departure.</p>
+        <div class="modal__plan">
+          <div class="plan-box" style="border-color:var(--navy-900);background:var(--white)"><span class="spec-label" style="color:var(--blue-600)">Today · 25% deposit</span><div class="mono" style="font-size:24px;font-weight:700;color:var(--navy-900);margin-top:6px">$472</div><div class="xs muted">Reserves seat &amp; flights</div></div>
+          <div class="plan-box"><span class="spec-label">45 days pre-trek</span><div class="mono" style="font-size:24px;font-weight:700;color:var(--ink-700);margin-top:6px">$1,418</div><div class="xs muted">Due 28 Aug 2027</div></div>
+        </div>
+        <div class="row row--between xs" style="padding:10px 14px;border-radius:var(--r-md);background:var(--glacier-100);color:var(--blue-600)">
+          <span><b>All-in total shown upfront</b> (permits, flights, porter)</span>
+          <b class="mono">$1,890</b>
+        </div>
+        <div class="row" style="gap:10px;justify-content:flex-end">
+          <a class="btn btn--outline btn--sm">Back to receipt</a>
+          <a class="btn btn--primary btn--sm">Proceed to secure checkout →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-foot">
+  <div class="row" style="gap:20px"><img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:42px;width:auto"><span>S3 · Core UI Components · Summit Dawn Design System v2</span></div>
+  <span class="mono xs">DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+</footer>
+</body>
+</html>

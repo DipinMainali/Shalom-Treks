@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D6 · Compare Treks — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  .cmp-page-top {
+    background: linear-gradient(180deg, var(--snow) 0%, var(--paper) 100%);
+    padding-bottom: 40px;
+  }
+  .cmp-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: 40px;
+  }
+  .slot-bar {
+    margin-top: 24px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 10px 14px;
+    box-shadow: var(--sh-1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .slot-chips { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+  .slot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding-inline: 10px 7px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--stone-300);
+    font: 700 12px/1 var(--font-sans);
+    color: var(--navy-900);
+    white-space: nowrap;
+  }
+  .slot-pill__idx {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: var(--white);
+    display: inline-grid;
+    place-items: center;
+    font: 700 10px/1 var(--font-mono);
+  }
+  .slot-pill__x {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    color: var(--ink-500);
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .slot-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding-inline: 13px;
+    border-radius: var(--r-pill);
+    background: var(--glacier-100);
+    border: 1.5px dashed var(--glacier-500);
+    color: var(--blue-600);
+    font: 700 12px/1 var(--font-sans);
+    white-space: nowrap;
+  }
+
+  /* ---------- Matrix Shell ---------- */
+  .matrix-wrap {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--sh-3);
+    overflow: hidden;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 268px repeat(3, minmax(0, 1fr));
+  }
+  .matrix-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgb(255 255 255 / .96);
+    backdrop-filter: var(--blur);
+    border-bottom: 2px solid var(--navy-900);
+  }
+  .matrix-label-head {
+    padding: 24px 22px;
+    border-inline-end: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    background: var(--snow);
+  }
+  .trek-col-head {
+    padding: 18px 20px 20px;
+    border-inline-end: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .trek-col-head:last-child { border-inline-end: 0; }
+  .trek-thumb {
+    height: 148px;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    position: relative;
+  }
+  .trek-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .trek-thumb__badges {
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-start: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .trek-col-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .trek-col-price .mono { font-size: 26px; font-weight: 700; color: var(--navy-900); }
+
+  /* Group divider row */
+  .matrix-group {
+    grid-column: 1 / -1;
+    background: var(--snow);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 22px;
+    font: 800 11px/1 var(--font-sans);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--blue-600);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .matrix-group::before {
+    content: "";
+    width: 14px;
+    height: 2px;
+    background: var(--ember-500);
+    border-radius: 2px;
+  }
+
+  /* Body cells */
+  .m-row-label {
+    padding: 18px 22px;
+    border-inline-end: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .m-row-label b { font-size: 13.5px; color: var(--navy-900); }
+  .m-row-label span { font-size: 11.5px; color: var(--ink-500); line-height: 1.35; }
+  .m-cell {
+    padding: 18px 20px;
+    border-inline-end: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    position: relative;
+  }
+  .m-cell:last-child { border-inline-end: 0; }
+  .m-cell--win {
+    background: linear-gradient(180deg, rgb(230 247 252 / .58) 0%, rgb(255 255 255 / .4) 100%);
+    box-shadow: inset 0 2px 0 var(--glacier-400);
+  }
+  .win-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    background: var(--glacier-100);
+    border: 1px solid var(--glacier-500);
+    color: var(--blue-600);
+    font: 700 10px/1 var(--font-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .win-pill .ico { width: 11px; height: 11px; }
+
+  /* Crowd level bar */
+  .crowd-bar { display: flex; align-items: center; gap: 10px; }
+  .crowd-track { flex: 1; height: 8px; border-radius: 99px; background: var(--ice-100); overflow: hidden; }
+  .crowd-track span { display: block; height: 100%; border-radius: inherit; }
+
+  /* 12-cell month heatmap */
+  .months-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 3px;
+  }
+  .m-box {
+    height: 28px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    font: 700 9.5px/1 var(--font-mono);
+    color: var(--navy-900);
+  }
+  .m-box--peak { background: var(--glacier-500); color: var(--navy-950); }
+  .m-box--good { background: var(--glacier-200); color: var(--navy-900); }
+  .m-box--cold { background: var(--ice-100); color: var(--ink-500); }
+  .m-box--wet  { background: var(--ember-100); color: var(--ember-600); }
+  .hm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 6px;
+    font: 600 10.5px/1 var(--font-sans);
+    color: var(--ink-500);
+  }
+  .hm-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-inline-end: 4px; vertical-align: -1px; }
+
+  /* Mini SVG elevation frame */
+  .mini-alt-box {
+    background: var(--navy-900);
+    border-radius: var(--r-md);
+    padding: 10px 10px 6px;
+  }
+
+  /* Persona tag wraps */
+  .tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .p-tag {
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--snow);
+    border: 1px solid var(--line);
+    font: 600 11.5px/1 var(--font-sans);
+    color: var(--ink-700);
+  }
+  .p-tag--rhodo { background: var(--rhodo-100); border-color: rgb(194 65 107 / .32); color: var(--rhodo-600); }
+
+  /* Footer action row */
+  .matrix-foot {
+    padding: 18px 20px;
+    border-inline-end: 1px solid var(--line);
+    background: var(--snow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .matrix-foot:last-child { border-inline-end: 0; }
+
+  /* Swap shelf */
+  .swap-shelf {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    border: 1px dashed var(--stone-300);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  /* Trade-off cards */
+  .tradeoff-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 26px;
+    box-shadow: var(--sh-2);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tradeoff-split {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .to-box {
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .to-box--pro { background: var(--glacier-100); border: 1px solid var(--glacier-200); color: var(--navy-900); }
+  .to-box--con { background: var(--ember-100); border: 1px solid var(--warn-bd); color: var(--navy-900); }
+  .to-box__k {
+    display: block;
+    font: 800 10.5px/1 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  /* Torn band */
+  .torn-band {
+    background: var(--grad-night);
+    border-radius: var(--r-2xl);
+    padding: 48px 52px;
+    color: var(--white);
+    box-shadow: var(--sh-3);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 44px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .torn-option {
+    background: rgb(255 255 255 / .07);
+    border: 1px solid rgb(255 255 255 / .14);
+    border-radius: var(--r-xl);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .star-svg { width: 13px; height: 13px; fill: var(--ember-500); stroke: none; }
+  .footer-bottom { padding-inline-end: 290px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D6">
+<!-- PSYCH: P1 (Anxiety Reducer — flight delay risk & honest trade-offs), P2 (Honest Price Receipt — all-in USD, deposit & tips), P4 (People Like Me — persona best-for tags), P6 (Capability Ladder — altitude & difficulty without shame), P8 (Choice Architecture — max 3 side-by-side + quiz handoff), P12 (Reciprocity — transparent permit & season heatmap) -->
+<div class="sample-tag"><b>D6</b> · Compare Treks · Sample content</div>
+
+<!-- ================= LIGHT NAV & HEADER ================= -->
+<div class="cmp-page-top">
+  <nav class="nav nav--light">
+    <a class="nav__brand" href="#" style="background:rgb(11 22 40 / .05)"><img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks"></a>
+    <div class="nav__links">
+      <a>Treks</a><a class="is-active">Compare</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Stories</a><a>עברית</a>
+    </div>
+    <div class="nav__actions">
+      <a class="btn btn--outline btn--sm">My trip</a>
+      <a class="btn btn--primary btn--sm">Plan with a human</a>
+    </div>
+  </nav>
+
+  <header class="container">
+    <div class="cmp-head">
+      <div class="stack" style="max-width:680px">
+        <span class="eyebrow">Choice architecture · max 3 routes</span>
+        <h1 class="h1">Compare treks, <span class="italic-accent">honestly.</span></h1>
+        <p class="lead">Only the numbers that genuinely decide your trip — real sleep elevation, flight delay risk, showers, crowds, Shabbat fit, and full all-in USD pricing including deposit math.</p>
+      </div>
+      <div class="row" style="gap:10px; flex:none">
+        <a class="btn btn--outline btn--sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Share link</a>
+        <a class="btn btn--navy btn--sm">Find my trek quiz</a>
+      </div>
+    </div>
+
+    <!-- Slot & Control Bar -->
+    <div class="slot-bar">
+      <div class="slot-chips">
+        <span class="xs muted" style="font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; margin-inline-end:2px">3 of 3 slots</span>
+        <span class="slot-pill"><span class="slot-pill__idx">1</span>EBC Classic<span class="slot-pill__x">×</span></span>
+        <span class="slot-pill"><span class="slot-pill__idx">2</span>Annapurna BC<span class="slot-pill__x">×</span></span>
+        <span class="slot-pill"><span class="slot-pill__idx">3</span>Langtang Valley<span class="slot-pill__x">×</span></span>
+        <a class="slot-add"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add / swap trek</a>
+      </div>
+      <div class="row" style="gap:18px; flex:none">
+        <div class="row" style="gap:8px">
+          <span class="toggle is-on"></span>
+          <span class="xs" style="font-weight:700; color:var(--navy-900)">Highlight best fit</span>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="toggle"></span>
+          <span class="xs muted" style="font-weight:600">Diffs only</span>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- ================= COMPARISON MATRIX ================= -->
+<section class="section" style="padding-top: 8px; padding-bottom: 64px;">
+  <div class="container">
+    <div class="matrix-wrap">
+
+      <!-- STICKY COLUMN HEADERS -->
+      <div class="matrix-grid matrix-sticky">
+        <div class="matrix-label-head">
+          <span class="eyebrow" style="font-size:10.5px">All-in USD</span>
+          <b class="h4" style="font-size:18px">Side-by-side matrix</b>
+          <p class="xs muted">Glacier badges mark the strongest objective fit on that row — never paid placement.</p>
+          <span class="xs" style="color:var(--blue-600); font-weight:700; display:inline-flex; align-items:center; gap:5px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Licensed guide incl. on all 3</span>
+        </div>
+
+        <!-- Col 1: EBC -->
+        <div class="trek-col-head">
+          <div class="trek-thumb">
+            <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=700&q=75" alt="Everest prayer flags">
+            <div class="trek-thumb__badges">
+              <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>4.9 · 212</span>
+              <span class="badge badge--dark" style="font-size:10px">Most iconic</span>
+            </div>
+          </div>
+          <div>
+            <span class="eyebrow" style="font-size:10.5px">Everest · Khumbu</span>
+            <h2 class="h3" style="font-size:21px; margin-top:4px">Everest Base Camp Classic</h2>
+          </div>
+          <div class="trek-col-price">
+            <div><span class="mono">$1,890</span><div class="xs muted">all-in · $378 deposit</div></div>
+            <a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px">View EBC</a>
+          </div>
+        </div>
+
+        <!-- Col 2: ABC -->
+        <div class="trek-col-head">
+          <div class="trek-thumb">
+            <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=700&q=75" alt="Annapurna flags">
+            <div class="trek-thumb__badges">
+              <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>4.8 · 168</span>
+              <span class="badge badge--ok" style="font-size:10px">Best first trek</span>
+            </div>
+          </div>
+          <div>
+            <span class="eyebrow" style="font-size:10.5px">Annapurna</span>
+            <h2 class="h3" style="font-size:21px; margin-top:4px">Annapurna Base Camp</h2>
+          </div>
+          <div class="trek-col-price">
+            <div><span class="mono">$1,140</span><div class="xs muted">all-in · $228 deposit</div></div>
+            <a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px">View ABC</a>
+          </div>
+        </div>
+
+        <!-- Col 3: Langtang -->
+        <div class="trek-col-head">
+          <div class="trek-thumb">
+            <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=700&q=75" alt="Langtang cairn prayer flags">
+            <div class="trek-thumb__badges">
+              <span class="badge badge--verified"><svg class="star-svg" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>4.9 · 94</span>
+              <span class="badge badge--pend" style="font-size:10px">Best value</span>
+            </div>
+          </div>
+          <div>
+            <span class="eyebrow" style="font-size:10.5px">Langtang</span>
+            <h2 class="h3" style="font-size:21px; margin-top:4px">Langtang Valley &amp; Kyanjin Ri</h2>
+          </div>
+          <div class="trek-col-price">
+            <div><span class="mono">$860</span><div class="xs muted">all-in · $172 deposit</div></div>
+            <a class="btn btn--navy btn--sm" style="height:36px; padding-inline:14px">View Langtang</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATRIX BODY -->
+      <div class="matrix-grid">
+
+        <!-- GROUP 1: ROUTE & EFFORT -->
+        <div class="matrix-group">Route &amp; physical effort</div>
+
+        <!-- Row: Days & nights -->
+        <div class="m-row-label"><b>Days &amp; nights</b><span>Total door-to-door incl. Kathmandu &amp; buffers</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:16px">14 days · 13 nights</b><span class="xs muted">2 rest days + 1 flight buffer</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:16px">10 days · 9 nights</b><span class="xs muted">Incl. Pokhara &amp; Jhinu hot springs</span></div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Shortest</span>
+          <b class="mono" style="font-size:16px">8 days · 7 nights</b>
+          <span class="xs muted">Fits easily inside a 2-week trip</span>
+        </div>
+
+        <!-- Row: Max & sleep altitude -->
+        <div class="m-row-label"><b>Max &amp; sleep altitude</b><span>Sleep altitude drives AMS risk most</span></div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Highest peak</span>
+          <b class="mono" style="font-size:15px">5,644 m <span class="xs muted" style="font-family:var(--font-sans)">Kala Patthar</span></b>
+          <span class="xs muted">EBC 5,364 m · max sleep <b class="mono" style="color:var(--navy-900)">5,164 m</b></span>
+        </div>
+        <div class="m-cell">
+          <b class="mono" style="font-size:15px">4,130 m <span class="xs muted" style="font-family:var(--font-sans)">ABC</span></b>
+          <span class="xs muted">Max sleep <b class="mono" style="color:var(--navy-900)">4,130 m</b> · gentle zone</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Lowest sleep</span>
+          <b class="mono" style="font-size:15px">4,773 m <span class="xs muted" style="font-family:var(--font-sans)">Kyanjin Ri</span></b>
+          <span class="xs muted">Max sleep <b class="mono" style="color:var(--navy-900)">3,870 m</b> · Kyanjin Gompa</span>
+        </div>
+
+        <!-- Row: Difficulty meter -->
+        <div class="m-row-label"><b>Difficulty meter (1–5)</b><span>Grade reflects altitude + daily hours</span></div>
+        <div class="m-cell">
+          <span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Strenuous · 4/5</span>
+          <span class="xs muted">Cold thin air above 4,400 m</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Most approachable</span>
+          <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate · 2/5</span>
+          <span class="xs muted">Many stone stairs, forgiving air</span>
+        </div>
+        <div class="m-cell">
+          <span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging · 3/5</span>
+          <span class="xs muted">Longer summit day up Kyanjin Ri</span>
+        </div>
+
+        <!-- Row: Mini inline SVG altitude profiles (SHARED Y-SCALE 1000m->78, 6000m->12) -->
+        <div class="m-row-label"><b>Altitude profile</b><span>Identical vertical scale (1–6k m) for honest comparison</span></div>
+        <!-- EBC mini SVG -->
+        <div class="m-cell">
+          <div class="mini-alt-box">
+            <svg viewBox="0 0 250 92" width="100%" style="display:block">
+              <line x1="22" y1="52" x2="244" y2="52" style="stroke:rgb(127 214 236 / .3); stroke-dasharray:3 3; stroke-width:1"/>
+              <text x="20" y="16" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">6k</text>
+              <text x="20" y="54" text-anchor="end" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:7px">3k</text>
+              <text x="20" y="80" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">1k</text>
+              <path d="M26,73 L44,57 L62,46 L80,46 L98,40 L116,33 L134,33 L152,26 L170,23 L188,35 L206,46 L224,53 L242,73 L242,80 L26,80 Z" style="fill:rgb(79 195 224 / .2)"/>
+              <polyline points="26,73 44,57 62,46 80,46 98,40 116,33 134,33 152,26 170,23 188,35 206,46 224,53 242,73" style="fill:none; stroke:var(--glacier-400); stroke-width:2.2; stroke-linejoin:round"/>
+              <line x1="188" y1="35" x2="188" y2="17" style="stroke:var(--ember-400); stroke-width:1.4; stroke-dasharray:2 2"/>
+              <circle cx="188" cy="17" r="3.5" style="fill:var(--ember-500); stroke:var(--white); stroke-width:1"/>
+              <circle cx="80" cy="46" r="2.5" style="fill:var(--white)"/>
+              <circle cx="134" cy="33" r="2.5" style="fill:var(--white)"/>
+              <text x="188" y="10" text-anchor="middle" style="fill:var(--ember-400); font-family:var(--font-mono); font-size:7.5px; font-weight:700">5,644m</text>
+            </svg>
+          </div>
+          <span class="xs muted">Sustained high-zone + 2 rest days</span>
+        </div>
+        <!-- ABC mini SVG (max 4130m => y=37) -->
+        <div class="m-cell">
+          <div class="mini-alt-box">
+            <svg viewBox="0 0 250 92" width="100%" style="display:block">
+              <line x1="22" y1="52" x2="244" y2="52" style="stroke:rgb(127 214 236 / .3); stroke-dasharray:3 3; stroke-width:1"/>
+              <text x="20" y="16" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">6k</text>
+              <text x="20" y="54" text-anchor="end" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:7px">3k</text>
+              <text x="20" y="80" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">1k</text>
+              <path d="M26,77 L56,66 L86,58 L116,54 L146,48 L170,37 L196,52 L222,68 L242,77 L242,80 L26,80 Z" style="fill:rgb(79 195 224 / .2)"/>
+              <polyline points="26,77 56,66 86,58 116,54 146,48 170,37 196,52 222,68 242,77" style="fill:none; stroke:var(--glacier-400); stroke-width:2.2; stroke-linejoin:round"/>
+              <circle cx="170" cy="37" r="3.5" style="fill:var(--glacier-400); stroke:var(--white); stroke-width:1"/>
+              <text x="170" y="30" text-anchor="middle" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:7.5px; font-weight:700">4,130m</text>
+            </svg>
+          </div>
+          <span class="xs muted">Gentle curve · 1 night above 4,000 m</span>
+        </div>
+        <!-- Langtang mini SVG (sleep 3870m => y=40, peak 4773m => y=28) -->
+        <div class="m-cell">
+          <div class="mini-alt-box">
+            <svg viewBox="0 0 250 92" width="100%" style="display:block">
+              <line x1="22" y1="52" x2="244" y2="52" style="stroke:rgb(127 214 236 / .3); stroke-dasharray:3 3; stroke-width:1"/>
+              <text x="20" y="16" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">6k</text>
+              <text x="20" y="54" text-anchor="end" style="fill:var(--glacier-400); font-family:var(--font-mono); font-size:7px">3k</text>
+              <text x="20" y="80" text-anchor="end" style="fill:rgb(255 255 255 / .45); font-family:var(--font-mono); font-size:7px">1k</text>
+              <path d="M26,72 L62,60 L98,46 L134,40 L170,40 L206,57 L242,72 L242,80 L26,80 Z" style="fill:rgb(79 195 224 / .2)"/>
+              <polyline points="26,72 62,60 98,46 134,40 170,40 206,57 242,72" style="fill:none; stroke:var(--glacier-400); stroke-width:2.2; stroke-linejoin:round"/>
+              <line x1="170" y1="40" x2="170" y2="28" style="stroke:var(--ember-400); stroke-width:1.4; stroke-dasharray:2 2"/>
+              <circle cx="170" cy="28" r="3.5" style="fill:var(--ember-500); stroke:var(--white); stroke-width:1"/>
+              <text x="170" y="21" text-anchor="middle" style="fill:var(--ember-400); font-family:var(--font-mono); font-size:7.5px; font-weight:700">4,773m</text>
+            </svg>
+          </div>
+          <span class="xs muted">Sleep low (3,870 m) · summit day hike</span>
+        </div>
+
+        <!-- Row: Avg walking hrs -->
+        <div class="m-row-label"><b>Avg walking hours / day</b><span>Realistic pace incl. tea breaks</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">4–7 hrs / day</b><span class="xs muted">Up to 8 hrs on EBC &amp; Kala Patthar</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">4–6 hrs / day</b><span class="xs muted">Steep stone staircases lower valley</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">5–6 hrs / day</b><span class="xs muted">Steady valley climb, no big drops</span></div>
+
+        <!-- GROUP 2: LOGISTICS, COMFORT & SEASONS -->
+        <div class="matrix-group">Logistics, comfort &amp; seasons</div>
+
+        <!-- Row: Flight delay risk -->
+        <div class="m-row-label"><b>Domestic flight delay risk</b><span>Weather disruptions in peak months</span></div>
+        <div class="m-cell">
+          <span class="badge badge--warn" style="align-self:flex-start">High · Lukla Twin Otter</span>
+          <span class="xs muted">Mountain fog cancels ~15–20% of AM flights. Day 13 buffer incl.</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>No flights needed</span>
+          <b class="small" style="color:var(--navy-900)">Overland private jeep</b>
+          <span class="xs muted">Direct from Pokhara (~2–3 hrs) · optional 25m KTM→PKR flight</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>No flights needed</span>
+          <b class="small" style="color:var(--navy-900)">Direct road from KTM</b>
+          <span class="xs muted">7-hr jeep to Syabrubesi (winding mountain road)</span>
+        </div>
+
+        <!-- Row: Permits -->
+        <div class="m-row-label"><b>Permits required (all incl.)</b><span>Arranged by Shalom ops pre-trek</span></div>
+        <div class="m-cell">
+          <b class="small">Sagarmatha NP + Khumbu Municipality</b>
+          <span class="xs" style="color:var(--blue-600); font-weight:700">No TIMS card required</span>
+        </div>
+        <div class="m-cell">
+          <b class="small">ACAP Conservation Permit + e-TIMS</b>
+          <span class="xs muted">Checked at Birethanti &amp; Chhomrong</span>
+        </div>
+        <div class="m-cell">
+          <b class="small">Langtang NP Permit + e-TIMS</b>
+          <span class="xs muted">Issued in Kathmandu before drive</span>
+        </div>
+
+        <!-- Row: Teahouse comfort & showers -->
+        <div class="m-row-label"><b>Teahouse comfort &amp; showers</b><span>What standard tier genuinely feels like</span></div>
+        <div class="m-cell">
+          <b class="small">Basic–comfort · heated dining</b>
+          <span class="xs muted">Hot showers $4–6 to Namche; pipes freeze above 4,400 m</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg>Most comfortable</span>
+          <b class="small">Warm lodges + Jhinu hot springs</b>
+          <span class="xs muted">Reliable solar/gas hot showers most nights</span>
+        </div>
+        <div class="m-cell">
+          <b class="small">Cozy family-run Tamang lodges</b>
+          <span class="xs muted">Simple rooms, great hospitality, Kyanjin bakery &amp; cheese</span>
+        </div>
+
+        <!-- Row: Crowds bar -->
+        <div class="m-row-label"><b>Crowds level (peak Oct)</b><span>Teahouse dining room &amp; trail feel</span></div>
+        <div class="m-cell">
+          <div class="crowd-bar"><div class="crowd-track"><span style="width:86%; background:var(--ember-500)"></span></div><b class="mono xs" style="color:var(--ember-600)">High</b></div>
+          <span class="xs muted">Busy bridges &amp; Namche; quiet early AM</span>
+        </div>
+        <div class="m-cell">
+          <div class="crowd-bar"><div class="crowd-track"><span style="width:62%; background:var(--blue-500)"></span></div><b class="mono xs" style="color:var(--blue-600)">Moderate</b></div>
+          <span class="xs muted">Lively Oct/Apr; spacious sanctuary bowl</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Quietest trail</span>
+          <div class="crowd-bar"><div class="crowd-track"><span style="width:28%; background:var(--glacier-500)"></span></div><b class="mono xs" style="color:var(--blue-600)">Low</b></div>
+          <span class="xs muted">Far fewer trekkers than Everest/ABC</span>
+        </div>
+
+        <!-- Row: Best months 12-cell mini-heatmap -->
+        <div class="m-row-label">
+          <b>Best months heatmap</b>
+          <div class="hm-legend">
+            <span><i class="hm-dot" style="background:var(--glacier-500)"></i>Peak</span>
+            <span><i class="hm-dot" style="background:var(--glacier-200)"></i>Shoulder</span>
+            <span><i class="hm-dot" style="background:var(--ember-100); border:1px solid var(--warn-bd)"></i>Monsoon</span>
+            <span><i class="hm-dot" style="background:var(--ice-100)"></i>Cold</span>
+          </div>
+        </div>
+        <div class="m-cell">
+          <div class="months-grid">
+            <span class="m-box m-box--cold">J</span><span class="m-box m-box--cold">F</span><span class="m-box m-box--peak">M</span><span class="m-box m-box--peak">A</span>
+            <span class="m-box m-box--good">M</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">A</span>
+            <span class="m-box m-box--good">S</span><span class="m-box m-box--peak">O</span><span class="m-box m-box--peak">N</span><span class="m-box m-box--cold">D</span>
+          </div>
+          <span class="xs muted">Best: late Sep–Nov &amp; Mar–May</span>
+        </div>
+        <div class="m-cell">
+          <div class="months-grid">
+            <span class="m-box m-box--cold">J</span><span class="m-box m-box--good">F</span><span class="m-box m-box--peak">M</span><span class="m-box m-box--peak">A</span>
+            <span class="m-box m-box--good">M</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">A</span>
+            <span class="m-box m-box--good">S</span><span class="m-box m-box--peak">O</span><span class="m-box m-box--peak">N</span><span class="m-box m-box--good">D</span>
+          </div>
+          <span class="xs muted">Slightly warmer Dec/Feb window</span>
+        </div>
+        <div class="m-cell">
+          <div class="months-grid">
+            <span class="m-box m-box--cold">J</span><span class="m-box m-box--cold">F</span><span class="m-box m-box--peak">M</span><span class="m-box m-box--peak">A</span>
+            <span class="m-box m-box--good">M</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">J</span><span class="m-box m-box--wet">A</span>
+            <span class="m-box m-box--good">S</span><span class="m-box m-box--peak">O</span><span class="m-box m-box--peak">N</span><span class="m-box m-box--cold">D</span>
+          </div>
+          <span class="xs muted">Great clarity in Oct &amp; early Nov</span>
+        </div>
+
+        <!-- Row: Kosher / Shabbat fit -->
+        <div class="m-row-label"><b>Kosher / Shabbat pacing</b><span>Honest lodge &amp; timing logistics</span></div>
+        <div class="m-cell">
+          <span class="badge badge--ok" style="align-self:flex-start">Strong fit</span>
+          <span class="xs muted">Namche Shabbat stop works naturally on Day 4 · vegetarian dal bhat everywhere</span>
+        </div>
+        <div class="m-cell">
+          <span class="badge badge--ok" style="align-self:flex-start">Good fit</span>
+          <span class="xs muted">Flexible start from Pokhara (Chabad nearby) · easy dry-pack prep</span>
+        </div>
+        <div class="m-cell">
+          <span class="badge badge--pend" style="align-self:flex-start">Moderate</span>
+          <span class="xs muted">Smaller menus — bring certified dry packs for strict kosher</span>
+        </div>
+
+        <!-- GROUP 3: HONEST MONEY & FIT -->
+        <div class="matrix-group">Honest money &amp; best-fit personas</div>
+
+        <!-- Row: All-in price + deposit -->
+        <div class="m-row-label"><b>All-in USD price + deposit</b><span>Permits, guide, porter (1:2) &amp; meals incl.</span></div>
+        <div class="m-cell">
+          <b class="mono" style="font-size:22px; color:var(--navy-900)">$1,890</b>
+          <span class="xs muted">20% deposit: <b class="mono" style="color:var(--blue-600)">$378</b> · Lukla flights incl.</span>
+        </div>
+        <div class="m-cell">
+          <b class="mono" style="font-size:22px; color:var(--navy-900)">$1,140</b>
+          <span class="xs muted">20% deposit: <b class="mono" style="color:var(--blue-600)">$228</b> · jeep incl.</span>
+        </div>
+        <div class="m-cell m-cell--win">
+          <span class="win-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Lowest cost</span>
+          <b class="mono" style="font-size:22px; color:var(--navy-900)">$860</b>
+          <span class="xs muted">20% deposit: <b class="mono" style="color:var(--blue-600)">$172</b> · jeep incl.</span>
+        </div>
+
+        <!-- Row: Suggested tips -->
+        <div class="m-row-label"><b>Suggested team tips</b><span>Guidance only — never added silently</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">~$150</b><span class="xs muted">Guide + porter · 14 days</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">~$110</b><span class="xs muted">Guide + porter · 10 days</span></div>
+        <div class="m-cell"><b class="mono" style="font-size:15px">~$90</b><span class="xs muted">Guide + porter · 8 days</span></div>
+
+        <!-- Row: Best for persona tags -->
+        <div class="m-row-label"><b>Best for (personas)</b><span>Who rates this route highest</span></div>
+        <div class="m-cell">
+          <div class="tag-wrap">
+            <span class="p-tag">Bucket-list</span><span class="p-tag">Experienced hikers</span><span class="p-tag p-tag--rhodo">Big-peak lovers</span><span class="p-tag">Israeli groups</span>
+          </div>
+        </div>
+        <div class="m-cell">
+          <div class="tag-wrap">
+            <span class="p-tag" style="background:var(--glacier-100); border-color:var(--glacier-200); color:var(--blue-600)">First-timers</span><span class="p-tag">50+ trekkers</span><span class="p-tag">Short PTO</span><span class="p-tag">Couples</span>
+          </div>
+        </div>
+        <div class="m-cell">
+          <div class="tag-wrap">
+            <span class="p-tag p-tag--rhodo">Post-army value</span><span class="p-tag">Solo travellers</span><span class="p-tag">Quiet trails</span><span class="p-tag">No flights</span>
+          </div>
+        </div>
+
+        <!-- Row: Next live departure -->
+        <div class="m-row-label"><b>Next live departure</b><span>Real seat data · no countdown timers</span></div>
+        <div class="m-cell"><b class="mono small">12 Oct 2027</b><span class="badge badge--warn" style="align-self:flex-start; height:20px; font-size:10px">4 of 12 seats left</span></div>
+        <div class="m-cell"><b class="mono small">05 Oct 2027</b><span class="badge badge--ok" style="align-self:flex-start; height:20px; font-size:10px">6 of 12 seats left</span></div>
+        <div class="m-cell"><b class="mono small">19 Oct 2027</b><span class="badge badge--ok" style="align-self:flex-start; height:20px; font-size:10px">8 of 12 seats left</span></div>
+
+        <!-- Bottom Action Strip -->
+        <div class="matrix-foot" style="background:var(--paper); justify-content:center">
+          <span class="xs muted">All figures USD · illustrative sample data</span>
+          <span class="xs muted">Licence <span class="placeholder-val" style="font-size:10px; padding:0 4px">[to supply]</span></span>
+        </div>
+        <div class="matrix-foot">
+          <a class="btn btn--primary btn--sm btn--block">Open EBC day-by-day</a>
+          <a class="btn btn--outline btn--sm btn--block" style="height:34px; font-size:12px">Customize EBC in builder</a>
+        </div>
+        <div class="matrix-foot">
+          <a class="btn btn--navy btn--sm btn--block">Open ABC day-by-day</a>
+          <a class="btn btn--outline btn--sm btn--block" style="height:34px; font-size:12px">Customize ABC in builder</a>
+        </div>
+        <div class="matrix-foot">
+          <a class="btn btn--navy btn--sm btn--block">Open Langtang day-by-day</a>
+          <a class="btn btn--outline btn--sm btn--block" style="height:34px; font-size:12px">Customize Langtang in builder</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swap shelf -->
+    <div class="swap-shelf">
+      <div class="row" style="gap:10px">
+        <svg class="ico ico-sm" style="color:var(--blue-600)" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        <span class="small" style="font-weight:700; color:var(--navy-900)">Want to swap one column?</span>
+        <span class="xs muted">Quick-replace any slot above:</span>
+      </div>
+      <div class="row" style="gap:8px">
+        <span class="chip" style="height:32px; font-size:12px">+ Gokyo Lakes (12d · $1,740)</span>
+        <span class="chip" style="height:32px; font-size:12px">+ Mardi Himal (7d · $790)</span>
+        <span class="chip" style="height:32px; font-size:12px">+ Manaslu Circuit (14d · $1,680)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HONEST TRADE-OFF SUMMARIES ================= -->
+<section class="section section--sunk">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How to actually decide</span>
+      <h2 class="h2">The honest trade-off <span class="italic-accent">on each trek</span></h2>
+      <p class="lead">Every Himalaya route gives you something unforgettable and asks you to give something up. Here is the straight answer from Kathmandu ops.</p>
+    </div>
+
+    <div class="grid g-3">
+      <div class="tradeoff-card">
+        <div class="row row--between">
+          <span class="badge badge--dark mono">01 · EBC</span>
+          <span class="mono small" style="font-weight:700; color:var(--navy-900)">$1,890</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Everest Base Camp Classic</h3>
+        <div class="tradeoff-split">
+          <div class="to-box to-box--pro">
+            <span class="to-box__k" style="color:var(--blue-600)">You gain</span>
+            The world's most iconic skyline, authentic Sherpa culture in Namche &amp; Tengboche, and a genuine 5,644 m achievement.
+          </div>
+          <div class="to-box to-box--con">
+            <span class="to-box__k" style="color:var(--ember-600)">You give up</span>
+            Flight certainty (Lukla weather), quiet trails in October, lower-cost comfort, and ~4 extra vacation days.
+          </div>
+        </div>
+        <p class="xs muted" style="margin-top:auto"><b>Verdict:</b> Pick EBC if you've dreamed of Khumbu for years and have buffer days + solid fitness.</p>
+      </div>
+
+      <div class="tradeoff-card" style="border:1.5px solid var(--navy-900)">
+        <div class="row row--between">
+          <span class="badge badge--ok mono">02 · ABC</span>
+          <span class="mono small" style="font-weight:700; color:var(--navy-900)">$1,140</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Annapurna Base Camp</h3>
+        <div class="tradeoff-split">
+          <div class="to-box to-box--pro">
+            <span class="to-box__k" style="color:var(--blue-600)">You gain</span>
+            Dramatic 360° snow amphitheatre at 4,130 m, zero Lukla plane risk, warm lodges, and Jhinu natural hot springs on the way down.
+          </div>
+          <div class="to-box to-box--con">
+            <span class="to-box__k" style="color:var(--ember-600)">You give up</span>
+            The bragging rights of 5,000 m+ altitude, and your knees will feel thousands of carved stone steps.
+          </div>
+        </div>
+        <p class="xs muted" style="margin-top:auto"><b>Verdict:</b> Best all-round first Himalayan trek for couples, 50+ hikers, and 10-day windows.</p>
+      </div>
+
+      <div class="tradeoff-card">
+        <div class="row row--between">
+          <span class="badge badge--pend mono">03 · LANGTANG</span>
+          <span class="mono small" style="font-weight:700; color:var(--navy-900)">$860</span>
+        </div>
+        <h3 class="h3" style="font-size:23px">Langtang Valley &amp; Kyanjin Ri</h3>
+        <div class="tradeoff-split">
+          <div class="to-box to-box--pro">
+            <span class="to-box__k" style="color:var(--blue-600)">You gain</span>
+            Half the price of EBC, quietest valley, low sleeping altitude (3,870 m) with a punchy 4,773 m day peak, and no flights.
+          </div>
+          <div class="to-box to-box--con">
+            <span class="to-box__k" style="color:var(--ember-600)">You give up</span>
+            A smooth transfer (bumpy 7-hr mountain jeep) and wider kosher/boutique lodge choices.
+          </div>
+        </div>
+        <p class="xs muted" style="margin-top:auto"><b>Verdict:</b> Unbeatable value and authenticity if you want fewer crowds over big-name hype.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STILL TORN? QUIZ / HUMAN BAND ================= -->
+<section class="section">
+  <div class="container">
+    <div class="torn-band on-dark">
+      <div class="stack-lg">
+        <span class="eyebrow">Zero pressure · no email wall</span>
+        <h2 class="h1" style="font-size:48px">Still torn? <span class="italic-accent" style="color:var(--glacier-400)">Take the 2-min quiz</span> or ask a human.</h2>
+        <p class="lead" style="color:rgb(255 255 255 / .82)">Staring at three great mountains makes anyone hesitate. Tell us your knees, PTO days, and comfort floor — either our quick quiz narrows 24 treks to your top 3, or a Kathmandu trek planner replies personally in English or עברית.</p>
+        <div class="row" style="gap:18px; font-size:13px; color:rgb(255 255 255 / .76)">
+          <span class="row" style="gap:7px"><svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>No spam signup</span>
+          <span class="row" style="gap:7px"><svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Honest downgrade advice</span>
+          <span class="row" style="gap:7px"><svg class="ico ico-sm" style="color:var(--glacier-400)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Replies &lt; 2 hrs NPT</span>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:14px">
+        <div class="torn-option">
+          <div class="row row--between">
+            <b class="h4" style="color:var(--white); font-size:17px">Find-My-Trek Quiz</b>
+            <span class="badge badge--ok" style="height:22px; font-size:10px">2 min · free</span>
+          </div>
+          <p class="xs muted">6 quick questions on stairs, altitude comfort, flights, and budget → personalized top 3 match + 8-week readiness plan.</p>
+          <a class="btn btn--glacier btn--sm btn--block">Start the 2-min quiz <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="torn-option">
+          <div class="row row--between">
+            <div class="row" style="gap:10px">
+              <img class="avatar" style="width:36px; height:36px" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=70" alt="Kathmandu planner">
+              <b class="h4" style="color:var(--white); font-size:17px">Ask a real planner</b>
+            </div>
+            <span class="chip chip--glass" style="height:24px; font-size:11px"><span class="dot dot--live"></span>EN · עברית</span>
+          </div>
+          <p class="xs muted">Send your dates on WhatsApp or book a 15-min video call — ask the awkward toilet, altitude, or flight-delay questions directly.</p>
+          <div class="row" style="gap:10px">
+            <a class="btn btn--primary btn--sm" style="flex:1">WhatsApp ops</a>
+            <a class="btn btn--glass btn--sm" style="flex:1">15-min video call</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER (matches D1) ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs footer-bottom"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

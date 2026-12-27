@@ -1,12 +1,23 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
-import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { isBackendApiEnabled, getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
 import {
   fetchAddonsFromRust,
   fetchTripBySlugFromRust,
   fetchTripsFromRust,
 } from "@/server/data/rust-catalog-adapter";
+import {
+  createAdminAddonInRust,
+  createAdminTripInRust,
+  deleteAdminAddonInRust,
+  deleteAdminTripInRust,
+  fetchAdminAddonsFromRust,
+  fetchAdminTripsFromRust,
+  updateAdminAddonInRust,
+  updateAdminTripInRust,
+} from "@/server/data/rust-admin-adapter";
 
 export interface GetAllTripsOptions {
   destinationSlug?: string;
@@ -66,6 +77,10 @@ export async function getAllTrips(options?: GetAllTripsOptions) {
 
   const source = getCatalogDataSource();
   if (source === "api") {
+    if (normalized.includeUnpublished) {
+      const token = await getAdminAccessTokenFromCookies();
+      if (token) return fetchAdminTripsFromRust(token);
+    }
     return fetchTripsFromRust(normalized);
   }
   if (source === "unconfigured") {
@@ -229,6 +244,10 @@ const getCachedAllAddons = unstable_cache(
 export async function getAllAddons(includeInactive = false) {
   const source = getCatalogDataSource();
   if (source === "api") {
+    if (includeInactive) {
+      const token = await getAdminAccessTokenFromCookies();
+      if (token) return fetchAdminAddonsFromRust(token);
+    }
     return fetchAddonsFromRust();
   }
   if (source === "unconfigured") {
@@ -257,6 +276,18 @@ export async function getAllAddons(includeInactive = false) {
 }
 
 export async function getAllCategories() {
+  if (isBackendApiEnabled()) {
+    const trips = await fetchTripsFromRust();
+    const map = new Map<string, (typeof trips)[number]["category"]>();
+    for (const t of trips) {
+      if (t.category.slug && !map.has(t.category.slug)) {
+        map.set(t.category.slug, t.category);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      a.nameEn.localeCompare(b.nameEn),
+    );
+  }
   return prisma.tripCategory.findMany({
     orderBy: { nameEn: "asc" },
   });
@@ -288,6 +319,33 @@ export async function createTrip(data: {
   exclusionsEn?: string | null;
   exclusionsHe?: string | null;
 }) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return createAdminTripInRust(token, {
+      slug: data.slug,
+      destination_id: data.destinationId,
+      title_en: data.titleEn,
+      title_he: data.titleHe,
+      summary_en: data.summaryEn,
+      summary_he: data.summaryHe,
+      description_en: data.descriptionEn,
+      description_he: data.descriptionHe,
+      duration_days: data.durationDays,
+      max_altitude_m: data.maxAltitudeMeters ?? null,
+      difficulty: data.difficulty,
+      booking_mode: data.bookingMode ?? "HYBRID",
+      base_price_cents: data.basePriceCents,
+      currency: "USD",
+      deposit_percent: data.depositPercent ?? 20,
+      best_seasons: data.bestSeasons
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+      is_featured: data.featured ?? false,
+      is_published: data.isPublished ?? true,
+    });
+  }
   return prisma.trip.create({ data });
 }
 
@@ -313,10 +371,39 @@ export async function updateTrip(
     categoryId: string;
   }>,
 ) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return updateAdminTripInRust(token, id, {
+      ...(data.titleEn !== undefined ? { title_en: data.titleEn } : {}),
+      ...(data.titleHe !== undefined ? { title_he: data.titleHe } : {}),
+      ...(data.summaryEn !== undefined ? { summary_en: data.summaryEn } : {}),
+      ...(data.summaryHe !== undefined ? { summary_he: data.summaryHe } : {}),
+      ...(data.descriptionEn !== undefined ? { description_en: data.descriptionEn } : {}),
+      ...(data.descriptionHe !== undefined ? { description_he: data.descriptionHe } : {}),
+      ...(data.durationDays !== undefined ? { duration_days: data.durationDays } : {}),
+      ...(data.difficulty !== undefined ? { difficulty: data.difficulty } : {}),
+      ...(data.maxAltitudeMeters !== undefined ? { max_altitude_m: data.maxAltitudeMeters } : {}),
+      ...(data.bestSeasons !== undefined
+        ? { best_seasons: data.bestSeasons.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) }
+        : {}),
+      ...(data.basePriceCents !== undefined ? { base_price_cents: data.basePriceCents } : {}),
+      ...(data.featured !== undefined ? { is_featured: data.featured } : {}),
+      ...(data.bookingMode !== undefined ? { booking_mode: data.bookingMode } : {}),
+      ...(data.depositPercent !== undefined ? { deposit_percent: data.depositPercent } : {}),
+      ...(data.isPublished !== undefined ? { is_published: data.isPublished } : {}),
+      ...(data.destinationId !== undefined ? { destination_id: data.destinationId } : {}),
+    });
+  }
   return prisma.trip.update({ where: { id }, data });
 }
 
 export async function deleteTrip(id: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return deleteAdminTripInRust(token, id);
+  }
   return prisma.trip.delete({ where: { id } });
 }
 
@@ -367,6 +454,23 @@ export async function createAddon(data: {
   incompatibleWithSlug?: string | null;
   isActive?: boolean;
 }) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return createAdminAddonInRust(token, {
+      slug: data.slug,
+      name_en: data.nameEn,
+      name_he: data.nameHe,
+      description_en: data.descriptionEn ?? "",
+      description_he: data.descriptionHe ?? "",
+      category: data.category,
+      pricing_type: data.pricingType,
+      price_cents: data.priceCents,
+      currency: "USD",
+      incompatible_with_slug: data.incompatibleWithSlug ?? null,
+      is_active: data.isActive ?? true,
+    });
+  }
   return prisma.tripAddon.create({ data });
 }
 
@@ -382,9 +486,27 @@ export async function updateAddon(
     incompatibleWithSlug: string | null;
   }>,
 ) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return updateAdminAddonInRust(token, id, {
+      ...(data.nameEn !== undefined ? { name_en: data.nameEn } : {}),
+      ...(data.nameHe !== undefined ? { name_he: data.nameHe } : {}),
+      ...(data.priceCents !== undefined ? { price_cents: data.priceCents } : {}),
+      ...(data.pricingType !== undefined ? { pricing_type: data.pricingType } : {}),
+      ...(data.category !== undefined ? { category: data.category } : {}),
+      ...(data.isActive !== undefined ? { is_active: data.isActive } : {}),
+      ...(data.incompatibleWithSlug !== undefined ? { incompatible_with_slug: data.incompatibleWithSlug } : {}),
+    });
+  }
   return prisma.tripAddon.update({ where: { id }, data });
 }
 
 export async function deleteAddon(id: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return deleteAdminAddonInRust(token, id);
+  }
   return prisma.tripAddon.delete({ where: { id } });
 }

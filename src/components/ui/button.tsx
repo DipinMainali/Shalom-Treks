@@ -9,10 +9,14 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground shadow-sm hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md",
+        ember:
+          "bg-[var(--ember-500)] text-white shadow-sm hover:-translate-y-0.5 hover:bg-[var(--ember-600)] hover:shadow-md",
+        navy:
+          "bg-[var(--navy-900)] text-white shadow-sm hover:-translate-y-0.5 hover:bg-[var(--navy-800)] hover:shadow-md",
         glacier:
           "bg-gradient-to-r from-[var(--glacier)] via-[var(--glacier-highlight)] to-[var(--glacier)] text-[var(--navy)] shadow-sm hover:-translate-y-0.5 hover:shadow-md",
         outline:
-          "ui-button--outline border border-border bg-white/80 text-foreground hover:border-[var(--mountain-blue)] hover:bg-white",
+          "ui-button--outline border border-[var(--stone-300)] bg-white/90 text-[var(--navy-900)] hover:border-[var(--mountain-blue)] hover:bg-white",
         ghost:
           "ui-button--ghost text-foreground hover:bg-[var(--ice-blue)]/75 hover:text-[var(--navy)]",
       },

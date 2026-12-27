@@ -122,7 +122,7 @@ export default async function TripBuilderPage({
   }));
 
   return (
-    <main className="w-full pb-32 lg:pb-16">
+    <main className="w-full bg-[var(--paper)] pb-32 lg:pb-16">
       <JsonLdScript data={builderSeo.jsonLd} />
       <AnalyticsTracker
         eventName="BUILDER_STEP"

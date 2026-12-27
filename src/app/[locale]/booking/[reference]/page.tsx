@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Locale, isValidLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
 import { getQuoteByReference } from "@/server/db/repositories/quote-repository";
 import { getBookingByReference } from "@/server/db/repositories/booking-repository";
 import { getDepartureById } from "@/server/db/repositories/departure-repository";
@@ -18,6 +19,9 @@ interface BookingPageProps {
   params: Promise<{
     locale: string;
     reference: string;
+  }>;
+  searchParams: Promise<{
+    token?: string;
   }>;
 }
 
@@ -38,8 +42,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function BookingPage({ params }: BookingPageProps) {
+export default async function BookingPage({
+  params,
+  searchParams,
+}: BookingPageProps) {
   const { locale: rawLocale, reference } = await params;
+  const { token } = await searchParams;
 
   if (!isValidLocale(rawLocale)) {
     notFound();
@@ -53,7 +61,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
   let bookingData: ExistingBookingData | undefined;
 
   if (reference.startsWith("ST-")) {
-    const quote = await getQuoteByReference(reference);
+    const quote = await getQuoteByReference(reference, token);
     if (!quote) notFound();
 
     const linkedDeparture = quote.departureId
@@ -80,7 +88,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
       },
     };
   } else {
-    const booking = await getBookingByReference(reference);
+    const booking = await getBookingByReference(reference, token);
     if (!booking) notFound();
 
     bookingData = {
@@ -104,7 +112,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
   }
 
   return (
-    <main className="transaction-page min-h-screen pb-16">
+    <main className="min-h-screen bg-[var(--paper)] pb-16">
       <PageIntro
         compact
         alignment="center"
@@ -139,6 +147,8 @@ export default async function BookingPage({ params }: BookingPageProps) {
           locale={locale}
           quote={quoteData}
           existingBooking={bookingData}
+          backendApiEnabled={isBackendApiEnabled()}
+          bookingToken={reference.startsWith("ST-") ? undefined : token}
           messages={{
             bookingTitle: messages.bookingTitle,
             bookingSubtitle: messages.bookingSubtitle,
@@ -166,39 +176,40 @@ export default async function BookingPage({ params }: BookingPageProps) {
 
         {/* Safety & Booking Reassurance */}
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <div className="surface-card p-6">
-            <Mountain className="size-5 text-[var(--mountain-blue)]" />
-            <h4 className="text-foreground mt-2.5 text-sm font-bold">
+          <div className="sd-card p-6">
+            <Mountain className="size-5 text-[var(--blue-600)]" />
+            <h4 className="mt-2.5 text-sm font-bold text-[var(--navy-900)]">
               {isHe ? "הבטחת מקדמת 20%" : "20% Deposit Guarantee"}
             </h4>
-            <p className="text-foreground/65 mt-1 text-xs leading-relaxed">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-500)]">
               {isHe
-                ? "המקדמה מיועדת ישירות להנפקת אישורי TIMS ופרמיטים לאומיים ונעילת מדריך שרפה."
-                : "Your 20% deposit immediately secures official TIMS mountain permits and assigns your guide."}
+                ? "המקדמה מיועדת ישירות להנפקת אישורי הטרק ושמורות הטבע ונעילת המדריך."
+                : "Your 20% deposit immediately secures official mountain permits and assigns your guide."}
             </p>
           </div>
 
-          <div className="surface-card p-6">
-            <HeartHandshake className="size-5 text-[var(--mountain-blue)]" />
-            <h4 className="text-foreground mt-2.5 text-sm font-bold">
-              {isHe ? "מדיניות ביטול גמישה" : "Transparent Terms"}
+          <div className="sd-card p-6">
+            <HeartHandshake className="size-5 text-[var(--blue-600)]" />
+            <h4 className="mt-2.5 text-sm font-bold text-[var(--navy-900)]">
+              {isHe ? "מדיניות שינויים וביטולים" : "Date-Change & Refund Terms"}
             </h4>
-            <p className="text-foreground/65 mt-1 text-xs leading-relaxed">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-500)]">
               {isHe
-                ? "העברת תאריכים ללא עלות נוספת במקרה של שינויי טיסות עד 21 יום לפני מועד היציאה."
-                : "Free date rescheduling due to flight changes up to 21 days before departure."}
+                ? "מדיניות שינויי תאריך וביטול מופצת בכתב לפני חיוב חי."
+                : "Written date-change & refund tiers confirmed before any live charge."}{" "}
+              <span className="sd-placeholder">[Terms to confirm]</span>
             </p>
           </div>
 
-          <div className="surface-card p-6">
-            <Compass className="size-5 text-[var(--mountain-blue)]" />
-            <h4 className="text-foreground mt-2.5 text-sm font-bold">
+          <div className="sd-card p-6">
+            <Compass className="size-5 text-[var(--blue-600)]" />
+            <h4 className="mt-2.5 text-sm font-bold text-[var(--navy-900)]">
               {isHe ? "תמיכה צמודה בוואטסאפ" : "Direct WhatsApp Support"}
             </h4>
-            <p className="text-foreground/65 mt-1 text-xs leading-relaxed">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-500)]">
               {isHe
                 ? "מענה רציף בעברית ובאנגלית לכל שאלה על ציוד, ויזה ונחיתה בקטמנדו."
-                : "24/7 expedition coordination, packing checklist reviews, and Kathmandu airport pickup."}
+                : "Expedition coordination, packing checklist reviews, and Kathmandu airport pickup."}
             </p>
           </div>
         </div>

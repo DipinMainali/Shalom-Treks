@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { GuidesContent } from "@/features/content/guides-content";
+import { getTrustPagesCopy } from "@/features/content/trust-pages-copy";
+import { GuidesDirectorySection } from "@/features/content/components/guides-directory-section";
 import { TravelerTrustSidebarCard } from "@/components/ui/traveler-trust-sidebar-card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,8 +18,14 @@ import {
   Filter,
   HeartPulse,
   HelpCircle,
+  Info,
+  MapPin,
+  Moon,
   Mountain,
   Search,
+  ShieldCheck,
+  Sun,
+  Users,
   Utensils,
 } from "lucide-react";
 
@@ -49,6 +57,7 @@ export function GuidesExplorerClient({
   const isHe = locale === "he";
   const [topic, setTopic] = useState<GuideTopic>("all");
   const [query, setQuery] = useState("");
+  const trustCopy = getTrustPagesCopy(locale);
 
   const q = query.trim().toLowerCase();
 
@@ -82,6 +91,8 @@ export function GuidesExplorerClient({
         : "border border-[var(--border-color)] bg-[var(--cloud-white)] text-[var(--navy)]/85 hover:border-[var(--mountain-blue)] hover:bg-[var(--ice-blue)]/70"
     }`;
 
+  const rc1 = content.kosher.israeliHub;
+
   return (
     <div className="mx-auto w-full max-w-[1480px] px-4 py-12 sm:px-6 lg:px-10">
       <div className="discovery-grid">
@@ -89,7 +100,10 @@ export function GuidesExplorerClient({
         <aside className="space-y-5 lg:sticky lg:top-24">
           <div className="surface-card space-y-5 p-5">
             <div className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3.5">
-              <Filter className="size-4 text-[var(--mountain-blue)]" aria-hidden="true" />
+              <Filter
+                className="size-4 text-[var(--mountain-blue)]"
+                aria-hidden="true"
+              />
               <h2 className="editorial-heading text-base font-bold text-[var(--navy)]">
                 {isHe ? "נושאי הכנה" : "Guide Topics"}
               </h2>
@@ -112,14 +126,21 @@ export function GuidesExplorerClient({
             </div>
 
             <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--cloud-white)] px-3 py-2 focus-within:border-[var(--glacier)] focus-within:bg-white">
-              <Search className="size-3.5 shrink-0 text-[var(--secondary-text)]" aria-hidden="true" />
+              <Search
+                className="size-3.5 shrink-0 text-[var(--secondary-text)]"
+                aria-hidden="true"
+              />
               <input
                 id="guides-search"
                 name="q"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={isHe ? "חיפוש: TIMS, גובה, כשרות..." : "Search TIMS, altitude, gear..."}
+                placeholder={
+                  isHe
+                    ? "חיפוש: TIMS, גובה, כשרות..."
+                    : "Search TIMS, altitude, gear..."
+                }
                 className="w-full bg-transparent text-xs text-[var(--navy)] outline-none placeholder:text-[var(--secondary-text)]"
               />
             </div>
@@ -136,6 +157,18 @@ export function GuidesExplorerClient({
                 </button>
               ))}
             </div>
+
+            <div className="border-t border-[var(--border-color)] pt-3">
+              <a
+                href="#guides-directory"
+                className="sd-btn sd-btn--outline sd-btn--sm sd-btn--block"
+              >
+                <Users className="size-3.5" aria-hidden="true" />
+                <span>
+                  {isHe ? "לרשימת המדריכים" : "Meet the Guides"}
+                </span>
+              </a>
+            </div>
           </div>
 
           <TravelerTrustSidebarCard
@@ -147,7 +180,7 @@ export function GuidesExplorerClient({
         {/* Filtered Guide Content */}
         <div className="min-w-0 space-y-12">
           {visible.regions && (
-            <section id="regions" className="space-y-5">
+            <section id="regions" className="space-y-5 scroll-mt-24">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="sec-eyebrow">{content.regions.eyebrow}</p>
@@ -164,7 +197,9 @@ export function GuidesExplorerClient({
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 {content.regions.items
-                  .filter((r) => matches(`${r.name} ${r.character} ${r.bestFor}`))
+                  .filter((r) =>
+                    matches(`${r.name} ${r.character} ${r.bestFor}`),
+                  )
                   .map((region) => (
                     <article
                       key={region.slug}
@@ -191,7 +226,9 @@ export function GuidesExplorerClient({
                         href={`/${locale}/destinations/${region.slug}`}
                         className="sec-link mt-4 text-xs"
                       >
-                        <span>{isHe ? "למסלולי האזור" : "Explore routes"}</span>
+                        <span>
+                          {isHe ? "למסלולי האזור" : "Explore routes"}
+                        </span>
                         <ArrowRight className="size-3.5 rtl:rotate-180" />
                       </Link>
                     </article>
@@ -201,20 +238,31 @@ export function GuidesExplorerClient({
           )}
 
           {visible.permits && (
-            <section id="permits" className="space-y-5">
+            <section id="permits" className="space-y-5 scroll-mt-24">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="sec-eyebrow">{content.permits.eyebrow}</p>
                   <h2 className="sec-title">{content.permits.title}</h2>
                 </div>
-                <Image
-                  src="/images/3d/alpine-portal-pass.png"
-                  alt=""
-                  width={76}
-                  height={76}
-                  unoptimized
-                  className="art-3d-float art-3d-cutout--soft hidden size-16 shrink-0 sm:block"
-                />
+                <div className="flex items-center gap-3">
+                  <Link
+                    href={`/${locale}/rules`}
+                    className="sd-btn sd-btn--outline sd-btn--sm"
+                  >
+                    <span>
+                      {isHe ? "מדריך חוקי נפאל" : "Full Rules Explainer"}
+                    </span>
+                    <ArrowRight className="size-3.5 rtl:rotate-180" />
+                  </Link>
+                  <Image
+                    src="/images/3d/alpine-portal-pass.png"
+                    alt=""
+                    width={76}
+                    height={76}
+                    unoptimized
+                    className="art-3d-float art-3d-cutout--soft hidden size-16 shrink-0 sm:block"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {content.permits.items
@@ -239,10 +287,21 @@ export function GuidesExplorerClient({
           )}
 
           {visible.altitude && (
-            <section id="altitude" className="space-y-5">
-              <div>
-                <p className="sec-eyebrow">{content.altitude.eyebrow}</p>
-                <h2 className="sec-title">{content.altitude.title}</h2>
+            <section id="altitude" className="space-y-5 scroll-mt-24">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="sec-eyebrow">{content.altitude.eyebrow}</p>
+                  <h2 className="sec-title">{content.altitude.title}</h2>
+                </div>
+                <Link
+                  href={`/${locale}/safety`}
+                  className="sd-btn sd-btn--outline sd-btn--sm"
+                >
+                  <span>
+                    {isHe ? "מרכז הבטיחות" : "Safety Center"}
+                  </span>
+                  <ArrowRight className="size-3.5 rtl:rotate-180" />
+                </Link>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {content.altitude.pillars
@@ -274,20 +333,33 @@ export function GuidesExplorerClient({
           )}
 
           {visible.packing && (
-            <section id="packing" className="space-y-5">
+            <section id="packing" className="space-y-5 scroll-mt-24">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="sec-eyebrow">{content.packing.eyebrow}</p>
                   <h2 className="sec-title">{content.packing.title}</h2>
                 </div>
-                <Image
-                  src="/images/3d/trek-pack-gear.png"
-                  alt=""
-                  width={76}
-                  height={76}
-                  unoptimized
-                  className="art-3d-float art-3d-cutout--soft hidden size-16 shrink-0 sm:block"
-                />
+                <div className="flex items-center gap-3">
+                  <Link
+                    href={`/${locale}/packing-list`}
+                    className="sd-btn sd-btn--outline sd-btn--sm"
+                  >
+                    <span>
+                      {isHe
+                        ? "רשימת ציוד אינטראקטיבית"
+                        : "Interactive Packing List"}
+                    </span>
+                    <ArrowRight className="size-3.5 rtl:rotate-180" />
+                  </Link>
+                  <Image
+                    src="/images/3d/trek-pack-gear.png"
+                    alt=""
+                    width={76}
+                    height={76}
+                    unoptimized
+                    className="art-3d-float art-3d-cutout--soft hidden size-16 shrink-0 sm:block"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 {content.packing.categories.map((cat) => (
@@ -317,11 +389,15 @@ export function GuidesExplorerClient({
           )}
 
           {visible.kosher && (
-            <section id="kosher" className="space-y-5">
+            <section id="kosher" className="space-y-8 scroll-mt-24">
               <div>
                 <p className="sec-eyebrow">{content.kosher.eyebrow}</p>
                 <h2 className="sec-title">{content.kosher.title}</h2>
+                <p className="mt-1 text-sm text-[var(--ink-500)]">
+                  {content.kosher.subtitle}
+                </p>
               </div>
+
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {content.kosher.points
                   .filter((pt) => matches(`${pt.title} ${pt.text}`))
@@ -341,11 +417,246 @@ export function GuidesExplorerClient({
                     </div>
                   ))}
               </div>
+
+              {/* R-C1 Woven Israeli Trekker Logistics */}
+              <div className="space-y-6 rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6 sm:p-8">
+                <div className="space-y-2">
+                  <span className="sd-eyebrow">{rc1.eyebrow}</span>
+                  <h3 className="sd-h3 text-[var(--navy-900)]">
+                    {rc1.headline}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[var(--ink-700)]">
+                    {rc1.subheadline}
+                  </p>
+                </div>
+
+                {/* 4-Step Hebrew Pre-Trek Briefing Strip */}
+                <div className="sd-card sd-card--pad grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {rc1.briefingStrip.map((step) => (
+                    <div
+                      key={step.stepCode}
+                      className="space-y-1 border-b border-[var(--line)] pb-3 last:border-b-0 sm:border-b-0 sm:border-e sm:pe-3 sm:pb-0 sm:last:border-e-0"
+                    >
+                      <span className="sd-mono text-[11px] font-bold text-[var(--ember-600)]">
+                        {step.stepCode}
+                      </span>
+                      <b className="block text-sm text-[var(--navy-900)]">
+                        {step.title}
+                      </b>
+                      <span className="block text-xs text-[var(--ink-500)]">
+                        {step.detail}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Kosher Honesty Callout + 3-Tier Framework */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="space-y-4 lg:col-span-5">
+                    <div className="sd-card sd-card--ember-tint sd-card--pad space-y-2">
+                      <div className="flex items-center gap-2 text-[var(--ember-600)]">
+                        <Info className="size-4 shrink-0" aria-hidden="true" />
+                        <b className="text-sm">{rc1.honestyTitle}</b>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--ink-700)]">
+                        {rc1.honestyText}
+                      </p>
+                    </div>
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--line)]">
+                      <Image
+                        src="/israel-nepal-flag-panorama.png"
+                        alt={
+                          isHe
+                            ? "שילוב תכנון מישראל לנפאל"
+                            : "Israel and Nepal trekking logistics"
+                        }
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 35vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 lg:col-span-7">
+                    {rc1.tiers.map((tier, idx) => (
+                      <div key={tier.title} className="sd-card sd-card--pad space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <b className="text-sm font-bold text-[var(--navy-900)]">
+                            {tier.title}
+                          </b>
+                          <Badge variant={idx === 2 ? "warn" : idx === 0 ? "ok" : "pend"}>
+                            {tier.badge}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-[var(--ink-500)]">
+                          {tier.subtitle}
+                        </p>
+                        <ul className="grid grid-cols-1 gap-1.5 border-t border-dashed border-[var(--line)] pt-2 text-xs text-[var(--ink-700)] sm:grid-cols-2">
+                          {tier.items.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5">
+                              <Check className="mt-0.5 size-3 shrink-0 text-[var(--blue-600)]" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Shabbat Pacing Timeline */}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="sd-h4 text-[var(--navy-900)]">
+                      {rc1.shabbatTitle}
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-500)]">
+                      {rc1.shabbatSubtitle}
+                    </p>
+                  </div>
+                  <div className="sd-grid sd-g-3">
+                    {rc1.shabbatDays.map((day) => (
+                      <article
+                        key={day.tag}
+                        className={`rounded-2xl border p-5 ${
+                          day.isRest
+                            ? "border-transparent bg-[var(--navy-900)] text-white"
+                            : "border-[var(--line)] bg-white text-[var(--ink-900)]"
+                        }`}
+                      >
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                          <Badge variant={day.isRest ? "glacier" : "ember"}>
+                            {day.tag}
+                          </Badge>
+                          {day.isRest ? (
+                            <Moon className="size-4 text-[var(--glacier-400)]" />
+                          ) : (
+                            <Sun className="size-4 text-[var(--ember-500)]" />
+                          )}
+                        </div>
+                        <h5 className="text-sm font-bold">{day.title}</h5>
+                        <p
+                          className={`mt-1 text-xs leading-relaxed ${
+                            day.isRest ? "text-white/75" : "text-[var(--ink-500)]"
+                          }`}
+                        >
+                          {day.summary}
+                        </p>
+                        <div className="mt-3 space-y-2 border-t border-dashed border-current/15 pt-3">
+                          {day.steps.map((st) => (
+                            <div
+                              key={st.time}
+                              className="flex items-start gap-2.5 text-xs"
+                            >
+                              <bdi
+                                dir="ltr"
+                                className={`sd-mono shrink-0 font-bold ${
+                                  day.isRest
+                                    ? "text-[var(--glacier-400)]"
+                                    : "text-[var(--blue-600)]"
+                                }`}
+                              >
+                                {st.time}
+                              </bdi>
+                              <span>{st.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="flex items-start gap-3 rounded-xl border border-dashed border-[var(--stone-300)] bg-white p-4 text-xs text-[var(--ink-700)]">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--blue-600)]" />
+                    <span>{rc1.shabbatLimitsNote}</span>
+                  </div>
+                </div>
+
+                {/* Chabad Factual Proximity */}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="sd-h4 text-[var(--navy-900)]">
+                      {rc1.chabadTitle}
+                    </h4>
+                    <p className="mt-1 text-xs text-[var(--ink-500)]">
+                      {rc1.chabadSubtitle}
+                    </p>
+                  </div>
+                  <div className="sd-sample-banner">
+                    <span className="text-xs leading-relaxed">
+                      {rc1.chabadDisclaimer}
+                    </span>
+                  </div>
+                  <div className="sd-grid sd-g-2">
+                    {rc1.chabadCards.map((card) => (
+                      <article key={card.title} className="sd-card sd-card--pad space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-600)]">
+                            <MapPin className="size-3.5" aria-hidden="true" />
+                            {card.area}
+                          </span>
+                          <Badge variant="pend">
+                            {isHe ? "מידע מיקומי" : "Location note"}
+                          </Badge>
+                        </div>
+                        <h5 className="text-sm font-bold text-[var(--navy-900)]">
+                          {card.title}
+                        </h5>
+                        <p className="text-xs leading-relaxed text-[var(--ink-500)]">
+                          {card.summary}
+                        </p>
+                        <div className="space-y-1.5 border-t border-dashed border-[var(--line)] pt-2 text-xs">
+                          {card.rows.map((r) => (
+                            <div
+                              key={r.label}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="text-[var(--ink-500)]">
+                                {r.label}
+                              </span>
+                              {r.isPlaceholder ? (
+                                <span className="sd-placeholder">{r.value}</span>
+                              ) : (
+                                <span className="font-semibold text-[var(--navy-900)]">
+                                  {r.value}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Post-Army Smart Budget Checklist */}
+                <div className="space-y-3">
+                  <div>
+                    <h4 className="sd-h4 text-[var(--navy-900)]">
+                      {rc1.postArmyTitle}
+                    </h4>
+                    <p className="mt-1 text-xs text-[var(--ink-500)]">
+                      {rc1.postArmySubtitle}
+                    </p>
+                  </div>
+                  <div className="sd-grid sd-g-2">
+                    {rc1.postArmyCards.map((item) => (
+                      <div key={item.title} className="sd-card sd-card--pad space-y-1.5">
+                        <b className="text-sm text-[var(--navy-900)]">
+                          {item.title}
+                        </b>
+                        <p className="text-xs leading-relaxed text-[var(--ink-500)]">
+                          {item.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </section>
           )}
 
           {visible.faq && (
-            <section id="faq" className="space-y-5">
+            <section id="faq" className="space-y-5 scroll-mt-24">
               <div>
                 <p className="sec-eyebrow">{content.faq.eyebrow}</p>
                 <h2 className="sec-title">{content.faq.title}</h2>
@@ -371,6 +682,13 @@ export function GuidesExplorerClient({
               </div>
             </section>
           )}
+
+          {/* T3a Meet the Guides Directory */}
+          <GuidesDirectorySection
+            locale={locale}
+            copy={trustCopy.guidesDir}
+            badges={trustCopy.badges}
+          />
 
           <div className="builder-summary-dark flex flex-col items-start justify-between gap-6 p-7 sm:flex-row sm:items-center sm:p-10">
             <div>

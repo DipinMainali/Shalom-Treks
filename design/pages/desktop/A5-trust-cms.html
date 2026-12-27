@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>A5 · Trust-Content &amp; Psychology Modules CMS — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  /* ---- Admin shell refinements (shared v2 SaaS bar) ---- */
+  .admin { grid-template-columns: 248px 1fr; min-height: 1180px; background: #eef1f6; }
+  .admin__side { position: relative; padding: 22px 14px 20px; gap: 3px; border-inline-end: 1px solid rgb(255 255 255 / .06); }
+  .side-brand { display: flex; flex-direction: column; gap: 10px; padding: 6px 10px 18px; border-bottom: 1px solid rgb(255 255 255 / .08); margin-bottom: 6px; }
+  .side-brand img { height: 38px; width: auto; align-self: flex-start; }
+  .side-brand__meta { display: flex; align-items: center; justify-content: space-between; font: 700 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--glacier-400); }
+  .admin__side a { padding: 10px 12px; font-size: 13.5px; color: rgb(255 255 255 / .74); justify-content: space-between; }
+  .admin__side a .nav-l { display: flex; align-items: center; gap: 10px; }
+  .admin__side a.is-active { background: rgb(79 195 224 / .15); color: var(--white); box-shadow: inset 3px 0 0 var(--glacier-500); }
+  html[dir="rtl"] .admin__side a.is-active { box-shadow: inset -3px 0 0 var(--glacier-500); }
+  .nav-pill { font: 700 10.5px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--r-pill); background: rgb(255 255 255 / .12); color: var(--white); }
+  .nav-pill--err { background: var(--ember-500); color: var(--white); }
+  .nav-pill--glacier { background: rgb(79 195 224 / .24); color: var(--glacier-200); }
+  .side-foot { margin-top: auto; padding: 14px 12px; border-radius: var(--r-md); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08); display: flex; flex-direction: column; gap: 10px; }
+  .side-user { display: flex; align-items: center; gap: 10px; }
+  .side-user__av { width: 34px; height: 34px; border-radius: 50%; background: var(--grad-glacier); color: var(--navy-950); display: grid; place-items: center; font: 800 12px/1 var(--font-sans); flex: none; }
+  .side-role { font: 700 10px/1 var(--font-mono); letter-spacing: .08em; padding: 3px 7px; border-radius: var(--r-xs); background: rgb(79 195 224 / .18); color: var(--glacier-400); align-self: flex-start; }
+
+  .admin__main { padding: 20px 26px 68px; gap: 16px; min-width: 0; }
+  .admin__top { gap: 14px; align-items: center; }
+  .top-crumb { display: flex; align-items: center; gap: 7px; font: 700 10.5px/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-500); margin-bottom: 5px; white-space: nowrap; }
+  .page-title { font: 700 26px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--navy-950); white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; flex: none; }
+  .btn--xs { height: 34px; padding-inline: 13px; font-size: 12.5px; white-space: nowrap; }
+  .btn--tiny { height: 28px; padding-inline: 10px; font-size: 11.5px; white-space: nowrap; flex: none; }
+  .badge--sm { height: 21px; padding-inline: 8px; font-size: 10px; white-space: nowrap; flex: none; }
+  .badge { white-space: nowrap; }
+  .mono-xs { font: 600 10.5px/1.2 var(--font-mono); white-space: nowrap; }
+  .ico-xs { width: 13px; height: 13px; }
+  .ed-tabs { display: inline-flex; gap: 2px; background: var(--snow); padding: 3px; border-radius: var(--r-sm); border: 1px solid var(--line); flex: none; }
+  .ed-tab { padding: 5px 10px; border-radius: 7px; font: 700 11px/1 var(--font-mono); color: var(--ink-500); white-space: nowrap; }
+  .prev-chip { font: 600 10.5px/1 var(--font-sans); padding: 4px 8px; border-radius: var(--r-pill); background: var(--white); border: 1px solid var(--line); color: var(--ink-700); white-space: nowrap; }
+  .prev-chip--active { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .appr-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 11.5px; }
+  .appr-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .seg-switch { display: inline-flex; background: var(--white); border: 1px solid var(--stone-300); border-radius: var(--r-pill); padding: 3px; gap: 2px; }
+  .seg-switch span { padding: 5px 11px; border-radius: var(--r-pill); font: 700 11.5px/1 var(--font-mono); color: var(--ink-500); }
+  .seg-switch .is-on { background: var(--navy-900); color: var(--white); }
+
+  /* ---- Approval workflow bar ---- */
+  .wf-bar {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 18px; box-shadow: var(--sh-1);
+  }
+  .wf-steps { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .wf-step { display: flex; align-items: center; gap: 8px; flex: none; }
+  .wf-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--font-mono); border: 1.5px solid var(--stone-300); color: var(--ink-400); background: var(--white); }
+  .wf-step.is-done .wf-num { background: var(--glacier-500); border-color: var(--glacier-500); color: var(--navy-950); }
+  .wf-step.is-blocked .wf-num { background: var(--err-bg); border-color: var(--err-fg); color: var(--err-fg); }
+  .wf-lbl b { display: block; font: 700 12px/1.15 var(--font-sans); color: var(--navy-900); }
+  .wf-lbl span { display: block; font: 500 10px/1.2 var(--font-mono); color: var(--ink-500); }
+  .wf-step.is-blocked .wf-lbl b { color: var(--err-fg); }
+  .wf-line { flex: 1; height: 2px; background: var(--line); min-width: 18px; }
+  .wf-line.is-done { background: var(--glacier-500); }
+  .wf-line.is-warn { background: repeating-linear-gradient(90deg, var(--err-fg) 0 5px, transparent 5px 9px); opacity: .55; }
+
+  /* ---- 3-column CMS workspace ---- */
+  .cms-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr) 356px; gap: 16px; align-items: start; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); overflow: hidden; }
+  .panel__head { padding: 12px 15px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--snow); }
+  .panel__title { font: 700 12.5px/1.2 var(--font-sans); color: var(--navy-900); display: flex; align-items: center; gap: 7px; }
+  .panel__body { padding: 14px 15px; }
+
+  /* ---- Left: Module selector ---- */
+  .mod-search { margin: 10px 12px; height: 34px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--snow); padding-inline: 10px; display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-400); }
+  .mod-item { padding: 11px 13px; border-bottom: 1px solid var(--line); border-inline-start: 3.5px solid transparent; display: flex; flex-direction: column; gap: 4px; }
+  .mod-item.is-active { background: var(--glacier-100); border-inline-start-color: var(--navy-900); }
+  .mod-item__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .mod-item__name { font: 700 12.5px/1.25 var(--font-sans); color: var(--navy-950); }
+  .mod-item__meta { font: 500 10.5px/1.2 var(--font-mono); color: var(--ink-500); display: flex; justify-content: space-between; }
+
+  .scope-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; border-radius: var(--r-xs); font-size: 12px; color: var(--ink-700); }
+  .scope-item.is-active { background: var(--navy-900); color: var(--white); font-weight: 700; }
+
+  .guard-box { background: var(--navy-950); color: rgb(255 255 255 / .84); border-radius: var(--r-md); padding: 13px; display: flex; flex-direction: column; gap: 7px; }
+  .guard-box__h { font: 700 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--glacier-400); display: flex; align-items: center; gap: 6px; }
+  .guard-box ul { margin: 0; padding-inline-start: 16px; font-size: 11.5px; line-height: 1.5; color: rgb(255 255 255 / .76); }
+
+  /* ---- Center: Structured Editor ---- */
+  .ed-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--white); }
+  .ed-title { font: 700 17px/1.2 var(--font-display); color: var(--navy-950); }
+  .ed-tabs { display: inline-flex; gap: 2px; background: var(--snow); padding: 3px; border-radius: var(--r-sm); border: 1px solid var(--line); }
+  .ed-tab { padding: 5px 10px; border-radius: 7px; font: 700 11px/1 var(--font-mono); color: var(--ink-500); }
+  .ed-tab.is-active { background: var(--white); color: var(--navy-900); box-shadow: var(--sh-1); }
+
+  .faq-row { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--white); overflow: hidden; }
+  .faq-row__bar { padding: 9px 12px; background: var(--snow); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .faq-row__body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .field-sm { display: flex; flex-direction: column; gap: 4px; }
+  .field-sm label { font: 700 10px/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-500); display: flex; justify-content: space-between; align-items: center; }
+  .f-in { border: 1px solid var(--stone-300); border-radius: var(--r-xs); padding: 7px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink-900); background: var(--white); }
+  .f-in--he { font-family: "Heebo", var(--font-sans); background: #fafbfd; border-color: var(--ice-100); }
+  .f-in--blocked { border-color: var(--err-fg); background: var(--err-bg); border-style: dashed; }
+  .faq-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 600 10.5px/1 var(--font-mono); color: var(--ink-500); padding-top: 6px; border-top: 1px dashed var(--line); }
+
+  .rx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .rx-table th { text-align: start; font: 700 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--snow); }
+  .rx-table td { padding: 8px 10px; border-bottom: 1px dashed var(--line); vertical-align: middle; }
+  .rx-table tr:last-child td { border-bottom: 0; }
+
+  .blocker-bar { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: var(--r-sm); background: var(--err-bg); border: 1px solid var(--err-bd); color: var(--err-fg); font: 700 11.5px/1.3 var(--font-sans); margin-bottom: 10px; }
+  .cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cred-card { border: 1px solid var(--line); border-radius: var(--r-md); padding: 11px; background: var(--white); display: flex; flex-direction: column; gap: 7px; }
+  .cred-card--err { border-color: var(--err-bd); background: #fffafa; }
+  .cred-card__h { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .cred-card__h b { font: 700 12px/1.25 var(--font-sans); color: var(--navy-950); }
+  .cred-upload { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px/1 var(--font-mono); color: var(--blue-600); padding: 5px 8px; border-radius: var(--r-xs); border: 1px dashed var(--glacier-500); background: var(--glacier-100); align-self: flex-start; }
+
+  /* ---- Right: Live Traveler Card Preview ---- */
+  .prev-frame { background: var(--paper); border: 1px solid var(--stone-200); border-radius: var(--r-md); padding: 13px; display: flex; flex-direction: column; gap: 12px; }
+  .prev-faq { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md); padding: 13px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 9px; }
+  .prev-faq__item { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 11px; background: var(--snow); }
+  .prev-faq__item h4 { font: 700 13px/1.25 var(--font-display); color: var(--navy-950); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .prev-faq__item p { font-size: 11.5px; line-height: 1.48; color: var(--ink-700); }
+  .prev-faq__he { background: var(--white); border: 1px solid var(--ice-100); border-radius: var(--r-sm); padding: 10px 11px; font-family: "Heebo", var(--font-sans); }
+  .prev-faq__he h4 { font: 700 13.5px/1.25 "Frank Ruhl Libre", serif; color: var(--navy-950); margin-bottom: 3px; }
+  .prev-faq__he p { font-size: 11.5px; line-height: 1.5; color: var(--ink-700); }
+
+  .receipt--mini .receipt__head { padding: 11px 14px; font-size: 12px; }
+  .receipt--mini .receipt__body { padding: 6px 14px 10px; }
+  .receipt--mini .receipt__group { padding: 9px 0 4px; font-size: 9.5px; }
+  .receipt--mini .receipt__line { padding: 6px 0; font-size: 11.5px; }
+  .receipt--mini .receipt__total { padding: 11px 14px; }
+  .receipt--mini .receipt__total .mono { font-size: 20px; }
+
+  .prev-footer-cred { background: var(--navy-950); color: rgb(255 255 255 / .78); border-radius: var(--r-sm); padding: 10px 12px; font-size: 10.5px; line-height: 1.5; }
+  .toggle-sm { width: 34px; height: 20px; border-radius: 99px; background: var(--glacier-500); position: relative; flex: none; }
+  .toggle-sm::after { content: ""; position: absolute; inset-block-start: 2.5px; inset-inline-start: 16.5px; width: 15px; height: 15px; border-radius: 50%; background: var(--white); box-shadow: var(--sh-1); }
+
+  /* ---- Audit log compact table ---- */
+  .audit-table th { padding: 9px 12px; font-size: 10.5px; }
+  .audit-table td { padding: 9px 12px; font-size: 12px; }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="A5">
+<!-- PSYCH: P1, P2, P4, P5, P10 -->
+<div class="sample-tag"><b>A5</b> · Trust-Content &amp; Psychology CMS · Sample content</div>
+
+<div class="admin">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="admin__side">
+    <div class="side-brand">
+      <img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+      <div class="side-brand__meta">
+        <span>Admin v2 · Kathmandu</span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i class="dot dot--live"></i>LIVE</span>
+      </div>
+    </div>
+
+    <div class="grp">Operations</div>
+    <a href="A1-ops-command.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Ops Command</span></a>
+    <a href="A4-safety-console.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v4M12 16h.01"/></svg>Safety Console</span><span class="nav-pill nav-pill--err">1</span></a>
+    <a href="A2-guides-roster.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.2 3-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.2.4 4.1 1.9 5 4.8"/></svg>Guides &amp; Roster</span><span class="nav-pill">14</span></a>
+
+    <div class="grp">Trust &amp; Growth</div>
+    <a href="A3-reviews-moderation.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5L21 9.4l-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9z"/></svg>Reviews Moderation</span><span class="nav-pill">6</span></a>
+    <a class="is-active" href="A5-trust-cms.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="19" r="2"/></svg>Trust CMS</span><span class="nav-pill nav-pill--glacier">3</span></a>
+    <a href="A6-seo-content.html"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></svg>SEO &amp; Content</span></a>
+
+    <div class="grp">System</div>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit Log</span></a>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Roles &amp; Access</span></a>
+    <a href="#"><span class="nav-l"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</span></a>
+
+    <div class="side-foot">
+      <div class="side-user">
+        <div class="side-user__av">MR</div>
+        <div style="min-width:0">
+          <div style="font:700 12.5px/1.2 var(--font-sans);color:#fff">Maya R. (sample)</div>
+          <div style="font:500 10.5px/1.2 var(--font-mono);color:rgb(255 255 255 / .56)">Editorial &amp; Trust</div>
+        </div>
+      </div>
+      <span class="side-role">CONTENT_MANAGER</span>
+      <div style="font:500 10px/1.35 var(--font-mono);color:rgb(255 255 255 / .46)">Approval required from Ops &amp; Legal before live deploy.</div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="admin__main">
+    <!-- Top Header -->
+    <header class="admin__top">
+      <div>
+        <div class="top-crumb">
+          <span>Trust &amp; Growth</span><span>/</span><span>Structured Modules</span><span>/</span><span>EBC Classic</span>
+        </div>
+        <h1 class="page-title">Trust-Content &amp; Psychology CMS</h1>
+      </div>
+      <div class="top-actions">
+        <span class="badge badge--dark mono" style="height:30px;font-size:10.5px">CONTENT_MANAGER</span>
+        <div class="seg-switch" role="group" aria-label="Locale switch">
+          <span class="is-on">EN</span>
+          <span>HE</span>
+        </div>
+        <span class="badge badge--warn" style="height:30px">3 Pending</span>
+        <button class="btn btn--outline btn--xs">Save Draft</button>
+        <button class="btn btn--navy btn--xs" style="opacity:.52">Publish Live</button>
+      </div>
+    </header>
+
+    <!-- Approval Workflow Bar -->
+    <section class="wf-bar" aria-label="Approval workflow">
+      <div class="wf-steps">
+        <div class="wf-step is-done">
+          <span class="wf-num">✓</span>
+          <div class="wf-lbl"><b>1. Draft</b><span>Maya R. · 10:14 NPT</span></div>
+        </div>
+        <div class="wf-line is-done"></div>
+        <div class="wf-step is-done">
+          <span class="wf-num">✓</span>
+          <div class="wf-lbl"><b>2. Ops Review</b><span>Suman K. · 14:20 NPT</span></div>
+        </div>
+        <div class="wf-line is-warn"></div>
+        <div class="wf-step is-blocked">
+          <span class="wf-num">!</span>
+          <div class="wf-lbl"><b>3. Legal Sign-off</b><span>Blocked · 2 [Pending verification]</span></div>
+        </div>
+        <div class="wf-line"></div>
+        <div class="wf-step">
+          <span class="wf-num">4</span>
+          <div class="wf-lbl"><b>4. Live</b><span>Locked until clear</span></div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;flex:none;border-inline-start:1px solid var(--line);padding-inline-start:14px">
+        <span class="badge badge--err badge--sm">Publish Blocked</span>
+        <span class="mono-xs muted">v4.2</span>
+        <button class="btn btn--outline btn--tiny">Request Legal</button>
+      </div>
+    </section>
+
+    <!-- ================= 3-COLUMN CMS WORKSPACE ================= -->
+    <div class="cms-grid">
+      <!-- LEFT: Module Selector List -->
+      <div class="stack" style="gap:14px">
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title">Trust Modules</span>
+            <span class="mono-xs muted">6 active</span>
+          </div>
+          <div class="mod-search"><svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Filter modules…</div>
+          <div>
+            <div class="mod-item is-active">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Fear-FAQ Blocks</span>
+                <span class="badge badge--ok badge--sm">P1</span>
+              </div>
+              <div class="mod-item__meta"><span>12 blocks</span><span>EN 100% · HE 92%</span></div>
+            </div>
+            <div class="mod-item">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Honest Price Receipt Lines</span>
+                <span class="badge badge--ok badge--sm">P2</span>
+              </div>
+              <div class="mod-item__meta"><span>8 templates</span><span>USD locked</span></div>
+            </div>
+            <div class="mod-item" style="background:#fffafa">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Legal Credentials</span>
+                <span class="badge badge--err badge--sm">2 BLK</span>
+              </div>
+              <div class="mod-item__meta"><span>P10 · Authority</span><span style="color:var(--err-fg)">[Pending]</span></div>
+            </div>
+            <div class="mod-item">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Review Persona Tags</span>
+                <span class="badge badge--pend badge--sm">P4</span>
+              </div>
+              <div class="mod-item__meta"><span>6 segments</span><span>Verified only</span></div>
+            </div>
+            <div class="mod-item">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Safety Net Copy</span>
+                <span class="badge badge--pend badge--sm">P5</span>
+              </div>
+              <div class="mod-item__meta"><span>4 rescue steps</span><span>Ops locked</span></div>
+            </div>
+            <div class="mod-item" style="border-bottom:0">
+              <div class="mod-item__top">
+                <span class="mod-item__name">Hebrew Cultural Notes</span>
+                <span class="badge badge--warn badge--sm">P9</span>
+              </div>
+              <div class="mod-item__meta"><span>Shabbat · Kosher</span><span>HE-first</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Assigned Trip Scope -->
+        <section class="panel">
+          <div class="panel__head"><span class="panel__title">Page Scope</span><span class="mono-xs muted">4</span></div>
+          <div class="panel__body" style="padding:9px;display:flex;flex-direction:column;gap:3px">
+            <div class="scope-item is-active"><span>EBC Classic (14d)</span><span class="mono-xs">v4.2</span></div>
+            <div class="scope-item"><span>Annapurna BC (10d)</span><span class="mono-xs muted">Live</span></div>
+            <div class="scope-item"><span>Langtang Valley (8d)</span><span class="mono-xs muted">Live</span></div>
+            <div class="scope-item"><span>Global Trust Strip</span><span class="mono-xs" style="color:var(--err-fg)">Blocked</span></div>
+          </div>
+        </section>
+
+        <!-- Ethics Guardrails -->
+        <section class="guard-box">
+          <div class="guard-box__h"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Ethics Guardrails (AGENTS.md)</div>
+          <ul>
+            <li>No fake countdown timers</li>
+            <li>No strike-through fake discounts</li>
+            <li>No invented licence or TAAN IDs</li>
+            <li>Unconfirmed ops carry <b>Proposed</b></li>
+          </ul>
+        </section>
+
+        <!-- Pending Approvals Queue (concrete 3 items) -->
+        <section class="panel">
+          <div class="panel__head"><span class="panel__title">Pending Approvals</span><span class="badge badge--warn badge--sm">3</span></div>
+          <div class="panel__body" style="padding-top:9px;padding-bottom:9px">
+            <div class="appr-row"><div><b style="color:var(--navy-950)">DoT Licence No.</b><div class="mono-xs muted">Legal Desk</div></div><span class="badge badge--err badge--sm">Blocked</span></div>
+            <div class="appr-row"><div><b style="color:var(--navy-950)">TAAN Membership</b><div class="mono-xs muted">Legal Desk</div></div><span class="badge badge--err badge--sm">Blocked</span></div>
+            <div class="appr-row"><div><b style="color:var(--navy-950)">FAQ #03 · HE copy</b><div class="mono-xs muted">Ronen B.</div></div><span class="badge badge--pend badge--sm">Review</span></div>
+          </div>
+        </section>
+
+        <!-- Locale Parity Widget -->
+        <section class="panel">
+          <div class="panel__head"><span class="panel__title">Bilingual Parity</span><span class="mono-xs muted">EBC</span></div>
+          <div class="panel__body stack" style="gap:8px">
+            <div><div class="row row--between mono-xs" style="margin-bottom:4px"><span>English (EN)</span><b>100%</b></div><div class="progress" style="height:5px"><span style="width:100%"></span></div></div>
+            <div><div class="row row--between mono-xs" style="margin-bottom:4px"><span>Hebrew (HE · RTL)</span><b style="color:var(--blue-600)">92%</b></div><div class="progress" style="height:5px"><span style="width:92%;background:var(--blue-600)"></span></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CENTER: Structured Editor -->
+      <div class="stack" style="gap:14px;min-width:0">
+        <!-- Module 1: Fear-FAQ Structured Editor -->
+        <section class="panel">
+          <div class="ed-head">
+            <div style="min-width:0">
+              <div class="ed-title" style="font-size:16px">EBC Classic — Fear-FAQ Blocks</div>
+              <div class="mono-xs muted" style="margin-top:3px">/trips/everest-base-camp · Day 5–10 slot · P1</div>
+            </div>
+            <div class="row" style="gap:8px;flex:none">
+              <div class="ed-tabs"><span class="ed-tab is-active">EN + HE</span><span class="ed-tab">EN</span><span class="ed-tab">HE</span></div>
+              <button class="btn btn--outline btn--tiny">+ Add FAQ</button>
+            </div>
+          </div>
+
+          <div class="panel__body stack" style="gap:12px">
+            <!-- FAQ Row 1 -->
+            <div class="faq-row">
+              <div class="faq-row__bar">
+                <div class="row" style="gap:8px">
+                  <span class="mono-xs muted">:: 01</span>
+                  <b style="font-size:12.5px;color:var(--navy-900)">Altitude &amp; Acclimatisation</b>
+                  <span class="badge badge--ok badge--sm">OPS VERIFIED</span>
+                </div>
+                <div class="row" style="gap:6px"><span class="mono-xs muted">EN ✓ · HE ✓</span><span class="badge badge--pend badge--sm">P1</span></div>
+              </div>
+              <div class="faq-row__body">
+                <div class="grid g-2" style="gap:10px">
+                  <div class="field-sm">
+                    <label><span>Question · EN</span><span class="mono-xs muted">23/60</span></label>
+                    <div class="f-in"><b>Worried about altitude?</b></div>
+                  </div>
+                  <div class="field-sm">
+                    <label><span>Question · HE (RTL)</span><span class="mono-xs muted">עברית</span></label>
+                    <div class="f-in f-in--he" dir="rtl" lang="he"><b>חוששים ממחלת גבהים?</b></div>
+                  </div>
+                </div>
+                <div class="grid g-2" style="gap:10px">
+                  <div class="field-sm">
+                    <label><span>Answer · EN (Ops factual)</span></label>
+                    <div class="f-in">Above 3,000 m we cap sleeping gain at ~300–500 m/day with 2 rest days (Namche &amp; Dingboche) plus 1 spare day. Evening SpO₂ &amp; Lake Louise checks govern pace—we rest or descend without penalty.</div>
+                  </div>
+                  <div class="field-sm">
+                    <label><span>Answer · HE (RTL preview)</span></label>
+                    <div class="f-in f-in--he" dir="rtl" lang="he">מעל 3,000 מ׳ אנו מגבילים את העלייה בשינה לכ-300–500 מ׳ ביום עם 2 ימי הסתגלות (נמצ׳ה ודינגבוצ׳ה) ויום רזרבי. בדיקת SpO₂ יומית קובעת את הקצב — נחים או יורדים ללא קנס.</div>
+                  </div>
+                </div>
+                <div class="faq-meta">
+                  <span>Reviewer: Suman K. ✓</span>
+                  <span>· Policy guard: No guaranteed summit</span>
+                  <span>· Source: Nepal AMS rulebook</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Row 2 -->
+            <div class="faq-row">
+              <div class="faq-row__bar">
+                <div class="row" style="gap:8px">
+                  <span class="mono-xs muted">:: 02</span>
+                  <b style="font-size:12.5px;color:var(--navy-900)">Teahouse Comfort &amp; Hygiene</b>
+                  <span class="badge badge--ok badge--sm">OPS VERIFIED</span>
+                </div>
+                <div class="row" style="gap:6px"><span class="mono-xs muted">EN ✓ · HE ✓</span><span class="badge badge--pend badge--sm">P1</span></div>
+              </div>
+              <div class="faq-row__body">
+                <div class="grid g-2" style="gap:10px">
+                  <div class="field-sm">
+                    <label><span>Question · EN</span><span class="mono-xs muted">29/60</span></label>
+                    <div class="f-in"><b>What about toilets &amp; showers?</b></div>
+                  </div>
+                  <div class="field-sm">
+                    <label><span>Question · HE (RTL)</span><span class="mono-xs muted">עברית</span></label>
+                    <div class="f-in f-in--he" dir="rtl" lang="he"><b>מה לגבי שירותים ומקלחות בדרך?</b></div>
+                  </div>
+                </div>
+                <div class="field-sm">
+                  <label><span>Answer · EN</span><span class="mono-xs" style="color:var(--blue-600)">Links to Receipt Line #05</span></label>
+                  <div class="f-in">Lower lodges (Lukla–Namche) offer private rooms and hot gas showers (~$3–5 direct). Above Tengboche, expect clean shared squat or western toilets and bucket showers; bring wet wipes &amp; quick-dry towel.</div>
+                </div>
+                <div class="faq-meta">
+                  <span>Reviewer: Pemba S. ✓</span>
+                  <span>· Honest expectation rule</span>
+                  <span>· Synced HE v4.2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Row 3 collapsed -->
+            <div class="faq-row">
+              <div class="faq-row__bar" style="border-bottom:0;background:var(--white)">
+                <div class="row" style="gap:8px;min-width:0">
+                  <span class="mono-xs muted">:: 03</span>
+                  <b style="font-size:12.5px;color:var(--navy-900);white-space:nowrap">"Am I too slow for the group?"</b>
+                  <span class="badge badge--pend badge--sm">DRAFT HE</span>
+                </div>
+                <div class="row" style="gap:8px;flex:none"><span class="mono-xs muted">EN ✓ · HE rev</span><button class="btn btn--outline btn--tiny" style="height:24px;font-size:11px">Expand</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Module 2: Honest Price Receipt Lines -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title" style="white-space:nowrap">Honest Price Receipt Lines · P2</span>
+            <div class="row" style="gap:8px;flex:none">
+              <span class="mono-xs" style="color:var(--blue-600)">No fake discounts</span>
+              <span class="toggle-sm" aria-hidden="true"></span>
+            </div>
+          </div>
+          <table class="rx-table">
+            <thead>
+              <tr><th>Line Item</th><th>Bucket</th><th>Amount</th><th>Policy Rule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Licensed guide (14 days)</b></td><td><span class="badge badge--ok badge--sm">Included</span></td><td class="mono"><b>$420.00</b></td><td class="muted" style="font-size:11px">Mandatory since 2023</td></tr>
+              <tr><td><b>Porter 1:2 (wage + insurance)</b></td><td><span class="badge badge--ok badge--sm">Included</span></td><td class="mono"><b>$190.00</b></td><td class="muted" style="font-size:11px">Weight cap 20 kg</td></tr>
+              <tr><td><b>KTM ⇄ Lukla return flights</b></td><td><span class="badge badge--ok badge--sm">Included</span></td><td class="mono"><b>$436.00</b></td><td class="muted" style="font-size:11px">Weather buffer noted</td></tr>
+              <tr><td><b>Sagarmatha NP + Khumbu permit</b></td><td><span class="badge badge--ok badge--sm">Included</span></td><td class="mono"><b>$50.00</b></td><td class="muted" style="font-size:11px">No TIMS in Khumbu</td></tr>
+              <tr><td><b>Hot showers / Wi-Fi / charging</b></td><td><span class="badge badge--pend badge--sm">Not incl.</span></td><td class="mono">~$3–6/day</td><td class="muted" style="font-size:11px">Paid direct to lodge</td></tr>
+              <tr><td><b>Suggested team tips</b></td><td><span class="badge badge--warn badge--sm">Optional</span></td><td class="mono">~$150 est.</td><td class="muted" style="font-size:11px">Guidance only</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Module 3: Legal Credentials (Blocking Publish) -->
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Legal Credentials &amp; Registration (P10 · Publish Gate)</span>
+            <span class="badge badge--err badge--sm">2 BLOCKING</span>
+          </div>
+          <div class="panel__body">
+            <div class="blocker-bar">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" style="flex:none"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              <span>Publishing is locked until both <b>[Pending verification]</b> fields receive real numbers + signed PDF scans. Never invent placeholders.</span>
+            </div>
+            <div class="cred-grid">
+              <div class="cred-card cred-card--err">
+                <div class="cred-card__h"><b>Dept. of Tourism (DoT) Licence</b><span class="badge badge--err badge--sm">BLOCKS</span></div>
+                <div class="f-in f-in--blocked"><span class="placeholder-val">[Pending verification]</span></div>
+                <div class="row row--between"><span class="cred-upload">+ Upload certificate PDF</span><span class="mono-xs muted">Req.</span></div>
+              </div>
+              <div class="cred-card cred-card--err">
+                <div class="cred-card__h"><b>TAAN Membership No.</b><span class="badge badge--err badge--sm">BLOCKS</span></div>
+                <div class="f-in f-in--blocked"><span class="placeholder-val">[Pending verification]</span></div>
+                <div class="row row--between"><span class="cred-upload">+ Upload renewal PDF</span><span class="mono-xs muted">Req.</span></div>
+              </div>
+              <div class="cred-card">
+                <div class="cred-card__h"><b>PAN / Company Reg.</b><span class="badge badge--pend badge--sm">DRAFT</span></div>
+                <div class="f-in"><span class="placeholder-val">[to supply]</span></div>
+                <div class="row row--between"><span class="mono-xs muted">T1 Hub + Invoice footer</span><span class="mono-xs muted">Optional draft</span></div>
+              </div>
+              <div class="cred-card">
+                <div class="cred-card__h"><b>Rescue Aviation Partner</b><span class="badge badge--warn badge--sm">HOLD</span></div>
+                <div class="f-in"><span class="placeholder-val">[Partner to supply]</span></div>
+                <div class="row row--between"><span class="mono-xs muted">Hide logo until signed</span><span class="toggle-sm" aria-hidden="true"></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: Live Card Preview Pane -->
+      <div class="stack" style="gap:14px">
+        <section class="panel">
+          <div class="panel__head">
+            <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Live Traveler Card Preview</span>
+            <span class="badge badge--dark badge--sm mono">D5 · DRAFT</span>
+          </div>
+          <div class="panel__body" style="background:#f5f2ec">
+            <div class="row row--between" style="margin-bottom:9px">
+              <div class="seg-switch" style="padding:2px">
+                <span class="is-on" style="padding:4px 9px;font-size:10px">Desktop</span>
+                <span style="padding:4px 9px;font-size:10px">RTL HE</span>
+              </div>
+              <span class="mono-xs muted">Rendered live</span>
+            </div>
+
+            <div class="prev-frame">
+              <!-- Fear-FAQ traveler preview -->
+              <div class="prev-faq">
+                <div class="row row--between">
+                  <span class="eyebrow" style="font-size:9.5px">Honest answers</span>
+                  <span class="badge badge--ok badge--sm">OPS VERIFIED</span>
+                </div>
+                <div class="prev-faq__item">
+                  <h4>Worried about altitude?<span class="mono-xs" style="color:var(--ember-500)">−</span></h4>
+                  <p>Above 3,000 m we cap sleeping gain at ~300–500 m/day with 2 rest days (Namche &amp; Dingboche) plus 1 spare day. Evening SpO₂ &amp; Lake Louise checks govern pace—we rest or descend without penalty.</p>
+                </div>
+                <div class="prev-faq__item">
+                  <h4>What about toilets &amp; showers?<span class="mono-xs" style="color:var(--blue-600)">−</span></h4>
+                  <p>Lower lodges (Lukla–Namche) offer private rooms and hot gas showers (~$3–5 direct). Above Tengboche, expect shared toilets and bucket showers.</p>
+                </div>
+                <div class="row row--between" style="padding-top:2px">
+                  <span class="xs muted" style="font-size:10.5px">Still unsure? No sales pitch.</span>
+                  <span class="mono-xs" style="color:var(--ember-600)">Ask Pemba on WhatsApp →</span>
+                </div>
+              </div>
+
+              <!-- Hebrew RTL mini-preview -->
+              <div class="prev-faq__he" dir="rtl" lang="he">
+                <div class="row row--between" style="margin-bottom:4px">
+                  <span style="font:700 9.5px/1 Heebo;color:var(--blue-600)">תצוגה מקדימה · עברית RTL</span>
+                  <span class="badge badge--ok badge--sm" style="height:17px;font-size:9px">מאומת</span>
+                </div>
+                <h4>חוששים ממחלת גבהים?</h4>
+                <p>מעל 3,000 מ׳ מגבילים עלייה ל-300–500 מ׳ ביום עם 2 ימי הסתגלות ויום רזרבי מובנה.</p>
+              </div>
+
+              <!-- Honest Price Receipt Preview (reusing .receipt) -->
+              <div class="receipt receipt--mini">
+                <div class="receipt__head">
+                  <b>EBC Classic · 14 days</b>
+                  <span class="mono" style="font-size:10px;opacity:.76">ALL-IN USD</span>
+                </div>
+                <div class="receipt__body">
+                  <div class="receipt__group">Included in quote</div>
+                  <div class="receipt__line receipt__line--inc"><span>Licensed guide (14d)</span><span class="mono">$420</span></div>
+                  <div class="receipt__line receipt__line--inc"><span>Porter 1:2 + insurance</span><span class="mono">$190</span></div>
+                  <div class="receipt__line receipt__line--inc"><span>KTM ⇄ Lukla flights</span><span class="mono">$436</span></div>
+                  <div class="receipt__line receipt__line--inc"><span>Sagarmatha + Khumbu</span><span class="mono">$50</span></div>
+                  <div class="receipt__line receipt__line--inc"><span>Teahouses + 3 meals</span><span class="mono">$684</span></div>
+                  <div class="receipt__line receipt__line--inc"><span>Daily SpO₂ + first-aid</span><span class="mono">$110</span></div>
+                  <div class="receipt__group">Not included / Optional</div>
+                  <div class="receipt__line receipt__line--opt"><span>Showers · Wi-Fi (direct)</span><span class="mono">~$3–6/d</span></div>
+                  <div class="receipt__line receipt__line--opt"><span>Suggested tips (guide)</span><span class="mono">~$150</span></div>
+                </div>
+                <div class="receipt__total">
+                  <span><b style="font-size:12px">All-in total</b><div style="font-size:9.5px;color:var(--ink-500)">No hidden permit fees</div></span>
+                  <span class="mono">$1,890</span>
+                </div>
+                <div class="receipt__edge"></div>
+              </div>
+
+              <!-- Honest Footer Credential Render -->
+              <div class="prev-footer-cred">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                  <b style="color:#fff;font-size:10.5px">Footer Trust Strip (Live fallback)</b>
+                  <span class="mono" style="font-size:9px;color:var(--ember-400)">SAFE MODE</span>
+                </div>
+                DoT <span class="placeholder-val" style="font-size:9px;padding:0 4px;background:rgb(79 195 224 / .16);color:var(--glacier-200);border-color:rgb(79 195 224 / .35)">[to supply]</span> · TAAN <span class="placeholder-val" style="font-size:9px;padding:0 4px;background:rgb(79 195 224 / .16);color:var(--glacier-200);border-color:rgb(79 195 224 / .35)">[to supply]</span>
+              </div>
+
+              <!-- Safety Net 4-Step Module Preview -->
+              <div class="prev-faq" style="gap:7px">
+                <div class="row row--between">
+                  <span class="eyebrow" style="font-size:9.5px">Safety net · P5</span>
+                  <span class="mono-xs muted">4 steps</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <div style="padding:7px 8px;border-radius:var(--r-xs);background:var(--snow);border:1px solid var(--line)"><b style="font-size:10.5px;color:var(--navy-950)">1 · SpO₂ nightly</b><div style="font-size:10px;color:var(--ink-500)">Oximeter + LLS</div></div>
+                  <div style="padding:7px 8px;border-radius:var(--r-xs);background:var(--snow);border:1px solid var(--line)"><b style="font-size:10.5px;color:var(--navy-950)">2 · Rest/descend</b><div style="font-size:10px;color:var(--ink-500)">Spare day built in</div></div>
+                  <div style="padding:7px 8px;border-radius:var(--r-xs);background:var(--snow);border:1px solid var(--line)"><b style="font-size:10.5px;color:var(--navy-950)">3 · Sat dispatch</b><div style="font-size:10px;color:var(--ink-500)">Partner <span class="placeholder-val" style="font-size:8.5px;padding:0 3px">[TBD]</span></div></div>
+                  <div style="padding:7px 8px;border-radius:var(--r-xs);background:var(--glacier-100);border:1px solid var(--glacier-200)"><b style="font-size:10.5px;color:var(--blue-600)">4 · Family told</b><div style="font-size:10px;color:var(--blue-600)">EN/HE <span class="proposed-flag" style="padding:1px 4px;font-size:7.5px">Proposed</span></div></div>
+                </div>
+              </div>
+
+              <!-- Review Persona Tags Preview -->
+              <div class="prev-faq" style="gap:7px">
+                <div class="row row--between">
+                  <span class="eyebrow" style="font-size:9.5px">People like me · P4</span>
+                  <span class="mono-xs muted">Filter preview</span>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <span class="prev-chip prev-chip--active">First trek</span>
+                  <span class="prev-chip">50+</span>
+                  <span class="prev-chip">Solo women</span>
+                  <span class="prev-chip">Israeli groups</span>
+                  <span class="prev-chip">Families</span>
+                </div>
+                <div style="font-size:10.5px;color:var(--ink-500)">Verified bookings only · zero imported star widgets.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= COMPACT IMMUTABLE AUDIT LOG ================= -->
+    <section class="panel">
+      <div class="panel__head">
+        <div class="row" style="gap:10px">
+          <span class="panel__title"><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Immutable Audit Log</span>
+          <span class="mono-xs muted">Append-only · illustrative hash trail</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="chip chip--active" style="height:26px;font-size:11px;padding-inline:10px">All</span>
+          <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Content</span>
+          <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Pricing</span>
+          <span class="chip" style="height:26px;font-size:11px;padding-inline:10px">Legal</span>
+        </div>
+      </div>
+      <table class="table audit-table">
+        <thead>
+          <tr>
+            <th style="white-space:nowrap">Timestamp (NPT)</th>
+            <th>Actor &amp; Role</th>
+            <th>Module / Scope</th>
+            <th>Field Changed</th>
+            <th>Transition</th>
+            <th>Integrity / Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="white-space:nowrap">2026-12-27 14:20</td>
+            <td><b>Suman K.</b> <span class="mono-xs muted">OPS_DIRECTOR</span></td>
+            <td>Fear-FAQ · EBC</td>
+            <td class="mono">altitude-fear.en</td>
+            <td><span class="badge badge--ok badge--sm">Draft → Ops Review</span></td>
+            <td class="mono-xs" style="color:var(--blue-600)">✓ verified · #9c4a…e21</td>
+          </tr>
+          <tr>
+            <td class="mono" style="white-space:nowrap">2026-12-27 13:52</td>
+            <td><b>Maya R.</b> <span class="mono-xs muted">CONTENT_MANAGER</span></td>
+            <td>Fear-FAQ · EBC</td>
+            <td class="mono">altitude-fear.he</td>
+            <td><span class="badge badge--pend badge--sm">HE Synced v4.2</span></td>
+            <td class="mono-xs muted">logged · #7f12…a84</td>
+          </tr>
+          <tr>
+            <td class="mono" style="white-space:nowrap">2026-12-27 11:08</td>
+            <td><b>Maya R.</b> <span class="mono-xs muted">CONTENT_MANAGER</span></td>
+            <td>Price Receipt · EBC</td>
+            <td class="mono">showers-wifi-direct</td>
+            <td><span class="badge badge--pend badge--sm">Clarified Not-Incl.</span></td>
+            <td class="mono-xs" style="color:var(--blue-600)">USD integer locked</td>
+          </tr>
+          <tr>
+            <td class="mono" style="white-space:nowrap">2026-12-26 17:45</td>
+            <td><b>Legal Desk</b> <span class="mono-xs muted">LEGAL_ADMIN</span></td>
+            <td>Credentials · Global</td>
+            <td class="mono">dot-licence-no, taan-no</td>
+            <td><span class="badge badge--err badge--sm">Flagged [Pending]</span></td>
+            <td class="mono-xs" style="color:var(--err-fg)">PUBLISH BLOCKED</td>
+          </tr>
+          <tr>
+            <td class="mono" style="white-space:nowrap">2026-12-26 15:10</td>
+            <td><b>Ronen B.</b> <span class="mono-xs muted">HE_EDITOR</span></td>
+            <td>Hebrew Notes · Global</td>
+            <td class="mono">shabbat-namche.he</td>
+            <td><span class="badge badge--ok badge--sm">Ops → Live (v3.9)</span></td>
+            <td class="mono-xs" style="color:var(--blue-600)">✓ published · #2b81…f09</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>

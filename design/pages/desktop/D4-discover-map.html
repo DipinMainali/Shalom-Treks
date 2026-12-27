@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>D4 · Discover Treks (Map View) — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
+<style>
+  body { background: var(--snow); }
+  .nav--compact { margin: 16px 24px 0; height: 64px; }
+  .nav--compact .nav__brand { height: 46px; }
+  .nav--compact .nav__brand img { height: 34px; }
+
+  /* ---------- Search summary bar ---------- */
+  .summary-bar {
+    margin: 14px 24px 0;
+    padding: 10px 14px;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sb-segs { display: flex; align-items: center; flex: 1; }
+  .sb-seg { padding: 6px 16px; border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 140px; }
+  .sb-seg:last-child { border: 0; }
+  .sb-seg span { font: 700 10px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-400); }
+  .sb-seg b { font-size: 13.5px; color: var(--navy-900); white-space: nowrap; }
+  .view-toggle { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line); }
+  .view-toggle a { padding: 7px 14px; border-radius: var(--r-pill); font: 700 12.5px/1 var(--font-sans); color: var(--ink-500); display: inline-flex; align-items: center; gap: 6px; }
+  .view-toggle a.is-active { background: var(--navy-900); color: var(--white); }
+
+  /* ---------- Dense 3-column split workspace ---------- */
+  .workspace {
+    display: grid;
+    grid-template-columns: 256px 544px 1fr;
+    gap: 16px;
+    padding: 16px 24px 0;
+    align-items: start;
+  }
+
+  /* Left Filter Rail */
+  .filters {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-1);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .f-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .f-grp { display: flex; flex-direction: column; gap: 9px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
+  .f-grp:last-child { border: 0; padding-bottom: 0; }
+  .f-title { font: 800 11px/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-500); display: flex; justify-content: space-between; align-items: center; }
+  .f-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-700); }
+  .f-check__l { display: flex; align-items: center; gap: 9px; }
+  .f-check .checkbox { width: 18px; height: 18px; border-radius: 5px; }
+  .f-check .checkbox.is-on::after { font-size: 11px; }
+  .f-count { font: 600 11.5px/1 var(--font-mono); color: var(--ink-400); }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f-chip { padding: 6px 10px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--line); font: 600 11.5px/1 var(--font-sans); color: var(--ink-700); }
+  .f-chip.is-on { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .diff-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .dp { padding: 7px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--snow); text-align: center; font: 700 11.5px/1 var(--font-mono); color: var(--ink-500); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dp i { display: block; width: 18px; height: 4px; border-radius: 2px; background: var(--ice-100); }
+  .dp.is-on { background: var(--white); border-color: var(--navy-900); color: var(--navy-900); box-shadow: 0 0 0 2px rgb(11 22 40 / .08); }
+  .range-ui { padding: 4px 2px 2px; display: flex; flex-direction: column; gap: 8px; }
+  .range-track { position: relative; height: 6px; border-radius: 99px; background: var(--ice-100); }
+  .range-fill { position: absolute; inset-block: 0; border-radius: 99px; background: var(--glacier-500); }
+  .range-thumb { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--white); border: 2.5px solid var(--navy-900); transform: translate(-50%, -50%); box-shadow: var(--sh-1); }
+  .range-vals { display: flex; justify-content: space-between; font: 700 11.5px/1 var(--font-mono); color: var(--navy-900); }
+  .f-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink-700); }
+  .f-toggle-row .toggle { width: 38px; height: 22px; }
+  .f-toggle-row .toggle::after { width: 16px; height: 16px; }
+  .f-toggle-row .toggle.is-on::after { inset-inline-start: 19px; }
+
+  /* Middle Result Cards Column */
+  .results-col { display: flex; flex-direction: column; gap: 12px; }
+  .sort-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-radius: var(--r-lg);
+    background: var(--white); border: 1px solid var(--line);
+  }
+  .sort-select { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--snow); border: 1px solid var(--stone-300); font: 700 12px/1 var(--font-sans); color: var(--navy-900); white-space: nowrap; }
+  .d-card {
+    display: grid;
+    grid-template-columns: 176px 1fr;
+    background: var(--white);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--sh-1);
+    position: relative;
+  }
+  .d-card.is-selected {
+    border-color: var(--ember-500);
+    box-shadow: 0 0 0 3px rgb(232 96 60 / .14), var(--sh-2);
+  }
+  .d-card.is-hovered {
+    border-color: var(--glacier-500);
+    box-shadow: 0 0 0 4px rgb(79 195 224 / .2), var(--sh-3);
+    transform: translateY(-2px);
+  }
+  .d-card__media { position: relative; min-height: 204px; }
+  .d-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .d-card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 15 29 / .22) 0%, transparent 45%, rgb(7 15 29 / .65) 100%); }
+  .d-card__badge-top { position: absolute; inset-inline-start: 10px; inset-block-start: 10px; z-index: 2; }
+  .d-card__badge-bot { position: absolute; inset-inline-start: 10px; inset-block-end: 10px; z-index: 2; font: 700 11px/1 var(--font-mono); color: var(--white); }
+  .d-card__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .d-card.is-selected .d-card__body, .d-card.is-hovered .d-card__body { padding-top: 22px; }
+  .d-card__title { font: 600 20px/1.15 var(--font-display); color: var(--navy-900); letter-spacing: -0.02em; }
+  .d-card__meta { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1 var(--font-mono); color: var(--ink-500); }
+  .d-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .d-tag { padding: 4px 8px; border-radius: 6px; background: var(--snow); border: 1px solid var(--line); font: 600 11px/1 var(--font-sans); color: var(--ink-700); }
+  .d-tag--ok { background: var(--glacier-100); border-color: var(--glacier-200); color: var(--blue-600); }
+  .d-card__foot { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .cmp-check { display: inline-flex; align-items: center; gap: 7px; font: 700 11.5px/1 var(--font-sans); color: var(--ink-700); }
+  .cmp-check .checkbox { width: 18px; height: 18px; border-radius: 5px; }
+  .cmp-check .checkbox.is-on::after { font-size: 11px; }
+  .hover-tag {
+    position: absolute; inset-inline-end: 12px; inset-block-start: -1px; z-index: 5;
+    padding: 4px 9px; border-radius: 0 0 8px 8px;
+    background: var(--glacier-500); color: var(--navy-900);
+    font: 800 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .sel-tag {
+    position: absolute; inset-inline-end: 12px; inset-block-start: -1px; z-index: 5;
+    padding: 4px 9px; border-radius: 0 0 8px 8px;
+    background: var(--ember-500); color: var(--white);
+    font: 800 10px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .list-more { padding: 14px 16px; border-radius: var(--r-lg); background: var(--white); border: 1px dashed var(--stone-300); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  /* Right Himalayan Map Panel */
+  .map-col { display: flex; flex-direction: column; gap: 14px; }
+  .map-box {
+    position: relative;
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-2);
+    background: var(--ice-100);
+    height: 980px;
+  }
+  .map-box svg.map-svg { width: 100%; height: 100%; display: block; }
+  .map-controls {
+    position: absolute; inset-inline-start: 16px; inset-block-start: 16px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  }
+  .map-ctrl-grp { display: flex; flex-direction: column; border-radius: 14px; background: rgb(255 255 255 / .94); border: 1px solid var(--line); box-shadow: var(--sh-2); overflow: hidden; }
+  .map-ctrl-grp span { width: 38px; height: 38px; display: grid; place-items: center; font: 700 17px/1 var(--font-mono); color: var(--navy-900); border-bottom: 1px solid var(--line); }
+  .map-ctrl-grp span:last-child { border: 0; }
+  .map-mode { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--r-pill); background: rgb(255 255 255 / .94); border: 1px solid var(--line); box-shadow: var(--sh-2); font: 700 11.5px/1 var(--font-sans); color: var(--navy-900); }
+  .map-legend {
+    position: absolute; inset-inline-end: 16px; inset-block-start: 16px; z-index: 10;
+    padding: 12px 14px; border-radius: 16px;
+    background: rgb(255 255 255 / .92); backdrop-filter: var(--blur);
+    border: 1px solid rgb(255 255 255 / .8); box-shadow: var(--sh-2);
+    display: flex; flex-direction: column; gap: 7px; font-size: 11px; color: var(--ink-700);
+  }
+  .leg-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .leg-line { width: 18px; height: 3px; border-radius: 2px; }
+  .leg-line--dash { border-top: 2px dashed var(--blue-500); height: 0; }
+
+  /* Floating route price pins */
+  .mpin {
+    position: absolute; z-index: 8; transform: translate(-50%, -100%);
+    padding: 6px 10px; border-radius: var(--r-pill);
+    background: var(--white); border: 1.5px solid var(--navy-900);
+    box-shadow: var(--sh-2);
+    font: 700 11.5px/1 var(--font-mono); color: var(--navy-900);
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .mpin::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-end: -6px; width: 10px; height: 10px; background: inherit; border-inline-end: 1.5px solid inherit; border-block-end: 1.5px solid inherit; transform: translateX(-50%) rotate(45deg); }
+  .mpin b { color: var(--navy-900); }
+  .mpin span { color: var(--ink-500); font-weight: 500; font-size: 10.5px; }
+  .mpin--active {
+    background: var(--ember-500); border-color: var(--white); color: var(--white);
+    box-shadow: 0 0 0 6px rgb(232 96 60 / .24), var(--sh-3); z-index: 12;
+  }
+  .mpin--active b, .mpin--active span { color: var(--white); }
+  .mpin--hover {
+    background: var(--navy-900); border-color: var(--glacier-400); color: var(--white);
+    box-shadow: 0 0 0 6px rgb(79 195 224 / .28), var(--sh-3); z-index: 11;
+  }
+  .mpin--hover b { color: var(--glacier-400); }
+  .mpin--hover span { color: rgb(255 255 255 / .8); }
+
+  /* Active route popup preview inside map */
+  .map-popup {
+    position: absolute; inset-inline: 18px; inset-block-end: 18px; z-index: 15;
+    background: rgb(255 255 255 / .97); backdrop-filter: var(--blur);
+    border: 1.5px solid var(--white); border-radius: var(--r-xl);
+    box-shadow: var(--sh-3);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+  }
+  .map-popup__img { position: relative; border-radius: 14px; overflow: hidden; height: 146px; }
+  .map-popup__img img { width: 100%; height: 100%; object-fit: cover; }
+  .map-popup__close { position: absolute; inset-inline-end: 12px; inset-block-start: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--snow); border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-500); font-size: 14px; }
+  .spark-box { background: var(--snow); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  /* Region summary card beneath map to balance column heights */
+  .regions-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px 20px; box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 14px; }
+  .reg-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .reg-mini { padding: 12px 14px; border-radius: var(--r-md); background: var(--snow); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .reg-mini.is-on { background: var(--ember-100); border-color: var(--ember-400); }
+  .tracker-note { padding: 14px 16px; border-radius: var(--r-lg); background: var(--navy-900); color: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+
+  /* ---------- Docked bottom Compare Tray ---------- */
+  .compare-dock {
+    margin: 20px 24px 0;
+    padding: 14px 20px;
+    border-radius: var(--r-2xl);
+    background: var(--navy-900);
+    color: var(--white);
+    box-shadow: var(--sh-3);
+    border: 1px solid rgb(255 255 255 / .14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .dock-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; max-width: 780px; }
+  .dock-slot {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px 8px 8px; border-radius: 14px;
+    background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16);
+  }
+  .dock-slot img { width: 46px; height: 40px; border-radius: 9px; object-fit: cover; flex: none; }
+  .dock-slot b { font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock-slot span { font: 600 11px/1 var(--font-mono); color: var(--glacier-400); }
+  .dock-x { margin-inline-start: auto; width: 22px; height: 22px; border-radius: 50%; background: rgb(255 255 255 / .12); display: grid; place-items: center; font-size: 12px; color: rgb(255 255 255 / .8); flex: none; }
+  .dock-slot--empty { border-style: dashed; background: transparent; color: rgb(255 255 255 / .52); justify-content: center; font-size: 12px; }
+
+  /* Helper band */
+  .helper-strip { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 32px; border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--sh-1); }
+</style>
+</head>
+<body class="artboard artboard--desktop" data-frame="D4">
+<!-- PSYCH: P8, P2, P14, P1, P9 -->
+<div class="sample-tag"><b>D4</b> · Discover Treks (Map View) · Sample content</div>
+
+<!-- ================= COMPACT LIGHT NAV ================= -->
+<nav class="nav nav--light nav--compact">
+  <a class="nav__brand" href="#"><img src="../../assets/img/shalom_treks_logo.svg" alt="Shalom Treks"></a>
+  <div class="nav__links">
+    <a class="is-active">Treks</a><a>Find my trek</a><a>Safety</a><a>Guides</a><a>Group departures</a><a>Stories</a><a>עברית</a>
+  </div>
+  <div class="nav__actions">
+    <a class="btn btn--outline btn--sm">My trip</a>
+    <a class="btn btn--primary btn--sm">Plan with a human</a>
+  </div>
+</nav>
+
+<!-- ================= COMPACT SEARCH SUMMARY BAR ================= -->
+<div class="summary-bar">
+  <div class="sb-segs">
+    <div class="sb-seg"><span>Regions</span><b>Everest · Annapurna · Langtang · Manaslu</b></div>
+    <div class="sb-seg"><span>Season / Dates</span><b>Oct–Nov 2027 · ±7d</b></div>
+    <div class="sb-seg"><span>Party &amp; Pace</span><b>2 trekkers · First trek</b></div>
+    <div class="sb-seg"><span>All-in budget</span><b>$700 – $2,200 / person</b></div>
+  </div>
+  <div class="row" style="gap:10px">
+    <span class="badge badge--ok">6 of 24 treks shown</span>
+    <div class="view-toggle">
+      <a><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> List</a>
+      <a class="is-active"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zM9 3v15M15 6v15"/></svg> Map split</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DENSE 3-COLUMN SPLIT WORKSPACE ================= -->
+<main class="workspace">
+
+  <!-- COLUMN 1: LEFT STICKY FILTER RAIL -->
+  <aside class="filters">
+    <div class="f-head">
+      <div class="row" style="gap:8px">
+        <b style="font-size:15px">Filters</b>
+        <span class="badge badge--dark" style="height:20px;font-size:10.5px">4 on</span>
+      </div>
+      <a class="xs" style="color:var(--blue-600);font-weight:700">Clear all</a>
+    </div>
+
+    <!-- Region -->
+    <div class="f-grp">
+      <div class="f-title">Region</div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox is-on"></span>Annapurna</span><span class="f-count">8</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox is-on"></span>Everest · Khumbu</span><span class="f-count">7</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox is-on"></span>Langtang</span><span class="f-count">4</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox is-on"></span>Manaslu</span><span class="f-count">3</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox"></span>Mustang &amp; Dolpo</span><span class="f-count">2</span></div>
+    </div>
+
+    <!-- Difficulty 1–5 -->
+    <div class="f-grp">
+      <div class="f-title">Difficulty <span>1–5</span></div>
+      <div class="diff-pills">
+        <span class="dp"><i style="background:var(--diff-1)"></i>1</span>
+        <span class="dp is-on"><i style="background:var(--diff-2)"></i>2</span>
+        <span class="dp is-on"><i style="background:var(--diff-3)"></i>3</span>
+        <span class="dp is-on"><i style="background:var(--diff-4)"></i>4</span>
+        <span class="dp"><i style="background:var(--diff-5)"></i>5</span>
+      </div>
+      <span class="xs muted">Moderate → Strenuous</span>
+    </div>
+
+    <!-- Duration -->
+    <div class="f-grp">
+      <div class="f-title">Duration <span class="mono" style="color:var(--navy-900)">8–16d</span></div>
+      <div class="range-ui">
+        <div class="range-track">
+          <div class="range-fill" style="inset-inline-start:18%;inset-inline-end:22%"></div>
+          <span class="range-thumb" style="inset-inline-start:18%"></span>
+          <span class="range-thumb" style="inset-inline-start:78%"></span>
+        </div>
+        <div class="range-vals"><span>5d</span><span>21d+</span></div>
+      </div>
+      <div class="f-chips">
+        <span class="f-chip">≤ 7d</span>
+        <span class="f-chip is-on">8–12d</span>
+        <span class="f-chip is-on">13–16d</span>
+      </div>
+    </div>
+
+    <!-- Max Altitude -->
+    <div class="f-grp">
+      <div class="f-title">Max Altitude <span class="mono" style="color:var(--navy-900)">≤ 5,500m</span></div>
+      <div class="range-ui">
+        <div class="range-track">
+          <div class="range-fill" style="inset-inline-start:0%;inset-inline-end:15%"></div>
+          <span class="range-thumb" style="inset-inline-start:85%"></span>
+        </div>
+        <div class="range-vals"><span>2,800m</span><span>6,200m</span></div>
+      </div>
+      <div class="f-chips">
+        <span class="f-chip">&lt; 3,500m</span>
+        <span class="f-chip">&lt; 4,800m</span>
+        <span class="f-chip is-on">5,000m+</span>
+      </div>
+    </div>
+
+    <!-- Season -->
+    <div class="f-grp">
+      <div class="f-title">Best Season</div>
+      <div class="f-chips">
+        <span class="f-chip">Mar–May</span>
+        <span class="f-chip">Jun–Aug</span>
+        <span class="f-chip is-on">Sep–Nov</span>
+        <span class="f-chip">Dec–Feb</span>
+      </div>
+    </div>
+
+    <!-- All-in Budget -->
+    <div class="f-grp">
+      <div class="f-title">All-in Budget (USD)</div>
+      <div class="range-ui">
+        <div class="range-track">
+          <div class="range-fill" style="inset-inline-start:8%;inset-inline-end:24%;background:var(--ember-500)"></div>
+          <span class="range-thumb" style="inset-inline-start:8%"></span>
+          <span class="range-thumb" style="inset-inline-start:76%"></span>
+        </div>
+        <div class="range-vals"><span>$700</span><span>$2,200</span></div>
+      </div>
+      <span class="xs muted">Permits, porter, flights &amp; meals shown</span>
+    </div>
+
+    <!-- Comfort Level -->
+    <div class="f-grp">
+      <div class="f-title">Comfort Level</div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox"></span>Basic teahouse</span><span class="f-count">22</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox is-on"></span>Private room option</span><span class="f-count">14</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox"></span>Comfort lodges</span><span class="f-count">6</span></div>
+      <div class="f-check"><span class="f-check__l"><span class="checkbox"></span>Tent camping</span><span class="f-count">4</span></div>
+    </div>
+
+    <!-- Cultural Fit -->
+    <div class="f-grp">
+      <div class="f-title">Cultural Fit</div>
+      <div class="f-toggle-row"><span>Kosher pre-arranged</span><span class="toggle is-on"></span></div>
+      <div class="f-toggle-row"><span>Shabbat-friendly pacing</span><span class="toggle is-on"></span></div>
+      <div class="f-toggle-row"><span>Hebrew-speaking guide</span><span class="toggle"></span></div>
+      <div class="f-toggle-row">
+        <span style="display:flex;flex-direction:column;gap:4px">Women-only departures <span class="proposed-flag" style="align-self:flex-start;font-size:9px;padding:3px 6px">Proposed</span></span>
+        <span class="toggle"></span>
+      </div>
+    </div>
+
+    <!-- Format -->
+    <div class="f-grp">
+      <div class="f-title">Format</div>
+      <div class="f-chips">
+        <span class="f-chip">Any</span>
+        <span class="f-chip is-on">Small group</span>
+        <span class="f-chip">Private</span>
+      </div>
+      <div class="f-check" style="margin-top:4px"><span class="f-check__l"><span class="checkbox"></span>No domestic flights</span><span class="f-count">11</span></div>
+    </div>
+  </aside>
+
+  <!-- COLUMN 2: MIDDLE SCROLLABLE RESULT CARDS -->
+  <section class="results-col">
+    <div class="sort-bar">
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <b class="xs" style="color:var(--navy-900)">Active:</b>
+        <span class="chip" style="height:26px;font-size:11.5px;padding-inline:10px">Sep–Nov ×</span>
+        <span class="chip" style="height:26px;font-size:11.5px;padding-inline:10px">Shabbat pacing ×</span>
+        <span class="chip" style="height:26px;font-size:11.5px;padding-inline:10px">Private room ×</span>
+      </div>
+      <span class="sort-select">Sort: Best match <svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+    </div>
+
+    <!-- Card 1: SELECTED ON MAP + IN COMPARE -->
+    <article class="d-card is-selected">
+      <span class="sel-tag">Selected on map</span>
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=600&q=75" alt="Annapurna Base Camp">
+        <div class="d-card__badge-top"><span class="badge badge--warn" style="font-size:10.5px;height:22px">5/12 seats · 14 Oct</span></div>
+        <div class="d-card__badge-bot">ANNAPURNA · ★ 4.8</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span>
+          <span class="xs muted">168 verified</span>
+        </div>
+        <h3 class="d-card__title">Annapurna Base Camp</h3>
+        <div class="d-card__meta"><span>10 days</span><span>· 4,130 m</span><span>· no flight</span></div>
+        <div class="d-tags">
+          <span class="d-tag d-tag--ok">First-timer pick</span>
+          <span class="d-tag">Shabbat stop</span>
+          <span class="d-tag">Kosher prep</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$1,140 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox is-on"></span>In compare</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 2: HOVERED STATE + IN COMPARE -->
+    <article class="d-card is-hovered">
+      <span class="hover-tag">Hovered · highlights route</span>
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=600&q=75" alt="Everest Base Camp">
+        <div class="d-card__badge-top"><span class="badge badge--warn" style="font-size:10.5px;height:22px">4/12 seats · 12 Oct</span></div>
+        <div class="d-card__badge-bot">KHUMBU · ★ 4.9</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Strenuous</span>
+          <span class="xs muted">212 verified</span>
+        </div>
+        <h3 class="d-card__title">Everest Base Camp Classic</h3>
+        <div class="d-card__meta"><span>14 days</span><span>· 5,364 m</span><span>· Lukla flight</span></div>
+        <div class="d-tags">
+          <span class="d-tag d-tag--ok">3 rest days</span>
+          <span class="d-tag">SpO₂ logged</span>
+          <span class="d-tag">Shabbat Namche</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$1,890 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox is-on"></span>In compare</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 3: Langtang -->
+    <article class="d-card">
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1767676357790-2f74c4392da6?auto=format&fit=crop&w=600&q=75" alt="Langtang Valley">
+        <div class="d-card__badge-top"><span class="badge badge--ok" style="font-size:10.5px;height:22px">6/12 seats · 18 Oct</span></div>
+        <div class="d-card__badge-bot">LANGTANG · ★ 4.9</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span>
+          <span class="xs muted">94 verified</span>
+        </div>
+        <h3 class="d-card__title">Langtang &amp; Kyanjin Ri</h3>
+        <div class="d-card__meta"><span>10 days</span><span>· 4,773 m</span><span>· overland jeep</span></div>
+        <div class="d-tags">
+          <span class="d-tag d-tag--ok">No flights</span>
+          <span class="d-tag">Quiet trail</span>
+          <span class="d-tag">Best value</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$980 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox"></span>Add to compare</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 4: Manaslu Circuit -->
+    <article class="d-card">
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=75" alt="Manaslu snow peaks">
+        <div class="d-card__badge-top"><span class="badge badge--warn" style="font-size:10.5px;height:22px">3/10 seats · 20 Oct</span></div>
+        <div class="d-card__badge-bot">MANASLU · ★ 4.9</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Strenuous</span>
+          <span class="xs muted">61 verified</span>
+        </div>
+        <h3 class="d-card__title">Manaslu Circuit</h3>
+        <div class="d-card__meta"><span>15 days</span><span>· 5,106 m</span><span>· restricted</span></div>
+        <div class="d-tags">
+          <span class="d-tag">Larkya La pass</span>
+          <span class="d-tag">2+ trekkers rule</span>
+          <span class="d-tag">Overland</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$1,760 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox"></span>Add to compare</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 5: Everest View & Khumjung -->
+    <article class="d-card">
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=600&q=75" alt="Himalaya panorama above Khumjung">
+        <div class="d-card__badge-top"><span class="badge badge--warn" style="font-size:10.5px;height:22px">3/10 seats · 11 Oct</span></div>
+        <div class="d-card__badge-bot">KHUMBU · ★ 4.8</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Moderate</span>
+          <span class="xs muted">82 verified</span>
+        </div>
+        <h3 class="d-card__title">Everest View &amp; Khumjung</h3>
+        <div class="d-card__meta"><span>12 days</span><span>· 3,880 m</span><span>· Lukla flight</span></div>
+        <div class="d-tags">
+          <span class="d-tag d-tag--ok">Shabbat Namche</span>
+          <span class="d-tag">Private rooms</span>
+          <span class="d-tag">Low air</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$1,480 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox"></span>Add to compare</label>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 6: Mardi Himal Ridge -->
+    <article class="d-card">
+      <div class="d-card__media">
+        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=600&q=75" alt="Mardi Himal ridge">
+        <div class="d-card__badge-top"><span class="badge badge--ok" style="font-size:10.5px;height:22px">8/12 seats · 24 Oct</span></div>
+        <div class="d-card__badge-bot">ANNAPURNA · ★ 4.7</div>
+      </div>
+      <div class="d-card__body">
+        <div class="row row--between">
+          <span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span>Challenging</span>
+          <span class="xs muted">53 verified</span>
+        </div>
+        <h3 class="d-card__title">Mardi Himal Ridge</h3>
+        <div class="d-card__meta"><span>9 days</span><span>· 4,500 m</span><span>· jeep Pokhara</span></div>
+        <div class="d-tags">
+          <span class="d-tag d-tag--ok">Quiet ridge</span>
+          <span class="d-tag">No flights</span>
+          <span class="d-tag">Short week</span>
+        </div>
+        <div class="d-card__foot">
+          <div><span class="xs muted">All-in from</span><div class="price" style="font-size:19px">$920 <small>/ pp</small></div></div>
+          <label class="cmp-check"><span class="checkbox"></span>Add to compare</label>
+        </div>
+      </div>
+    </article>
+
+    <div class="list-more">
+      <span class="xs muted">Showing 6 of 14 departures matching active filters · Seat counts reflect live bookings, never timers.</span>
+      <a class="btn btn--outline btn--sm">Show 8 more</a>
+    </div>
+  </section>
+
+  <!-- COLUMN 3: LARGE REALISTIC SVG + TERRAIN-STYLED HIMALAYAN MAP -->
+  <section class="map-col">
+    <div class="map-box">
+      <!-- Floating map controls -->
+      <div class="map-controls">
+        <div class="map-ctrl-grp"><span>+</span><span>−</span><span title="Fit all"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></div>
+        <div class="map-mode"><svg class="ico ico-sm" viewBox="0 0 24 24" style="color:var(--blue-600)"><path d="m12 2 10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> Topo relief</div>
+      </div>
+
+      <!-- Legend -->
+      <div class="map-legend">
+        <div style="font:800 10px/1 var(--font-mono);letter-spacing:.1em;color:var(--ink-400);text-transform:uppercase;margin-bottom:2px">Map Key</div>
+        <div class="leg-row"><span class="leg-line" style="background:var(--ember-500)"></span>Selected route</div>
+        <div class="leg-row"><span class="leg-line" style="background:var(--glacier-500)"></span>Hovered route</div>
+        <div class="leg-row"><span class="leg-line--dash"></span>Trail / flight link</div>
+        <div class="leg-row"><span style="width:10px;height:10px;border-radius:2px;background:var(--navy-900);display:inline-block"></span>City hub</div>
+      </div>
+
+      <!-- Realistic Topographic Himalayan Nepal SVG -->
+      <svg class="map-svg" viewBox="0 0 560 980" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Nepal trekking regions topographic map">
+        <defs>
+          <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dce5ef"/>
+            <stop offset="32%" stop-color="#e9eef5"/>
+            <stop offset="70%" stop-color="#f7f8fa"/>
+            <stop offset="100%" stop-color="#e7e2da"/>
+          </linearGradient>
+          <linearGradient id="ridgeNorth" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c6eef8" stop-opacity="0.55"/>
+            <stop offset="50%" stop-color="#dce5ef" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#d6cfc4" stop-opacity="0.45"/>
+          </linearGradient>
+          <radialGradient id="haloAnnapurna" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e8603c" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#e8603c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="haloEverest" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#4fc3e0" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#4fc3e0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="haloLangtang" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3a6690" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#3a6690" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="haloManaslu" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3a6690" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#3a6690" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="gridPat" width="90" height="90" patternUnits="userSpaceOnUse">
+            <path d="M 90 0 L 0 0 0 90" fill="none" stroke="#c3cfdd" stroke-width="0.6" stroke-dasharray="2 4"/>
+          </pattern>
+        </defs>
+
+        <!-- Base terrain -->
+        <rect width="560" height="980" fill="url(#bgSky)"/>
+        <rect width="560" height="980" fill="url(#gridPat)" opacity="0.6"/>
+
+        <!-- Tibetan Plateau relief northern edge -->
+        <path d="M0,0 L560,0 L560,260 C490,235 430,275 370,230 C310,185 245,215 180,175 C115,135 55,155 0,120 Z" fill="url(#ridgeNorth)"/>
+
+        <!-- Topographic contour bands (WNW -> ESE Himalayan arc) -->
+        <g fill="none" stroke-linecap="round">
+          <!-- High snow crest contours -->
+          <path d="M-20,170 C55,210 130,220 205,255 C280,290 350,270 430,325 C490,365 530,350 585,375" stroke="#ffffff" stroke-width="26" opacity="0.55"/>
+          <path d="M-20,210 C60,250 135,270 215,305 C295,340 365,330 445,380 C500,415 540,405 585,430" stroke="#c6eef8" stroke-width="1.5" opacity="0.85"/>
+          <path d="M-20,255 C65,300 140,320 225,355 C305,390 375,380 455,430 C510,465 545,460 585,485" stroke="#9fdcee" stroke-width="1.2" opacity="0.7"/>
+          <path d="M-20,310 C70,360 150,375 235,415 C320,455 390,450 470,495 C520,522 555,518 585,545" stroke="#c3cfdd" stroke-width="1.2" opacity="0.75"/>
+          <path d="M-20,390 C75,440 165,455 255,495 C340,535 410,540 490,575 C535,595 565,600 585,615" stroke="#d6cfc4" stroke-width="1.2" opacity="0.75"/>
+          <path d="M-20,480 C85,525 180,550 270,580 C360,610 435,615 510,655 C545,672 565,675 585,685" stroke="#d6cfc4" stroke-width="1.1" opacity="0.6"/>
+          <path d="M-20,575 C90,610 190,635 290,665 C385,695 460,695 585,735" stroke="#d6cfc4" stroke-width="1" opacity="0.45"/>
+          <!-- Stylized ridge lines -->
+          <path d="M55,215 L85,275 L120,315 L95,385 L125,445" stroke="#8590a0" stroke-width="0.9" opacity="0.35"/>
+          <path d="M180,248 L205,310 L235,360 L215,435" stroke="#8590a0" stroke-width="0.9" opacity="0.35"/>
+          <path d="M312,282 L305,345 L335,410 L318,485" stroke="#8590a0" stroke-width="0.9" opacity="0.35"/>
+          <path d="M440,320 L460,382 L442,455 L465,535" stroke="#8590a0" stroke-width="0.9" opacity="0.35"/>
+        </g>
+
+        <!-- Nepal southern foothill border silhouette -->
+        <path d="M-15,525 C60,575 135,635 220,665 C305,695 395,715 495,765 C530,782 555,788 575,795" fill="none" stroke="#34404f" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.4"/>
+        <!-- Northern border silhouette -->
+        <path d="M-15,180 C45,215 110,195 165,240 C215,280 265,255 315,295 C375,340 435,295 495,335 C535,362 555,345 575,360" fill="none" stroke="#34404f" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.5"/>
+
+        <!-- Country / context labels -->
+        <text x="275" y="102" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="4" fill="#5d6878" text-anchor="middle" opacity="0.65">TIBETAN PLATEAU · CHINA</text>
+        <text x="40" y="72" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">29°N</text>
+        <text x="40" y="340" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">28°N</text>
+        <text x="40" y="610" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">27°N</text>
+        <text x="112" y="72" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">84°E</text>
+        <text x="305" y="72" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">85°E</text>
+        <text x="468" y="72" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8590a0">86°E</text>
+
+        <!-- Major glacial rivers -->
+        <g fill="none" stroke="#7fd6ec" stroke-width="2" opacity="0.65">
+          <!-- Kali Gandaki / Modi -->
+          <path d="M98,270 C92,330 85,405 110,480 C125,530 105,600 92,670"/>
+          <!-- Budhi Gandaki -->
+          <path d="M210,275 C215,345 200,425 225,505"/>
+          <!-- Trishuli / Langtang -->
+          <path d="M312,330 C305,390 292,455 278,525"/>
+          <!-- Dudh Kosi (Khumbu) -->
+          <path d="M465,335 C462,385 450,435 438,510 C432,550 442,605 425,665"/>
+        </g>
+
+        <!-- Region focus halos -->
+        <circle cx="118" cy="340" r="95" fill="url(#haloAnnapurna)"/>
+        <circle cx="215" cy="335" r="78" fill="url(#haloManaslu)"/>
+        <circle cx="315" cy="365" r="78" fill="url(#haloLangtang)"/>
+        <circle cx="465" cy="355" r="98" fill="url(#haloEverest)"/>
+
+        <!-- Region labels -->
+        <text x="108" y="218" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" letter-spacing="2.2" fill="#a3304f" text-anchor="middle">ANNAPURNA</text>
+        <text x="215" y="246" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" letter-spacing="2" fill="#24476b" text-anchor="middle">MANASLU</text>
+        <text x="315" y="286" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" letter-spacing="2" fill="#24476b" text-anchor="middle">LANGTANG</text>
+        <text x="466" y="248" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" letter-spacing="2.2" fill="#0b1628" text-anchor="middle">EVEREST · KHUMBU</text>
+
+        <!-- Flight / Road connecting arcs from Kathmandu -->
+        <path d="M298,538 Q390,480 448,434" fill="none" stroke="#3a6690" stroke-width="1.6" stroke-dasharray="4 5" opacity="0.8"/>
+        <text x="385" y="505" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#24476b" transform="rotate(-24 385 505)">35m flight</text>
+        <path d="M292,542 Q205,548 122,494" fill="none" stroke="#5d6878" stroke-width="1.4" stroke-dasharray="3 5" opacity="0.65"/>
+        <text x="195" y="546" font-family="JetBrains Mono, monospace" font-size="9" fill="#5d6878">road / 25m flight</text>
+        <path d="M298,532 Q302,455 304,398" fill="none" stroke="#5d6878" stroke-width="1.4" stroke-dasharray="3 5" opacity="0.65"/>
+
+        <!-- Dashed route lines -->
+        <!-- Manaslu Circuit -->
+        <path d="M202,425 C208,382 198,350 220,318 C236,304 242,326 232,356" fill="none" stroke="#3a6690" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <!-- Langtang Valley & Kyanjin Ri -->
+        <path d="M304,405 C312,380 326,368 338,352" fill="none" stroke="#3a6690" stroke-width="2.8" stroke-dasharray="6 4"/>
+        <!-- Mardi Himal Spur -->
+        <path d="M124,468 C134,424 142,386 146,358" fill="none" stroke="#3a6690" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <!-- EVEREST BASE CAMP (HOVERED ROUTE - Glacier glow) -->
+        <path d="M448,434 C456,408 452,386 468,365 C480,350 478,325 486,312" fill="none" stroke="#4fc3e0" stroke-width="8" stroke-linecap="round" opacity="0.32"/>
+        <path d="M448,434 C456,408 452,386 468,365 C480,350 478,325 486,312" fill="none" stroke="#0b1628" stroke-width="3.2" stroke-dasharray="7 4" stroke-linecap="round"/>
+        <!-- ANNAPURNA BASE CAMP (SELECTED ROUTE - Ember highlight) -->
+        <path d="M118,484 C112,442 96,405 104,368 C108,348 112,332 114,316" fill="none" stroke="#e8603c" stroke-width="9" stroke-linecap="round" opacity="0.25"/>
+        <path d="M118,484 C112,442 96,405 104,368 C108,348 112,332 114,316" fill="none" stroke="#e8603c" stroke-width="3.6" stroke-dasharray="7 4" stroke-linecap="round"/>
+
+        <!-- Peak markers (triangles) -->
+        <g font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0b1628">
+          <!-- Annapurna I -->
+          <polygon points="104,282 111,294 97,294" fill="#0b1628"/>
+          <text x="104" y="275" text-anchor="middle" font-weight="700">Annapurna I · 8,091m</text>
+          <!-- Machapuchare -->
+          <polygon points="145,332 151,342 139,342" fill="#34404f"/>
+          <text x="160" y="346" font-size="8.5" fill="#5d6878">6,993m</text>
+          <!-- Manaslu -->
+          <polygon points="218,284 225,296 211,296" fill="#0b1628"/>
+          <text x="218" y="278" text-anchor="middle" font-weight="700">Manaslu · 8,163m</text>
+          <!-- Langtang Lirung -->
+          <polygon points="326,315 332,326 320,326" fill="#0b1628"/>
+          <text x="326" y="309" text-anchor="middle" font-weight="700">Langtang · 7,227m</text>
+          <!-- Mt Everest -->
+          <polygon points="484,274 493,289 475,289" fill="#0b1628"/>
+          <text x="484" y="267" text-anchor="middle" font-weight="700">Everest · 8,849m</text>
+        </g>
+
+        <!-- Trail waypoint dots -->
+        <g>
+          <circle cx="114" cy="316" r="5" fill="#e8603c" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="104" cy="368" r="3.5" fill="#e8603c" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="486" cy="312" r="5" fill="#4fc3e0" stroke="#0b1628" stroke-width="2"/>
+          <circle cx="454" cy="398" r="3.5" fill="#0b1628" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="448" cy="434" r="4" fill="#24476b" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="448" y="451" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#24476b" text-anchor="middle">Lukla 2,860m</text>
+          <circle cx="338" cy="352" r="4" fill="#3a6690" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="220" cy="318" r="4" fill="#3a6690" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="146" cy="358" r="4" fill="#3a6690" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+
+        <!-- Major city hubs -->
+        <g>
+          <rect x="291" y="531" width="12" height="12" rx="3" fill="#0b1628" stroke="#ffffff" stroke-width="2"/>
+          <text x="297" y="560" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#0b1628" text-anchor="middle">Kathmandu</text>
+          <text x="297" y="573" font-family="JetBrains Mono, monospace" font-size="9" fill="#5d6878" text-anchor="middle">1,400 m · HQ</text>
+
+          <rect x="112" y="482" width="10" height="10" rx="2" fill="#0b1628" stroke="#ffffff" stroke-width="2"/>
+          <text x="117" y="509" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#0b1628" text-anchor="middle">Pokhara</text>
+          <text x="117" y="521" font-family="JetBrains Mono, monospace" font-size="9" fill="#5d6878" text-anchor="middle">822 m</text>
+        </g>
+
+        <!-- Scale bar & North compass -->
+        <g transform="translate(24, 706)">
+          <line x1="0" y1="0" x2="72" y2="0" stroke="#0b1628" stroke-width="2"/>
+          <line x1="0" y1="-4" x2="0" y2="4" stroke="#0b1628" stroke-width="2"/>
+          <line x1="36" y1="-3" x2="36" y2="3" stroke="#0b1628" stroke-width="1.5"/>
+          <line x1="72" y1="-4" x2="72" y2="4" stroke="#0b1628" stroke-width="2"/>
+          <text x="36" y="14" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0b1628" text-anchor="middle">~50 km</text>
+        </g>
+        <g transform="translate(520, 704)">
+          <circle r="16" fill="#ffffff" stroke="#c3cfdd" stroke-width="1" opacity="0.92"/>
+          <polygon points="0,-10 4,3 0,0 -4,3" fill="#e8603c"/>
+          <polygon points="0,10 4,-3 0,0 -4,-3" fill="#0b1628"/>
+          <text y="-19" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0b1628" text-anchor="middle">N</text>
+        </g>
+      </svg>
+
+      <!-- Floating HTML price/elevation pins overlaid accurately on SVG coordinates -->
+      <div class="mpin mpin--active" style="inset-inline-start:18%;inset-block-start:33%"><b>ABC · $1,140</b></div>
+      <div class="mpin mpin--hover" style="inset-inline-start:83%;inset-block-start:32%"><b>EBC · $1,890</b></div>
+      <div class="mpin" style="inset-inline-start:64%;inset-block-start:39%"><b>Langtang · $980</b></div>
+      <div class="mpin" style="inset-inline-start:42%;inset-block-start:34%"><b>Manaslu · $1,760</b></div>
+      <div class="mpin" style="inset-inline-start:26%;inset-block-start:44%"><b>Mardi · $920</b></div>
+      <div class="mpin" style="inset-inline-start:81%;inset-block-start:43%"><b>Khumjung · $1,480</b></div>
+
+      <!-- Active route popup preview card inside bottom of map -->
+      <div class="map-popup">
+        <span class="map-popup__close">×</span>
+        <div class="map-popup__img">
+          <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=400&q=75" alt="Annapurna Base Camp">
+          <span class="badge badge--dark" style="position:absolute;inset-inline-start:8px;inset-block-start:8px;height:20px;font-size:10px">#1 match</span>
+        </div>
+        <div class="stack" style="gap:8px;padding-inline-end:26px">
+          <div>
+            <span class="mono xs" style="color:var(--ember-600);font-weight:700">SELECTED · ANNAPURNA SANCTUARY</span>
+            <h4 class="h3" style="font-size:21px;margin-top:2px">Annapurna Base Camp</h4>
+          </div>
+          <div class="spark-box">
+            <svg width="150" height="30" viewBox="0 0 150 30">
+              <path d="M2,27 L20,22 L40,20 L60,14 L82,11 L104,4 L126,18 L148,26" fill="none" stroke="#e8603c" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M2,27 L20,22 L40,20 L60,14 L82,11 L104,4 L126,18 L148,26 L148,29 L2,29 Z" fill="#fde8e1" opacity="0.65"/>
+              <circle cx="104" cy="4" r="3" fill="#e8603c"/>
+            </svg>
+            <div style="text-align:end">
+              <div class="mono" style="font-size:11.5px;font-weight:700;color:var(--navy-900)">1,400 → 4,130 m</div>
+              <div class="xs muted" style="font-size:10px">gradual ascent · 10 days</div>
+            </div>
+          </div>
+          <div class="row row--between" style="margin-top:auto">
+            <div>
+              <div class="mono" style="font-size:17px;font-weight:700;color:var(--navy-900);line-height:1.1">$1,140</div>
+              <div class="xs muted" style="font-size:10.5px">all-in · 5/12 seats</div>
+            </div>
+            <div class="row" style="gap:6px">
+              <a class="btn btn--outline btn--sm" style="height:32px;padding-inline:12px;font-size:12px">Day-by-day</a>
+              <a class="btn btn--primary btn--sm" style="height:32px;padding-inline:12px;font-size:12px">Select →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance card below map -->
+    <div class="regions-card">
+      <div class="row row--between">
+        <b class="small">4 Nepal regions at a glance</b>
+        <span class="xs muted">Schematic planning map · GPS issued pre-trek</span>
+      </div>
+      <div class="reg-mini-grid">
+        <div class="reg-mini is-on"><b class="small">Annapurna (8 routes)</b><span class="xs muted">Best first-timer mix · overland exit</span></div>
+        <div class="reg-mini"><b class="small">Everest · Khumbu (7)</b><span class="xs muted">Iconic peaks · Lukla flight buffer</span></div>
+        <div class="reg-mini"><b class="small">Langtang (4 routes)</b><span class="xs muted">Quiet valleys · nearest Kathmandu</span></div>
+        <div class="reg-mini"><b class="small">Manaslu (3 routes)</b><span class="xs muted">Wild circuit · restricted permit</span></div>
+      </div>
+      <div class="tracker-note">
+        <div class="row" style="gap:10px">
+          <span class="dot dot--live"></span>
+          <span class="xs" style="color:rgb(255 255 255 / .88)"><b>Live Trek Check-ins on map</b> — daily evening pin for family</span>
+        </div>
+        <span class="proposed-flag">Proposed</span>
+      </div>
+    </div>
+
+    <!-- Season & permit explainer to align column bottom neatly with results -->
+    <div class="regions-card" style="background:var(--glacier-100);border-color:var(--glacier-200)">
+      <div class="row row--between">
+        <b class="small" style="color:var(--navy-900)">Oct–Nov 2027 · Quick permit facts</b>
+        <a class="xs" style="color:var(--blue-600);font-weight:700">Full rules →</a>
+      </div>
+      <div class="stack" style="gap:8px;font-size:12px;color:var(--ink-700);line-height:1.45">
+        <div>✓ <b>Licensed guide required</b> via registered agency in most national parks &amp; conservation areas (since 2023).</div>
+        <div>✓ <b>Khumbu (Everest):</b> Sagarmatha NP + Khumbu Pasang Lhamu rural permit (not TIMS).</div>
+        <div>✓ <b>Annapurna / Langtang:</b> Conservation/NP permit + e-TIMS issued before you fly.</div>
+        <div>✓ <b>Peak season weather:</b> Late Sep–Nov offers clearest mountain visibility; busy trails, book private rooms early.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= DOCKED BOTTOM COMPARE TRAY ================= -->
+<div class="compare-dock">
+  <div class="stack" style="gap:4px;min-width:170px">
+    <div class="row" style="gap:8px">
+      <b style="font-size:15px">Compare tray</b>
+      <span class="badge badge--ok" style="height:20px;font-size:11px">2 / 3 selected</span>
+    </div>
+    <span class="xs" style="color:rgb(255 255 255 / .62)">Pick 1 more route or compare now</span>
+  </div>
+
+  <div class="dock-slots">
+    <div class="dock-slot">
+      <img src="https://images.unsplash.com/photo-1751931628616-a359606b318c?auto=format&fit=crop&w=120&q=70" alt="ABC">
+      <div style="min-width:0"><b>Annapurna Base Camp</b><span>$1,140 · 4,130 m</span></div>
+      <span class="dock-x">×</span>
+    </div>
+    <div class="dock-slot">
+      <img src="https://images.unsplash.com/photo-1574007768454-75b5d20f6454?auto=format&fit=crop&w=120&q=70" alt="EBC">
+      <div style="min-width:0"><b>Everest Base Camp</b><span>$1,890 · 5,364 m</span></div>
+      <span class="dock-x">×</span>
+    </div>
+    <div class="dock-slot dock-slot--empty">+ Add a 3rd trek (max 3)</div>
+  </div>
+
+  <div class="row" style="gap:10px">
+    <a class="btn btn--ghost btn--sm" style="color:rgb(255 255 255 / .72)">Clear</a>
+    <a class="btn btn--primary">Compare side by side →</a>
+  </div>
+</div>
+
+<!-- ================= HELPER STRIP ================= -->
+<section class="section--tight" style="padding-block:32px">
+  <div style="margin-inline:24px">
+    <div class="helper-strip">
+      <div class="stack" style="gap:4px">
+        <b class="h4">Too many filters? Let us narrow 24 routes down to 3.</b>
+        <span class="small muted">Answer 7 quick questions (no email wall) or check your readiness score for any trek above.</span>
+      </div>
+      <div class="row" style="gap:10px">
+        <a class="btn btn--outline btn--sm">Check my readiness (2 min)</a>
+        <a class="btn btn--navy btn--sm">Find my trek quiz →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" style="padding-bottom:64px">
+  <div class="container">
+    <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:40px">
+      <div class="stack"><img src="../../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:52px;width:auto;align-self:flex-start"><p class="small">Kathmandu-based trekking company for travellers who want certainty before the adventure.</p><p class="xs">Thamel, Kathmandu · DoT licence <span class="placeholder-val">[No.]</span> · TAAN <span class="placeholder-val">[No.]</span></p></div>
+      <div><h5>Plan</h5><a>All treks</a><a>Find my trek</a><a>Readiness check</a><a>Season planner</a><a>Trip builder</a></div>
+      <div><h5>Trust</h5><a>Credentials</a><a>Safety center</a><a>Honest pricing</a><a>Verified reviews</a><a>Nepal trekking rules</a></div>
+      <div><h5>Community</h5><a>Israeli hub</a><a>Group departures</a><a>Stories</a><a>Impact &amp; porters</a></div>
+      <div><h5>Help</h5><a>My trip portal</a><a>WhatsApp</a><a>Contact</a><a>Policies</a></div>
+    </div>
+    <hr class="divider" style="background:rgb(255 255 255 / .1);margin-top:48px">
+    <div class="row row--between xs"><span>© 2027 Shalom Treks</span><span>English · עברית · USD</span></div>
+  </div>
+</footer>
+</body>
+</html>

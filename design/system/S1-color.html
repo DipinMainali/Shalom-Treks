@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>S1 · Colour, Status &amp; Contrast — Shalom Treks Design v2</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  .board-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .board-nav img { height: 48px; width: auto; }
+  .board-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .board-pill {
+    font: 700 12px/1 var(--font-mono); padding: 8px 12px; border-radius: var(--r-pill);
+    border: 1px solid rgb(255 255 255 / .18); color: rgb(255 255 255 / .72);
+    background: rgb(255 255 255 / .05);
+  }
+  .board-pill.is-here { background: var(--ember-500); border-color: var(--ember-500); color: var(--white); }
+  .board-head__grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: end; }
+  .board-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .board-stat {
+    padding: 16px 18px; border-radius: var(--r-lg);
+    background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12);
+  }
+  .board-stat b { display: block; font: 700 28px/1 var(--font-display); color: var(--white); margin-bottom: 4px; }
+  .board-stat span { font-size: 12.5px; color: rgb(255 255 255 / .68); }
+
+  .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 24px; }
+  .sec-head__copy { display: flex; flex-direction: column; gap: 10px; max-width: 680px; }
+  .sec-head > .spec-label, .sec-head > .proposed-flag, .sec-head > .badge, .sec-head > .row { flex: none; white-space: nowrap; }
+  .sec-head > .row .badge, .sec-head > .row .proposed-flag { white-space: nowrap; }
+  .swatch-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .swatch-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .swatch-grid-7 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .swatch { box-shadow: var(--sh-1); display: flex; flex-direction: column; }
+  .swatch__color { height: 108px; position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px; border-bottom: 1px solid rgb(11 22 40 / .06); }
+  .swatch__tag {
+    font: 700 10.5px/1 var(--font-mono); padding: 4px 8px; border-radius: var(--r-pill);
+    background: rgb(255 255 255 / .88); color: var(--navy-900);
+  }
+  .swatch__tag--dark { background: rgb(7 15 29 / .62); color: var(--white); }
+  .swatch__meta { padding: 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .swatch__meta b { font-size: 14px; color: var(--navy-900); }
+  .swatch__vals { display: flex; flex-direction: column; gap: 2px; font: 500 11.5px/1.35 var(--font-mono); color: var(--ink-500); }
+  .swatch__use { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--ink-700); line-height: 1.4; }
+
+  .proportion-bar { display: grid; grid-template-columns: 40fr 32fr 12fr 6fr 5fr 5fr; height: 74px; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-2); border: 1px solid var(--line); }
+  .proportion-bar div { padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; font: 700 11px/1.2 var(--font-mono); }
+
+  .sem-card { border-radius: var(--r-xl); padding: 22px; border: 1.5px solid; display: flex; flex-direction: column; gap: 14px; }
+  .sem-card__head { display: flex; align-items: center; justify-content: space-between; }
+  .sem-card__tokens { display: flex; flex-direction: column; gap: 4px; font: 500 11.5px/1.4 var(--font-mono); color: var(--ink-700); background: rgb(255 255 255 / .68); padding: 10px 12px; border-radius: var(--r-sm); }
+
+  .diff-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--sh-2); }
+  .diff-step { padding: 22px 18px; display: flex; flex-direction: column; gap: 10px; background: var(--white); border-inline-end: 1px solid var(--line); }
+  .diff-step:last-child { border-inline-end: 0; }
+  .diff-step__swatch { height: 14px; border-radius: var(--r-pill); }
+  .diff-step__lvl { font: 700 10.5px/1 var(--font-mono); color: var(--ink-500); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .diff-step__name { font: 700 20px/1.15 var(--font-display); color: var(--navy-900); }
+  .diff-step__meta { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-500); }
+
+  .grad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grad-card { border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: var(--sh-2); display: flex; flex-direction: column; }
+  .grad-card__swatch { height: 148px; position: relative; padding: 16px; display: flex; align-items: flex-end; justify-content: space-between; color: var(--white); }
+  .grad-card__swatch--photo { background: var(--navy-900); }
+  .grad-card__swatch--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .grad-card__swatch--photo .photo-card__scrim { position: absolute; inset: 0; background: var(--scrim-bottom); }
+  .grad-card__swatch--photo > span { position: relative; z-index: 2; }
+  .grad-card__body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .grad-card__css { font: 500 11px/1.45 var(--font-mono); color: var(--ink-500); background: var(--snow); padding: 8px 10px; border-radius: var(--r-xs); border: 1px solid var(--line); }
+
+  .glass-stage { position: relative; border-radius: var(--r-2xl); overflow: hidden; min-height: 410px; box-shadow: var(--sh-3); display: flex; align-items: center; padding: 48px; }
+  .glass-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+  .glass-stage__wash { position: absolute; inset: 0; background: linear-gradient(120deg, rgb(7 15 29 / .38) 0%, rgb(7 15 29 / .12) 55%, rgb(7 15 29 / .32) 100%); }
+  .glass-stage__grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: 100%; align-items: stretch; }
+  .glass-spec { display: flex; flex-direction: column; gap: 12px; padding: 26px; }
+  .glass-spec__code { font: 500 11.5px/1.45 var(--font-mono); padding: 10px 12px; border-radius: var(--r-sm); margin-top: auto; }
+
+  .contrast-wrap { background: var(--white); border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--sh-2); }
+  .contrast-sample {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 112px; height: 34px; padding-inline: 12px; border-radius: var(--r-sm);
+    font: 700 13px/1 var(--font-sans); border: 1px solid rgb(11 22 40 / .08);
+  }
+  .contrast-table .table tr:nth-child(even) td { background: var(--paper); }
+  .contrast-table .table tr:last-child td { border-bottom: 0; }
+  .contrast-table .table td { padding: 11px 14px; font-size: 13px; }
+  .contrast-table .table th { padding: 12px 14px; white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .grade-pill {
+    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding-inline: 10px;
+    border-radius: var(--r-pill); font: 700 11px/1 var(--font-mono); border: 1px solid;
+    white-space: nowrap;
+  }
+  .grade-aaa { background: var(--navy-900); color: var(--glacier-400); border-color: var(--navy-900); }
+  .grade-aa { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .grade-large { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+
+  .banned-card {
+    border-radius: var(--r-2xl); overflow: hidden; background: var(--white);
+    border: 2px solid var(--err-fg); box-shadow: var(--sh-2);
+    display: grid; grid-template-columns: 1.05fr .95fr;
+  }
+  .banned-card__left { background: var(--err-bg); padding: 36px 40px; display: flex; flex-direction: column; gap: 18px; border-inline-end: 1px solid var(--err-bd); }
+  .banned-card__right { padding: 36px 40px; display: flex; flex-direction: column; gap: 16px; background: var(--white); }
+  .ban-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ban-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--r-pill);
+    background: var(--white); border: 1px dashed var(--err-fg); color: var(--err-fg);
+    font: 700 12.5px/1 var(--font-sans); text-decoration: line-through; text-decoration-thickness: 1.5px;
+  }
+  .sub-row {
+    display: grid; grid-template-columns: 1fr 24px 1.2fr; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: var(--r-md); background: var(--snow); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .sub-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex: none; border: 1px solid rgb(11 22 40 / .12); }
+
+  .board-foot { background: var(--navy-950); color: rgb(255 255 255 / .72); padding: 36px var(--gutter) 64px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+</style>
+</head>
+<body class="artboard artboard--board" data-frame="S1">
+<!-- PSYCH: P1, P2, P5, P10 -->
+<div class="sample-tag"><b>S1</b> · Colour, Status &amp; Contrast · Sample content</div>
+
+<!-- ================= BOARD HEADER ================= -->
+<header class="board-head on-dark">
+  <div class="board-nav">
+    <img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks">
+    <div class="board-pills">
+      <span class="board-pill">S0 · Cover</span>
+      <span class="board-pill is-here">S1 · Colour</span>
+      <span class="board-pill">S2 · Type</span>
+      <span class="board-pill">S3 · Core UI</span>
+      <span class="board-pill">S4 · Trek UI</span>
+      <span class="board-pill">S5 · Motion</span>
+    </div>
+  </div>
+  <div class="board-head__grid">
+    <div class="stack" style="gap:16px">
+      <span class="eyebrow">Design System v2 · Board 01</span>
+      <h1 class="h1">Colour, Status &amp; <span class="italic-accent" style="color:var(--ember-400)">Contrast.</span></h1>
+      <p class="lead" style="max-width:650px">Named for the moment on Kala Patthar (5,644 m) when navy pre-dawn sky meets coral light. Calm navy and warm paper carry facts and trust; glacier confirms safety; ember marks the single action that matters.</p>
+    </div>
+    <div class="board-stats">
+      <div class="board-stat"><b>28</b><span>core palette &amp; ink tokens</span></div>
+      <div class="board-stat"><b>20</b><span>computed WCAG 2.1 pairs</span></div>
+      <div class="board-stat"><b>5</b><span>semantic gradients + scrim</span></div>
+      <div class="board-stat"><b style="color:var(--ember-400)">0</b><span>banned warm/botanical hues</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="board-body">
+
+  <!-- ================= 1. PROPORTION BAR ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">System balance</span>
+        <h2 class="h3">The 90 / 10 dawn proportion</h2>
+        <p class="small muted">Keep high-chroma accents scarce so users immediately trust calm surfaces for prices, permits, and altitude readings — reserving ember for one focal moment per viewport.</p>
+      </div>
+      <div class="row" style="gap:8px">
+        <span class="badge badge--ok">CONFIRMED · Navy/Blue/Glacier v1 anchors</span>
+        <span class="proposed-flag">Proposed · Ember &amp; Rhodo</span>
+      </div>
+    </div>
+    <div class="proportion-bar">
+      <div style="background:var(--navy-900);color:var(--white)"><span>Navy</span><span style="opacity:.7">~40%</span></div>
+      <div style="background:var(--paper);color:var(--ink-900)"><span>Paper / Snow / White</span><span style="color:var(--ink-500)">~32%</span></div>
+      <div style="background:var(--blue-600);color:var(--white)"><span>Blue</span><span style="opacity:.75">~12%</span></div>
+      <div style="background:var(--glacier-500);color:var(--navy-900)"><span>Glacier</span><span style="opacity:.75">~6%</span></div>
+      <div style="background:var(--rhodo-500);color:var(--white)"><span>Rhodo</span><span style="opacity:.8">~5%</span></div>
+      <div style="background:var(--ember-500);color:var(--white)"><span>Ember</span><span style="opacity:.85">~5%</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 2. BRAND ANCHORS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">01 · Brand anchors</span>
+        <h2 class="h2">Navy, Mountain Blue &amp; Glacier</h2>
+        <p class="small muted">Retained from Shalom Treks v1 for continuity across the logo, trust seals, and portal. Glacier replaces conventional botanical tones for confirmed, healthy, and active states.</p>
+      </div>
+      <span class="spec-label">11 tokens · CONFIRMED</span>
+    </div>
+    <div class="swatch-grid-4">
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--navy-950)"><span class="swatch__tag swatch__tag--dark">Footer / Admin</span></div>
+        <div class="swatch__meta"><b>Navy 950</b><div class="swatch__vals"><span>--navy-950</span><span>#070f1d · rgb(7, 15, 29)</span></div><p class="swatch__use">Deepest frame chrome: footer, admin sidebar, hero scrim base.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--navy-900)"><span class="swatch__tag swatch__tag--dark">Primary Anchor</span></div>
+        <div class="swatch__meta"><b>Himalayan Navy</b><div class="swatch__vals"><span>--navy-900</span><span>#0b1628 · rgb(11, 22, 40)</span></div><p class="swatch__use">Primary brand tone, dark sections, receipt header, navy buttons, selected borders.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--navy-800)"><span class="swatch__tag swatch__tag--dark">Elevated Dark</span></div>
+        <div class="swatch__meta"><b>Navy 800</b><div class="swatch__vals"><span>--navy-800</span><span>#142640 · rgb(20, 38, 64)</span></div><p class="swatch__use">Cards on dark sections, photo card loading ground, night gradient end.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--navy-700)"><span class="swatch__tag swatch__tag--dark">Mid Dark</span></div>
+        <div class="swatch__meta"><b>Navy 700</b><div class="swatch__vals"><span>--navy-700</span><span>#1c3352 · rgb(28, 51, 82)</span></div><p class="swatch__use">Pending badge text, secondary dark panels, dawn gradient midpoint.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--blue-600)"><span class="swatch__tag swatch__tag--dark">Text Accent</span></div>
+        <div class="swatch__meta"><b>Mountain Blue</b><div class="swatch__vals"><span>--blue-600</span><span>#24476b · rgb(36, 71, 107)</span></div><p class="swatch__use">Eyebrows, ghost buttons, confirmed badge text, included receipt amounts.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--blue-500)"><span class="swatch__tag swatch__tag--dark">Mid Blue</span></div>
+        <div class="swatch__meta"><b>Blue 500</b><div class="swatch__vals"><span>--blue-500</span><span>#3a6690 · rgb(58, 102, 144)</span></div><p class="swatch__use">Difficulty level 3 (Challenging), placeholder chip text, sample-tag dashed border.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--glacier-500)"><span class="swatch__tag">Info / Positive</span></div>
+        <div class="swatch__meta"><b>Glacier Cyan</b><div class="swatch__vals"><span>--glacier-500</span><span>#4fc3e0 · rgb(79, 195, 224)</span></div><p class="swatch__use">Primary signal for live status, completed steps, focus rings, confirmed state.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--glacier-400)"><span class="swatch__tag">Dark UI Accent</span></div>
+        <div class="swatch__meta"><b>Glacier 400</b><div class="swatch__vals"><span>--glacier-400</span><span>#7fd6ec · rgb(127, 214, 236)</span></div><p class="swatch__use">Eyebrows on dark heroes, difficulty level 1 (Easy), gradient highlight.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--glacier-200)"><span class="swatch__tag">Border Tint</span></div>
+        <div class="swatch__meta"><b>Glacier 200</b><div class="swatch__vals"><span>--glacier-200</span><span>#c6eef8 · rgb(198, 238, 248)</span></div><p class="swatch__use">Soft borders on verified badges, tint cards, and editorial Do callouts.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--glacier-100)"><span class="swatch__tag">Tint Surface</span></div>
+        <div class="swatch__meta"><b>Glacier 100</b><div class="swatch__vals"><span>--glacier-100</span><span>#e6f7fc · rgb(230, 247, 252)</span></div><p class="swatch__use">Confirmed badge bg, trust icons, safety-net card fill, placeholder chips.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ice-100)"><span class="swatch__tag">Cool Track</span></div>
+        <div class="swatch__meta"><b>Ice Blue</b><div class="swatch__vals"><span>--ice-100</span><span>#dce5ef · rgb(220, 229, 239)</span></div><p class="swatch__use">Progress bar tracks, inactive difficulty bars, subtle map/avatar grounds.</p></div>
+      </div>
+      <div class="card card--pad stack" style="background:var(--navy-900);color:var(--white);border-color:transparent;justify-content:center">
+        <span class="spec-label" style="color:var(--glacier-400)">v1 continuity</span>
+        <b class="h4" style="font-size:17px">Calm surfaces carry trust</b>
+        <p class="xs" style="color:rgb(255 255 255 / .74);line-height:1.5">Navy &amp; Mountain Blue hold prices, permits, and guides. Glacier Cyan replaces green/teal across every confirmed or live state.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. SUMMIT DAWN ADDITIONS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">02 · Summit Dawn additions</span>
+        <h2 class="h2">Prayer-Flag Ember &amp; Rhododendron</h2>
+        <p class="small muted">Warm Himalayan accents inspired by prayer flags at Tengboche and Nepal's national flower. Ember drives primary CTAs and emotional headings; Rhododendron signals community, proposed features, and peak-tier difficulty.</p>
+      </div>
+      <span class="proposed-flag">Proposed · v2 Additions</span>
+    </div>
+    <div class="swatch-grid-4">
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ember-600)"><span class="swatch__tag swatch__tag--dark">AA Text / Hover</span></div>
+        <div class="swatch__meta"><b>Ember 600</b><div class="swatch__vals"><span>--ember-600</span><span>#c94a2a · rgb(201, 74, 42)</span></div><p class="swatch__use">Small ember links, warning badge text, sample-tag bold ID, hover CTA fill.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ember-500)"><span class="swatch__tag swatch__tag--dark">Primary CTA</span></div>
+        <div class="swatch__meta"><b>Prayer-Flag Ember</b><div class="swatch__vals"><span>--ember-500</span><span>#e8603c · rgb(232, 96, 60)</span></div><p class="swatch__use">Primary buttons (large/bold), eyebrow rule, italic heading accent, stars, map pins.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ember-400)"><span class="swatch__tag">Dark Hero Italic</span></div>
+        <div class="swatch__meta"><b>Ember 400</b><div class="swatch__vals"><span>--ember-400</span><span>#f08566 · rgb(240, 133, 102)</span></div><p class="swatch__use">Italic accent phrases on Navy 900/950 backgrounds (7.12:1 AAA contrast).</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ember-100)"><span class="swatch__tag">Warn Surface</span></div>
+        <div class="swatch__meta"><b>Ember 100</b><div class="swatch__vals"><span>--ember-100</span><span>#fde8e1 · rgb(253, 232, 225)</span></div><p class="swatch__use">Warning/scarcity badge bg, soft caution callouts, persona fear cards.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--rhodo-600)"><span class="swatch__tag swatch__tag--dark">Expedition / Flag</span></div>
+        <div class="swatch__meta"><b>Rhododendron 600</b><div class="swatch__vals"><span>--rhodo-600</span><span>#a3304f · rgb(163, 48, 79)</span></div><p class="swatch__use">Proposed-flag text, difficulty level 5 (Expedition), high-contrast community tags.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--rhodo-500)"><span class="swatch__tag swatch__tag--dark">Community Cue</span></div>
+        <div class="swatch__meta"><b>Rhododendron</b><div class="swatch__vals"><span>--rhodo-500</span><span>#c2416b · rgb(194, 65, 107)</span></div><p class="swatch__use">Community/Nepal stories cue, dawn &amp; ember gradients, impact highlights.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--rhodo-100)"><span class="swatch__tag">Proposed Surface</span></div>
+        <div class="swatch__meta"><b>Rhododendron 100</b><div class="swatch__vals"><span>--rhodo-100</span><span>#f9e1e9 · rgb(249, 225, 233)</span></div><p class="swatch__use">Background for Proposed / Open Decision flags indicating unconfirmed features.</p></div>
+      </div>
+      <div class="card card--pad stack" style="background:var(--navy-900);color:var(--white);border-color:transparent;justify-content:center">
+        <span class="spec-label" style="color:var(--glacier-400)">Rule of one</span>
+        <b class="h4" style="font-size:17px">One Ember focus per viewport</b>
+        <p class="xs" style="color:rgb(255 255 255 / .72);line-height:1.5">Pair one <code class="mono">.btn--primary</code> and at most one <code class="mono">.italic-accent</code> phrase in a heading. Overuse turns warm urgency into noise.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. WARM NEUTRALS ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">03 · Warm neutrals</span>
+        <h2 class="h2">Surfaces, borders &amp; reading inks</h2>
+        <p class="small muted">Slightly warm Paper and Stone surfaces echo Himalayan handmade lokta paper and teahouse timber — avoiding sterile blue-grey SaaS backdrops. Alternate <code class="mono">.section</code>, <code class="mono">.section--sunk</code>, and <code class="mono">.section--stone</code> with zero hard dividers.</p>
+      </div>
+      <span class="spec-label">10 tokens · 5 × 2 grid</span>
+    </div>
+    <div class="swatch-grid-5">
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--white)"><span class="swatch__tag">Card Surface</span></div>
+        <div class="swatch__meta"><b>White</b><div class="swatch__vals"><span>--white</span><span>#ffffff · rgb(255, 255, 255)</span></div><p class="swatch__use">Elevated cards, inputs, receipt body, text on dark.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--paper)"><span class="swatch__tag">Page Canvas</span></div>
+        <div class="swatch__meta"><b>Paper</b><div class="swatch__vals"><span>--paper</span><span>#fbfaf7 · rgb(251, 250, 247)</span></div><p class="swatch__use">Default page &amp; board background (<code class="mono">--bg</code>).</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--snow)"><span class="swatch__tag">Sunk Band</span></div>
+        <div class="swatch__meta"><b>Snow</b><div class="swatch__vals"><span>--snow</span><span>#f7f8fa · rgb(247, 248, 250)</span></div><p class="swatch__use">Alternating sections, table headers, receipt total row.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--line)"><span class="swatch__tag">Hairline</span></div>
+        <div class="swatch__meta"><b>Line</b><div class="swatch__vals"><span>--line</span><span>#e3e7ee · rgb(227, 231, 238)</span></div><p class="swatch__use">Subtle card borders, dashed receipt rules, dividers.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--stone-200)"><span class="swatch__tag">Warm Band</span></div>
+        <div class="swatch__meta"><b>Stone 200</b><div class="swatch__vals"><span>--stone-200</span><span>#e7e2da · rgb(231, 226, 218)</span></div><p class="swatch__use">Editorial warm accents and soft divider tone on paper.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--stone-300)"><span class="swatch__tag">Control Stroke</span></div>
+        <div class="swatch__meta"><b>Stone 300</b><div class="swatch__vals"><span>--stone-300</span><span>#d6cfc4 · rgb(214, 207, 196)</span></div><p class="swatch__use">Outline buttons, resting input &amp; checkbox borders.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ink-400)"><span class="swatch__tag swatch__tag--dark">Meta / Large</span></div>
+        <div class="swatch__meta"><b>Ink 400</b><div class="swatch__vals"><span>--ink-400</span><span>#8590a0 · rgb(133, 144, 160)</span></div><p class="swatch__use">Spec captions &amp; inactive icons only (3.23:1 on white).</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ink-500)"><span class="swatch__tag swatch__tag--dark">Muted Text</span></div>
+        <div class="swatch__meta"><b>Ink 500</b><div class="swatch__vals"><span>--ink-500</span><span>#5d6878 · rgb(93, 104, 120)</span></div><p class="swatch__use">Secondary copy, helper text, metadata (5.65:1 AA).</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ink-700)"><span class="swatch__tag swatch__tag--dark">Lead / Labels</span></div>
+        <div class="swatch__meta"><b>Ink 700</b><div class="swatch__vals"><span>--ink-700</span><span>#34404f · rgb(52, 64, 79)</span></div><p class="swatch__use">Lead paragraphs, chip text, form field labels (10.54:1).</p></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch__color" style="background:var(--ink-900)"><span class="swatch__tag swatch__tag--dark">Primary Ink</span></div>
+        <div class="swatch__meta"><b>Ink 900</b><div class="swatch__vals"><span>--ink-900</span><span>#0f1724 · rgb(15, 23, 36)</span></div><p class="swatch__use">Headings and primary body prose (17.22:1 on paper).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. SEMANTIC STATUS STATES ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">04 · Semantic status</span>
+        <h2 class="h2">Four calm states — always paired with an icon &amp; words</h2>
+        <p class="small muted">Positive and confirmed states use <b>Glacier + Navy</b> (never botanical tones). Never encode meaning by colour alone: combine tinted background, hairline border, crisp text, and icon.</p>
+      </div>
+      <span class="spec-label">4 groups · dual-encoded</span>
+    </div>
+    <div class="grid g-4">
+      <div class="sem-card" style="background:var(--ok-bg);border-color:var(--ok-bd)">
+        <div class="sem-card__head">
+          <span class="badge badge--ok"><svg class="ico ico-sm" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> OK / Confirmed</span>
+          <span class="dot dot--live"></span>
+        </div>
+        <b class="h4" style="font-size:16px;color:var(--blue-600)">Permits issued</b>
+        <p class="xs" style="color:var(--ink-700)">Sagarmatha NP &amp; Khumbu Rural Municipality permits verified for departure.</p>
+        <div class="sem-card__tokens"><span>bg: --glacier-100 (#e6f7fc)</span><span>fg: --blue-600 (#24476b)</span><span>bd: --ok-bd (#9fdcee)</span></div>
+      </div>
+      <div class="sem-card" style="background:var(--pend-bg);border-color:var(--pend-bd)">
+        <div class="sem-card__head">
+          <span class="badge badge--pend"><svg class="ico ico-sm" style="width:13px;height:13px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pending / Info</span>
+          <span class="dot" style="background:var(--navy-700)"></span>
+        </div>
+        <b class="h4" style="font-size:16px;color:var(--navy-700)">Awaiting insurance PDF</b>
+        <p class="xs" style="color:var(--ink-700)">Neutral cool tone for in-review items, quiet trails, or non-urgent reminders.</p>
+        <div class="sem-card__tokens"><span>bg: --pend-bg (#e9eef5)</span><span>fg: --navy-700 (#1c3352)</span><span>bd: --pend-bd (#c3cfdd)</span></div>
+      </div>
+      <div class="sem-card" style="background:var(--warn-bg);border-color:var(--warn-bd)">
+        <div class="sem-card__head">
+          <span class="badge badge--warn"><svg class="ico ico-sm" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Warn / Live seats</span>
+          <span class="dot dot--ember"></span>
+        </div>
+        <b class="h4" style="font-size:16px;color:var(--ember-600)">4 of 12 seats · 12 Oct</b>
+        <p class="xs" style="color:var(--ink-700)">Honest departure scarcity from real rosters, weather holds, or action-soon alerts.</p>
+        <div class="sem-card__tokens"><span>bg: --ember-100 (#fde8e1)</span><span>fg: --ember-600 (#c94a2a)</span><span>bd: --warn-bd (#f6c3b3)</span></div>
+      </div>
+      <div class="sem-card" style="background:var(--err-bg);border-color:var(--err-bd)">
+        <div class="sem-card__head">
+          <span class="badge badge--err"><svg class="ico ico-sm" style="width:13px;height:13px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg> Error / Blocked</span>
+          <span class="dot" style="background:var(--err-fg)"></span>
+        </div>
+        <b class="h4" style="font-size:16px;color:var(--err-fg)">Evacuation cover missing</b>
+        <p class="xs" style="color:var(--ink-700)">Blocking errors, failed payments, or altitude-safety stops. Plain human fix included.</p>
+        <div class="sem-card__tokens"><span>bg: --err-bg (#fdecec)</span><span>fg: --err-fg (#a11d2b)</span><span>bd: --err-bd (#f3c1c6)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. DIFFICULTY SCALE ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">05 · Difficulty scale</span>
+        <h2 class="h2">1–5 alpine effort spectrum</h2>
+        <p class="small muted">Moves monotonically from cool Glacier (accessible walking) through Mountain Blue (sustained altitude) to Ember and Rhododendron (high passes &amp; climbing peaks).</p>
+      </div>
+      <span class="spec-label">--diff-1 to --diff-5</span>
+    </div>
+    <div class="diff-strip">
+      <div class="diff-step">
+        <div class="diff-step__swatch" style="background:var(--diff-1)"></div>
+        <div class="row row--between"><span class="diff-step__lvl">LVL 1 · --diff-1</span><span class="diff" data-level="1"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="diff-step__name">Easy</div>
+        <p class="xs muted">4–5 hrs/day on graded trails, gradual climb, lower sleep altitude.</p>
+        <div class="diff-step__meta"><b class="mono" style="color:var(--navy-900)">#7fd6ec</b> · Poon Hill (~3,210 m)</div>
+      </div>
+      <div class="diff-step">
+        <div class="diff-step__swatch" style="background:var(--diff-2)"></div>
+        <div class="row row--between"><span class="diff-step__lvl">LVL 2 · --diff-2</span><span class="diff" data-level="2"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="diff-step__name">Moderate</div>
+        <p class="xs muted">5–6 hrs/day, stone stairs, strong choice for prepared first-timers.</p>
+        <div class="diff-step__meta"><b class="mono" style="color:var(--navy-900)">#4fc3e0</b> · ABC (4,130 m)</div>
+      </div>
+      <div class="diff-step">
+        <div class="diff-step__swatch" style="background:var(--diff-3)"></div>
+        <div class="row row--between"><span class="diff-step__lvl">LVL 3 · --diff-3</span><span class="diff" data-level="3"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="diff-step__name">Challenging</div>
+        <p class="xs muted">6–7 hrs/day, thinner air near 4,800 m, steeper ridge days.</p>
+        <div class="diff-step__meta"><b class="mono" style="color:var(--navy-900)">#3a6690</b> · Kyanjin Ri (4,773 m)</div>
+      </div>
+      <div class="diff-step">
+        <div class="diff-step__swatch" style="background:var(--diff-4)"></div>
+        <div class="row row--between"><span class="diff-step__lvl">LVL 4 · --diff-4</span><span class="diff" data-level="4"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="diff-step__name">Strenuous</div>
+        <p class="xs muted">Long high-altitude days above 5,000 m with mandatory rest days.</p>
+        <div class="diff-step__meta"><b class="mono" style="color:var(--navy-900)">#e8603c</b> · EBC (5,364 m) · Thorong La</div>
+      </div>
+      <div class="diff-step">
+        <div class="diff-step__swatch" style="background:var(--diff-5)"></div>
+        <div class="row row--between"><span class="diff-step__lvl">LVL 5 · --diff-5</span><span class="diff" data-level="5"><span class="diff__bars"><i></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="diff-step__name">Expedition</div>
+        <p class="xs muted">Glacier travel, climbing permit &amp; refundable garbage deposit required.</p>
+        <div class="diff-step__meta"><b class="mono" style="color:var(--navy-900)">#a3304f</b> · NMA Peaks (6,000 m+)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. GRADIENTS GALLERY ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">06 · Gradients</span>
+        <h2 class="h2">Atmospheric transitions &amp; photo scrim</h2>
+        <p class="small muted">Gradients are authored exclusively from palette tokens. Never invent one-off inline gradients on marketing pages.</p>
+      </div>
+      <span class="spec-label">5 tokens</span>
+    </div>
+    <div class="grad-grid">
+      <div class="grad-card">
+        <div class="grad-card__swatch" style="background:var(--grad-dawn)"><span class="mono xs">--grad-dawn</span><span class="badge badge--dark">135deg</span></div>
+        <div class="grad-card__body"><b class="h4" style="font-size:16px">Summit Dawn</b><p class="xs muted">Signature brand gradient: avatars, summit certificates, brand moments.</p><div class="grad-card__css">linear-gradient(135deg, #0b1628 0%, #1c3352 48%, #c2416b 82%, #e8603c 100%)</div></div>
+      </div>
+      <div class="grad-card">
+        <div class="grad-card__swatch" style="background:var(--grad-glacier);color:var(--navy-900)"><span class="mono xs" style="font-weight:700">--grad-glacier</span><span class="badge badge--verified">135deg</span></div>
+        <div class="grad-card__body"><b class="h4" style="font-size:16px">Glacier Sheen</b><p class="xs muted">Glacier buttons, readiness progress bars, completed itinerary progress.</p><div class="grad-card__css">linear-gradient(135deg, #4fc3e0 0%, #7fd6ec 100%)</div></div>
+      </div>
+      <div class="grad-card">
+        <div class="grad-card__swatch" style="background:var(--grad-ember)"><span class="mono xs">--grad-ember</span><span class="badge badge--dark">135deg</span></div>
+        <div class="grad-card__body"><b class="h4" style="font-size:16px">Ember Peak</b><p class="xs muted">Celebratory banners, summit highlights, live-departure capacity bars.</p><div class="grad-card__css">linear-gradient(135deg, #e8603c 0%, #c2416b 100%)</div></div>
+      </div>
+      <div class="grad-card" style="grid-column:span 2">
+        <div class="grad-card__swatch" style="background:var(--grad-night)"><span class="mono xs">--grad-night</span><span class="badge badge--dark">180deg · Vertical</span></div>
+        <div class="grad-card__body"><b class="h4" style="font-size:16px">Night Ridge</b><p class="xs muted">Board headers, dark editorial bands (Guides, Altitude deep dives), and portal night headers. Subtle depth shift without hue drift.</p><div class="grad-card__css">linear-gradient(180deg, #070f1d 0%, #0b1628 60%, #142640 100%)</div></div>
+      </div>
+      <div class="grad-card">
+        <div class="grad-card__swatch grad-card__swatch--photo">
+          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=75" alt="Snow-capped Himalayan mountain ridge">
+          <div class="photo-card__scrim"></div>
+          <span class="mono xs">--scrim-bottom</span>
+          <span class="badge badge--dark">Overlay</span>
+        </div>
+        <div class="grad-card__body"><b class="h4" style="font-size:16px">Photo Scrim Bottom</b><p class="xs muted">Protects white captions on story cards and destination tiles.</p><div class="grad-card__css">0% → 0.55 @55% → 0.92 @100% rgb(7 15 29)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. GLASSMORPHISM OVER PHOTO ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">07 · Glassmorphism</span>
+        <h2 class="h2">Frosted glass tested on real alpine photography</h2>
+        <p class="small muted">Always pair <code class="mono">backdrop-filter: var(--blur)</code> with a crisp 1px translucent hairline and generous internal contrast so text remains legible even over bright snowfields.</p>
+      </div>
+      <span class="spec-label">blur(22px) saturate(1.6)</span>
+    </div>
+    <div class="glass-stage">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1600&q=75" alt="Alpine lake and snow peaks at dawn">
+      <div class="glass-stage__wash"></div>
+      <div class="glass-stage__grid">
+        <div class="card--glass glass-spec">
+          <div class="row row--between"><span class="eyebrow" style="color:var(--glacier-400)">Dark glass</span><span class="chip chip--glass" style="height:26px;font-size:11px">.card--glass</span></div>
+          <b class="h3" style="font-size:22px;color:var(--white)">Floating nav &amp; hero widgets</b>
+          <p class="small" style="color:rgb(255 255 255 / .82)">Default for dark photography, readiness scorecards, and top nav bars over sunlit snow peaks.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip chip--glass"><span class="dot dot--live"></span> SpO₂ 92%</span><a class="btn btn--glass btn--sm">Glass button</a></div>
+          <div class="glass-spec__code" style="background:rgb(7 15 29 / .46);color:var(--glacier-200)">--glass-dark: rgb(11 22 40 / .52)<br>--glass-border: rgb(255 255 255 / .22)</div>
+        </div>
+        <div class="card--glass-light glass-spec" style="color:var(--ink-900)">
+          <div class="row row--between"><span class="eyebrow" style="color:var(--blue-600)">Light glass</span><span class="badge badge--dark" style="font-size:10.5px">.card--glass-light</span></div>
+          <b class="h3" style="font-size:22px;color:var(--navy-900)">Light nav &amp; mobile tabbar</b>
+          <p class="small" style="color:var(--ink-700)">Used on light editorial pages (<code class="mono">.nav--light</code>) and sticky mobile tabbars so scrolled content softens cleanly behind.</p>
+          <div class="row" style="gap:8px"><span class="badge badge--ok">AA+ readable</span><a class="btn btn--navy btn--sm">Open route</a></div>
+          <div class="glass-spec__code" style="background:rgb(255 255 255 / .72);color:var(--navy-900);border:1px solid rgb(11 22 40 / .08)">--glass-light: rgb(255 255 255 / .72)<br>border: 1px solid rgb(255 255 255 / .7)</div>
+        </div>
+        <div class="card--glass glass-spec" style="background:rgb(11 22 40 / .72)">
+          <div class="row row--between"><span class="eyebrow" style="color:var(--ember-400);white-space:nowrap">Readability rule</span><span class="badge badge--warn" style="white-space:nowrap">WCAG guard</span></div>
+          <b class="h3" style="font-size:22px;color:var(--white)">Never blur raw low opacity</b>
+          <p class="small" style="color:rgb(255 255 255 / .82)">Over bright glacial snow, white-on-glass below 50% navy alpha drops below AA. Keep a dark scrim or raise fill opacity to ≥ .52.</p>
+          <div class="row" style="gap:8px"><span class="mono xs" style="color:var(--glacier-400)">Fallback solid: --navy-900</span></div>
+          <div class="glass-spec__code" style="background:rgb(7 15 29 / .52);color:rgb(255 255 255 / .82)">--blur: blur(22px) saturate(1.6)<br>Use prefers-reduced-transparency fallback</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 9. WCAG 2.1 AA CONTRAST TABLE ================= -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-head__copy">
+        <span class="eyebrow">08 · Accessibility audit</span>
+        <h2 class="h2">Computed WCAG 2.1 contrast matrix</h2>
+        <p class="small muted">Every ratio below is calculated via the W3C relative luminance formula — no estimates. Pairs rated <b>AA Large</b> (3.0–4.49:1) carry explicit component usage constraints.</p>
+      </div>
+      <div class="row" style="gap:8px">
+        <span class="grade-pill grade-aaa">AAA ≥ 7.0:1</span>
+        <span class="grade-pill grade-aa">AA ≥ 4.5:1</span>
+        <span class="grade-pill grade-large">AA Large ≥ 3.0:1</span>
+      </div>
+    </div>
+    <div class="contrast-wrap contrast-table">
+      <table class="table">
+        <thead>
+          <tr><th>Live sample</th><th>Token pair (fg on bg)</th><th>Hex pair</th><th>Ratio</th><th>Grade</th><th>Where used &amp; handoff note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="contrast-sample" style="background:var(--white);color:var(--navy-900)">Aa · Text</span></td><td class="mono xs nowrap">--ink-900 on --white</td><td class="mono xs nowrap">#0f1724 / #ffffff</td><td class="mono nowrap"><b>17.97:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Card headings, body copy, receipt totals.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--paper);color:var(--ink-900)">Aa · Prose</span></td><td class="mono xs nowrap">--ink-900 on --paper</td><td class="mono xs nowrap">#0f1724 / #fbfaf7</td><td class="mono nowrap"><b>17.22:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Default page canvas prose &amp; Fraunces titles.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--navy-900);color:var(--white)">Aa · Hero</span></td><td class="mono xs nowrap">--white on --navy-900</td><td class="mono xs nowrap">#ffffff / #0b1628</td><td class="mono nowrap"><b>18.11:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Dark sections, navy buttons, receipt header, selected pills.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--navy-900);color:var(--glacier-400)">Aa · Eyebrow</span></td><td class="mono xs nowrap">--glacier-400 on --navy-900</td><td class="mono xs nowrap">#7fd6ec / #0b1628</td><td class="mono nowrap"><b>10.98:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Dark-surface eyebrows, active sidebar highlights.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--glacier-400);color:var(--navy-900)">Aa · Pill</span></td><td class="mono xs nowrap">--navy-900 on --glacier-400</td><td class="mono xs nowrap">#0b1628 / #7fd6ec</td><td class="mono nowrap"><b>10.98:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Light glacier button end-stop &amp; highlight chips.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--pend-bg);color:var(--navy-700)">Pending</span></td><td class="mono xs nowrap">--navy-700 on --pend-bg</td><td class="mono xs nowrap">#1c3352 / #e9eef5</td><td class="mono nowrap"><b>10.95:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Pending status badges &amp; neutral metadata chips.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--white);color:var(--ink-700)">Aa · Lead</span></td><td class="mono xs nowrap">--ink-700 on --white</td><td class="mono xs nowrap">#34404f / #ffffff</td><td class="mono nowrap"><b>10.54:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Lead copy, form labels, chip resting text.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--white);color:var(--blue-600)">Eyebrow</span></td><td class="mono xs nowrap">--blue-600 on --white</td><td class="mono xs nowrap">#24476b / #ffffff</td><td class="mono nowrap"><b>9.60:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Light eyebrows, ghost buttons, included price amounts.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--navy-900);color:var(--glacier-500)">Aa · Live</span></td><td class="mono xs nowrap">--glacier-500 on --navy-900</td><td class="mono xs nowrap">#4fc3e0 / #0b1628</td><td class="mono nowrap"><b>8.81:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Dark-mode links, inline trek stat callouts.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--glacier-500);color:var(--navy-900)">Glacier Btn</span></td><td class="mono xs nowrap">--navy-900 on --glacier-500</td><td class="mono xs nowrap">#0b1628 / #4fc3e0</td><td class="mono nowrap"><b>8.81:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td><code class="mono">.btn--glacier</code> &amp; completed stepper numerals.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--ok-bg);color:var(--ok-fg)">Confirmed</span></td><td class="mono xs nowrap">--blue-600 on --glacier-100</td><td class="mono xs nowrap">#24476b / #e6f7fc</td><td class="mono nowrap"><b>8.72:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Confirmed / ok status badges &amp; trust strip icons.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--navy-900);color:var(--ember-400)">Dawn italic</span></td><td class="mono xs nowrap">--ember-400 on --navy-900</td><td class="mono xs nowrap">#f08566 / #0b1628</td><td class="mono nowrap"><b>7.12:1</b></td><td><span class="grade-pill grade-aaa">AAA</span></td><td>Italic emotional accents on dark heroes &amp; board headers.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--rhodo-600);color:var(--white)">Expedition</span></td><td class="mono xs nowrap">--white on --rhodo-600</td><td class="mono xs nowrap">#ffffff / #a3304f</td><td class="mono nowrap"><b>6.79:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td>Level 5 expedition pill &amp; high-contrast accent tags.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--err-bg);color:var(--err-fg)">Missing PDF</span></td><td class="mono xs nowrap">--err-fg on --err-bg</td><td class="mono xs nowrap">#a11d2b / #fdecec</td><td class="mono nowrap"><b>6.74:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td>Error badge, invalid field alert, zero-tolerance callout.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--white);color:var(--ink-500)">Muted copy</span></td><td class="mono xs nowrap">--ink-500 on --white</td><td class="mono xs nowrap">#5d6878 / #ffffff</td><td class="mono nowrap"><b>5.65:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td>Helper text, secondary descriptions (5.41:1 on paper).</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--rhodo-100);color:var(--rhodo-600)">Proposed</span></td><td class="mono xs nowrap">--rhodo-600 on --rhodo-100</td><td class="mono xs nowrap">#a3304f / #f9e1e9</td><td class="mono nowrap"><b>5.49:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td><code class="mono">.proposed-flag</code> for unconfirmed operating features.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--glacier-100);color:var(--blue-500)">[to supply]</span></td><td class="mono xs nowrap">--blue-500 on --glacier-100</td><td class="mono xs nowrap">#3a6690 / #e6f7fc</td><td class="mono nowrap"><b>5.48:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td><code class="mono">.placeholder-val</code> licence &amp; credential bracket pills.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--ember-600);color:var(--white)">Hover CTA</span></td><td class="mono xs nowrap">--white on --ember-600</td><td class="mono xs nowrap">#ffffff / #c94a2a</td><td class="mono nowrap"><b>4.67:1</b></td><td><span class="grade-pill grade-aa">AA</span></td><td>Use for small ember links &amp; high-contrast hover state.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--warn-bg);color:var(--warn-fg)">4 of 12</span></td><td class="mono xs nowrap">--ember-600 on --ember-100</td><td class="mono xs nowrap">#c94a2a / #fde8e1</td><td class="mono nowrap"><b>3.96:1</b></td><td><span class="grade-pill grade-large">AA Large</span></td><td>Bold micro-badge only; pair with icon. Prefer --err-fg for prose.</td></tr>
+          <tr><td><span class="contrast-sample" style="background:var(--ember-500);color:var(--white)">Primary CTA</span></td><td class="mono xs nowrap">--white on --ember-500</td><td class="mono xs nowrap">#ffffff / #e8603c</td><td class="mono nowrap"><b>3.40:1</b></td><td><span class="grade-pill grade-large">AA Large</span></td><td>UI component / large bold button text only; --ink-900 gives 5.28:1; --ember-600 gives 4.67:1.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="xs muted" style="margin-top:12px">Additional check: <code class="mono">--ink-400</code> on <code class="mono">--white</code> measures <b class="mono">3.23:1 (AA Large)</b> — never use it for readable body paragraphs; use <code class="mono">--ink-500</code> (<b class="mono">5.65:1 AA</b>). <code class="mono">--white</code> on <code class="mono">--rhodo-500</code> measures <b class="mono">4.93:1 (AA)</b>. <code class="mono">--ember-500</code> italic display text on white measures <b class="mono">3.40:1 (AA Large)</b> — safe strictly on headings ≥ 24px.</p>
+  </section>
+
+  <!-- ================= 10. BANNED COLOUR RULE CALLOUT ================= -->
+  <section>
+    <div class="banned-card">
+      <div class="banned-card__left">
+        <div class="row" style="gap:10px">
+          <span class="badge badge--err">Zero tolerance rule</span>
+          <span class="mono xs" style="color:var(--err-fg);font-weight:700">CSS · INLINE · SVG · CHARTS</span>
+        </div>
+        <h2 class="h2" style="color:var(--navy-900)">Six banned colour families. <span class="italic-accent" style="color:var(--err-fg)">Anywhere. Ever.</span></h2>
+        <p class="small" style="color:var(--ink-700);line-height:1.6">Summit Dawn forbids these hue families across stylesheets, inline styles, SVG strokes/fills, gradients, and data visualisations. Even default browser or Tailwind presets from these families are rejected in design review.</p>
+        <div class="ban-chips">
+          <span class="ban-chip">Yellow</span>
+          <span class="ban-chip">Amber</span>
+          <span class="ban-chip">Gold</span>
+          <span class="ban-chip">Emerald</span>
+          <span class="ban-chip">Teal</span>
+          <span class="ban-chip">Green</span>
+        </div>
+        <p class="xs" style="color:var(--ink-500);margin-top:auto"><b>Why this matters:</b> Competitor Nepal agencies lean heavily on cliché bright-sun warnings and botanical badges. Restricting the system to Navy, Glacier, Ember, and Rhododendron yields an unmistakable brand silhouette and cleaner light/dark contrast.</p>
+      </div>
+      <div class="banned-card__right">
+        <span class="spec-label">Use Summit Dawn equivalents instead</span>
+        <div class="sub-row"><span><b>Confirmed / success</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--glacier-500)"></span><span class="sub-swatch" style="background:var(--blue-600)"></span>Glacier 100/500 + Blue 600</span></div>
+        <div class="sub-row"><span><b>Caution / seats left</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--ember-100)"></span><span class="sub-swatch" style="background:var(--ember-600)"></span>Ember 100/600 (live data only)</span></div>
+        <div class="sub-row"><span><b>Star ratings</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--ember-500)"></span>Ember 500 filled/stroke stars</span></div>
+        <div class="sub-row"><span><b>Premium / top tier</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--navy-950)"></span><span class="sub-swatch" style="background:var(--glacier-400)"></span>Navy 950 + Glacier 400 rim</span></div>
+        <div class="sub-row"><span><b>Eco / porter impact</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--rhodo-500)"></span><span class="sub-swatch" style="background:var(--glacier-500)"></span>Rhododendron + Glacier</span></div>
+        <div class="sub-row"><span><b>Difficulty level 3–5</b></span><span class="muted">→</span><span class="row" style="gap:8px"><span class="sub-swatch" style="background:var(--blue-500)"></span><span class="sub-swatch" style="background:var(--ember-500)"></span><span class="sub-swatch" style="background:var(--rhodo-600)"></span>Blue → Ember → Rhodo 600</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-foot">
+  <div class="row" style="gap:20px"><img src="../assets/img/shalom_treks_logo_light.svg" alt="Shalom Treks" style="height:42px;width:auto"><span>S1 · Colour, Status &amp; Contrast · Summit Dawn Design System v2</span></div>
+  <span class="mono xs">DoT licence <span class="placeholder-val">[to supply]</span> · TAAN <span class="placeholder-val">[to supply]</span></span>
+</footer>
+</body>
+</html>

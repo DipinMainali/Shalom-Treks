@@ -1,7 +1,14 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
-import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { isBackendApiEnabled, getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import {
+  createAdminPricingRuleInRust,
+  deleteAdminPricingRuleInRust,
+  fetchAdminPricingRulesFromRust,
+  updateAdminPricingRuleInRust,
+} from "@/server/data/rust-admin-adapter";
 import type { PricingRuleInput } from "@/features/pricing/pricing-engine";
 
 function toNullableDate(value: Date | string | null | undefined): Date | null {
@@ -70,6 +77,11 @@ export async function getActivePricingRules(): Promise<PricingRuleInput[]> {
 }
 
 export async function getAllPricingRules() {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return fetchAdminPricingRulesFromRust(token);
+  }
   return prisma.pricingRule.findMany({
     include: {
       trip: {
@@ -96,6 +108,28 @@ export async function createPricingRule(data: {
   stackable?: boolean;
   isActive?: boolean;
 }) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return createAdminPricingRuleInRust(token, {
+      name: data.name,
+      description: data.description ?? "",
+      rule_type: data.ruleType,
+      calc_method: data.calcMethod,
+      value_decimal: String(data.value),
+      currency: "USD",
+      trip_id: data.tripId || null,
+      code: data.code ? data.code.trim().toUpperCase() : null,
+      min_travelers: data.minTravelers ?? null,
+      max_travelers: data.maxTravelers ?? null,
+      start_date: data.startDate ? data.startDate.toISOString().slice(0, 10) : null,
+      end_date: data.endDate ? data.endDate.toISOString().slice(0, 10) : null,
+      priority: data.priority ?? 100,
+      stackable: data.stackable ?? false,
+      is_active: data.isActive ?? true,
+      version: 1,
+    });
+  }
   return prisma.pricingRule.create({
     data: {
       name: data.name,
@@ -120,6 +154,15 @@ export async function updatePricingRule(
   id: string,
   data: { isActive?: boolean; value?: number; priority?: number },
 ) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return updateAdminPricingRuleInRust(token, id, {
+      ...(data.isActive !== undefined ? { is_active: data.isActive } : {}),
+      ...(data.value !== undefined ? { value_decimal: String(data.value) } : {}),
+      ...(data.priority !== undefined ? { priority: data.priority } : {}),
+    });
+  }
   return prisma.pricingRule.update({
     where: { id },
     data: {
@@ -130,6 +173,11 @@ export async function updatePricingRule(
 }
 
 export async function deletePricingRule(id: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return deleteAdminPricingRuleInRust(token, id);
+  }
   return prisma.pricingRule.delete({
     where: { id },
   });

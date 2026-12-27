@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Locale } from "@/lib/i18n/config";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { fetchAdminMeFromRust } from "@/server/data/rust-admin-adapter";
 import { ADMIN_ACCESS_COOKIE, verifyAdminAccessToken } from "./admin-tokens";
 import { getSafeAdminReturnPath } from "./admin-redirect";
 import {
@@ -17,6 +19,7 @@ export interface AuthenticatedAdmin {
   email: string;
   role: AdminRole;
   sessionId: string;
+  accessToken?: string;
 }
 
 export async function requireAdmin(
@@ -30,6 +33,24 @@ export async function requireAdmin(
 
   if (!accessToken) {
     redirect(loginUrl);
+  }
+
+  if (isBackendApiEnabled()) {
+    try {
+      const me = await fetchAdminMeFromRust(accessToken);
+      if (!me || !isAdminRole(me.role)) {
+        redirect(loginUrl);
+      }
+      return {
+        id: me.id,
+        email: me.email,
+        role: me.role,
+        sessionId: "remote",
+        accessToken,
+      };
+    } catch {
+      redirect(loginUrl);
+    }
   }
 
   const claims = await verifyAdminAccessToken(accessToken);

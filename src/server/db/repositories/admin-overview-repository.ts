@@ -1,5 +1,8 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import { fetchAdminOverviewFromRust } from "@/server/data/rust-admin-adapter";
 
 export interface AdminOverviewPermissions {
   canReadEnquiries: boolean;
@@ -110,6 +113,21 @@ export interface AdminOverviewData {
 export async function getAdminOverviewData(
   permissions: AdminOverviewPermissions,
 ): Promise<AdminOverviewData> {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) {
+      return {
+        enquiries: null,
+        quotes: null,
+        bookings: null,
+        catalog: null,
+        reports: null,
+        audit: null,
+      };
+    }
+    return fetchAdminOverviewFromRust(token);
+  }
+
   const now = new Date();
 
   const [enquiries, quotes, bookings, catalog, reports, audit] =

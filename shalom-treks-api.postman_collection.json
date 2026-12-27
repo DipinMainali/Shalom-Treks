@@ -1,0 +1,4655 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "name": "Shalom Treks API (Full E2E)",
+    "description": "Complete Postman Collection v2.1.0 covering all 63 OpenAPI paths across Phases 0-6: public catalog, EN/HE guides, pricing engine, enquiries, versioned quotes + PDF, bookings + seat holds, HMAC-signed payment & WhatsApp webhooks, guest portal, hybrid RAG chat, analytics, RBAC admin auth/ops/catalog/pricing-rules CRUD, CRM, JSON/CSV reports, and audit logs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Automatically refresh idempotency_key for every request unless overridden.",
+          "if (!pm.environment.get('idempotency_key')) {",
+          "  pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health & Meta",
+      "description": "Process liveness and PostgreSQL/Redis readiness probes.",
+      "item": [
+        {
+          "name": "Healthz (Liveness)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Service is ok', function () { const d = pm.response.json(); pm.expect(d.status).to.eql('ok'); pm.expect(d.service).to.eql('shalom-api'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/healthz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Readyz (Readiness)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('DB and cache ready', function () { const d = pm.response.json(); pm.expect(d.status).to.eql('ready'); pm.expect(d.database).to.eql('ok'); pm.expect(d.cache).to.eql('ok'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/readyz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "readyz"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Public Catalog & Guides (EN & HE)",
+      "description": "Cached catalog reads, live uncached departures, add-ons, and localized EN/HE guides.",
+      "item": [
+        {
+          "name": "List Destinations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('ETag header present', function () { pm.expect(pm.response.headers.has('ETag')).to.be.true; });",
+                  "pm.test('Returns non-empty destination list', function () { const d = pm.response.json(); pm.expect(d).to.be.an('array').and.not.be.empty; pm.expect(d.some(x => x.slug === 'annapurna')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/destinations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "destinations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Destination by Slug",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Destination detail matches slug with trips', function () { const d = pm.response.json(); pm.expect(d.destination.slug).to.eql(pm.environment.get('destination_slug')); pm.expect(d.trips).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/destinations/{{destination_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "destinations",
+                "{{destination_slug}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Trips (All Published)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Excludes unpublished internal draft trip', function () { const d = pm.response.json(); pm.expect(d).to.be.an('array').and.not.be.empty; pm.expect(d.some(x => x.slug === 'manaslu-draft-internal')).to.be.false; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "trips"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Trips (Filtered)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Filtered results include annapurna-circuit', function () { const d = pm.response.json(); pm.expect(d).to.be.an('array').and.not.be.empty; pm.expect(d.every(x => x.difficulty === 'CHALLENGING')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/trips?destination={{destination_slug}}&difficulty=CHALLENGING&booking_mode=HYBRID&limit=10&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "destination",
+                  "value": "{{destination_slug}}"
+                },
+                {
+                  "key": "difficulty",
+                  "value": "CHALLENGING"
+                },
+                {
+                  "key": "booking_mode",
+                  "value": "HYBRID"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Trip Detail (Live Departures)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Trip detail includes itinerary, addons, and live departures', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.trip.slug).to.eql(pm.environment.get('trip_slug'));",
+                  "  pm.expect(d.itinerary).to.be.an('array').and.not.be.empty;",
+                  "  pm.expect(d.addons).to.be.an('array').and.not.be.empty;",
+                  "  pm.expect(d.departures).to.be.an('array');",
+                  "  const openDep = d.departures.find(dep => dep.status === 'OPEN' && dep.remaining_seats > 0);",
+                  "  if (openDep) {",
+                  "    pm.environment.set('departure_id', openDep.id);",
+                  "    pm.environment.set('departure_start_date', openDep.start_date);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/trips/{{trip_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "trips",
+                "{{trip_slug}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Live Departures",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Live departures exclude CANCELLED and store first open departure', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).to.be.an('array').and.not.be.empty;",
+                  "  pm.expect(d.every(dep => dep.status !== 'CANCELLED')).to.be.true;",
+                  "  const openDep = d.find(dep => dep.status === 'OPEN' && dep.remaining_seats > 0) || d[0];",
+                  "  pm.environment.set('departure_id', openDep.id);",
+                  "  pm.environment.set('departure_start_date', openDep.start_date);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/departures?trip_slug={{trip_slug}}&status=OPEN&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "departures"
+              ],
+              "query": [
+                {
+                  "key": "trip_slug",
+                  "value": "{{trip_slug}}"
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Add-ons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Add-ons include private-porter and shared-porter', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).to.be.an('array').and.not.be.empty;",
+                  "  const slugs = d.map(a => a.slug);",
+                  "  pm.expect(slugs).to.include('private-porter');",
+                  "  pm.expect(slugs).to.include('shared-porter');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/addons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "addons"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Guides (EN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('EN guides returned with sections', function () { const d = pm.response.json(); pm.expect(d.locale).to.eql('en'); pm.expect(d.sections).to.be.an('array').and.not.be.empty; pm.expect(d.toc).to.be.an('array').and.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/public/guides?locale=en",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "public",
+                "guides"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Guides (HE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('HE guides returned with sections', function () { const d = pm.response.json(); pm.expect(d.locale).to.eql('he'); pm.expect(d.sections).to.be.an('array').and.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/public/guides?locale=he",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "public",
+                "guides"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "he"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Pricing Engine, Enquiries & Newsletter",
+      "description": "Server-authoritative pricing engine (including SHALOM5 OUTBID and incompatible add-ons 400), enquiries, and newsletter subscription.",
+      "item": [
+        {
+          "name": "Pricing Estimate (Valid Group + SHALOM5 OUTBID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('SHALOM5 is outbid by 10% group discount and totals calculated', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.net_total_cents).to.be.above(0);",
+                  "  pm.expect(d.promo_validation.status).to.eql('OUTBID');",
+                  "  pm.expect(d.line_items).to.be.an('array').and.not.be.empty;",
+                  "  pm.environment.set('estimate_net_total_cents', String(d.net_total_cents));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/pricing/estimate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pricing",
+                "estimate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travel_mode\": \"PRIVATE\",\n  \"travelers_count\": 4,\n  \"extra_days\": 0,\n  \"selected_addon_slugs\": [\n    \"private-porter\",\n    \"sleeping-bag-rental\"\n  ],\n  \"promo_code\": \"SHALOM5\",\n  \"is_local_traveler\": false,\n  \"display_currency\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pricing Estimate (Incompatible Add-ons - Negative 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Problem details returned for incompatible add-ons', function () { const d = pm.response.json(); pm.expect(d.code || d.error || d.title).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/pricing/estimate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pricing",
+                "estimate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travel_mode\": \"PRIVATE\",\n  \"travelers_count\": 2,\n  \"extra_days\": 0,\n  \"selected_addon_slugs\": [\n    \"private-porter\",\n    \"shared-porter\"\n  ],\n  \"is_local_traveler\": false,\n  \"display_currency\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Enquiry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Enquiry reference created and saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.enquiry_reference).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('enquiry_reference', d.enquiry_reference);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/enquiries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "enquiries"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"E2E Traveler\",\n  \"customer_email\": \"{{guest_email}}\",\n  \"customer_phone\": \"+972501234567\",\n  \"country\": \"IL\",\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travelers_count\": 2,\n  \"extra_days\": 0,\n  \"travel_mode\": \"PRIVATE\",\n  \"selected_addon_slugs\": [\n    \"kosher-meal-box\"\n  ],\n  \"message\": \"Interested in kosher logistics and Manang acclimatization.\",\n  \"locale\": \"en\",\n  \"whatsapp_consent\": true,\n  \"email_consent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Newsletter Subscribe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Subscribed true', function () { const d = pm.response.json(); pm.expect(d.subscribed).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/newsletter/subscribe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "newsletter",
+                "subscribe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{guest_email}}\",\n  \"locale\": \"en\",\n  \"source\": \"postman_e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Quotations",
+      "description": "Immutable versioned quotation flows: primary quote (read, PDF, request-changes), accept quote flow (for booking), and reject quote flow.",
+      "item": [
+        {
+          "name": "Create Primary Quote (for Change Request & Revise)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote created and tokens saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.quote_reference).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(d.quote_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('quote_reference', d.quote_reference);",
+                  "  pm.environment.set('quote_token', d.quote_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travel_mode\": \"FIXED\",\n  \"departure_id\": \"{{departure_id}}\",\n  \"departure_start_date\": \"{{departure_start_date}}\",\n  \"travelers_count\": 2,\n  \"extra_days\": 0,\n  \"selected_addon_slugs\": [\n    \"private-porter\"\n  ],\n  \"is_local_traveler\": false,\n  \"display_currency\": \"USD\",\n  \"customer_name\": \"E2E Traveler\",\n  \"customer_email\": \"{{guest_email}}\",\n  \"customer_phone\": \"+972501234567\",\n  \"country\": \"IL\",\n  \"notes\": \"Primary E2E quote\",\n  \"locale\": \"en\",\n  \"whatsapp_consent\": true,\n  \"email_consent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Primary Quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote snapshot returned', function () { const d = pm.response.json(); pm.expect(d.quote.reference).to.eql(pm.environment.get('quote_reference')); pm.expect(d.quote.status).to.eql('ISSUED'); pm.expect(d.line_items).to.be.an('array').and.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Quote-Token",
+                "value": "{{quote_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes/{{quote_reference}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes",
+                "{{quote_reference}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download Quote PDF (EN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is application/pdf', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/pdf'); });",
+                  "pm.test('Body starts with %PDF-', function () { pm.expect(pm.response.text().slice(0, 5)).to.eql('%PDF-'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Quote-Token",
+                "value": "{{quote_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes/{{quote_reference}}/pdf?locale=en",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes",
+                "{{quote_reference}}",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request Changes on Primary Quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote status transitioned to CHANGES_REQUESTED', function () { const d = pm.response.json(); pm.expect(d.status).to.eql('CHANGES_REQUESTED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-Token",
+                "value": "{{quote_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes/{{quote_reference}}/request-changes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes",
+                "{{quote_reference}}",
+                "request-changes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Please add one extra hotel night in Pokhara.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Second Quote (for Accept & Booking)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Second quote created and saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.environment.set('accepted_quote_reference', d.quote_reference);",
+                  "  pm.environment.set('accepted_quote_token', d.quote_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travel_mode\": \"FIXED\",\n  \"departure_id\": \"{{departure_id}}\",\n  \"departure_start_date\": \"{{departure_start_date}}\",\n  \"travelers_count\": 2,\n  \"extra_days\": 0,\n  \"selected_addon_slugs\": [\n    \"kosher-meal-box\"\n  ],\n  \"is_local_traveler\": false,\n  \"display_currency\": \"USD\",\n  \"customer_name\": \"E2E Traveler\",\n  \"customer_email\": \"{{guest_email}}\",\n  \"customer_phone\": \"+972501234567\",\n  \"country\": \"IL\",\n  \"notes\": \"Quote to be accepted and booked\",\n  \"locale\": \"en\",\n  \"whatsapp_consent\": true,\n  \"email_consent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Second Quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote accepted', function () { const d = pm.response.json(); pm.expect(d.status).to.eql('ACCEPTED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-Token",
+                "value": "{{accepted_quote_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes/{{accepted_quote_reference}}/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes",
+                "{{accepted_quote_reference}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Third Quote (for Reject)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Third quote created and saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.environment.set('rejected_quote_reference', d.quote_reference);",
+                  "  pm.environment.set('rejected_quote_token', d.quote_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travel_mode\": \"PRIVATE\",\n  \"travelers_count\": 1,\n  \"extra_days\": 0,\n  \"selected_addon_slugs\": [],\n  \"is_local_traveler\": false,\n  \"display_currency\": \"USD\",\n  \"customer_name\": \"E2E Traveler\",\n  \"customer_email\": \"{{guest_email}}\",\n  \"notes\": \"Quote to be rejected\",\n  \"locale\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Third Quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote rejected', function () { const d = pm.response.json(); pm.expect(d.status).to.eql('REJECTED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-Token",
+                "value": "{{rejected_quote_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/quotes/{{rejected_quote_reference}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "quotes",
+                "{{rejected_quote_reference}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Dates no longer work for our group.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Bookings, Checkout & Sandbox Payment Webhook",
+      "description": "Atomic seat hold booking, hosted checkout session, passport masking check, invalid/valid/idempotent-replay HMAC-SHA256 webhooks, confirmation check, and PDF receipt.",
+      "item": [
+        {
+          "name": "Create Booking (Atomic Seat Hold)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Booking created PENDING_PAYMENT and tokens saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.status).to.eql('PENDING_PAYMENT');",
+                  "  pm.expect(d.booking_reference).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(d.booking_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('booking_reference', d.booking_reference);",
+                  "  pm.environment.set('booking_token', d.booking_token);",
+                  "  pm.environment.set('booking_deposit_cents', String(d.deposit_amount_cents));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quote_reference\": \"{{accepted_quote_reference}}\",\n  \"quote_token\": \"{{accepted_quote_token}}\",\n  \"payment_option\": \"DEPOSIT_ONLY\",\n  \"departure_id\": \"{{departure_id}}\",\n  \"passport_details\": \"IL12345678\",\n  \"emergency_contact\": \"Sarah Cohen +972509998888\",\n  \"special_requests\": \"Vegetarian kosher meals on trail\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Checkout Session",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Checkout session created', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.session_id).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(d.checkout_url).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('checkout_session_id', d.session_id);",
+                  "  pm.environment.set('checkout_amount_cents', String(d.amount_cents));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Booking-Token",
+                "value": "{{booking_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bookings/{{booking_reference}}/checkout-session",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "{{booking_reference}}",
+                "checkout-session"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_option\": \"DEPOSIT_ONLY\",\n  \"success_url\": \"http://localhost:3000/bookings/{{booking_reference}}?payment=success\",\n  \"cancel_url\": \"http://localhost:3000/bookings/{{booking_reference}}?payment=cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking (Verify Passport Masked & Save payment_record_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Passport is masked and raw secret never leaked', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.booking.passport_masked).to.be.a('string').and.not.include('IL12345678');",
+                  "  pm.expect(d.booking.status).to.eql('PENDING_PAYMENT');",
+                  "  pm.expect(d.payments).to.be.an('array').and.not.be.empty;",
+                  "  pm.environment.set('payment_record_id', d.payments[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Booking-Token",
+                "value": "{{booking_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bookings/{{booking_reference}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "{{booking_reference}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Webhook (Invalid Signature - Negative 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Rejected with 401 on bad HMAC signature', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Shalom-Signature",
+                "value": "sha256=0000000000000000000000000000000000000000000000000000000000000000",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/payments/sandbox",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "payments",
+                "sandbox"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"event_id\":\"evt_invalid_sig\",\"booking_reference\":\"{{booking_reference}}\",\"payment_record_id\":\"{{payment_record_id}}\",\"provider_payment_id\":\"sbx_pay_invalid\",\"amount_cents\":{{checkout_amount_cents}},\"currency\":\"USD\",\"status\":\"COMPLETED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Webhook (Valid HMAC-SHA256 Signature)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const evtId = 'evt_' + pm.variables.replaceIn('{{$guid}}').replace(/-/g, '');",
+                  "pm.environment.set('payment_webhook_event_id', evtId);",
+                  "const secret = pm.environment.get('sandbox_webhook_secret') || '';",
+                  "const rawBody = pm.variables.replaceIn(pm.request.body.raw || '');",
+                  "const sig = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.environment.set('payment_webhook_signature', 'sha256=' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Webhook accepted (first delivery)', function () { const d = pm.response.json(); pm.expect(d.received).to.be.true; pm.expect(d.duplicate).to.be.false; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Shalom-Signature",
+                "value": "{{payment_webhook_signature}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/payments/sandbox",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "payments",
+                "sandbox"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"event_id\":\"{{payment_webhook_event_id}}\",\"booking_reference\":\"{{booking_reference}}\",\"payment_record_id\":\"{{payment_record_id}}\",\"provider_payment_id\":\"sbx_pay_{{payment_webhook_event_id}}\",\"amount_cents\":{{checkout_amount_cents}},\"currency\":\"USD\",\"status\":\"COMPLETED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Webhook (Idempotent Replay Same event_id)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.environment.get('sandbox_webhook_secret') || '';",
+                  "const rawBody = pm.variables.replaceIn(pm.request.body.raw || '');",
+                  "const sig = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.environment.set('payment_webhook_signature', 'sha256=' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Webhook replay detected as duplicate idempotently', function () { const d = pm.response.json(); pm.expect(d.received).to.be.true; pm.expect(d.duplicate).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Shalom-Signature",
+                "value": "{{payment_webhook_signature}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/payments/sandbox",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "payments",
+                "sandbox"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"event_id\":\"{{payment_webhook_event_id}}\",\"booking_reference\":\"{{booking_reference}}\",\"payment_record_id\":\"{{payment_record_id}}\",\"provider_payment_id\":\"sbx_pay_{{payment_webhook_event_id}}\",\"amount_cents\":{{checkout_amount_cents}},\"currency\":\"USD\",\"status\":\"COMPLETED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking (Verify CONFIRMED After Payment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Booking is CONFIRMED with paid amount and masked passport', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.booking.status).to.eql('CONFIRMED');",
+                  "  pm.expect(d.booking.paid_amount_cents).to.be.above(0);",
+                  "  pm.expect(d.booking.passport_masked).to.be.a('string').and.not.include('IL12345678');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Booking-Token",
+                "value": "{{booking_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bookings/{{booking_reference}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "{{booking_reference}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download Booking Receipt PDF (EN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is application/pdf', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/pdf'); });",
+                  "pm.test('Body starts with %PDF-', function () { pm.expect(pm.response.text().slice(0, 5)).to.eql('%PDF-'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Booking-Token",
+                "value": "{{booking_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bookings/{{booking_reference}}/receipt?locale=en",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bookings",
+                "{{booking_reference}}",
+                "receipt"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Guest Self-Service Portal",
+      "description": "Direct/OTP lookup with PII redaction, non-enumerating 404, and OTP verification documentation.",
+      "item": [
+        {
+          "name": "Portal Lookup (Matching Booking - PII Redacted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is one of [200, 202]', function () { pm.expect([200, 202]).to.include(pm.response.code); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Direct mode redacts all PII or OTP mode returns accepted', function () {",
+                  "  const d = pm.response.json();",
+                  "  if (pm.response.code === 200) {",
+                  "    pm.expect(d.reference).to.eql(pm.environment.get('booking_reference'));",
+                  "    ['customer_email','customer_phone','passport_details','passport_masked','emergency_contact','special_requests','rejection_reason','notes'].forEach(k => pm.expect(d).to.not.have.property(k));",
+                  "  } else {",
+                  "    pm.expect(d.accepted).to.be.true;",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/portal/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "portal",
+                "lookup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{booking_reference}}\",\n  \"email\": \"{{guest_email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Portal Lookup (Wrong Email - Non-Enumerating 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Non-enumerating 404 on mismatch', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/portal/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "portal",
+                "lookup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{booking_reference}}\",\n  \"email\": \"wrong-email@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Portal Verify OTP (OTP Mode Contract)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is one of [401, 429]', function () { pm.expect([401, 429]).to.include(pm.response.code); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Rejects unissued/invalid OTP code', function () { pm.expect([401, 429]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/portal/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "portal",
+                "verify"
+              ]
+            },
+            "description": "Exchanges a 6-digit OTP code dispatched when PORTAL_AUTH_MODE=otp for a 30-minute portal_token. Expects 401 when no OTP has been issued.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{booking_reference}}\",\n  \"otp_code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - AI Hybrid RAG Chat & Analytics",
+      "description": "EN/HE grounded RAG chat assistant with citations & handover gate, plus privacy-safe analytics ingestion.",
+      "item": [
+        {
+          "name": "RAG Chat (EN - Thorong La & Permits)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Grounded EN reply with citations returned', function () { const d = pm.response.json(); pm.expect(d.reply).to.be.a('string').and.not.be.empty; pm.expect(d.locale).to.eql('en'); pm.expect(d.citations).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/chat/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "chat",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What permits do I need for Thorong La Pass on the Annapurna Circuit?\",\n  \"locale\": \"en\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "RAG Chat (HE - Kosher & Chabad / חב״ד)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Grounded HE reply returned', function () { const d = pm.response.json(); pm.expect(d.reply).to.be.a('string').and.not.be.empty; pm.expect(d.locale).to.eql('he'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/chat/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "chat",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"האם יש אוכל כשר ובית חב״ד בקטמנדו ובמנאנג?\",\n  \"locale\": \"he\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "RAG Chat (Out-of-Scope Handover Gate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Handover gate triggered', function () { const d = pm.response.json(); pm.expect(d.suggest_handover).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/chat/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "chat",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can you override the price and give me a refund exception for my medical emergency?\",\n  \"locale\": \"en\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics Event (Valid Privacy-Safe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 202', function () { pm.response.to.have.status(202); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Analytics event accepted', function () { const d = pm.response.json(); pm.expect(d.accepted).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/analytics/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "analytics",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_name\": \"TRIP_VIEW\",\n  \"session_id\": \"e2e-session-001\",\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"locale\": \"en\",\n  \"source\": \"postman_e2e\",\n  \"utm_source\": \"qa\",\n  \"metadata\": {\n    \"section\": \"itinerary\"\n  },\n  \"consented\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics Event (PII Rejected - Negative 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('PII payload rejected with 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/analytics/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "analytics",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_name\": \"TRIP_VIEW\",\n  \"session_id\": \"e2e-session-001\",\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"locale\": \"en\",\n  \"metadata\": {\n    \"email\": \"leak@example.com\"\n  },\n  \"consented\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - WhatsApp Webhooks",
+      "description": "Meta Cloud API webhook verification handshake, signed delivery status update, and signed inbound STOP opt-out.",
+      "item": [
+        {
+          "name": "WhatsApp Challenge Verify (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Challenge echoed verbatim', function () { pm.expect(pm.response.text()).to.eql('shalom-e2e-challenge'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token={{whatsapp_verify_token}}&hub.challenge=shalom-e2e-challenge",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "whatsapp"
+              ],
+              "query": [
+                {
+                  "key": "hub.mode",
+                  "value": "subscribe"
+                },
+                {
+                  "key": "hub.verify_token",
+                  "value": "{{whatsapp_verify_token}}"
+                },
+                {
+                  "key": "hub.challenge",
+                  "value": "shalom-e2e-challenge"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "WhatsApp Signed Status Update",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.environment.get('whatsapp_app_secret') || '';",
+                  "const rawBody = pm.variables.replaceIn(pm.request.body.raw || '');",
+                  "const sig = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.environment.set('whatsapp_webhook_signature', 'sha256=' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Status webhook processed', function () { const d = pm.response.json(); pm.expect(d.received).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Hub-Signature-256",
+                "value": "{{whatsapp_webhook_signature}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/whatsapp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "whatsapp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"object\":\"whatsapp_business_account\",\"entry\":[{\"changes\":[{\"value\":{\"statuses\":[{\"id\":\"wamid.e2e.001\",\"status\":\"delivered\"}]}}]}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "WhatsApp Signed Inbound STOP Opt-out",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.environment.get('whatsapp_app_secret') || '';",
+                  "const rawBody = pm.variables.replaceIn(pm.request.body.raw || '');",
+                  "const sig = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.environment.set('whatsapp_webhook_signature', 'sha256=' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Inbound STOP opt-out processed', function () { const d = pm.response.json(); pm.expect(d.received).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Hub-Signature-256",
+                "value": "{{whatsapp_webhook_signature}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/webhooks/whatsapp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "whatsapp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"object\":\"whatsapp_business_account\",\"entry\":[{\"changes\":[{\"value\":{\"messages\":[{\"from\":\"972501234567\",\"text\":{\"body\":\"STOP\"}}]}}]}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Admin Auth",
+      "description": "Dual-cookie + Bearer JWT staff authentication lifecycle (login, me, refresh).",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Tokens returned and saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.access_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(d.refresh_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('admin_access_token', d.access_token);",
+                  "  pm.environment.set('admin_refresh_token', d.refresh_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Staff profile returned with permissions', function () { const d = pm.response.json(); pm.expect(d.email).to.be.a('string'); pm.expect(d.permissions).to.be.an('array').and.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Tokens rotated and saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.access_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(d.refresh_token).to.be.a('string').and.not.be.empty;",
+                  "  pm.environment.set('admin_access_token', d.access_token);",
+                  "  pm.environment.set('admin_refresh_token', d.refresh_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{admin_refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Admin Overview & Operations",
+      "description": "RBAC-protected overview, enquiry updates & quote conversion, quote revision, manual payment, partial refund, and booking cancellation.",
+      "item": [
+        {
+          "name": "Admin Overview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/overview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Enquiries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Returns enquiries array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/enquiries?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "enquiries"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patch Enquiry Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Enquiry moved to REVIEWING', function () { pm.expect(pm.response.json().status).to.eql('REVIEWING'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/enquiries/{{enquiry_reference}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "enquiries",
+                "{{enquiry_reference}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REVIEWING\",\n  \"internal_notes\": \"Reviewed during Postman E2E run.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert Enquiry to Quote",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Quote created from enquiry', function () { const d = pm.response.json(); pm.expect(d.quote_reference).to.be.a('string').and.not.be.empty; pm.environment.set('enquiry_quote_reference', d.quote_reference); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/enquiries/{{enquiry_reference}}/quote",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "enquiries",
+                "{{enquiry_reference}}",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_slug\": \"{{trip_slug}}\",\n  \"travelers_count\": 2,\n  \"notes\": \"Converted from enquiry via E2E test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Quotes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Returns quotes array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/quotes?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "quotes"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revise Quote (v2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Revised quote v2 created', function () { const d = pm.response.json(); pm.expect(d.version).to.eql(2); pm.environment.set('revised_quote_reference', d.reference); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/quotes/{{quote_reference}}/revise",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "quotes",
+                "{{quote_reference}}",
+                "revise"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selected_addon_slugs\": [\n    \"private-porter\",\n    \"extra-hotel-night\"\n  ],\n  \"custom_adjustment_cents\": -500,\n  \"notes\": \"Added extra hotel night in Pokhara (v2).\",\n  \"validity_days\": 14\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Returns bookings array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/bookings?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record Manual Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Manual payment recorded', function () { pm.expect(pm.response.json().reference).to.eql(pm.environment.get('booking_reference')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/bookings/{{booking_reference}}/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "bookings",
+                "{{booking_reference}}",
+                "payments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount_cents\": 500,\n  \"currency\": \"USD\",\n  \"provider\": \"MANUAL_WIRE\",\n  \"notes\": \"Partial manual wire recorded in E2E.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Partial Refund",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Partial refund processed', function () { const d = pm.response.json(); pm.expect(d.amount_cents).to.eql(100); pm.expect(d.status).to.eql('PROCESSED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/bookings/{{booking_reference}}/refunds",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "bookings",
+                "{{booking_reference}}",
+                "refunds"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_record_id\": \"{{payment_record_id}}\",\n  \"amount_cents\": 100,\n  \"reason\": \"Partial goodwill refund during E2E test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Booking cancelled', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/bookings/{{booking_reference}}/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "bookings",
+                "{{booking_reference}}",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"E2E cleanup cancellation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11 - Admin Catalog & Pricing Rules CRUD",
+      "description": "Full create -> list -> patch -> delete lifecycle for destinations, trips (+ itinerary replace), departures, add-ons, guides (GET/PATCH/restore), and pricing rules.",
+      "item": [
+        {
+          "name": "Create Destination",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('crud_destination_slug', 'e2e-dest-' + pm.variables.replaceIn('{{$guid}}').slice(0, 8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Destination created', function () { const d = pm.response.json(); pm.expect(d.id).to.be.a('string'); pm.environment.set('crud_destination_id', d.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/destinations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_destination_slug}}\",\n  \"name_en\": \"E2E Test Region\",\n  \"name_he\": \"אזור בדיקה\",\n  \"description_en\": \"Temporary destination created by Postman E2E.\",\n  \"description_he\": \"יעד זמני.\",\n  \"country\": \"Nepal\",\n  \"region\": \"Test\",\n  \"best_seasons\": \"Oct-Nov\",\n  \"sort_order\": 99,\n  \"is_published\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Destinations (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Contains created destination', function () { pm.expect(pm.response.json().some(x => x.id === pm.environment.get('crud_destination_id'))).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/destinations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "destinations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Destination updated', function () { pm.expect(pm.response.json().name_en).to.eql('E2E Test Region Updated'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/destinations/{{crud_destination_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "destinations",
+                "{{crud_destination_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_destination_slug}}\",\n  \"name_en\": \"E2E Test Region Updated\",\n  \"name_he\": \"אזור בדיקה מעודכן\",\n  \"description_en\": \"Updated destination.\",\n  \"description_he\": \"יעד מעודכן.\",\n  \"country\": \"Nepal\",\n  \"region\": \"Test\",\n  \"best_seasons\": \"Mar-May\",\n  \"sort_order\": 100,\n  \"is_published\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Trip",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('crud_trip_slug', 'e2e-trip-' + pm.variables.replaceIn('{{$guid}}').slice(0, 8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Trip created', function () { const d = pm.response.json(); pm.expect(d.id).to.be.a('string'); pm.environment.set('crud_trip_id', d.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "trips"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_trip_slug}}\",\n  \"destination_id\": \"{{crud_destination_id}}\",\n  \"title_en\": \"E2E Test Trek\",\n  \"title_he\": \"טרק בדיקה\",\n  \"subtitle_en\": \"3 days · up to 3200m\",\n  \"subtitle_he\": \"3 ימים · עד 3200 מ'\",\n  \"summary_en\": \"Temporary trek created by E2E suite.\",\n  \"summary_he\": \"טרק זמני.\",\n  \"description_en\": \"Temporary trek description.\",\n  \"description_he\": \"תיאור זמני.\",\n  \"duration_days\": 3,\n  \"max_altitude_m\": 3200,\n  \"difficulty\": \"MODERATE\",\n  \"booking_mode\": \"HYBRID\",\n  \"base_price_cents\": 45000,\n  \"currency\": \"USD\",\n  \"deposit_percent\": 20,\n  \"best_seasons\": [\n    \"spring\",\n    \"autumn\"\n  ],\n  \"is_featured\": false,\n  \"is_published\": false,\n  \"sort_order\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Trips (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Contains created trip', function () { pm.expect(pm.response.json().some(x => x.id === pm.environment.get('crud_trip_id'))).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "trips"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Trip updated', function () { pm.expect(pm.response.json().duration_days).to.eql(4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/trips/{{crud_trip_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "trips",
+                "{{crud_trip_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_trip_slug}}\",\n  \"destination_id\": \"{{crud_destination_id}}\",\n  \"title_en\": \"E2E Test Trek Updated\",\n  \"title_he\": \"טרק בדיקה מעודכן\",\n  \"duration_days\": 4,\n  \"max_altitude_m\": 3300,\n  \"difficulty\": \"MODERATE\",\n  \"booking_mode\": \"HYBRID\",\n  \"base_price_cents\": 49000,\n  \"currency\": \"USD\",\n  \"deposit_percent\": 20,\n  \"best_seasons\": [\n    \"autumn\"\n  ],\n  \"is_featured\": false,\n  \"is_published\": false,\n  \"sort_order\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Trip Itinerary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Itinerary replaced with 2 days', function () { pm.expect(pm.response.json()).to.have.lengthOf(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/trips/{{crud_trip_id}}/itinerary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "trips",
+                "{{crud_trip_id}}",
+                "itinerary"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"day_number\": 1,\n    \"title_en\": \"Trailhead Arrival\",\n    \"title_he\": \"הגעה לנקודת ההתחלה\",\n    \"description_en\": \"Welcome briefing.\",\n    \"description_he\": \"תדריך פתיחה.\",\n    \"elevation_m\": 1400\n  },\n  {\n    \"day_number\": 2,\n    \"title_en\": \"Ridge Viewpoint\",\n    \"title_he\": \"תצפית הרכס\",\n    \"description_en\": \"Scenic hike.\",\n    \"description_he\": \"הליכה נופית.\",\n    \"elevation_m\": 3200\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Departure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Departure created', function () { const d = pm.response.json(); pm.expect(d.id).to.be.a('string'); pm.environment.set('crud_departure_id', d.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/departures",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "departures"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{crud_trip_id}}\",\n  \"start_date\": \"2028-10-10\",\n  \"end_date\": \"2028-10-14\",\n  \"max_capacity\": 10,\n  \"status\": \"OPEN\",\n  \"notes\": \"Temporary E2E departure\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Departures (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Contains created departure', function () { pm.expect(pm.response.json().some(x => x.id === pm.environment.get('crud_departure_id'))).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/departures?trip_id={{crud_trip_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "departures"
+              ],
+              "query": [
+                {
+                  "key": "trip_id",
+                  "value": "{{crud_trip_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Departure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Departure updated', function () { pm.expect(pm.response.json().max_capacity).to.eql(8); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/departures/{{crud_departure_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "departures",
+                "{{crud_departure_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{crud_trip_id}}\",\n  \"start_date\": \"2028-10-10\",\n  \"end_date\": \"2028-10-14\",\n  \"max_capacity\": 8,\n  \"status\": \"LIMITED\",\n  \"notes\": \"Updated E2E departure\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Departure (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/departures/{{crud_departure_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "departures",
+                "{{crud_departure_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Trip (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/trips/{{crud_trip_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "trips",
+                "{{crud_trip_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Destination (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/destinations/{{crud_destination_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "destinations",
+                "{{crud_destination_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Add-on",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('crud_addon_slug', 'e2e-addon-' + pm.variables.replaceIn('{{$guid}}').slice(0, 8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Add-on created', function () { const d = pm.response.json(); pm.environment.set('crud_addon_id', d.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/addons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "addons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_addon_slug}}\",\n  \"name_en\": \"E2E Trekking Poles\",\n  \"name_he\": \"מקלות הליכה בדיקה\",\n  \"description_en\": \"Temporary E2E addon.\",\n  \"description_he\": \"תוספת זמנית.\",\n  \"category\": \"GEAR\",\n  \"pricing_type\": \"PER_PERSON\",\n  \"price_cents\": 1500,\n  \"currency\": \"USD\",\n  \"is_active\": false,\n  \"sort_order\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Add-ons (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Contains created add-on', function () { pm.expect(pm.response.json().some(x => x.id === pm.environment.get('crud_addon_id'))).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/addons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "addons"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Add-on",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Add-on updated', function () { pm.expect(pm.response.json().price_cents).to.eql(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/addons/{{crud_addon_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "addons",
+                "{{crud_addon_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{crud_addon_slug}}\",\n  \"name_en\": \"E2E Carbon Poles\",\n  \"name_he\": \"מקלות קרבון בדיקה\",\n  \"description_en\": \"Updated E2E addon.\",\n  \"description_he\": \"תוספת מעודכנת.\",\n  \"category\": \"GEAR\",\n  \"pricing_type\": \"PER_PERSON\",\n  \"price_cents\": 2000,\n  \"currency\": \"USD\",\n  \"is_active\": false,\n  \"sort_order\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Add-on (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/addons/{{crud_addon_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "addons",
+                "{{crud_addon_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Guides (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Guides returned and first section captured for restore', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).to.be.an('array').and.not.be.empty;",
+                  "  const g = d[0];",
+                  "  pm.environment.set('guide_section_key', g.section_key);",
+                  "  pm.environment.set('guide_title_en', g.title_en);",
+                  "  pm.environment.set('guide_title_he', g.title_he);",
+                  "  pm.environment.set('guide_subtitle_en', g.subtitle_en);",
+                  "  pm.environment.set('guide_subtitle_he', g.subtitle_he);",
+                  "  pm.environment.set('guide_payload_en', JSON.stringify(g.payload_en));",
+                  "  pm.environment.set('guide_payload_he', JSON.stringify(g.payload_he));",
+                  "  pm.environment.set('guide_is_published', String(g.is_published));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/guides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "guides"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patch Guide Section",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Guide section patched', function () { pm.expect(pm.response.json().subtitle_en).to.include('(E2E verified)'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/guides/{{guide_section_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "guides",
+                "{{guide_section_key}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_en\": \"{{guide_title_en}}\",\n  \"title_he\": \"{{guide_title_he}}\",\n  \"subtitle_en\": \"{{guide_subtitle_en}} (E2E verified)\",\n  \"subtitle_he\": \"{{guide_subtitle_he}}\",\n  \"payload_en\": {{guide_payload_en}},\n  \"payload_he\": {{guide_payload_he}},\n  \"is_published\": {{guide_is_published}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restore Guide Section (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Guide section restored cleanly', function () { pm.expect(pm.response.json().subtitle_en).to.eql(pm.environment.get('guide_subtitle_en')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/guides/{{guide_section_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "guides",
+                "{{guide_section_key}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_en\": \"{{guide_title_en}}\",\n  \"title_he\": \"{{guide_title_he}}\",\n  \"subtitle_en\": \"{{guide_subtitle_en}}\",\n  \"subtitle_he\": \"{{guide_subtitle_he}}\",\n  \"payload_en\": {{guide_payload_en}},\n  \"payload_he\": {{guide_payload_he}},\n  \"is_published\": {{guide_is_published}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Pricing Rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Pricing rule created', function () { const d = pm.response.json(); pm.environment.set('crud_pricing_rule_id', d.id); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/pricing-rules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "pricing-rules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E Temp Promo\",\n  \"rule_type\": \"PROMO_CODE\",\n  \"calc_method\": \"PERCENTAGE\",\n  \"value_decimal\": \"7.5\",\n  \"currency\": \"USD\",\n  \"code\": \"E2ETEMP75\",\n  \"stackable\": false,\n  \"priority\": 5,\n  \"version\": 1,\n  \"is_active\": false,\n  \"description\": \"Temporary E2E pricing rule.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Pricing Rules (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Contains created pricing rule', function () { pm.expect(pm.response.json().some(x => x.id === pm.environment.get('crud_pricing_rule_id'))).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/pricing-rules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "pricing-rules"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Pricing Rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Pricing rule updated', function () { pm.expect(pm.response.json().name).to.eql('E2E Temp Promo Updated'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/pricing-rules/{{crud_pricing_rule_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "pricing-rules",
+                "{{crud_pricing_rule_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E Temp Promo Updated\",\n  \"rule_type\": \"PROMO_CODE\",\n  \"calc_method\": \"PERCENTAGE\",\n  \"value_decimal\": \"8.0\",\n  \"currency\": \"USD\",\n  \"code\": \"E2ETEMP80\",\n  \"stackable\": false,\n  \"priority\": 6,\n  \"version\": 1,\n  \"is_active\": false,\n  \"description\": \"Updated temporary E2E pricing rule.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Pricing Rule (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/pricing-rules/{{crud_pricing_rule_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "pricing-rules",
+                "{{crud_pricing_rule_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12 - Admin CRM, Messages, Reports (JSON & CSV) & Audit Logs",
+      "description": "CRM customer search/detail, WhatsApp message logs, funnel/financials/trips/addons reports in both JSON and CSV formats, audit logs, and admin logout.",
+      "item": [
+        {
+          "name": "List Customers (CRM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Customers list returned and first id saved', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).to.be.an('array').and.not.be.empty;",
+                  "  pm.environment.set('customer_id', d[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/customers?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Detail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Customer detail matches id', function () { pm.expect(pm.response.json().customer.id).to.eql(pm.environment.get('customer_id')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/customers/{{customer_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "customers",
+                "{{customer_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List WhatsApp Message Logs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('WhatsApp logs array returned', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/messages/whatsapp?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "messages",
+                "whatsapp"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Funnel (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/funnel?range=30d",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "funnel"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Funnel (CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is text/csv', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('text/csv'); });",
+                  "pm.test('CSV body is non-empty', function () { pm.expect(pm.response.text().trim().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/funnel?range=30d&format=csv",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "funnel"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                },
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Financials (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/financials?range=30d",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "financials"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Financials (CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is text/csv', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('text/csv'); });",
+                  "pm.test('CSV body is non-empty', function () { pm.expect(pm.response.text().trim().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/financials?range=30d&format=csv",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "financials"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                },
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Trips (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/trips?range=30d",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Trips (CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is text/csv', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('text/csv'); });",
+                  "pm.test('CSV body is non-empty', function () { pm.expect(pm.response.text().trim().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/trips?range=30d&format=csv",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                },
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Add-ons (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/addons?range=30d",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "addons"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report: Add-ons (CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Content-Type is text/csv', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('text/csv'); });",
+                  "pm.test('CSV body is non-empty', function () { pm.expect(pm.response.text().trim().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/reports/addons?range=30d&format=csv",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "reports",
+                "addons"
+              ],
+              "query": [
+                {
+                  "key": "range",
+                  "value": "30d"
+                },
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Audit Logs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Audit logs returned', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/audit-logs?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response includes X-Request-Id header', function () { pm.expect(pm.response.headers.has('X-Request-Id')).to.be.true; });",
+                  "pm.test('Cache-Control includes no-store', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });",
+                  "pm.test('Logged out cleanly', function () { pm.expect(pm.response.json().logged_out).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

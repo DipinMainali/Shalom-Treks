@@ -1,11 +1,17 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/server/db/client";
-import { getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { isBackendApiEnabled, getCatalogDataSource } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
 import {
   fetchDestinationBySlugFromRust,
   fetchDestinationsFromRust,
 } from "@/server/data/rust-catalog-adapter";
+import {
+  createAdminDestinationInRust,
+  deleteAdminDestinationInRust,
+  updateAdminDestinationInRust,
+} from "@/server/data/rust-admin-adapter";
 
 function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
@@ -145,6 +151,18 @@ export async function createDestination(data: {
   descriptionHe: string;
   heroImage?: string | null;
 }) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return createAdminDestinationInRust(token, {
+      slug: data.slug,
+      name_en: data.nameEn,
+      name_he: data.nameHe,
+      description_en: data.descriptionEn,
+      description_he: data.descriptionHe,
+      hero_image: data.heroImage ?? null,
+    });
+  }
   return prisma.destination.create({ data });
 }
 
@@ -158,9 +176,25 @@ export async function updateDestination(
     heroImage: string | null;
   }>,
 ) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return updateAdminDestinationInRust(token, id, {
+      ...(data.nameEn !== undefined ? { name_en: data.nameEn } : {}),
+      ...(data.nameHe !== undefined ? { name_he: data.nameHe } : {}),
+      ...(data.descriptionEn !== undefined ? { description_en: data.descriptionEn } : {}),
+      ...(data.descriptionHe !== undefined ? { description_he: data.descriptionHe } : {}),
+      ...(data.heroImage !== undefined ? { hero_image: data.heroImage } : {}),
+    });
+  }
   return prisma.destination.update({ where: { id }, data });
 }
 
 export async function deleteDestination(id: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    return deleteAdminDestinationInRust(token, id);
+  }
   return prisma.destination.delete({ where: { id } });
 }

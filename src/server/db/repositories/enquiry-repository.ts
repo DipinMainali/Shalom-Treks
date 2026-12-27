@@ -1,5 +1,11 @@
 import "server-only";
 import { prisma } from "@/server/db/client";
+import { isBackendApiEnabled } from "@/lib/api/rust-backend-client";
+import { getAdminAccessTokenFromCookies } from "@/server/auth/admin-cookies";
+import {
+  fetchAdminEnquiriesFromRust,
+  patchAdminEnquiryInRust,
+} from "@/server/data/rust-admin-adapter";
 
 export interface CreateEnquiryInput {
   customerName: string;
@@ -87,6 +93,12 @@ export async function createEnquiry(input: CreateEnquiryInput) {
 }
 
 export async function getAllEnquiries(statusFilter?: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    const list = await fetchAdminEnquiriesFromRust(token);
+    return statusFilter ? list.filter((e) => e.status === statusFilter) : list;
+  }
   return prisma.enquiry.findMany({
     where: {
       ...(statusFilter ? { status: statusFilter } : {}),
@@ -110,6 +122,12 @@ export async function getAllEnquiries(statusFilter?: string) {
 }
 
 export async function getEnquiryByReference(reference: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    const list = await fetchAdminEnquiriesFromRust(token);
+    return list.find((e) => e.reference === reference) ?? null;
+  }
   return prisma.enquiry.findUnique({
     where: { reference },
     include: {
@@ -126,6 +144,12 @@ export async function getEnquiryByReference(reference: string) {
 }
 
 export async function updateEnquiryStatus(reference: string, status: string) {
+  if (isBackendApiEnabled()) {
+    const token = await getAdminAccessTokenFromCookies();
+    if (!token) throw new Error("Admin authentication required");
+    const updated = await patchAdminEnquiryInRust(token, reference, { status });
+    return { reference, status: updated.status };
+  }
   return prisma.enquiry.update({
     where: { reference },
     data: { status },

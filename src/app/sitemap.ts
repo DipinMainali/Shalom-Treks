@@ -43,6 +43,78 @@ const STATIC_ROUTE_KEYS: Array<{
     priority: 0.5,
     changeFrequency: "monthly",
   },
+  {
+    routeKey: "find-my-trek",
+    pathSuffix: "/find-my-trek",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "readiness",
+    pathSuffix: "/readiness",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "compare",
+    pathSuffix: "/compare",
+    priority: 0.75,
+    changeFrequency: "weekly",
+  },
+  {
+    routeKey: "season-planner",
+    pathSuffix: "/season-planner",
+    priority: 0.75,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "departures",
+    pathSuffix: "/departures",
+    priority: 0.8,
+    changeFrequency: "weekly",
+  },
+  {
+    routeKey: "stories",
+    pathSuffix: "/stories",
+    priority: 0.7,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "impact",
+    pathSuffix: "/impact",
+    priority: 0.7,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "safety",
+    pathSuffix: "/safety",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "reviews",
+    pathSuffix: "/reviews",
+    priority: 0.7,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "honest-pricing",
+    pathSuffix: "/honest-pricing",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "rules",
+    pathSuffix: "/rules",
+    priority: 0.75,
+    changeFrequency: "monthly",
+  },
+  {
+    routeKey: "packing-list",
+    pathSuffix: "/packing-list",
+    priority: 0.7,
+    changeFrequency: "monthly",
+  },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

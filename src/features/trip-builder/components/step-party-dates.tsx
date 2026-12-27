@@ -214,18 +214,18 @@ export function StepPartyDates({
   }
 
   return (
-    <section className="glass-light-card space-y-7 p-6 sm:p-8">
+    <section className="sd-card space-y-7 p-6 sm:p-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <span className="eyebrow">
+          <span className="sd-eyebrow">
             {copy.stepWord} 2 {copy.stepOfTotal}
           </span>
-          <h2 className="editorial-heading mt-2 text-2xl font-semibold text-[var(--navy)] sm:text-3xl">
+          <h2 className="sd-h2 mt-2 text-[var(--navy-900)]">
             {copy.steps[2].title}
           </h2>
-          <p className="mt-1.5 text-xs text-[var(--secondary-text)] sm:text-sm">
+          <p className="mt-1.5 text-xs text-[var(--ink-500)] sm:text-sm">
             {copy.step2.customizingPrefix}:{" "}
-            <strong className="text-[var(--navy)]">{tripTitle}</strong>
+            <strong className="text-[var(--navy-900)]">{tripTitle}</strong>
           </p>
         </div>
 
@@ -419,7 +419,7 @@ export function StepPartyDates({
                                     : "text-[var(--mountain-blue)]"
                                 }`}
                               />
-                              <span>{dateRangeLabel}</span>
+                              <bdi dir="ltr">{dateRangeLabel}</bdi>
                             </span>
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
@@ -600,7 +600,7 @@ export function StepPartyDates({
                   }`}
                 >
                   <span className="block font-mono text-xs font-bold">
-                    1–{groupTiers[0].minTravelers - 1}
+                    <bdi dir="ltr">1–{groupTiers[0].minTravelers - 1}</bdi>
                   </span>
                   <span
                     className={`mt-0.5 block text-[10px] font-semibold ${
@@ -640,7 +640,7 @@ export function StepPartyDates({
                     }`}
                   >
                     <span className="block font-mono text-xs font-bold">
-                      {rangeLabel}
+                      <bdi dir="ltr">{rangeLabel}</bdi>
                     </span>
                     <span
                       dir="ltr"
@@ -691,11 +691,13 @@ export function StepPartyDates({
               <Minus className="size-4" />
             </button>
             <span className="min-w-16 rounded-xl bg-[var(--cloud-white)] px-3 py-2 text-center font-mono text-sm font-bold text-[var(--navy)]">
-              {extraDays > 0
-                ? `+${extraDays}d`
-                : extraDays === 0
-                  ? copy.step2.baseDaysTag
-                  : `${extraDays}d`}
+              {extraDays === 0 ? (
+                copy.step2.baseDaysTag
+              ) : (
+                <bdi dir="ltr">
+                  {extraDays > 0 ? `+${extraDays}d` : `${extraDays}d`}
+                </bdi>
+              )}
             </span>
             <button
               type="button"
@@ -707,9 +709,29 @@ export function StepPartyDates({
             </button>
           </div>
         </div>
-        <p className="border-t border-[var(--border-color)]/60 pt-2.5 text-[11px] leading-relaxed text-[var(--secondary-text)]">
+        <p className="border-t border-[var(--line)] pt-2.5 text-[11px] leading-relaxed text-[var(--ink-500)]">
           {copy.step2.extraDaysPricingNote}
         </p>
+
+        {/* R-C1 Shabbat & Passover / Sukkot Pacing Strip */}
+        <div className="sd-card--tint rounded-xl border border-[var(--glacier-200)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="text-xs font-bold text-[var(--navy-900)]">
+              {copy.step2.shabbatBriefingTitle}
+            </strong>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="sd-badge sd-badge--verified">
+                {copy.step2.shabbatPassoverChip}
+              </span>
+              <span className="sd-badge sd-badge--ok">
+                {copy.step2.shabbatPacingChip}
+              </span>
+            </div>
+          </div>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--ink-700)]">
+            {copy.step2.shabbatBriefingDesc}
+          </p>
+        </div>
       </div>
 
       {/* 4. Promo Code & Local Resident Toggle */}

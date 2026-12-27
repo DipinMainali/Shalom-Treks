@@ -12,17 +12,39 @@ const badgeVariants = cva(
         secondary:
           "border border-border bg-[var(--ice-blue)]/70 text-[var(--deep-ocean)]",
         outline:
-          "border border-border bg-white/80 text-[var(--primary-text)]",
+          "border border-[var(--stone-300)] bg-white/90 text-[var(--ink-900)]",
         accent:
           "border border-[var(--glacier)]/45 bg-[var(--glacier)]/15 text-[var(--mountain-blue)]",
         glacier:
-          "border border-[var(--glacier)]/50 bg-[var(--glacier)]/20 text-[var(--navy)]",
+          "border border-[var(--glacier)]/50 bg-[var(--glacier-100)] text-[var(--navy-900)]",
         gradient:
           "border border-[var(--mountain-blue)]/25 bg-gradient-to-r from-[var(--navy)]/8 to-[var(--glacier)]/16 text-[var(--navy)]",
         success:
           "border border-[var(--glacier)]/45 bg-[var(--navy)] text-[var(--glacier-highlight)]",
         destructive:
           "border border-rose-500/25 bg-rose-500/10 text-rose-800",
+        ember:
+          "border border-[#f6c3b3] bg-[var(--ember-100)] text-[var(--ember-600)]",
+        rhodo:
+          "border border-[#efb9cb] bg-[var(--rhodo-100)] text-[var(--rhodo-600)]",
+        proposed:
+          "sd-mono border border-[#efb9cb] bg-[var(--rhodo-100)] text-[var(--rhodo-600)] text-[11px] font-bold uppercase tracking-wider",
+        placeholder:
+          "sd-mono border border-dashed border-[var(--glacier-500)] bg-[var(--glacier-100)] text-[var(--blue-600)]",
+        sample:
+          "sd-mono border border-dashed border-[var(--blue-500)] bg-white/90 text-[var(--navy-900)] text-[11px] uppercase tracking-wider",
+        navy:
+          "border border-[var(--navy-900)] bg-[var(--navy-900)] text-white",
+        verified:
+          "border border-[var(--glacier-200)] bg-white text-[var(--blue-600)]",
+        ok:
+          "border border-[var(--ok-bd)] bg-[var(--ok-bg)] text-[var(--ok-fg)]",
+        pend:
+          "border border-[var(--pend-bd)] bg-[var(--pend-bg)] text-[var(--pend-fg)]",
+        warn:
+          "border border-[var(--warn-bd)] bg-[var(--warn-bg)] text-[var(--warn-fg)]",
+        err:
+          "border border-[var(--err-bd)] bg-[var(--err-bg)] text-[var(--err-fg)]",
       },
     },
     defaultVariants: {
