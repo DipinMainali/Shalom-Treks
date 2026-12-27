@@ -1,0 +1,101 @@
+name: Deploy to Cloudflare Workers (vinext)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - frontend
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-vinext-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: CSS, Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CSS
+        run: node scripts/build-css.js
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+  deploy-cloudflare:
+    name: Build & Deploy Cloudflare Workers (vinext)
+    needs: verify
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify Cloudflare credentials are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID in GitHub Repository Secrets (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CSS & vinext Workers bundle
+        env:
+          DATABASE_URL: ""
+          BACKEND_API_URL: ${{ vars.BACKEND_API_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://shalomtreks.com' }}
+        run: |
+          node scripts/build-css.js
+          npm run build:vinext
+
+      - name: Deploy Response Store Worker (main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:response-store
+
+      - name: Deploy Application Worker (main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:vinext
+
+      - name: Verify preview build (develop / frontend)
+        if: github.ref != 'refs/heads/main'
+        run: echo "vinext Cloudflare Worker preview build succeeded cleanly for $GITHUB_REF_NAME."

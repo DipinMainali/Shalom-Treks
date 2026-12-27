@@ -19,24 +19,34 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "tsx scripts/create-admin.ts",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "deploy:response-store": "cf deploy --prebuilt --mode production --worker shalom-treks-response-store"
   },
   "dependencies": {
+    "@cloudflare/workers-response-store": "^1.2.1",
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vinext/cloudflare": "^1.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.9",
     "jose": "^6.2.17",
     "lucide-react": "^1.61.0",
     "next": "16.4.3",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "tailwind-merge": "^3.7.0",
+    "vinext": "^1.4.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@tailwindcss/node": "^4.3.5",
     "@tailwindcss/oxide": "^4.3.5",
     "@tailwindcss/postcss": "^4.3.5",
@@ -44,6 +54,9 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "postcss": "^8.5.32",
@@ -53,6 +66,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5",
+    "vite": "^8.4.6",
     "vitest": "^5.0.5"
   },
   "allowScripts": {
@@ -61,5 +75,6 @@
     "better-sqlite3@12.11.1": true,
     "esbuild@0.28.2": true,
     "unrs-resolver@1.12.2": true
-  }
+  },
+  "type": "module"
 }

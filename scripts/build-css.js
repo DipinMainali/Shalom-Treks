@@ -1,5 +1,8 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 
 // Pure JavaScript Tailwind CSS v4 compiler without native binary dependencies
 const twNode = require(
